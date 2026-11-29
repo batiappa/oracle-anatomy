@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (31단계 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE 이름 CACHE n NOORDER  ALTER INDEX 이름 REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'인스턴스\'\n  (32단계) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (33단계) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (34단계) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr는 셸에서)\n  (35단계) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE 이름 COMPILE [BODY]  SHOW ERRORS [종류 이름]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (36단계) V$ARCHIVED_LOG의 DEST_ID, APPLIED  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (37단계 RAC) GV$PARAMETER  V$ARCHIVED_LOG의 THREAD#  ALTER SYSTEM SET LOG_ARCHIVE_DEST_1=\'LOCATION=...\' SID=\'*\'  GRANT KEEP DATE TIME|SYSGUID TO 사용자\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (31단계 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE 이름 CACHE n NOORDER  ALTER INDEX 이름 REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'인스턴스\'\n  (32단계) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (33단계) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (34단계) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr는 셸에서)\n  (35단계) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE 이름 COMPILE [BODY]  SHOW ERRORS [종류 이름]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (36단계) V$ARCHIVED_LOG의 DEST_ID, APPLIED  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (37단계 RAC) GV$PARAMETER  V$ARCHIVED_LOG의 THREAD#  ALTER SYSTEM SET LOG_ARCHIVE_DEST_1=\'LOCATION=...\' SID=\'*\'  GRANT KEEP DATE TIME|SYSGUID TO 사용자\n  (38단계) DICTIONARY(DICT)  DICT_COLUMNS  V$IOSTAT_FILE  V$SYSTEM_EVENT  V$SQL  GRANT SELECT_CATALOG_ROLE TO 사용자  (셸에서 iostat -x)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -13573,6 +13573,168 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   38단계. 데이터 딕셔너리 지도와 I/O 문제 찾기 (레슨 371~373)
+   근거: Database Reference 19c(About Static Data Dictionary Views, About Dynamic Performance Views, DICTIONARY, DICT,
+   DICT_COLUMNS, V$IOSTAT_FILE), Database Performance Tuning Guide 19c "Instance Tuning Using Performance Views"
+   (Identifying I/O Problems, db file sequential/scattered read, Managing Excessive I/O).
+   대기 횟수·시간, 디스크 수치, iostat 화면 숫자는 설명용 예시다.
+   ===================================================================== */
+const X38 = () => S.x38;
+/* SELECT_CATALOG_ROLE: Reference 19c "DBA_ 뷰는 SYSDBA, SELECT ANY DICTIONARY, SELECT_CATALOG_ROLE, 직접 받은 권한이 있는 사용자만 조회" */
+{ const o = userHas; userHas = function (u, p) { if (p === 'SELECT ANY DICTIONARY') { const x = S.db && S.db.users[u]; if (x && x.roles.has('SELECT_CATALOG_ROLE')) return true; } return o(u, p); }; }
+const x38Dict = () => {
+  const me = S.sql || {}; const priv = !!me.priv || userHas(me.user, 'SELECT ANY DICTIONARY');
+  return Object.keys(VIEWS).filter(k => /^(V\$|GV\$|DBA_|USER_|ALL_|DICT)/.test(k) && (priv || VIEWS[k].pub)).sort();
+};
+VIEWS['DICTIONARY'] = { pub: true, cols: [C('TABLE_NAME', 128), C('COMMENTS', 4000)],
+  rows: () => { unverified('x38-dict', 'Database Reference 19c: DICTIONARY는 데이터 딕셔너리 테이블과 뷰의 설명을 담고, DICT는 그 동의어입니다. 열은 TABLE_NAME, COMMENTS입니다. 이 실습의 DICTIONARY에는 이 실습에 만들어 둔 뷰만 있고, COMMENTS는 비워 두었습니다(실제 DB에는 수천 개의 뷰와 오라클이 붙인 설명이 들어 있습니다).');
+    return x38Dict().map(k => ({ TABLE_NAME: k, COMMENTS: null })); } };
+VIEWS['DICT'] = VIEWS['DICTIONARY'];
+VIEWS['DICT_COLUMNS'] = { pub: true, cols: [C('TABLE_NAME', 128), C('COLUMN_NAME', 128), C('COMMENTS', 4000)],
+  rows: () => { const out = []; for (const k of x38Dict()) for (const c of VIEWS[k].cols) out.push({ TABLE_NAME: k, COLUMN_NAME: c.n || c.name || c[0], COMMENTS: null }); return out; } };
+/* I/O 통계 */
+VIEWS['V$IOSTAT_FILE'] = { fixed: true, cols: [N('FILE_NO'), C('FILETYPE_NAME', 28), N('SMALL_READ_MEGABYTES'), N('SMALL_READ_REQS'), N('SMALL_READ_SERVICETIME'), N('SMALL_SYNC_READ_LATENCY'), N('LARGE_READ_MEGABYTES'), N('LARGE_READ_REQS'), N('LARGE_READ_SERVICETIME'), C('ASYNCH_IO', 9)],
+  rows: () => { const g = X38(); if (!g || !g.io) return [];
+    unverified('x38-iostat', 'V$IOSTAT_FILE의 열과 단위(요청 수, MB, 서비스 시간 합계는 밀리초)는 Database Reference 19c를 따랐습니다. 데이터 파일과 임시 파일은 파일마다 한 줄, 다른 종류는 종류마다 한 줄로 모입니다. FILETYPE_NAME 값(Data File 등)과 숫자는 이 실습의 예시입니다. 평균은 서비스 시간 합계 ÷ 요청 수로 직접 계산합니다.');
+    const io = g.io; const out = [];
+    for (const f of S.db.files.slice().sort((a, b) => a.id - b.id)) { const w = io.w[f.id] || 0.05; const sr = Math.round(io.sreq * w), lr = Math.round(io.lreq * w);
+      out.push({ FILE_NO: f.id, FILETYPE_NAME: 'Data File', SMALL_READ_MEGABYTES: Math.round(sr * 8 / 1024), SMALL_READ_REQS: sr, SMALL_READ_SERVICETIME: Math.round(sr * io.sms), SMALL_SYNC_READ_LATENCY: Math.round(sr * io.sms * 0.98), LARGE_READ_MEGABYTES: Math.round(lr), LARGE_READ_REQS: lr, LARGE_READ_SERVICETIME: Math.round(lr * io.lms), ASYNCH_IO: 'ASYNC_ON' }); }
+    out.push({ FILE_NO: 0, FILETYPE_NAME: 'Control File', SMALL_READ_MEGABYTES: 2210, SMALL_READ_REQS: 140228, SMALL_READ_SERVICETIME: Math.round(140228 * io.cms), SMALL_SYNC_READ_LATENCY: Math.round(140228 * io.cms), LARGE_READ_MEGABYTES: 0, LARGE_READ_REQS: 0, LARGE_READ_SERVICETIME: 0, ASYNCH_IO: 'ASYNC_OFF' });
+    out.push({ FILE_NO: 0, FILETYPE_NAME: 'Log File', SMALL_READ_MEGABYTES: 0, SMALL_READ_REQS: 12, SMALL_READ_SERVICETIME: 3, SMALL_SYNC_READ_LATENCY: 3, LARGE_READ_MEGABYTES: 0, LARGE_READ_REQS: 0, LARGE_READ_SERVICETIME: 0, ASYNCH_IO: 'ASYNC_OFF' });
+    return out; } };
+function x38Fixed() { const g = X38(); return g && g.kind === 'many' && idxOf('APP.ORDER_HIST').some(ix => ix.cols[0] === 'CUST_ID'); }
+CMDS.iostat = function (argv) {
+  const g = X38(); const ev = S.ev; ev.iostat = true;
+  if (!argv.includes('-x') && !argv.some(a => /^-\w*x/.test(a))) return ok(note('이 실습의 iostat은 iostat -x [간격 [횟수]] 만 흉내 냅니다. 장치별 대기 시간(r_await)과 사용률(%util)을 보려면 -x를 붙입니다.'));
+  const d = new Date(); const day = `${p2(d.getMonth() + 1)}/${p2(d.getDate())}/${d.getFullYear()}`;
+  let cpu = [6.21, 0.00, 2.13, 1.40, 0.00, 90.26], nv = [118.2, 64.1, 945.6, 1025.6, 0.00, 5.20, 0.00, 7.50, 1.12, 0.41, 0.16, 8.00, 16.00, 0.85, 10.10];
+  if (g && g.kind === 'slow') { cpu = [5.88, 0.00, 2.04, 31.40, 0.00, 60.68]; nv = [418.60, 62.30, 3348.80, 998.40, 0.00, 4.10, 0.00, 6.17, 27.41, 3.05, 11.67, 8.00, 16.03, 2.08, 99.80]; }
+  if (g && g.kind === 'many' && !x38Fixed()) { cpu = [22.40, 0.00, 6.90, 18.30, 0.00, 52.40]; nv = [2896.40, 70.10, 370739.20, 1121.60, 0.00, 5.80, 0.00, 7.64, 1.21, 0.44, 3.52, 128.00, 16.00, 0.33, 96.40]; }
+  if (g) g.seenIostat = (g.seenIostat || 0) + 1; ev.iostatFixed = x38Fixed();
+  const f = (v, w) => v.toFixed(2).padStart(w);
+  const row = (n, v) => n.padEnd(12) + [8, 8, 10, 10, 8, 8, 6, 6, 7, 7, 6, 8, 8, 6, 6].map((w, i) => f(v[i], w)).join(' ') + '\n';
+  return ok(`Linux 4.18.0-553.16.1.el8_10.x86_64 (${S.hn}.example.com) \t${day} \t_x86_64_\t(16 CPU)\n\navg-cpu:  %user   %nice %system %iowait  %steal   %idle\n          ${cpu.map(x => x.toFixed(2).padStart(6)).join('  ')}\n\nDevice            r/s      w/s      rkB/s      wkB/s   rrqm/s   wrqm/s  %rrqm  %wrqm r_await w_await aqu-sz rareq-sz wareq-sz  svctm  %util\n`
+    + row('sda', [0.40, 3.10, 6.40, 41.20, 0.00, 0.60, 0.00, 16.22, 0.52, 0.88, 0.00, 16.00, 13.29, 0.41, 0.14]) + row('sdb', [0.90, 12.40, 14.40, 310.20, 0.00, 1.10, 0.00, 8.15, 0.61, 1.02, 0.01, 16.00, 25.02, 0.38, 0.51]) + row('nvme0n1', nv) + '\n'
+    + racNote('x38-iostat', 'iostat -x의 열(r/s, rkB/s, r_await, aqu-sz, %util 등)은 리눅스 sysstat 패키지의 모양을 따랐고 숫자는 예시입니다. 실습에서는 부팅 뒤 누적값 한 번만 보여 줍니다(실제로는 iostat -x 5 3 처럼 간격을 주어 지금 값을 봅니다). r_await는 읽기 한 번에 걸린 평균 시간(ms), %util은 장치가 바빴던 시간의 비율입니다.'));
+};
+if (typeof PATHBIN !== 'undefined') PATHBIN.add('iostat');
+
+function makeWorld38(lid) {
+  const O = 'oracle', OI = 'oinstall';
+  if (lid === 1) {
+    makeWorld3(1);
+    const save = S.sql; S.sql = Object.assign(newSqlCtx(), { conn: true, user: 'SYS', priv: 'SYSDBA', shownUser: 'SYS', schema: 'SYS' });
+    try { execSql('CREATE USER MON IDENTIFIED BY "Mon#2026"', 'create user mon identified by "Mon#2026"'); execSql('GRANT CREATE SESSION TO MON', 'grant create session to mon'); } finally { S.sql = save; }
+    S.x38 = { kind: 'dict' };
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 모니터링팀 09:20
+- 모니터링 도구용 계정 MON(암호 Mon#2026)을 받았습니다. CREATE SESSION만 있습니다.
+- 테이블스페이스 남은 공간과 인스턴스 상태를 읽으려는데 "ORA-00942: table or view does not exist"가 납니다.
+- 쓸 뷰를 찾는 방법을 알려 주시고, 읽기만 할 수 있게 최소한의 권한을 주세요. 결과는 ~/mon_note.txt 에 남겨 주세요.
+`, { mt: ago(0, 0, 20) }));
+    return;
+  }
+  if (lid === 2) {
+    makeWorld6(0);
+    S.x38 = { kind: 'slow', io: { sreq: 1904412, lreq: 41200, sms: 26.8, lms: 31.2, cms: 24.1, w: { 1: 0.06, 3: 0.04, 4: 0.02, 7: 0.5, 2: 0.38 } } };
+    PERF.events[0] = ['db file sequential read', 'User I/O', 1904412, 1904412 * 0.0268];
+    PERF.events.splice(4, 1, ['control file sequential read', 'System I/O', 140228, 140228 * 0.0241]);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 정산팀 08:40
+- 매일 새벽 정산 배치가 평소 40분이면 끝나는데 오늘은 5시간이 걸렸습니다. 낮에도 화면이 전체적으로 느립니다.
+- 서버팀: 어젯밤 데이터 디스크(/u02, NVMe nvme0n1)의 펌웨어를 올렸습니다.
+- 지난주 같은 시각의 숫자는 ~/io_baseline.txt 에 있습니다. DB가 일을 더 하는 건지, 디스크가 느려진 건지 가려서 ~/io_note.txt 에 남겨 주세요.
+`, { mt: ago(0, 0, 15) }));
+    putFile('/home/oracle/io_baseline.txt', F(O, OI, 0o644, `[지난주 같은 시각, 모니터링 기록]
+db file sequential read 평균: 0.9 ms
+nvme0n1 r_await: 0.8 ms, r/s: 410, %util: 31
+정산 배치 SQL(0w2qpuc6u2zsp) 실행당 디스크 읽기: 약 0.005 블록
+`, { mt: ago(7, 9, 0) }));
+    return;
+  }
+  makeWorld8(3);
+  S.x38 = { kind: 'many', io: { sreq: 1904412, lreq: 9120441, sms: 0.9, lms: 1.1, cms: 0.4, w: { 1: 0.02, 3: 0.02, 4: 0.01, 7: 0.55, 2: 0.4 } } };
+  PERF.events = PERF.events.filter(e => e[0] !== 'db file scattered read');
+  PERF.events.unshift(['db file scattered read', 'User I/O', 9120441, 9120441 * 0.0011]);
+  putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 인프라팀장 10:10
+- 오늘 아침부터 DB 서버 데이터 디스크(nvme0n1) 사용률이 95%를 넘는다는 경보가 계속 옵니다. 고객센터 화면도 느리다고 합니다.
+- 스토리지 증설 예산을 올려야 하는지 판단해야 합니다. 디스크가 느린 건지, DB가 너무 많이 읽는 건지 가려 주세요.
+- 고칠 수 있으면 고치고, 결과를 ~/io_report.txt 에 남겨 주세요.
+`, { mt: ago(0, 0, 10) }));
+}
+
+Object.assign(SRC, {
+  refstat: ['Database Reference 19c · About Static Data Dictionary Views (USER_, ALL_, DBA_, 조회 권한)', D19 + 'refrn/about-static-data-dictionary-views.html'],
+  refdyn: ['Database Reference 19c · About Dynamic Performance Views (V_$, V$, GV$, 상태별 접근)', D19 + 'refrn/about-dynamic-performance-views.html'],
+  refdict: ['Database Reference 19c · DICTIONARY', D19 + 'refrn/DICTIONARY.html'],
+  refdictc: ['Database Reference 19c · DICT_COLUMNS', D19 + 'refrn/DICT_COLUMNS.html'],
+  tgio: ['Database Performance Tuning Guide 19c · Instance Tuning Using Performance Views (Identifying I/O Problems)', D19 + 'tgdba/instance-tuning-using-performance-views.html'],
+  viostat: ['Database Reference 19c · V$IOSTAT_FILE', D19 + 'refrn/V-IOSTAT_FILE.html'],
+});
+const x38EvQ = "col event format a30\nselect event, total_waits, round(time_waited_micro/total_waits/1000, 2) avg_ms from v$system_event where wait_class = 'User I/O' order by time_waited_micro desc;";
+const x38FileQ = 'select file_no, filetype_name, small_read_reqs, round(small_read_servicetime/small_read_reqs, 1) small_avg_ms, large_read_reqs, round(large_read_servicetime/large_read_reqs, 1) large_avg_ms from v$iostat_file where small_read_reqs > 100 and large_read_reqs > 0;';
+const x38Note = (f) => () => !S.sql && !mode && /\S/.test((node('/home/oracle/' + f) || {}).txt || '');
+LESSONS.push(
+  { id: 371, stage: 38, title: '데이터 딕셔너리에서 필요한 뷰 찾기와 조회 권한', short: '딕셔너리 지도', start: 'oracle',
+    who: '모니터링팀 요청 (09:20)',
+    situation: '오라클에는 수천 개의 딕셔너리 뷰가 있습니다. 이름을 다 외울 수는 없으니 찾는 방법을 압니다. 모니터링 계정이 DBA_ 뷰와 V$ 뷰를 읽지 못해 ORA-00942가 납니다. 쓸 뷰를 찾고, 읽기 권한만 줍니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'MON 계정으로 증상 재현하기', hint: 'sqlplus mon/Mon#2026\nselect tablespace_name, sum(bytes) from dba_free_space group by tablespace_name;', done: ev => S.sql && S.sql.user === 'MON' && failed(ev, 'ORA-00942'),
+        why: 'Database Reference 19c: DBA_ 뷰는 DB 전체의 정보를 보여 주며 관리자용입니다. SYSDBA, SELECT ANY DICTIONARY 권한, SELECT_CATALOG_ROLE 롤, 또는 직접 받은 권한이 있어야 조회할 수 있습니다. 권한이 없으면 뷰가 "없다"고 나옵니다.' },
+      { text: 'MON이 볼 수 있는 딕셔너리 뷰 목록 보기', hint: "col table_name format a30\nselect table_name from dict where table_name like 'USER%' or table_name like 'DBA%' order by 1;", done: ev => S.sql && S.sql.user === 'MON' && qsel(ev, 'DICT'),
+        why: '문서: "쓸 수 있는 데이터 딕셔너리 뷰를 보려면 DICTIONARY 뷰를 조회하라." DICT는 DICTIONARY의 동의어입니다. MON에게는 USER_ 뷰만 보입니다. USER_ 뷰는 자기 스키마의 정보를 보여 주고 특별한 권한이 필요 없습니다. ALL_ 뷰는 자기가 접근할 수 있는 모든 객체를 보여 줍니다.' },
+      { text: 'SYSDBA로 바꿔 공간 관련 DBA_ 뷰 찾기', hint: "conn / as sysdba\nselect table_name from dict where table_name like 'DBA%SPACE%' order by 1;", done: ev => S.sql && S.sql.priv === 'SYSDBA' && qsel(ev, 'DICT') && rowsHave(ev, 'TABLE_NAME', 'DBA_FREE_SPACE'),
+        why: '이름에 SPACE가 든 DBA_ 뷰가 보입니다. LIKE로 이름 일부를 찾는 것이 딕셔너리를 찾는 가장 빠른 방법입니다. 실제 DB에서는 COMMENTS 열에 각 뷰의 설명이 있어 COMMENTS로도 찾을 수 있습니다.' },
+      { text: '그 뷰의 열 보기', hint: "col column_name format a30\nselect column_name from dict_columns where table_name = 'DBA_FREE_SPACE';", done: ev => qsel(ev, 'DICT_COLUMNS'),
+        why: 'DICT_COLUMNS는 딕셔너리 뷰의 열과 설명을 담습니다(Reference 19c). DESC DBA_FREE_SPACE로도 열을 볼 수 있습니다.' },
+      { text: 'MON에게 딕셔너리 읽기 롤 주기', hint: 'grant select_catalog_role to mon;', done: () => S.db.users.MON && S.db.users.MON.roles.has('SELECT_CATALOG_ROLE'),
+        why: 'SELECT_CATALOG_ROLE은 문서가 DBA_ 뷰 조회 방법으로 드는 롤입니다. DBA 롤을 주면 읽기만이 아니라 DB를 바꿀 수 있는 권한까지 가므로 모니터링 계정에는 주지 않습니다. 문서: SELECT ANY DICTIONARY 권한은 설치 때 DBA 롤에 들어 있습니다.' },
+      { text: 'MON으로 다시 접속해 공간과 인스턴스 상태 읽기', hint: 'conn mon/Mon#2026\nselect tablespace_name, sum(bytes) from dba_free_space group by tablespace_name;\nselect instance_name, status from v$instance;', done: ev => S.sql && S.sql.user === 'MON' && qsel(ev, 'V$INSTANCE'),
+        why: 'Reference 19c: 실제 동적 성능 뷰의 이름은 V_$로 시작하고, V$는 그 공용 동의어입니다. 사용자는 V$만 쓰라고 합니다. 설치 직후에는 SYS나 SYSDBA만 동적 성능 뷰에 접근할 수 있어서, MON에게도 권한이 있어야 했습니다.' },
+      { text: 'SQL*Plus에서 나와 기록 남기기', hint: 'exit\necho "MON: ORA-00942 원인은 DBA_/V$ 조회 권한 없음. SELECT_CATALOG_ROLE 부여(DBA 롤 아님). 뷰 찾기: select table_name from dict where table_name like ..., 열: dict_columns. 공간 DBA_FREE_SPACE, 상태 V$INSTANCE." > ~/mon_note.txt', done: x38Note('mon_note.txt') },
+    ],
+    field: 'RAC에서는 V$ 대신 GV$를 쓰면 모든 인스턴스의 정보를 한 번에 봅니다. GV$ 뷰에는 INST_ID 열이 더 있어 인스턴스를 고를 수 있습니다(Reference 19c). V$ 뷰는 인스턴스가 시작되면 메모리에서 읽는 것부터 볼 수 있고, 디스크에서 읽는 뷰는 MOUNT 뒤, 일부는 OPEN 뒤에야 볼 수 있습니다(3단계 레슨 22에서 실습). 동적 뷰의 정보는 계속 바뀌므로 읽기 일관성이 보장되지 않습니다.',
+    sources: ['refstat', 'refdyn', 'refdict', 'refdictc'] },
+
+  { id: 372, stage: 38, title: 'I/O가 느릴 때: 디스크 문제인지 가리기', short: 'I/O 느림', start: 'oracle',
+    who: '정산팀 요청 (08:40)',
+    situation: '정산 배치가 평소보다 7배 넘게 걸렸고 화면도 전체적으로 느립니다. 어젯밤 서버팀이 데이터 디스크 펌웨어를 올렸습니다. DB가 일을 더 한 것인지(읽기 양 증가), 디스크가 느려진 것인지(읽기 한 번의 시간 증가) 숫자로 가립니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모와 지난주 기준값 읽기', hint: 'cat ~/handover.txt\ncat ~/io_baseline.txt', done: ev => ev.read.has('/home/oracle/io_baseline.txt') },
+      { text: 'SYSDBA로 접속해 I/O 대기의 평균 시간 보기', hint: 'sqlplus / as sysdba\n' + x38EvQ, done: ev => inSysdba() && qsel(ev, 'V$SYSTEM_EVENT'),
+        why: 'Tuning Guide 19c: 먼저 V$SYSTEM_EVENT에서 상위 대기가 I/O 관련인지 보고, 평균 시간이 높으면 I/O 경합을 조사합니다. db file sequential read는 한 블록 읽기입니다. 평균이 약 27ms로, 지난주 0.9ms의 30배입니다. TIME_WAITED_MICRO는 마이크로초라 1000으로 나눠 ms로 바꿨습니다.' },
+      { text: '데이터 파일별 읽기 시간 보기', hint: 'set linesize 150\n' + x38FileQ, done: ev => qsel(ev, 'V$IOSTAT_FILE'),
+        why: 'V$IOSTAT_FILE의 SMALL_READ_SERVICETIME은 한 블록 읽기 서비스 시간의 합계(ms)이고 SMALL_READ_REQS는 요청 수입니다. 나누면 평균입니다. 모든 데이터 파일이 고르게 27ms 안팎입니다. 특정 파일이나 SQL 하나가 아니라 같은 디스크 위의 모든 파일이 느립니다.' },
+      { text: '배치 SQL의 실행당 디스크 읽기 비교하기', hint: "select sql_id, executions, disk_reads, round(disk_reads/executions, 3) reads_per_exec from v$sql where sql_id = '0w2qpuc6u2zsp';", done: ev => qsel(ev, 'V$SQL'),
+        why: '실행당 디스크 읽기가 지난주와 같은 수준입니다. DB가 읽는 양은 그대로인데 한 번 읽는 데 오래 걸립니다. Tuning Guide 19c 표 10-1은 이 대기의 원인으로 "잘 튜닝되지 않은 SQL"과 "느린 I/O 시스템"을 듭니다. 이번은 뒤쪽입니다.' },
+      { text: 'SQL*Plus에서 나와 OS에서 디스크 지연 보기', hint: 'exit\niostat -x', done: ev => ev.iostat && !S.sql,
+        why: 'nvme0n1의 r_await가 약 27ms, %util이 99.8%입니다. DB가 본 시간과 OS가 본 시간이 같습니다. Tuning Guide 19c: OS가 보고한 I/O 시간과 DB가 보고한 시간을 비교하고, 디스크 서비스 시간이 20~30ms를 넘으면 I/O 문제의 신호입니다. r/s(초당 읽기 수)는 지난주(410)와 비슷하니 요청이 늘어난 것도 아닙니다.' },
+      { text: '서버팀 전달 내용 남기기', hint: 'echo "I/O 지연: db file sequential read 평균 0.9ms -> 26.8ms, V$IOSTAT_FILE 전 데이터 파일 약 27ms, iostat nvme0n1 r_await 27.4ms %util 99.8. SQL 실행당 읽기와 r/s는 지난주와 같음 -> DB 부하 증가 아님, 디스크(어젯밤 펌웨어) 문제. 서버팀에 펌웨어 원복/점검 요청." > ~/io_note.txt', done: x38Note('io_note.txt') },
+    ],
+    field: 'I/O가 느리다는 말은 두 가지입니다. ① 읽는 양이 늘었다(SQL 문제, 읽기 수 증가, 한 번 읽는 시간은 정상) ② 한 번 읽는 데 오래 걸린다(저장 장치 문제). 평균 시간과 요청 수를 따로 보면 가려집니다. 그래서 평소 값(기준선)을 남겨 두어야 오늘 값과 비교할 수 있습니다. AWR 보고서의 IOStat 구역과 "SQL ordered by Reads"도 같은 판단에 씁니다.',
+    sources: ['tgio', 'viostat'] },
+
+  { id: 373, stage: 38, title: '졸업 미션: 디스크 사용률 95%, 증설이 답일까', short: '졸업 미션', start: 'oracle',
+    who: '인프라팀장 (10:10)',
+    situation: '데이터 디스크 사용률이 95%를 넘는다는 경보가 계속 오고, 고객센터 화면도 느립니다. 인프라팀장은 스토리지 증설을 고민합니다. 디스크가 느린 것인지, DB가 너무 많이 읽는 것인지 가리고, 고칠 수 있으면 고칩니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽고 OS에서 디스크 보기', hint: 'cat ~/handover.txt\niostat -x', done: ev => ev.iostat && !ev.iostatFixed,
+        why: 'nvme0n1의 %util이 96%로 바쁩니다. 그런데 r_await는 약 1.2ms로 빠릅니다. 초당 읽기(r/s)와 읽은 양(rkB/s)이 아주 많고, 한 번에 128KB씩(rareq-sz) 큰 덩어리로 읽습니다. 디스크는 빠르게 일하는데 일감이 너무 많습니다.' },
+      { text: 'SYSDBA로 접속해 I/O 대기 보기', hint: 'sqlplus / as sysdba\n' + x38EvQ, done: ev => inSysdba() && qsel(ev, 'V$SYSTEM_EVENT'),
+        why: '1위가 db file scattered read(여러 블록을 한 번에 읽는 멀티블록 읽기)이고, 횟수가 아주 많지만 평균은 약 1.1ms입니다. 레슨 372와 반대입니다. 큰 테이블을 통째로 읽는 SQL이 있다는 신호입니다.' },
+      { text: '디스크를 가장 많이 읽는 SQL 찾기', hint: "set linesize 200\ncol sql_text format a60\nselect sql_id, executions, disk_reads, round(disk_reads/executions) per_exec, sql_text from v$sql where disk_reads > 1000000 order by disk_reads desc;", done: ev => qsel(ev, 'V$SQL') && rowsHave(ev, 'SQL_ID', 'c7d2kq9x4m1pz'),
+        why: 'c7d2kq9x4m1pz(WHERE CUST_ID = :B1)가 실행마다 약 32,600블록을 읽습니다. 고객 한 명을 찾으려고 테이블 전체를 읽습니다. Tuning Guide 19c: I/O 시스템을 다시 구성할지 보기 전에 먼저 I/O 부하를 줄일 수 있는지 보라고 하고, 가장 효과적인 방법으로 SQL 튜닝으로 I/O를 줄이는 것을 듭니다.' },
+      { text: '실행 계획 확인하기', hint: "set pagesize 100\nselect * from table(dbms_xplan.display_cursor('c7d2kq9x4m1pz'));", done: ev => ev.xplan && ev.xplan.sqlId === 'c7d2kq9x4m1pz',
+        why: 'TABLE ACCESS FULL ORDER_HIST입니다. 9단계 졸업 미션과 같은 원인입니다. CUST_ID에 인덱스가 없습니다.' },
+      { text: 'CUST_ID 인덱스를 ONLINE으로 만들기', hint: 'create index app.ix_order_hist_cust on app.order_hist (cust_id) online;', done: () => x38Fixed() },
+      { text: 'SQL*Plus에서 나와 디스크를 다시 보기', hint: 'exit\niostat -x', done: ev => ev.iostat && ev.iostatFixed,
+        why: '%util이 10% 안팎으로 떨어지고 rkB/s도 크게 줄었습니다. 스토리지를 늘리지 않고 읽기 양을 줄여서 해결했습니다. 실제로는 새 계획이 쓰이기까지(다음 하드 파스) 조금 걸리고, iostat도 간격을 주어 지금 값을 봐야 합니다.' },
+      { text: '보고서 남기기', hint: 'echo "디스크 %util 96%: r_await 1.2ms로 디스크는 정상, 읽기 양 과다. db file scattered read 1위(평균 1.1ms). c7d2kq9x4m1pz(WHERE CUST_ID=:B1) 실행당 약 32,600블록 FULL SCAN. IX_ORDER_HIST_CUST ONLINE 생성 후 %util 약 10%. 스토리지 증설 불필요." > ~/io_report.txt', done: x38Note('io_report.txt') },
+    ],
+    field: '디스크 사용률(%util)이 높다는 것만으로는 디스크가 느리다는 뜻이 아닙니다. 한 번 읽는 시간(r_await, 평균 대기 시간)과 읽는 양(r/s, rkB/s, 요청 수)을 함께 봐야 합니다. 시간이 정상이고 양이 많으면 SQL을, 양이 그대로인데 시간이 늘었으면 저장 장치를 봅니다. Tuning Guide 19c가 드는 과도한 I/O 줄이기 순서: SQL 튜닝, 작업량 관리(배치 시간 조정 등), 통계 수집, 그 다음에야 디스크 추가와 분산입니다.',
+    sources: ['tgio', 'viostat'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -13586,8 +13748,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null; S.r37 = null;
-  if (S.stage === 37) { makeWorld37(L.id - 360); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null; S.r37 = null; S.x38 = null;
+  if (S.stage === 38) { makeWorld38(L.id - 370); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 37) { makeWorld37(L.id - 360); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 36) { makeWorld36(L.id - 350); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 35) { makeWorld35(L.id - 340); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 34) { makeWorld34(L.id - 330); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -13667,7 +13830,8 @@ const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단
   34: { name: '34단계 · SQL*Loader와 LogMiner', sub: '34단계 · 파일 적재와 거부된 행, ERRORS 한도, 리두로 누가 지웠는지 찾기' },
   35: { name: '35단계 · PL/SQL 객체 운영', sub: '35단계 · INVALID 객체와 SHOW ERRORS, 패키지 상태와 ORA-04068, 릴리스 영향 확인'  },
   36: { name: '36단계 · 복구 조언과 아카이브 삭제 정책', sub: '36단계 · Data Recovery Advisor, Data Guard 주 DB의 아카이브 로그 삭제 정책, 대기 DB 때문에 찬 FRA' },
-  37: { name: '37단계 · RAC 운영 심화', sub: '37단계 · RAC 아카이브와 RMAN 구성, RAC One Node 온라인 재배치, Application Continuity' } };
+  37: { name: '37단계 · RAC 운영 심화', sub: '37단계 · RAC 아카이브와 RMAN 구성, RAC One Node 온라인 재배치, Application Continuity' },
+  38: { name: '38단계 · 딕셔너리와 I/O 진단', sub: '38단계 · DICTIONARY로 뷰 찾기와 조회 권한, 디스크가 느린지 읽기가 많은지 가리기' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

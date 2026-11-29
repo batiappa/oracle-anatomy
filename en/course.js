@@ -44,6 +44,7 @@
     { st: 35, part: 'dba', group: 'DBA', name: 'Running PL/SQL objects', ids: range(341, 343) },
     { st: 36, part: 'dba', group: 'DBA', name: 'Recovery advice and archive deletion policy', ids: range(351, 353) },
     { st: 37, part: 'dba', group: 'DBA', name: 'Advanced RAC operations', ids: range(361, 363) },
+    { st: 38, part: 'dba', group: 'DBA', name: 'Dictionary and I/O diagnosis', ids: range(371, 373) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };

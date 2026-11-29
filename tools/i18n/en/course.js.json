@@ -154,5 +154,6 @@
 "SQL*Loader와 LogMiner": "SQL*Loader and LogMiner",
 "PL/SQL 객체 운영": "Running PL/SQL objects",
 "복구 조언과 아카이브 삭제 정책": "Recovery advice and archive deletion policy",
-"RAC 운영 심화": "Advanced RAC operations"
+"RAC 운영 심화": "Advanced RAC operations",
+"딕셔너리와 I/O 진단": "Dictionary and I/O diagnosis"
 }
