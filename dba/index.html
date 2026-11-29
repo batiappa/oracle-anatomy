@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -3424,7 +3424,7 @@ INTERACTIVE.rman = function (argv, done) {
     const t = v.trim();
     if (!ctx.buf.length && /^(exit|quit);?$/i.test(t)) { print('\n\nRecovery Manager complete.\n'); S.ev.type = 'rman-exit'; checkLesson(S.ev); mode = null; done(); return; }
     if (t) ctx.buf.push(t);
-    { const j = ctx.buf.join(' '); if (/^RUN\b/i.test(j)) { const o1 = (j.match(/{/g) || []).length, c1 = (j.match(/}/g) || []).length; if (!o1 || o1 > c1) { next(); return; } ctx.buf = []; S.ev.rman = 'RUN'; const pre = ctx.first ? 'using target database control file instead of recovery catalog\n' : ''; ctx.first = false; print('\n' + pre + rmanRun(j, ctx)); checkLesson(S.ev); next(); return; } }
+    { const j = ctx.buf.join(' '); if (/^(RUN|(CREATE|REPLACE)( GLOBAL)? SCRIPT)\b/i.test(j)) { const o1 = (j.match(/{/g) || []).length, c1 = (j.match(/}/g) || []).length; if (!o1 || o1 > c1) { next(); return; } ctx.buf = []; S.ev.rman = 'RUN'; const pre = ctx.first ? 'using target database control file instead of recovery catalog\n' : ''; ctx.first = false; print('\n' + pre + (/^RUN\b/i.test(j) ? rmanRun(j, ctx) : rmanScript(j, ctx))); checkLesson(S.ev); next(); return; } }
     if (!/;\s*$/.test(t)) { next(); return; }
     const cmd = ctx.buf.join(' ').replace(/;\s*$/, '').replace(/\s+/g, ' ').trim(); ctx.buf = [];
     S.ev.rman = cmd.toUpperCase();
@@ -3484,7 +3484,7 @@ function rmanCmd(cmd, ctx) {
     if (!rows.length) return pre + 'specification does not match any backup in the repository\n\n';
     let o = pre + '\nList of Backups\n===============\nKey     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag\n------- -- -- - ----------- --------------- ------- ------- ---------- ---\n';
     for (const b of rows) o += `${String(b.key).padEnd(7)} B  ${b.lv}  ${b.status === 'AVAILABLE' ? 'A' : 'X'} DISK        ${rmanTime(b.done).padEnd(15)} 1       1       NO         ${b.tag}\n`;
-    return o + '\n' + (/SUMMARY/.test(U) ? '' : note('실습에서는 LIST BACKUP도 SUMMARY 형식으로 보여 줍니다. ')) + note('LV 열의 F는 전체(full), A는 아카이브 로그 백업입니다. 표의 제목 줄은 Oracle 19c 백업 관리 튜토리얼의 LIST BACKUP SUMMARY 예시와 같습니다.');
+    return o + '\n' + (/SUMMARY/.test(U) ? '' : note('실습에서는 LIST BACKUP도 SUMMARY 형식으로 보여 줍니다. ')) + note('LV 열의 F는 전체(full), A는 아카이브 로그 백업, 0과 1은 증분 백업의 level입니다. 표의 제목 줄은 Oracle 19c 백업 관리 튜토리얼의 LIST BACKUP SUMMARY 예시와 같습니다.');
   }
   if (/^REPORT NEED BACKUP$/.test(U)) {
     ev.rmanReport = 'need';
@@ -10148,6 +10148,258 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   25단계. 증분 백업, 블록 변경 추적, 복구 카탈로그 (레슨 241~243)
+   근거: Backup and Recovery User's Guide 19c(증분 백업 개념: 차등·누적, level 0이 기준, 전체 백업은 기준이 될 수 없음,
+   블록 변경 추적 파일, 복구 카탈로그 만들기·등록·저장 스크립트·대상 DB와 분리), Database Reference 19c(V$BACKUP_DATAFILE,
+   V$BLOCK_CHANGE_TRACKING, CONTROL_FILE_RECORD_KEEP_TIME, CTWR 백그라운드 프로세스).
+   ===================================================================== */
+const CHG25 = 0.03; // 실습: 백업과 백업 사이에 하루치(데이터 블록의 약 3%)가 바뀐 것으로 친다
+const fBlocks = (f) => Math.floor(f.bytes / 8192);
+const fUsed = (f) => Math.floor(fBlocks(f) * (f.id === 7 ? 0.55 : f.id === 2 ? 0.4 : 0.8));
+VIEWS['V$BACKUP_DATAFILE'] = { fixed: true, cf: true, cols: [N('RECID'), N('FILE#'), N('INCREMENTAL_LEVEL'), N('BLOCKS'), N('DATAFILE_BLOCKS'), N('BLOCKS_READ'), C('USED_CHANGE_TRACKING', 3), Dt('COMPLETION_TIME')],
+  rows: () => { const r = []; let id = 0;
+    for (const b of S.db.backups.filter(x => x.kind === 'B' && x.files && x.files.length).sort((x, y) => x.done - y.done))
+      for (const fid of b.files) { const f = S.db.files.find(x => x.id === fid); if (!f) continue; const d = (b.fd || {})[fid] || { blocks: fUsed(f), read: fBlocks(f), bct: false };
+        r.push({ RECID: ++id, 'FILE#': fid, INCREMENTAL_LEVEL: /^[01]$/.test(b.lv) ? +b.lv : null, BLOCKS: d.blocks, DATAFILE_BLOCKS: fBlocks(f), BLOCKS_READ: d.read, USED_CHANGE_TRACKING: d.bct ? 'YES' : 'NO', COMPLETION_TIME: b.done }); }
+    return r; } };
+VIEWS['V$BLOCK_CHANGE_TRACKING'] = { fixed: true, cf: true, cols: [C('STATUS', 10), C('FILENAME', 513), N('BYTES'), N('CON_ID')],
+  rows: () => { const b = S.db.bct; return [{ STATUS: b && b.on ? 'ENABLED' : 'DISABLED', FILENAME: b && b.on ? b.file : null, BYTES: b && b.on ? 11599872 : null, CON_ID: 0 }]; } };
+function sql25(sql, raw) {
+  const db = S.db, ev = S.ev; if (!db.bct) return undefined; let m;
+  if ((m = /^ALTER DATABASE ENABLE BLOCK CHANGE TRACKING(?: USING FILE '([^']+)'( REUSE)?)?$/i.exec(sql))) {
+    needDba(); if (db.state === 'DOWN' || db.state === 'STARTED') throw new SqlErr('ORA-01507: database not mounted', 0);
+    unverified('bct-syntax', 'ENABLE BLOCK CHANGE TRACKING·DISABLE BLOCK CHANGE TRACKING 절 이름은 SQL Language Reference 19c ALTER DATABASE에 있습니다. USING FILE \'파일\' [REUSE] 부분의 설명과 파일을 주지 않을 때의 동작은 이번에 문서에서 확인하지 못했습니다. 이 실습에서는 USING FILE로 파일 이름을 줍니다.');
+    if (!m[1]) return note('이 실습에서는 USING FILE \'/u02/app/oracle/oradata/ORCL/bct_orcl.chg\' 처럼 파일 이름을 적어 주세요.');
+    if (db.bct.on) { unverified('bct-dup', '이미 켜져 있을 때의 오류 문구는 확인하지 못했습니다.'); throw new SqlErr('ORA-19752: block change tracking is already enabled', 0); }
+    const d = lookup(dirOf(m[1])); if (!d || !d.node || d.node.t !== 'd') { unverified('bct-dir', '디렉터리가 없을 때의 오류 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-19751: could not create the change tracking file`, 0, `ORA-19750: change tracking file: '${m[1]}'`); }
+    putFile(m[1], F('oracle', 'oinstall', 0o640, 11599872, { mt: new Date() }));
+    db.bct.on = true; db.bct.file = m[1]; db.bct.base = false;
+    const pm = S.procs.find(p => p.bg === 'pmon'); if (pm && !S.procs.some(p => p.bg === 'ctwr')) S.procs.push({ user: 'oracle', pid: pm.pid + 97, ppid: 1, stime: hm5(new Date()), tty: '?', time: '00:00:00', cmd: 'ora_ctwr_ORCL', cpu: 0, mem: 0.2, bg: 'ctwr' });
+    alertAdd('Block change tracking file is current.', `Starting background process CTWR`, `CTWR started with pid=${(pm ? pm.pid : 4000) + 97}, OS id=${(pm ? pm.pid : 4000) + 97}`, 'Block change tracking service is active.', `Completed: ${raw.replace(/;\s*$/, '')}`);
+    ev.bct = 'on'; return '\nDatabase altered.\n\n';
+  }
+  if (/^ALTER DATABASE DISABLE BLOCK CHANGE TRACKING$/i.test(sql)) {
+    needDba(); db.bct.on = false; S.procs = S.procs.filter(p => p.bg !== 'ctwr'); ev.bct = 'off'; return '\nDatabase altered.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql25(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+const hm5 = (d) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+
+/* RMAN: 증분 백업, 복구 카탈로그, 저장 스크립트 */
+function rmanIncr(lv, cum, plus) {
+  const db = S.db, ev = S.ev; const t0 = new Date(Math.max(Date.now(), (db.rmanClock || 0) + 5000)); const dir = fraDir('backupset', t0);
+  const hasL0 = db.backups.some(b => b.lv === '0' && b.status === 'AVAILABLE');
+  const eff = lv === 1 && !hasL0 ? 'all' : lv; // 문서: level 0이 없으면(호환성 10.0.0 이상) level 1이 모든 블록을 복사
+  const fd = {}; let o = ''; let tot = 0; let first = true;
+  const ch = `channel ORA_DISK_1: SID=${SID_SEQ + 3} device type=DISK\n`;
+  const arch = (t) => { logSwitch(); const key = ++db.bsKey; const tag = omfTag(t); const fn = `o1_mf_annnn_${tag}_${omfId()}_.bkp`; putFile(dir + '/' + fn, F('oracle', 'oinstall', 0o640, 120 * MB, { mt: t })); db.backups.push({ key, lv: 'A', kind: 'B', bytes: 120 * MB, done: t, tag, piece: dir + '/' + fn, status: 'AVAILABLE', files: [], stamp: stampOf(t) });
+    const r = `\nStarting backup at ${rmanTime(t)}\ncurrent log archived\n${first ? 'allocated channel: ORA_DISK_1\n' + ch : 'using channel ORA_DISK_1\n'}channel ORA_DISK_1: starting archived log backup set\nchannel ORA_DISK_1: specifying archived redo log(s) in backup set\npiece handle=${dir}/${fn} tag=${tag} comment=NONE\nchannel ORA_DISK_1: backup set complete, elapsed time: 00:00:03\nFinished backup at ${rmanTime(t)}\n`; first = false; return r; };
+  if (plus) o += arch(t0);
+  const lvl1s = db.backups.filter(b => b.lv === '1' && b.status === 'AVAILABLE' && b.after0);
+  for (const f of db.files) {
+    const used = fUsed(f), all = fBlocks(f);
+    let blocks = used, read = all, bct = false;
+    if (eff === 1) { const k = cum ? lvl1s.length + 1 : 1; blocks = Math.min(used, Math.ceil(used * CHG25 * k)); if (db.bct && db.bct.on && db.bct.base) { bct = true; read = Math.min(all, Math.ceil(blocks * 1.25)); } }
+    fd[f.id] = { blocks, read, bct }; tot += read;
+  }
+  const secs = Math.max(2, Math.round(tot * 8192 / (180 * MB)));
+  const t1 = new Date(t0.getTime() + secs * 1000);
+  const key = ++db.bsKey; const tag = omfTag(t1); const fn = `o1_mf_nnnd${eff === 'all' ? 1 : lv}_${tag}_${omfId()}_.bkp`;
+  const bytes = Object.values(fd).reduce((a, d) => a + d.blocks, 0) * 8192;
+  putFile(dir + '/' + fn, F('oracle', 'oinstall', 0o640, bytes, { mt: t1 }));
+  const b = { key, lv: String(lv), kind: 'B', bytes, done: t1, tag, piece: dir + '/' + fn, status: 'AVAILABLE', files: db.files.map(f => f.id), stamp: stampOf(t1), fd, cum, after0: lv === 1 };
+  db.backups.push(b); db.rmanClock = t1.getTime() + 6000;
+  if (lv === 0) { for (const x of db.backups) if (x.lv === '1') x.after0 = false; if (db.bct && db.bct.on) db.bct.base = true; }
+  o += `\nStarting backup at ${rmanTime(t0)}\n${first ? 'allocated channel: ORA_DISK_1\n' + ch : 'using channel ORA_DISK_1\n'}`;
+  if (eff === 'all') o += note('문서: level 0 백업이 없으면(호환성 10.0.0 이상) RMAN은 level 1이라도 모든 블록을 복사합니다. 지금 받은 것은 이름만 level 1이고 내용은 기준 백업과 같습니다.');
+  o += `channel ORA_DISK_1: starting incremental level ${lv} datafile backup set\nchannel ORA_DISK_1: specifying datafile(s) in backup set\n`;
+  for (const f of db.files.slice().sort((x, y) => y.bytes - x.bytes)) o += `input datafile file number=${String(f.id).padStart(5, '0')} name=${f.name}\n`;
+  o += `channel ORA_DISK_1: starting piece 1 at ${rmanTime(t0)}\nchannel ORA_DISK_1: finished piece 1 at ${rmanTime(t1)}\npiece handle=${b.piece} tag=${tag} comment=NONE\nchannel ORA_DISK_1: backup set complete, elapsed time: 00:${p2(Math.floor(secs / 60))}:${p2(secs % 60)}\nFinished backup at ${rmanTime(t1)}\n`;
+  if (plus) o += arch(new Date(t1.getTime() + 2000));
+  if (db.autobackup) { const a = addAuto(new Date(t1.getTime() + 4000)); o += `\nStarting Control File and SPFILE Autobackup at ${rmanTime(a.done)}\npiece handle=${a.piece} comment=NONE\nFinished Control File and SPFILE Autobackup at ${rmanTime(a.done)}\n`; }
+  if (S.cat && S.cat.conn && S.cat.reg) o += '\nstarting full resync of recovery catalog\nfull resync complete\n';
+  unverified('incr-out', '"starting incremental level n datafile backup set"를 비롯한 BACKUP 진행 줄은 이번에 확인한 19c 문서 예시에 없어 실제 RMAN 출력 형식을 따랐습니다. 파일 이름, 시간, 블록 수는 예시입니다.');
+  ev.rmanIncr = { lv, cum, eff, bct: Object.values(fd).some(d => d.bct) };
+  return o + '\n';
+}
+function addAuto(t) { const db = S.db; const key = ++db.bsKey; const dir = fraDir('autobackup', t); const fn = `o1_mf_s_${stampOf(t)}_${omfId()}_.bkp`; putFile(dir + '/' + fn, F('oracle', 'oinstall', 0o640, 18 * MB + 400 * KB, { mt: t })); const b = { key, lv: 'F', kind: 'S', bytes: 18 * MB + 400 * KB, done: t, tag: omfTag(t), piece: dir + '/' + fn, status: 'AVAILABLE', files: [], stamp: stampOf(t) }; db.backups.push(b); return b; }
+function rmanScript(text, ctx) {
+  const c = S.cat; const ev = S.ev;
+  const m = /^(CREATE|REPLACE)( GLOBAL)? SCRIPT\s+'?(\w+)'?\s*(?:COMMENT\s+'[^']*'\s*)?\{(.*)\}\s*;?$/is.exec(text.trim());
+  if (!m) return note('이 실습에서는 CREATE SCRIPT 이름 { 명령; 명령; } 형식만 됩니다.');
+  if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n' + note('저장 스크립트는 복구 카탈로그에 저장되므로 카탈로그에 접속해야 합니다. 이 오류 문구는 문서로 확인하지 못했습니다.');
+  const name = m[3]; const cmds = m[4].split(';').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const bad = cmds.find(x => /^(RUN|@)/i.test(x)); if (bad) return note('문서: 저장 스크립트 안에서는 RUN, @, @@를 쓸 수 없습니다.');
+  c.scripts[name.toLowerCase()] = { name, cmds }; ev.rmanScriptMade = name.toLowerCase();
+  unverified('script-made', 'CREATE SCRIPT 문법과 "{ } 안에는 RUN 블록 안과 같은 명령을 쓸 수 있고 RUN, @, @@는 안 된다"는 Backup and Recovery User\'s Guide 19c에 있습니다. 만든 뒤 나오는 "created script ..." 문구는 확인하지 못했습니다.');
+  return `${m[1].toUpperCase() === 'CREATE' ? 'created' : 'replaced'} script ${name}\n\n`;
+}
+function rman25(cmd, U, ctx) {
+  const db = S.db, ev = S.ev, c = S.cat; if (!db.bct) return undefined; let m;
+  if (c && c.conn) ctx.first = false;
+  if ((m = /^CONNECT CATALOG (\S+)$/.exec(U))) return catConnect(cmd.split(/\s+/)[2]) + '\n';
+  if (/^CREATE CATALOG$/.test(U)) {
+    if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n';
+    if (c.created) { unverified('cat-dup', '카탈로그가 이미 있을 때의 문구는 확인하지 못했습니다.'); return 'recovery catalog already exists\n\n'; }
+    c.created = true; ev.catCreated = true;
+    unverified('cat-created', 'CREATE CATALOG 명령은 문서 예시와 같습니다. 끝난 뒤의 "recovery catalog created" 문구는 이번에 확인한 문서에서 찾지 못했습니다.');
+    return 'recovery catalog created\n\n';
+  }
+  if (c && c.conn && !c.created && /^(REGISTER|REPORT|LIST|BACKUP|RESYNC)/.test(U)) { unverified('cat-none', '카탈로그를 아직 만들지 않았을 때의 오류 문구는 확인하지 못했습니다.'); return rmanErr('RMAN-06428: recovery catalog is not installed') + '\n'; }
+  if (/^REGISTER DATABASE$/.test(U)) {
+    if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n';
+    if (c.reg) { unverified('cat-reg2', '이미 등록된 DB를 다시 등록할 때의 문구는 확인하지 못했습니다.'); return rmanErr(`RMAN-03009: failure of register command on default channel at ${rmanWhen()}`, 'RMAN-20002: target database already registered in recovery catalog') + '\n'; }
+    c.reg = true; ev.catReg = true;
+    return 'database registered in recovery catalog\nstarting full resync of recovery catalog\nfull resync complete\n\n';
+  }
+  if (c && c.conn && !c.reg && /^(REPORT SCHEMA|LIST|BACKUP|RESYNC)/.test(U)) { unverified('cat-noreg', '등록하지 않은 DB로 카탈로그 명령을 쓸 때의 오류 문구는 확인하지 못했습니다.'); return rmanErr(`RMAN-03002: failure of ${U.split(' ')[0].toLowerCase()} command at ${rmanWhen()}`, 'RMAN-06004: ORACLE error from recovery catalog database: RMAN-20001: target database not found in recovery catalog') + '\n'; }
+  if (/^RESYNC CATALOG$/.test(U)) { if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n'; ev.catResync = true; return 'starting full resync of recovery catalog\nfull resync complete\n\n'; }
+  if (/^REPORT SCHEMA$/.test(U)) {
+    ev.reportSchema = true; let o = 'Report of database schema for database with db_unique_name ORCL\n\nList of Permanent Datafiles\n===========================\nFile Size(MB) Tablespace           RB segs Datafile Name\n---- -------- -------------------- ------- ------------------------\n';
+    for (const f of db.files.slice().sort((a, b) => a.id - b.id)) o += `${String(f.id).padEnd(5)}${String(Math.round(f.bytes / MB)).padStart(8)} ${f.ts.padEnd(21)}${(f.ts === 'SYSTEM' || /UNDO/.test(f.ts) ? 'YES' : 'NO').padEnd(8)}${f.name}\n`;
+    o += '\nList of Temporary Files\n=======================\nFile Size(MB) Tablespace           Maxsize(MB) Tempfile Name\n---- -------- -------------------- ----------- --------------------\n';
+    for (const f of (db.temps || [])) o += `${String(f.id || 1).padEnd(5)}${String(Math.round(f.bytes / MB)).padStart(8)} ${(f.ts || 'TEMP').padEnd(21)}${String(32767).padStart(11)} ${f.name}\n`;
+    unverified('rep-schema', '"Report of database schema for database with db_unique_name ..." 첫 줄은 Backup and Recovery User\'s Guide 19c 예시와 같습니다. 그 아래 표의 칸 모양은 문서 예시로 확인하지 못했습니다.');
+    return o + '\n';
+  }
+  if (/^LIST SCRIPT NAMES$/.test(U)) {
+    if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n';
+    ev.listScripts = true; let o = '\nList of Stored Scripts in Recovery Catalog\n\n\n    Scripts of Target Database ORCL\n\n       Script Name\n       Description\n       -----------------------------------------------------------------------\n';
+    for (const s of Object.values(c.scripts)) o += `       ${s.name}\n\n`;
+    unverified('list-scripts', 'LIST SCRIPT NAMES 명령은 문서에 있습니다. 출력 표의 모양은 확인하지 못했습니다.');
+    return o;
+  }
+  if ((m = /^EXECUTE SCRIPT '?(\w+)'?$/.exec(U))) {
+    if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n';
+    const s = c.scripts[m[1].toLowerCase()]; if (!s) { unverified('exec-noscript', '없는 스크립트를 실행할 때의 오류 문구는 확인하지 못했습니다.'); return rmanErr(`RMAN-03002: failure of execute script command at ${rmanWhen()}`, `RMAN-06004: ORACLE error from recovery catalog database: RMAN-20400: stored script not found`, `RMAN-06083: error when loading stored script ${m[1].toLowerCase()}`) + '\n'; }
+    ev.execScript = s.name.toLowerCase(); UNV_TOLD.add('rman-run'); let o = `executing script: ${s.name}\n`;
+    for (const x of s.cmds) { const r = rmanCmd(x, ctx); o += '\n' + r; if (/RMAN-00571/.test(r)) break; }
+    return o;
+  }
+  if ((m = /^BACKUP INCREMENTAL LEVEL ([01])( CUMULATIVE)? DATABASE( PLUS ARCHIVELOG)?$/.exec(U))) {
+    if (db.logMode !== 'ARCHIVELOG') return undefined;
+    return rmanIncr(+m[1], !!m[2], !!m[3]);
+  }
+  if (/^BACKUP INCREMENTAL\b/.test(U)) return note('이 실습에서는 BACKUP INCREMENTAL LEVEL 0|1 [CUMULATIVE] DATABASE [PLUS ARCHIVELOG] 만 흉내 냅니다.');
+  if (/^LIST BACKUP( OF DATABASE)? SUMMARY$|^LIST BACKUP$/.test(U) && c && c.conn && c.reg) ctx.first = false;
+  return undefined;
+}
+{ const old = rman5; rman5 = function (cmd, U, ctx) { const x = rman25(cmd, U, ctx); if (x !== undefined) return x; return old(cmd, U, ctx); }; }
+function catConnect(spec) {
+  const m = /^([\w$#]+)\/([^@]+)@(\w+)$/.exec(spec || '');
+  if (!m || m[3].toUpperCase() !== 'CATDB') { unverified('cat-conn', '카탈로그 접속 실패 문구는 확인하지 못했습니다.'); return 'RMAN-04004: error from recovery catalog database: ORA-12154: TNS:could not resolve the connect identifier specified\n' + note('이 실습의 카탈로그 접속은 catalog rco/Rco#2026@catdb 입니다.'); }
+  if (m[1].toUpperCase() !== 'RCO' || m[2] !== 'Rco#2026') { unverified('cat-pw', '카탈로그 접속 실패 문구는 확인하지 못했습니다.'); return 'RMAN-04004: error from recovery catalog database: ORA-01017: invalid username/password; logon denied\n'; }
+  S.cat.conn = true; S.ev.catConn = true; return 'connected to recovery catalog database\n';
+}
+{ const old = INTERACTIVE.rman; INTERACTIVE.rman = function (argv, done) {
+  if (S.cat) S.cat.conn = false;
+  const i = argv.findIndex(a => /^catalog$/i.test(a));
+  if (i < 0 || !S.cat) return old(argv, done);
+  const spec = argv[i + 1]; const rest = argv.slice(0, i).concat(argv.slice(i + 2));
+  const r = catConnect(spec); const okc = S.cat.conn; S.cat.conn = false;
+  old(rest, done); if (okc) S.cat.conn = true; print(r);
+}; }
+
+function makeWorld25(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall'; const now = Date.now();
+  db.bct = { on: false, file: null, base: false };
+  S.cat = { conn: false, created: false, reg: false, scripts: {} };
+  db.params.control_file_record_keep_time = db.params.control_file_record_keep_time || ['integer', '7'];
+  if (lid === 1) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 팀장 (메일)\n- 매일 밤 BACKUP DATABASE(전체 백업)를 받고 있는데, DB가 커지면서 백업 시간과 백업 공간이 계속 늘고 있습니다.\n- 이번 주부터 "일요일 level 0 + 평일 level 1 증분" 방식으로 바꾸려 합니다. 오늘 직접 받아 보고 차이를 확인하세요.\n- 확인할 것: 지금 있는 백업 종류, level 0과 level 1의 크기, level 1이 실제로 몇 블록을 읽었는지.\n`, { mt: new Date(now - 10 * 60e3) }));
+  if (lid === 2) {
+    rmanIncrSeed(db);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 팀장 (메일)\n- 증분으로 바꾸니 백업 크기는 크게 줄었는데, level 1도 시간이 생각만큼 줄지 않았습니다.\n- 바뀐 블록만 골라 읽게 블록 변경 추적(block change tracking)을 켜세요. 추적 파일은 /u02/app/oracle/oradata/ORCL/bct_orcl.chg 로 합니다.\n- 켠 다음 오늘 밤 일정대로 새 level 0을 받고, 그 뒤 level 1이 얼마나 덜 읽는지 V$BACKUP_DATAFILE로 확인하세요.\n`, { mt: new Date(now - 10 * 60e3) }));
+  }
+  if (lid === 3) {
+    rmanIncrSeed(db);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[작업 지시] 팀장 (메일)\n- 백업 기록을 컨트롤 파일에만 두면 오래된 기록이 덮어써지고, 서버를 잃으면 기록도 함께 잃습니다. 복구 카탈로그를 쓰기로 했습니다.\n- 카탈로그 DB는 별도 서버의 CATDB입니다(접속 이름 catdb). DBA팀이 문서 절차대로 사용자를 미리 만들어 두었습니다:\n    CREATE USER rco IDENTIFIED BY "Rco#2026" TEMPORARY TABLESPACE temp DEFAULT TABLESPACE tools QUOTA UNLIMITED ON tools;\n    GRANT RECOVERY_CATALOG_OWNER TO rco;\n    (그리고 SYS로 @$ORACLE_HOME/rdbms/admin/dbmsrmansys.sql 실행)\n1) rco 스키마에 카탈로그를 만들고, ORCL을 등록하고, 등록이 됐는지 REPORT SCHEMA로 확인하세요.\n2) 평일 백업 명령을 카탈로그에 저장 스크립트 daily_incr로 넣으세요:\n    BACKUP INCREMENTAL LEVEL 1 CUMULATIVE DATABASE PLUS ARCHIVELOG; DELETE NOPROMPT OBSOLETE;\n3) 스크립트를 한 번 실행해 보고, 결과를 ~/catalog_setup.txt 에 남기세요.\n`, { mt: new Date(now - 10 * 60e3) }));
+  }
+}
+function rmanIncrSeed(db) { // 지난 일요일 level 0과 평일 level 1이 있는 상태 (그 전 전체 백업 기록은 없앤다)
+  db.backups = db.backups.filter(b => !(b.lv === 'F' && b.kind === 'B'));
+  const mk = (lv, daysAgo, frac) => { const t = new Date(Date.now() - daysAgo * 86400e3); t.setHours(1, 10, 0, 0); const key = ++db.bsKey; const tag = omfTag(t); const dir = fraDir('backupset', t); const fn = `o1_mf_nnnd${lv}_${tag}_${omfId()}_.bkp`;
+    const fd = {}; for (const f of db.files) { const used = fUsed(f); fd[f.id] = { blocks: lv === 0 ? used : Math.ceil(used * frac), read: fBlocks(f), bct: false }; }
+    const bytes = Object.values(fd).reduce((a, d) => a + d.blocks, 0) * 8192; putFile(dir + '/' + fn, F('oracle', 'oinstall', 0o640, bytes, { mt: t }));
+    db.backups.push({ key, lv: String(lv), kind: 'B', bytes, done: t, tag, piece: dir + '/' + fn, status: 'AVAILABLE', files: db.files.map(f => f.id), stamp: stampOf(t), fd, cum: false, after0: lv === 1 }); };
+  mk(0, 3, 1); mk(1, 2, CHG25); mk(1, 1, CHG25);
+}
+Object.assign(SRC, {
+  rmconc: ['Backup and Recovery User\'s Guide 19c · RMAN Backup Concepts (증분 백업: 차등·누적, level 0 기준, 블록 변경 추적 파일)', D19 + 'bradv/rman-backup-concepts.html'],
+  rmbak: ['Backup and Recovery User\'s Guide 19c · Backing Up the Database (증분 백업 만들기, 전체 백업은 증분의 기준이 될 수 없음)', D19 + 'bradv/backing-up-database.html'],
+  vbdf: ['Database Reference 19c · V$BACKUP_DATAFILE (INCREMENTAL_LEVEL, BLOCKS, BLOCKS_READ, USED_CHANGE_TRACKING)', D19 + 'refrn/V-BACKUP_DATAFILE.html'],
+  vbct: ['Database Reference 19c · V$BLOCK_CHANGE_TRACKING (STATUS: DISABLED, ENABLED, TRANSITION)', D19 + 'refrn/V-BLOCK_CHANGE_TRACKING.html'],
+  bgproc: ['Database Reference 19c · Background Processes (CTWR: Change Tracking Writer Process)', D19 + 'refrn/background-processes.html'],
+  rmcat: ['Backup and Recovery User\'s Guide 19c · Managing a Recovery Catalog (만들기, 등록, RESYNC, 저장 스크립트, 대상 DB와 분리)', D19 + 'bradv/managing-recovery-catalog.html'],
+  cfkeep: ['Database Reference 19c · CONTROL_FILE_RECORD_KEEP_TIME (기본 7일, 0~365)', D19 + 'refrn/CONTROL_FILE_RECORD_KEEP_TIME.html'],
+});
+const bdfQ = "set linesize 160\nselect file#, incremental_level lv, blocks, datafile_blocks, blocks_read, used_change_tracking bct, to_char(completion_time, 'MM-DD HH24:MI') done from v$backup_datafile where file# = 7 order by completion_time;";
+LESSONS.push(
+  { id: 241, stage: 25, title: '매일 전체 백업에서 증분 백업으로', short: '증분 백업', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: '매일 밤 전체 백업을 받다 보니 시간과 공간이 계속 늘어납니다. "일요일 level 0 + 평일 level 1" 증분 방식으로 바꾸기 전에 직접 받아 보고 차이를 확인합니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'RMAN으로 지금 있는 백업 보기', hint: 'rman target /\nlist backup summary;', done: ev => !!ev.rmanList,
+        why: 'LV가 F(전체)와 A(아카이브 로그)뿐입니다. 문서: 전체 백업은 증분 전략의 일부가 될 수 없고, 다음 증분 백업의 부모가 될 수 없습니다. 그래서 증분으로 바꾸려면 먼저 level 0을 받아야 합니다.' },
+      { text: '기준이 되는 level 0 받기', hint: 'backup incremental level 0 database;', done: ev => !!(ev.rmanIncr && ev.rmanIncr.lv === 0),
+        why: 'level 0은 내용으로는 전체 백업과 같지만(쓰인 블록을 모두 담음), 증분 전략의 기준으로 기록됩니다(문서 예시: BACKUP INCREMENTAL LEVEL 0 DATABASE).' },
+      { text: '하루가 지났다고 치고 level 1 받기', hint: 'backup incremental level 1 database;\nlist backup summary;', done: ev => !!ev.rmanList && S.db.backups.some(b => b.lv === '1'),
+        why: '실습에서는 두 백업 사이에 하루치 변경(쓰인 블록의 약 3%)이 있었던 것으로 칩니다. 기본은 차등(differential) 증분으로, 가장 최근 level 1 또는 level 0 이후 바뀐 블록만 담습니다. LIST에서 LV 0과 LV 1이 보입니다.' },
+      { text: 'RMAN에서 나와 SQL*Plus로 블록 수 비교하기', hint: 'exit\nsqlplus / as sysdba\n' + bdfQ, done: ev => qsel(ev, 'V$BACKUP_DATAFILE'),
+        why: 'users01.dbf(파일 7)를 보면 BLOCKS(백업에 담은 블록)는 level 0이 약 28.8만, level 1이 8,651입니다. 그런데 BLOCKS_READ(백업하며 훑은 블록)는 둘 다 파일 전체인 524,288입니다. 계산: 8,651 ÷ 288,358 ≈ 3.0%만 담았지만 읽기는 100% 했습니다. USED_CHANGE_TRACKING은 NO입니다. 공간은 줄었지만 시간은 크게 줄지 않는 이유입니다.' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "level 0: 파일7 288358블록 담음/524288 읽음. level 1: 8651블록 담음(약 3%)/524288 읽음(100%). 공간은 줄지만 읽기는 그대로 → 블록 변경 추적 검토." > ~/incr_test.txt', done: () => !!(lookup('/home/oracle/incr_test.txt') || {}).node },
+    ],
+    field: '증분 전략의 기본은 "주 1회 level 0 + 매일 level 1"입니다. 차등(기본값)은 매일 크기가 작지만 복구할 때 level 1을 여러 개 적용해야 하고, 누적(CUMULATIVE)은 매일 조금씩 커지는 대신 복구 때 level 0 위에 최신 누적 하나만 적용하면 됩니다. 문서: RMAN은 복구할 때 아카이브 로그보다 증분 백업을 먼저 고릅니다. 그래서 증분 백업이 있으면 적용할 아카이브 로그가 줄어듭니다.',
+    sources: ['rmconc', 'rmbak', 'vbdf'] },
+
+  { id: 242, stage: 25, title: '블록 변경 추적으로 level 1 빠르게 하기', short: '블록 변경 추적', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: '증분으로 바꾸니 백업 크기는 줄었지만 level 1도 파일 전체를 읽어 시간이 별로 줄지 않았습니다. 블록 변경 추적을 켜고 효과를 확인합니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 지금 상태 보기', hint: 'sqlplus / as sysdba\ncol filename format a50\nselect status, filename, bytes from v$block_change_tracking;', done: ev => qsel(ev, 'V$BLOCK_CHANGE_TRACKING'),
+        why: 'STATUS가 DISABLED입니다. 값은 DISABLED, ENABLED, TRANSITION(바뀌는 중) 셋입니다(Database Reference 19c).' },
+      { text: '블록 변경 추적 켜기', hint: "alter database enable block change tracking using file '/u02/app/oracle/oradata/ORCL/bct_orcl.chg';\nselect status, filename, bytes from v$block_change_tracking;", done: () => S.db.bct.on,
+        why: '블록 변경 추적 파일은 작은 바이너리 파일로, 어느 블록이 바뀌었는지 기록합니다(Backup and Recovery User\'s Guide 19c). DB를 열어 둔 채로 켤 수 있습니다.' },
+      { text: 'SQL*Plus에서 나와 CTWR 프로세스 보기', hint: 'exit\nps -ef | grep ora_ctwr', done: ev => has(ev, 'ps') && S.procs.some(p => p.bg === 'ctwr'),
+        why: 'CTWR(Change Tracking Writer Process)는 리두가 만들어질 때 바뀐 블록을 추적하는 백그라운드 프로세스입니다(Database Reference 19c 백그라운드 프로세스 표).' },
+      { text: '오늘 밤 일정대로 새 level 0 받기', hint: 'rman target /\nbackup incremental level 0 database;', done: ev => !!(ev.rmanIncr && ev.rmanIncr.lv === 0),
+        why: '추적을 켠 뒤의 level 0이 새 기준입니다. 문서: RMAN은 증분 수준이 0보다 클 때만 블록 변경 추적을 씁니다. (추적을 켠 직후 첫 level 1이 추적 정보를 쓸 수 있는지에 대한 문서 문구는 이번에 확인하지 못해, 실습에서는 새 level 0 뒤부터 쓰는 것으로 둡니다.)' },
+      { text: '하루가 지났다고 치고 level 1 받기', hint: 'backup incremental level 1 database;', done: ev => !!(ev.rmanIncr && ev.rmanIncr.lv === 1 && ev.rmanIncr.bct),
+        why: '경과 시간(elapsed time)이 크게 줄었습니다.' },
+      { text: 'RMAN에서 나와 읽은 블록 수 비교하기', hint: 'exit\nsqlplus / as sysdba\n' + bdfQ, done: ev => qsel(ev, 'V$BACKUP_DATAFILE') && rowsHave(ev, 'BCT', 'YES'),
+        why: '마지막 level 1은 USED_CHANGE_TRACKING이 YES이고 BLOCKS_READ가 10,814입니다. 계산: 10,814 ÷ 524,288 ≈ 2.1%만 읽었습니다(추적 전 level 1은 100%). 문서에 따르면 RMAN은 읽은 블록은 여전히 하나하나 검사하므로, 추적은 "안 바뀐 블록을 읽지 않게" 해 주는 것입니다.' },
+    ],
+    field: '블록 변경 추적은 증분 백업 시간을 줄이는 가장 쉬운 방법이라 대부분의 운영 DB에서 켭니다. 추적 파일이 있는 디스크를 잃거나 파일이 지워지면 추적이 꺼지고 level 1이 다시 전체를 읽게 되므로, V$BLOCK_CHANGE_TRACKING의 STATUS를 아침 점검에 넣어 둡니다. Data Guard 대기 DB에서도 켤 수 있지만 그쪽은 Active Data Guard 옵션이 필요하다는 점을 라이선스와 함께 확인합니다(이 내용은 이번에 문서로 확인하지 못했습니다).',
+    sources: ['rmconc', 'vbct', 'bgproc', 'vbdf'] },
+
+  { id: 243, stage: 25, title: '졸업 미션: 복구 카탈로그 만들고 저장 스크립트로 백업하기', short: '졸업 미션', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: '백업 기록을 컨트롤 파일에만 두지 않고 별도 서버의 복구 카탈로그에 남기기로 했습니다. 카탈로그를 만들어 ORCL을 등록하고, 평일 백업 명령을 저장 스크립트로 넣어 실행합니다. 지시는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '지시 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: '문서: 복구 카탈로그는 컨트롤 파일보다 훨씬 오래 백업 기록을 보관할 수 있고, RMAN 스크립트도 저장할 수 있습니다. 카탈로그는 반드시 대상 DB와 다른 DB에 두고, 같은 디스크에도 두지 않습니다.' },
+      { text: '지금 기록이 컨트롤 파일에 며칠 보관되는지 보기', hint: 'sqlplus / as sysdba\nshow parameter control_file_record_keep_time\nexit', done: ev => /control_file_record_keep_time/.test(ev.showParam || ''),
+        why: 'CONTROL_FILE_RECORD_KEEP_TIME은 다시 쓸 수 있는 컨트롤 파일 기록을 최소 며칠 동안 덮어쓰지 않을지 정합니다. 기본값 7일, 범위 0~365일입니다(Database Reference 19c). 7일이 지나면 옛 백업 기록이 덮어써질 수 있습니다.' },
+      { text: '대상 DB와 카탈로그에 함께 접속하기', hint: 'rman target / catalog rco/Rco#2026@catdb', done: ev => !!ev.catConn || (S.cat && S.cat.conn),
+        why: '문서 예시와 같은 형식입니다(rman TARGET / CATALOG rco@catdb). 이 실습에서는 암호까지 한 줄에 적습니다. 실제로는 암호를 명령줄에 남기지 않도록 rco@catdb만 적고 물으면 입력합니다.' },
+      { text: '카탈로그 만들기', hint: 'create catalog;', done: () => S.cat.created },
+      { text: 'ORCL 등록하고 확인하기', hint: 'register database;\nreport schema;', done: ev => !!ev.reportSchema && S.cat.reg,
+        why: '등록하면 컨트롤 파일의 기록을 카탈로그로 전체 동기화(full resync)합니다. "database registered in recovery catalog", "starting full resync of recovery catalog", "full resync complete"는 문서 예시의 메시지와 같습니다. 문서는 등록 뒤 REPORT SCHEMA로 확인하라고 합니다.' },
+      { text: '평일 백업을 저장 스크립트로 만들기', hint: 'create script daily_incr { backup incremental level 1 cumulative database plus archivelog; delete noprompt obsolete; }\nlist script names;', done: ev => !!ev.listScripts && !!S.cat.scripts.daily_incr,
+        why: '문서 예시(CREATE SCRIPT full_backup { BACKUP DATABASE PLUS ARCHIVELOG; DELETE OBSOLETE; })와 같은 형식입니다. 스크립트를 카탈로그에 두면 여러 서버의 cron이 같은 명령을 씁니다.' },
+      { text: '저장 스크립트 실행하기', hint: 'run { execute script daily_incr; }', done: ev => ev.execScript === 'daily_incr',
+        why: '문서: 저장 스크립트는 RUN { EXECUTE SCRIPT 이름; }으로 실행합니다. CUMULATIVE는 가장 최근 level 0 이후 바뀐 블록을 모두 담으므로, 복구할 때 level 0 위에 이 백업 하나만 적용하면 됩니다.' },
+      { text: '카탈로그에 기록된 백업 보기', hint: 'list backup summary;', done: ev => !!ev.rmanList && S.cat.reg },
+      { text: 'RMAN에서 나와 결과 남기기', hint: 'exit\necho "복구 카탈로그: rco@catdb에 CREATE CATALOG, ORCL REGISTER(REPORT SCHEMA 확인). 저장 스크립트 daily_incr(level 1 누적 + 아카이브, DELETE OBSOLETE) 실행 성공. cron은 rman target / catalog rco@catdb 로 RUN { EXECUTE SCRIPT daily_incr; } 호출로 변경 예정." > ~/catalog_setup.txt', done: () => !!(lookup('/home/oracle/catalog_setup.txt') || {}).node },
+    ],
+    field: '카탈로그를 쓰면 백업 기록이 대상 서버와 따로 보관되고, 여러 DB의 백업을 한곳에서 볼 수 있습니다. 대신 카탈로그 DB도 백업해야 하고, 카탈로그 DB가 멈춰도 백업은 되도록(카탈로그 없이 받고 나중에 RESYNC CATALOG) 절차를 정해 둡니다. 문서: RESYNC CATALOG는 RMAN 저장소 정보를 카탈로그에 반영할 때 씁니다.',
+    sources: ['rmcat', 'cfkeep', 'rmconc'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -10162,7 +10414,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 25) { makeWorld25(L.id - 240); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 23) { makeWorld23(L.id - 220); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 22) { makeWorld22(L.id - 210); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -10224,7 +10477,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

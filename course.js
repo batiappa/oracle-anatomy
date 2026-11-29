@@ -31,6 +31,7 @@
     { st: 22, part: 'dba', group: 'DBA', name: '블록 손상과 Flashback Database', ids: range(211, 213) },
     { st: 23, part: 'dba', group: 'DBA', name: 'Redo 로그와 ADRCI', ids: range(221, 223) },
     { st: 24, part: 'dba', group: 'DBA', name: '공간 회수', ids: range(231, 233) },
+    { st: 25, part: 'dba', group: 'DBA', name: '증분 백업과 복구 카탈로그', ids: range(241, 243) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
