@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -12987,6 +12987,361 @@ echo "SQL_ID ${C33_SQL}: after the start-of-month load, ORDER_HIST statistics we
 );
 
 /* =====================================================================
+   34단계. SQL*Loader와 LogMiner (레슨 331~333)
+   근거: Utilities 19c 8장 SQL*Loader Command-Line Reference(기본값, ERRORS, 종료 코드), 9장 Control File Reference,
+   Utilities 19c 23장 Using LogMiner to Analyze Redo Log Files(보조 로깅, 단계, SQL_REDO/SQL_UNDO 예시),
+   PL/SQL Packages 19c DBMS_LOGMNR, Database Reference 18c V$LOGMNR_CONTENTS(열 설명).
+   SQL*Loader 화면과 로그 파일의 줄 모양은 문서에 예시가 없어 실습 예시다(ⓘ로 알림). 파일 내용·숫자는 설명용 예시다.
+   ===================================================================== */
+const L34 = () => S.l34;
+APP_TABLES['APP.CUST_STAGE'] = [N('CUST_ID'), C('CUST_NAME', 100), C('GRADE', 10), Dt('JOIN_DATE')];
+APP_TABLES['APP.ORD_STAGE'] = [N('ORDER_ID'), N('CUST_ID'), C('SHIP_TO', 200), N('AMOUNT'), Dt('ORDER_DATE')];
+TABLE_SAMPLES['APP.CUST_STAGE'] = () => (L34() && L34().samp['APP.CUST_STAGE']) || [];
+TABLE_SAMPLES['APP.ORD_STAGE'] = () => (L34() && L34().samp['APP.ORD_STAGE']) || [];
+/* sed: 이 단계에서 쓰는 N d(그 줄 지우기)를 더한다 */
+{ const o = CMDS.sed; CMDS.sed = function (argv, io) {
+  const a = argv.slice(1); const inplace = a.includes('-i'); const rest = a.filter(x => x !== '-i' && x !== '-e'); const m = /^(\d+)d$/.exec(rest[0] || '');
+  if (!m) return o(argv, io); const n = +m[1]; const del = (t) => t.split('\n').filter((l, i) => i !== n - 1).join('\n');
+  if (!rest[1]) return ok(del(io.stdin || '')); let out = '';
+  for (const f of rest.slice(1)) { const rf = readFile(f, 'sed'); if (rf.e) return fail(rf.e + '\n', 2); const nt = del(rf.txt); if (inplace) { const r = lookup(rf.abs); r.node.txt = nt; delete r.node.size; r.node.mt = new Date(); S.ev.sedEdit = rf.abs; } else out += nt; }
+  return ok(out);
+}; }
+function l34Ctl(txt) {
+  const t = txt.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'); const c = {};
+  let m; if ((m = /INFILE\s+'([^']+)'/i.exec(t))) c.infile = m[1]; if ((m = /BADFILE\s+'([^']+)'/i.exec(t))) c.badfile = m[1];
+  if ((m = /OPTIONS\s*\(([^)]*)\)/i.exec(t))) { const s = /SKIP\s*=\s*(\d+)/i.exec(m[1]); if (s) c.skip = +s[1]; const e = /ERRORS\s*=\s*(\d+)/i.exec(m[1]); if (e) c.errors = +e[1]; }
+  c.mode = ((m = /\b(INSERT|APPEND|REPLACE|TRUNCATE)\b\s+INTO\s+TABLE/i.exec(t)) ? m[1] : 'INSERT').toUpperCase();
+  if ((m = /INTO\s+TABLE\s+([\w.$]+)/i.exec(t))) c.table = m[1].toUpperCase();
+  c.csv = /FIELDS\s+CSV/i.test(t); c.enc = /OPTIONALLY\s+ENCLOSED\s+BY\s+'"'/i.test(t);
+  if (!c.csv && !/FIELDS\s+TERMINATED\s+BY\s+','/i.test(t)) c.bad = true;
+  if ((m = /\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/.exec(t.trim()))) c.cols = m[1].split(',').map(x => x.trim()).filter(Boolean).map(x => { const p = /^(\w+)(?:\s+DATE\s+"([^"]+)")?/i.exec(x); return { name: p[1].toUpperCase(), mask: p[2] || null }; });
+  return c;
+}
+function l34Split(line, quote) {
+  if (!quote) return line.split(',');
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) { const ch = line[i]; if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; } else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; }
+  out.push(cur); return out;
+}
+function l34Date(v, mask) {
+  if (String(mask).toUpperCase() !== 'YYYY-MM-DD') return { err: null, v: null, unk: true };
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.trim()); if (!m) return { err: 'ORA-01861: literal does not match format string' };
+  const y = +m[1], mo = +m[2], d = +m[3]; if (mo < 1 || mo > 12) return { err: 'ORA-01843: not a valid month' };
+  const dim = new Date(y, mo, 0).getDate(); if (d < 1 || d > dim) return { err: 'ORA-01839: date not valid for month specified' };
+  return { v: new Date(y, mo - 1, d) };
+}
+function l34Load(o) { // o: {userid, ctl, data, bad, log, skip, errors}
+  const g = L34(); const ev = S.ev; const rf = readFile(o.ctl, 'sqlldr'); if (rf.e) return { code: 1, out: note(`Control file ${o.ctl} was not found. Check the name with ls. The actual error wording was not verified, so it is not shown.`) };
+  const c = l34Ctl(rf.txt); const dir = dirOf(rf.abs);
+  const dataName = o.data || c.infile; const df = readFile(normPath(dataName, S.cwd), 'sqlldr');
+  if (df.e) return { code: 1, out: note(`Data file ${dataName} was not found.`) };
+  const full = c.table && c.table.includes('.') ? c.table : 'APP.' + c.table;
+  if (!APP_TABLES[full] || !S.db.tables[full]) return { code: 1, out: note(`Table ${c.table} does not exist.`) };
+  if (c.bad) return { code: 1, out: note('This lab simulates only the FIELDS TERMINATED BY \',\' and FIELDS CSV formats.') };
+  const tdef = APP_TABLES[full]; const skip = o.skip != null ? o.skip : c.skip || 0; const maxErr = o.errors != null ? o.errors : c.errors != null ? c.errors : 50;
+  const tb = S.db.tables[full];
+  if (c.mode === 'INSERT' && tb.count > 0) { unverified('l34-ins', 'Control File Reference 19c: INSERT is used to load into an empty table, and options such as APPEND are used for a table that is not empty. The actual error number and wording when loading into a non-empty table with INSERT were not verified this time, so they are not shown.'); return { code: 1, out: '' }; }
+  if (c.mode === 'TRUNCATE' || c.mode === 'REPLACE') tb.count = 0;
+  const lines = df.txt.split('\n'); if (lines.length && lines[lines.length - 1] === '') lines.pop();
+  const quote = c.csv || c.enc; let loaded = 0, rej = [], read = 0, stopped = false; const okRows = [];
+  for (let i = skip; i < lines.length; i++) {
+    read++; const rec = i + 1; const f = l34Split(lines[i], quote); let err = null; const row = [];
+    for (let j = 0; j < tdef.length && !err; j++) {
+      const col = tdef[j]; const spec = (c.cols || [])[j] || { name: col[0] }; let v = f[j] == null ? '' : f[j].trim();
+      if (v === '') { row.push(null); continue; }
+      if (col[1] === 'n') { if (!/^-?\d+(\.\d+)?$/.test(v)) err = [col[0], 'ORA-01722: invalid number']; else row.push(+v); }
+      else if (col[1] === 'd') { const d = l34Date(v, spec.mask || 'YYYY-MM-DD'); if (d.err) err = [col[0], d.err]; else row.push(d.v); }
+      else { if (v.length > col[2]) err = [col[0], `ORA-12899: value too large for column "APP"."${full.split('.')[1]}"."${col[0]}" (actual: ${v.length}, maximum: ${col[2]})`]; else row.push(v); }
+    }
+    if (err) { rej.push({ rec, line: lines[i], col: err[0], msg: err[1] }); if (rej.length > maxErr) { stopped = true; break; } }
+    else { loaded++; if (okRows.length < 5) okRows.push(row); }
+  }
+  tb.count += loaded; if (okRows.length) g.samp[full] = (g.samp[full] || []).concat(okRows).slice(0, 5);
+  const badPath = normPath(o.bad || c.badfile || (baseOf(dataName).replace(/\.[^.]*$/, '') + '.bad'), dir);
+  if (rej.length) putFile(badPath, F(S.user, USERS[S.user].group, 0o644, rej.map(r => r.line).join('\n') + '\n', { mt: new Date() }));
+  const logPath = normPath(o.log || (baseOf(o.ctl).replace(/\.[^.]*$/, '') + '.log'), S.cwd);
+  const now = new Date(); const stamp = now.toString().slice(0, 24);
+  let log = `(The line layout of this log is this lab's example. The Utilities 19c documentation has no sample SQL*Loader log.)
+
+SQL*Loader: Release 19.0.0.0.0 - Production on ${stamp}
+Version 19.3.0.0.0
+
+Control File:   ${baseOf(o.ctl)}
+Data File:      ${baseOf(dataName)}
+  Bad File:     ${baseOf(badPath)}
+  Discard File:  none specified
+
+Number to load: ALL
+Number to skip: ${skip}
+Errors allowed: ${maxErr}
+Continuation:    none specified
+Path used:      Conventional
+
+Table ${full}, loaded from every logical record.
+Insert option in effect for this table: ${c.mode}
+
+`;
+  for (const r of rej) log += `Record ${r.rec}: Rejected - Error on table ${full}, column ${r.col}.\n${r.msg}\n\n`;
+  if (stopped) log += `(lab note) The load stopped because rejected rows exceeded ERRORS=${maxErr}. The actual wording the log uses for this stop was not verified.
+
+`;
+  log += `Table ${full}:\n  ${loaded} Rows successfully loaded.\n  ${rej.length} Rows not loaded due to data errors.\n  0 Rows not loaded because all WHEN clauses were failed.\n  0 Rows not loaded because all fields were null.\n\nTotal logical records skipped:  ${String(skip).padStart(10)}\nTotal logical records read:     ${String(read).padStart(10)}\nTotal logical records rejected: ${String(rej.length).padStart(10)}\nTotal logical records discarded:${String(0).padStart(10)}\n\nRun began on ${stamp}\nRun ended on ${stamp}\n`;
+  putFile(logPath, F(S.user, USERS[S.user].group, 0o644, log, { mt: now }));
+  const code = rej.length ? 2 : 0;
+  let out = `\nSQL*Loader: Release 19.0.0.0.0 - Production on ${stamp}\nVersion 19.3.0.0.0\n\nCopyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.\n\nPath used:      Conventional\nCommit point reached - logical record count ${read}\n\nTable ${full}:\n  ${loaded} Rows successfully loaded.\n\nCheck the log file:\n  ${baseOf(logPath)}\nfor more information about the load.\n`;
+  unverified('l34-out', 'The SQL*Loader screen output and the log file layout are this lab\'s example, because the Utilities 19c documentation has no sample. Verified in the documentation: ERRORS defaults to 50; when exceeded the load stops and the data inserted up to that point is committed; rejected records are written to the bad file; exit codes (Linux) 0=EX_SUCC, 1=EX_FAIL, 2=EX_WARN, 3=EX_FTL.');
+  g.runs.push({ table: full, loaded, rej: rej.length, stopped, code, data: baseOf(dataName) }); ev.l34run = g.runs[g.runs.length - 1];
+  return { code, out };
+}
+INTERACTIVE.sqlldr = function (argv, done) {
+  const g = L34(); const end = (t, code) => { if (t) print(t); S.lastCode = code == null ? 1 : code; done(); };
+  if (!g) return end(note('This lab simulates SQL*Loader only in stage 34.'), 1);
+  const o = {}; let pos = 0;
+  for (const a of argv.slice(1)) { const m = /^(\w+)=(.*)$/.exec(a); if (m) o[m[1].toLowerCase()] = m[2]; else if (pos++ === 0) o.userid = a; }
+  if (!o.control) return end(note('Add control=control_file. (Documentation: if omitted, SQL*Loader prompts for it. This lab does not prompt.)'), 1);
+  if (!/\.\w+$/.test(o.control)) o.control += '.ctl';
+  if (!o.userid) return end(note('Add the user name. Example: sqlldr app control=cust.ctl (Documentation: if omitted, you are prompted. It is recommended to give only the user name on the command line, not the password.)'), 1);
+  const [u, pw] = o.userid.split('/'); const U = u.toUpperCase(); const du = S.db.users[U];
+  const go = (p) => {
+    if (!du || du.pass !== p) return end('SQL*Loader-128: Unable to begin a session\nORA-01017: invalid username/password; logon denied\n' + note('The wording of the SQL*Loader-128 line was not verified (ORA-01017 is verified wording).'), 1);
+    const r = l34Load({ ctl: o.control, data: o.data, bad: o.bad, log: o.log, skip: o.skip != null ? +o.skip : null, errors: o.errors != null ? +o.errors : null });
+    S.ev = S.ev || {}; checkLesson(S.ev); end(r.out, r.code);
+  };
+  if (pw != null) return go(pw);
+  mode = { type: 'password', onSubmit(x) { print(''); go(x); }, cancel() { S.lastCode = 1; done(); } }; setPrompt('Password: ');
+};
+/* ---------------- LogMiner ---------------- */
+const L34_DEL = [[10233, 'Kim Haneul', 'GOLD', 'AAAR3sAAEAAAACXAAA'], [77102, 'Park Seojun', 'GOLD', 'AAAR3sAAEAAAACXAAC'], [31877, 'Choi Yuna', 'GOLD', 'AAAR3sAAEAAAACYAAF']];
+function l34Arcs() { const g = L34(); return g && g.arcs || []; }
+VIEWS['V$ARCHIVED_LOG'] = VIEWS['V$ARCHIVED_LOG'] || { fixed: true, cf: true, cols: [C('NAME', 513), N('THREAD#'), N('SEQUENCE#'), N('FIRST_CHANGE#'), Dt('FIRST_TIME'), N('NEXT_CHANGE#'), Dt('NEXT_TIME'), C('DELETED', 3), C('STATUS', 1)],
+  rows: () => l34Arcs().map(a => ({ NAME: a.name, 'THREAD#': 1, 'SEQUENCE#': a.seq, 'FIRST_CHANGE#': a.fscn, FIRST_TIME: a.first, 'NEXT_CHANGE#': a.nscn, NEXT_TIME: a.next, DELETED: 'NO', STATUS: 'A' })) };
+{ const v = VIEWS['V$DATABASE']; v.cols.push(C('SUPPLEMENTAL_LOG_DATA_MIN', 8)); const o = v.rows; v.rows = () => o().map(r => Object.assign(r, { SUPPLEMENTAL_LOG_DATA_MIN: L34() && L34().supp ? 'YES' : 'NO' })); }
+function l34Contents(a) {
+  const g = L34(); const out = []; const t0 = a.first.getTime(); let scn = a.fscn; let k = 0; const step = (a.next - a.first) / 60;
+  const ins = (i) => { const at = new Date(t0 + i * step); const oid = 90170000 + a.seq * 100 + i; const x = { XIDUSN: 7, XIDSLT: 11 + (i % 20), XIDSQN: 88000 + a.seq * 10 + i };
+    out.push(Object.assign({ SCN: scn += 37, TIMESTAMP: at, OPERATION: 'START', SEG_OWNER: null, SEG_NAME: null, TABLE_NAME: null, USERNAME: 'APP', OS_USERNAME: 'batch', MACHINE_NAME: 'batch01', SQL_REDO: 'set transaction read write;', SQL_UNDO: null, ROW_ID: 'AAAAAAAAAAAAAAAAAA' }, x));
+    out.push(Object.assign({ SCN: scn += 3, TIMESTAMP: at, OPERATION: 'INSERT', SEG_OWNER: 'APP', SEG_NAME: 'ORDER_HIST', TABLE_NAME: 'ORDER_HIST', USERNAME: 'APP', OS_USERNAME: 'batch', MACHINE_NAME: 'batch01', SQL_REDO: `insert into "APP"."ORDER_HIST"("ORDER_ID","CUST_ID","ORDER_DATE","AMOUNT","STATUS") values ('${oid}','${5120 + i * 7}',TO_DATE('${ymd(at, '-')} ${hms(at)}', 'YYYY-MM-DD HH24:MI:SS'),'${(i % 9 + 1) * 4300}','PAID');`, SQL_UNDO: `delete from "APP"."ORDER_HIST" where "ORDER_ID" = '${oid}' and ROWID = 'AAAR3qAAEAAAAJ${String(i).padStart(2, '0')}AAA';`, ROW_ID: `AAAR3qAAEAAAAJ${String(i).padStart(2, '0')}AAA` }, x));
+    out.push(Object.assign({ SCN: scn += 2, TIMESTAMP: at, OPERATION: 'COMMIT', SEG_OWNER: null, SEG_NAME: null, TABLE_NAME: null, USERNAME: 'APP', OS_USERNAME: 'batch', MACHINE_NAME: 'batch01', SQL_REDO: 'commit;', SQL_UNDO: null, ROW_ID: 'AAAAAAAAAAAAAAAAAA' }, x)); };
+  for (let i = 0; i < 6; i++) ins(i * 10);
+  if (a.del) {
+    const at = g.delAt; const x = { XIDUSN: 9, XIDSLT: 4, XIDSQN: 102774 }; const who = { USERNAME: 'APPDEV01', OS_USERNAME: 'devuser', MACHINE_NAME: 'dev-pc07' };
+    const pos = out.findIndex(r => r.TIMESTAMP > at); const blk = [];
+    blk.push(Object.assign({ SCN: a.fscn + 52101, TIMESTAMP: at, OPERATION: 'START', SEG_OWNER: null, SEG_NAME: null, TABLE_NAME: null, SQL_REDO: 'set transaction read write;', SQL_UNDO: null, ROW_ID: 'AAAAAAAAAAAAAAAAAA' }, x, who));
+    L34_DEL.forEach((d, i) => blk.push(Object.assign({ SCN: a.fscn + 52102 + i, TIMESTAMP: at, OPERATION: 'DELETE', SEG_OWNER: 'APP', SEG_NAME: 'CUSTOMER', TABLE_NAME: 'CUSTOMER', SQL_REDO: `delete from "APP"."CUSTOMER" where "CUST_ID" = '${d[0]}' and "CUST_NAME" = '${d[1]}' and "GRADE" = '${d[2]}' and ROWID = '${d[3]}';`, SQL_UNDO: `insert into "APP"."CUSTOMER"("CUST_ID","CUST_NAME","GRADE") values ('${d[0]}','${d[1]}','${d[2]}');`, ROW_ID: d[3] }, x, who)));
+    blk.push(Object.assign({ SCN: a.fscn + 52119, TIMESTAMP: new Date(at.getTime() + 15000), OPERATION: 'COMMIT', SEG_OWNER: null, SEG_NAME: null, TABLE_NAME: null, SQL_REDO: 'commit;', SQL_UNDO: null, ROW_ID: 'AAAAAAAAAAAAAAAAAA' }, x, who));
+    out.splice(pos < 0 ? out.length : pos, 0, ...blk);
+  }
+  return out;
+}
+VIEWS['V$LOGMNR_CONTENTS'] = { fixed: true, cols: [N('SCN'), Dt('TIMESTAMP'), N('XIDUSN'), N('XIDSLT'), N('XIDSQN'), C('OPERATION', 32), C('SEG_OWNER', 386), C('SEG_NAME', 256), C('TABLE_NAME', 386), C('USERNAME', 384), C('OS_USERNAME', 4000), C('MACHINE_NAME', 4000), C('SQL_REDO', 4000), C('SQL_UNDO', 4000), C('ROW_ID', 18)],
+  rows: () => { const g = L34(); if (!g || !g.lm || !g.lm.started) { print(note('LogMiner must be started before this view can be queried (Utilities 19c: You must successfully start LogMiner before you can query). The actual error wording in this case was not verified, so it is not shown and the result is left empty.')); return []; }
+    let out = []; for (const f of g.lm.files) { const a = l34Arcs().find(x => x.name === f); if (a) out = out.concat(l34Contents(a)); } return out; } };
+VIEWS['V$LOGMNR_LOGS'] = { fixed: true, cols: [C('FILENAME', 512), Dt('LOW_TIME'), Dt('HIGH_TIME'), N('LOW_SCN'), N('NEXT_SCN')],
+  rows: () => { const g = L34(); if (!g || !g.lm) return []; return g.lm.files.map(f => l34Arcs().find(x => x.name === f)).filter(Boolean).map(a => ({ FILENAME: a.name, LOW_TIME: a.first, HIGH_TIME: a.next, LOW_SCN: a.fscn, NEXT_SCN: a.nscn })); } };
+{ const o = sql6; sql6 = function (t) {
+  const g = L34(); if (!g || !g.arcs) return o(t);
+  const one = t.replace(/\s+/g, ' ').trim(); let m;
+  const ex = /^(?:EXEC(?:UTE)? |BEGIN )(?:SYS\.)?DBMS_LOGMNR\.(\w+) ?(?:\((.*)\))? ?;?(?: END;?)?$/i.exec(one);
+  if (!ex) return o(t);
+  if (/^BEGIN/i.test(one)) { const lt = S.sql && S.sql.last ? S.sql.last.text.replace(/\s+/g, ' ').trim() : ''; if (lt !== one) return false; }
+  if (!needConn()) return true; const ev = S.ev; const fn = ex[1].toUpperCase(); const args = (ex[2] || '').trim();
+  const me = S.sql; const okPriv = me.priv === 'SYSDBA' || userHas(me.user, 'EXECUTE_CATALOG_ROLE') && userHas(me.user, 'LOGMINING');
+  const errOut = (msg) => { print(`BEGIN DBMS_LOGMNR.${fn}(${args}); END;\n\n*\nERROR at line 1:\n${msg}\nORA-06512: at "SYS.DBMS_LOGMNR", line 82\nORA-06512: at line 1\n\n`); ev.sqlErr = msg; return true; };
+  try { needOpen(); } catch (e) { print(e.msg + '\n'); return true; }
+  if (!okPriv) { print(note('Utilities 19c: using the LogMiner packages requires the EXECUTE_CATALOG_ROLE role and the LOGMINING privilege. In this lab, connect as SYSDBA.')); return true; }
+  const done = () => { print('\nPL/SQL procedure successfully completed.\n\n'); checkLesson(ev); return true; };
+  if (fn === 'ADD_LOGFILE') {
+    if ((m = /^(?:LOGFILENAME ?=> ?)?'([^']+)'(?: ?, ?(?:OPTIONS ?=> ?)?(?:(?:SYS\.)?DBMS_LOGMNR\.)?(NEW|ADDFILE))?$/i.exec(args)) == null) { print(note("Format: EXEC DBMS_LOGMNR.ADD_LOGFILE(LOGFILENAME => 'file', OPTIONS => DBMS_LOGMNR.NEW) or OPTIONS => DBMS_LOGMNR.ADDFILE")); return true; }
+    const f = m[1]; const op = (m[2] || 'ADDFILE').toUpperCase();
+    if (!lookup(f).node) { print(note(`File ${f} does not exist. Copy the NAME from V$ARCHIVED_LOG exactly. The actual error number and wording were not verified, so they are not shown.`)); return true; }
+    if (op === 'NEW' || !g.lm) g.lm = { files: [], started: false };
+    else if (g.lm.files.includes(f)) return errOut('ORA-01289: cannot add duplicate logfile ' + f);
+    g.lm.files.push(f); ev.l34add = f; return done();
+  }
+  if (fn === 'START_LOGMNR') {
+    if (!g.lm || !g.lm.files.length) { print(note('First add the log files to analyze with ADD_LOGFILE. (Documentation: START_LOGMNR can also find logs automatically when given a time or SCN range, but this lab simulates only adding files directly.) The actual error wording in this case was not verified.')); return true; }
+    if (!/^(?:OPTIONS ?=> ?)?(?:SYS\.)?DBMS_LOGMNR\.DICT_FROM_ONLINE_CATALOG(?: ?\+ ?(?:SYS\.)?DBMS_LOGMNR\.(?:COMMITTED_DATA_ONLY|PRINT_PRETTY_SQL))*$/i.test(args)) { print(note('This lab accepts only OPTIONS => DBMS_LOGMNR.DICT_FROM_ONLINE_CATALOG (plus + DBMS_LOGMNR.COMMITTED_DATA_ONLY if needed). Using the online catalog as the dictionary is the easiest method (Utilities 19c).')); return true; }
+    g.lm.started = true; g.lm.committed = /COMMITTED_DATA_ONLY/i.test(args); ev.l34start = true; return done();
+  }
+  if (fn === 'END_LOGMNR') { if (!g.lm) return errOut('ORA-01307: no LogMiner session is currently active'); g.lm = null; g.ended = true; ev.l34end = true; return done(); }
+  print(note('This lab simulates only DBMS_LOGMNR.ADD_LOGFILE, START_LOGMNR and END_LOGMNR.')); return true;
+}; }
+function sql34(sql, raw) {
+  const g = L34(); if (!g) return undefined; const one = String(raw || sql).replace(/\s+/g, ' ').trim().replace(/;$/, ''); let m;
+  if ((m = /^TRUNCATE TABLE (?:APP\.)?(CUST_STAGE|ORD_STAGE)$/i.exec(one))) {
+    needOpen(); const full = 'APP.' + m[1].toUpperCase(); const me = S.sql; if (me.schema !== 'APP' && me.priv !== 'SYSDBA' && !userHas(me.user, 'DBA')) throw new SqlErr('ORA-00942: table or view does not exist', 15);
+    if (!/^APP\./i.test(m[0].split(' ')[2]) && me.schema !== 'APP') throw new SqlErr('ORA-00942: table or view does not exist', 15);
+    S.db.tables[full].count = 0; g.samp[full] = []; S.ev.l34trunc = full; if (full === 'APP.ORD_STAGE' && g.runs.some(r => r.stopped)) g.truncd = true; return '\nTable truncated.\n\n';
+  }
+  if ((m = /^INSERT INTO "?APP"?\."?CUSTOMER"? ?\( ?"?CUST_ID"? ?, ?"?CUST_NAME"? ?, ?"?GRADE"? ?\) ?VALUES ?\( ?'?(\d+)'? ?, ?'([^']*)' ?, ?'([^']*)' ?\)$/i.exec(one))) {
+    needOpen(); const id = +m[1]; const tb = S.db.tables['APP.CUSTOMER'];
+    if (g.restored.has(id) || !L34_DEL.some(d => d[0] === id)) throw new SqlErr('ORA-00001: unique constraint (APP.PK_CUSTOMER) violated', 0);
+    g.restored.add(id); g.pend.push(id); tb.count++; S.ev.l34ins = id; return '\n1 row created.\n\n';
+  }
+  if (/^COMMIT( WORK)?$/i.test(one) && g.pend.length) { g.committed = g.committed.concat(g.pend); g.pend = []; return '\nCommit complete.\n\n'; }
+  if (/^ROLLBACK( WORK)?$/i.test(one) && g.pend.length) { for (const id of g.pend) { g.restored.delete(id); S.db.tables['APP.CUSTOMER'].count--; } g.pend = []; return '\nRollback complete.\n\n'; }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql34(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+function makeWorld34(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall'; const home = lookup('/home/oracle').node.c; delete home['handover.txt'];
+  S.l34 = { samp: {}, runs: [], restored: new Set(), pend: [], committed: [] };
+  const g = S.l34;
+  lookup(OH + '/bin').node.c.sqlldr = F(O, OI, 0o755, 1.6 * MB);
+  if (lid === 1 || lid === 2) {
+    S.db.tables['APP.CUST_STAGE'] = { count: 0, cols: [['CUST_ID', 'NUMBER'], ['CUST_NAME', 'VARCHAR2(100)'], ['GRADE', 'VARCHAR2(10)'], ['JOIN_DATE', 'DATE']] };
+    S.db.tables['APP.ORD_STAGE'] = { count: 0, cols: [['ORDER_ID', 'NUMBER'], ['CUST_ID', 'NUMBER'], ['SHIP_TO', 'VARCHAR2(200)'], ['AMOUNT', 'NUMBER'], ['ORDER_DATE', 'DATE']] };
+    home.load = D(O, OI, 0o755, {});
+  }
+  if (lid === 1) {
+    const names = ['Hangyeol Trading', 'Daon Mart', 'Saebom Distribution', 'Pureun Foods', 'Garam Trading', 'Nuri Mall', 'Haram Store', 'Dodam Shop', 'Raon Distribution', 'Mir Foods', 'Bada Trading', 'Sodam Mart', 'Ara Trading', 'Yeoul Mall', 'Jaram Distribution', 'Chaoreum Foods', 'Tarae Shop', 'Parang Mart', 'Haesol Trading', 'Onsaemi Mall'];
+    let csv = 'CUST_ID,CUST_NAME,GRADE,JOIN_DATE\n';
+    names.forEach((n, i) => { const id = 60001 + i; const date = i === 12 ? '2026-02-30' : `2026-${p2(1 + (i % 10))}-${p2(3 + i)}`; csv += `${id},${n},${['GOLD', 'SILVER', 'BASIC'][i % 3]},${date}\n`; });
+    const ld = home.load.c;
+    ld['cust_20261129.csv'] = F(O, OI, 0o644, csv, { mt: ago(0, 7, 55) });
+    ld['cust.ctl'] = F(O, OI, 0o644, `-- Partner customer file load (written by the development team)
+LOAD DATA
+INFILE 'cust_20261129.csv'
+BADFILE 'cust_20261129.bad'
+APPEND
+INTO TABLE app.cust_stage
+FIELDS TERMINATED BY ','
+TRAILING NULLCOLS
+(cust_id, cust_name, grade, join_date DATE "YYYY-MM-DD")
+`, { mt: ago(1, 17, 20) });
+    home['handover.txt'] = F(O, OI, 0o644, `[Request] 09:10 development team
+- Please load the customer file the partner sent, ~/load/cust_20261129.csv (20 customers), into the APP.CUST_STAGE table. The table is empty.
+- The development team wrote the control file ~/load/cust.ctl. The account is app (password App#2026).
+- After loading, tell us how many rows went in and how many were left out, and fix and load the ones left out.
+- Confirmed by the partner: 2026-02-30 in the file is a typo for 2026-02-28.
+`, { mt: ago(0, 0, 25) });
+  }
+  if (lid === 2) {
+    const towns = ['Gangnam-gu Seoul', 'Haeundae-gu Busan', 'Suseong-gu Daegu', 'Yeonsu-gu Incheon', 'Seo-gu Gwangju'];
+    let csv = ''; const base = new Date(NOW); base.setDate(1);
+    for (let i = 1; i <= 3000; i++) { const d = new Date(base.getTime() - (i % 28) * 86400000); const t = towns[i % 5]; const ship = i > 1200 && i % 10 === 1 ? `"${t}, Bldg ${100 + (i % 9)}"` : t; csv += `${70000000 + i},${10000 + (i * 37) % 60000},${ship},${(i % 50 + 1) * 1100},${ymd(d, '-')}\n`; }
+    const ld = home.load.c;
+    ld['ord_202611.csv'] = F(O, OI, 0o644, csv, { mt: ago(0, 6, 40) });
+    ld['ord.ctl'] = F(O, OI, 0o644, `-- November order migration (written by the development team)
+LOAD DATA
+INFILE 'ord_202611.csv'
+BADFILE 'ord_202611.bad'
+APPEND
+INTO TABLE app.ord_stage
+FIELDS TERMINATED BY ','
+TRAILING NULLCOLS
+(order_id, cust_id, ship_to, amount, order_date DATE "YYYY-MM-DD")
+`, { mt: ago(1, 18, 5) });
+    home['handover.txt'] = F(O, OI, 0o644, `[Request] 10:00 development team
+- Please load the November orders exported from the old order system, ~/load/ord_202611.csv (3,000 rows), into APP.ORD_STAGE. The control file is ~/load/ord.ctl and the account is app (password App#2026).
+- Note: since the middle of this month the old system adds a building number to the shipping address, and addresses that contain a comma are exported enclosed in double quotes.
+- All 3,000 rows must go in. Do not leave it partly loaded.
+`, { mt: ago(0, 0, 15) });
+  }
+  if (lid === 3) {
+    S.db.logMode = 'ARCHIVELOG'; g.supp = true;
+    const base = ago(1, 0, 0); const arcs = []; let scn = 48210000;
+    for (let i = 0; ; i++) { const first = new Date(base.getTime() + i * 100 * 60000), next = new Date(first.getTime() + 100 * 60000); if (next > Date.now() - 3600000) break;
+      const dir = fraDir('archivelog', next); const seq = 4800 + i; const name = `${dir}/o1_mf_1_${seq}_kq7d${String(seq % 10000).padStart(4, '0')}_.arc`;
+      putFile(name, F(O, OI, 0o640, 410 * MB + i * 7 * MB, { mt: next })); arcs.push({ name, seq, first, next, fscn: scn, nscn: scn + 61234 }); scn += 61234; }
+    g.arcs = arcs; g.delAt = ago(1, 14, 21); g.delAt.setSeconds(37);
+    const hit = arcs.find(a => a.first <= g.delAt && a.next > g.delAt); hit.del = true; g.hit = hit;
+    S.db.tables['APP.CUSTOMER'].count -= 3;
+    home['handover.txt'] = F(O, OI, 0o644, `[Incident] 09:20 sales team
+- Since yesterday afternoon we have had reports that three GOLD customers (customer numbers 10233, 77102, 31877) cannot be found. They were definitely there yesterday morning.
+- APP.CUSTOMER is still in use, so the database or table cannot be taken back to the past.
+- Last month, for an audit, minimal supplemental logging was enabled. There are two days of archived logs in the FRA.
+- To do: find who deleted them, when, and with what statement, restore the three deleted rows, and write the result in ~/logminer_note.txt.
+`, { mt: ago(0, 0, 10) });
+  }
+}
+Object.assign(SRC, {
+  ldrcmd: ['Utilities 19c · SQL*Loader Command-Line Reference (ERRORS default 50, exit codes)', D19 + 'sutil/oracle-sql-loader-commands.html'],
+  ldrctl: ['Utilities 19c · SQL*Loader Control File Reference (INSERT·APPEND, FIELDS CSV)', D19 + 'sutil/oracle-sql-loader-control-file-contents.html'],
+  lmnr: ['Utilities 19c · Using LogMiner to Analyze Redo Log Files (supplemental logging, SQL_REDO and SQL_UNDO)', D19 + 'sutil/oracle-logminer-utility.html'],
+  lmnrsteps: ['Utilities 19c · Steps in a Typical LogMiner Session', D19 + 'sutil/steps-in-a-typical-logminer-session.html'],
+  lmnrpkg: ['PL/SQL Packages and Types Reference 19c · DBMS_LOGMNR', D19 + 'arpls/DBMS_LOGMNR.html'],
+  lmnrview: ['Database Reference 18c · V$LOGMNR_CONTENTS (column descriptions; the 19c page could not be opened this time)', 'https://docs.oracle.com/en/database/oracle/oracle-database/18/refrn/V-LOGMNR_CONTENTS.html'],
+});
+LESSONS.push(
+  { id: 331, stage: 34, title: 'Loading a partner file: SQL*Loader and rejected rows', short: 'SQL*Loader basics', start: 'oracle',
+    who: 'Development team request (09:10)',
+    situation: 'A customer CSV file from a partner must be loaded into a table. Run SQL*Loader with the control file the development team wrote, find the rows left out using the log and the bad file, fix them, and load the rest. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Read the control file', hint: 'cd ~/load\ncat cust.ctl', done: ev => ev.read.has('/home/oracle/load/cust.ctl'),
+        why: 'Control File Reference 19c: it starts with LOAD DATA and lists INFILE (the data file), BADFILE (the file for rejected records), the load method, INTO TABLE, the field separator and the column list. INSERT is for an empty table, and APPEND can also be used for a table that is not empty. TRAILING NULLCOLS means columns missing at the end of a record are loaded as NULL, and text after -- is a comment.' },
+      { text: 'Look at the start of the data file', hint: 'head -3 cust_20261129.csv', done: ev => ev.stages.some(s => s[0] === 'head' && s.some(x => /cust_20261129/.test(x))),
+        why: 'The first line is the column names (a header). The control file has no setting (SKIP) to skip the first line.' },
+      { text: 'Load with SQL*Loader and look at the exit code', hint: 'sqlldr app control=cust.ctl log=cust.log\n(password App#2026)\necho $?', done: ev => L34().runs.length >= 1 && ev.stages.some(s => s[0] === 'echo'),
+        why: 'The documentation recommends giving only the user name for USERID and entering the password when prompted. Exit code 2 is EX_WARN (Command-Line Reference 19c, Linux values: 0 EX_SUCC, 1 EX_FAIL, 2 EX_WARN, 3 EX_FTL). It is EX_WARN when some rows are rejected or discarded or the load is discontinued. Always check this value when running it from a shell script.' },
+      { text: 'Look at the rejected rows in the log file', hint: 'cat cust.log', done: ev => ev.read.has('/home/oracle/load/cust.log'),
+        why: 'Each rejected record is logged with its number and error. Record 1 is the header, so CUST_ID got letters instead of a number: ORA-01722 (invalid number). Record 14 is February 30: ORA-01839 (date not valid for month specified). 19 of the 20 customers went in.' },
+      { text: 'Look at the bad file', hint: 'cat cust_20261129.bad', done: ev => ev.read.has('/home/oracle/load/cust_20261129.bad'),
+        why: 'Documentation: SQL*Loader writes rejected records to the bad file as they were. That is why the bad file can be fixed and loaded again.' },
+      { text: 'Fix the bad file (delete the header line and fix the date)', hint: 'sed -i 1d cust_20261129.bad\nsed -i s/2026-02-30/2026-02-28/ cust_20261129.bad\ncat cust_20261129.bad', done: () => { const n = lookup('/home/oracle/load/cust_20261129.bad').node; return !!n && !/CUST_ID|2026-02-30/.test(n.txt || '') && /2026-02-28/.test(n.txt || ''); } },
+      { text: 'Load only the fixed file again', hint: 'sqlldr app control=cust.ctl data=cust_20261129.bad bad=cust_retry.bad log=cust_retry.log\n(password App#2026)\necho $?', done: () => L34().runs.some(r => r.data === 'cust_20261129.bad' && r.loaded === 1 && r.code === 0),
+        why: 'The DATA, BAD and LOG values on the command line take precedence over INFILE and BADFILE in the control file (Command-Line Reference 19c: command-line values override the parameter file and the OPTIONS clause). The control file uses APPEND, so it can load into a table that already has 19 rows. Exit code 0 (EX_SUCC) means all rows went in.' },
+      { text: 'Check the table row count', hint: 'sqlplus app/App#2026\nselect count(*) from cust_stage;', done: ev => okSql(ev) && ev.select && ev.select.views.some(v => /CUST_STAGE/.test(v)) && S.db.tables['APP.CUST_STAGE'].count === 20 },
+    ],
+    field: 'For a file with a header line, skip it with sqlldr ... skip=1 or with OPTIONS (SKIP=1) at the top of the control file. After a load, do not rely on the screen alone; check the exit code, the rejected count in the log and the bad file together. The bad file can be fixed and loaded again with the same control file and DATA=.',
+    sources: ['ldrcmd', 'ldrctl'] },
+
+  { id: 332, stage: 34, title: 'A half-finished migration: the ERRORS limit and quotes', short: 'ERRORS and CSV', start: 'oracle',
+    who: 'Development team request (10:00)',
+    situation: '3,000 orders were loaded, but SQL*Loader stopped in the middle. The rows that went in before it stopped are already committed and remain in the table. Find the cause, fix the control file, clean up the partly loaded state, and load again. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note and the control file', hint: 'cat ~/handover.txt\ncd ~/load\ncat ord.ctl', done: ev => ev.read.has('/home/oracle/load/ord.ctl') },
+      { text: 'Load and look at the exit code', hint: 'sqlldr app control=ord.ctl log=ord.log\n(password App#2026)\necho $?', done: ev => L34().runs.some(r => r.stopped) && ev.stages.some(s => s[0] === 'echo'),
+        why: 'Only 1,650 of the 3,000 rows went in. Exit code 2 (EX_WARN) is returned not only when rows are rejected but also when the load is discontinued (Command-Line Reference 19c, table 8-1). So the exit code alone cannot tell you that everything went in.' },
+      { text: 'Look at the end of the log', hint: 'tail -14 ord.log', done: ev => ev.stages.some(s => s[0] === 'tail' && s.some(x => /ord\.log/.test(x))),
+        why: 'Command-Line Reference 19c: ERRORS defaults to 50. When rejected rows exceed this value, SQL*Loader stops the load, and the data inserted up to that point is committed. It stopped at the 51st rejection.' },
+      { text: 'Look at what the rejected rows look like', hint: 'head -3 ord_202611.bad', done: ev => ev.stages.some(s => s[0] === 'head' && s.some(x => /ord_202611\.bad/.test(x))),
+        why: 'The shipping address has a comma inside double quotes, like "Gangnam-gu Seoul, Bldg 101". With only FIELDS TERMINATED BY \',\', fields are split at the comma inside the quotes too. So " Bldg 101"" landed in the AMOUNT position and caused ORA-01722.' },
+      { text: 'Count all lines that contain a quote', hint: 'grep -c \'"\' ord_202611.csv', done: ev => ev.stages.some(s => s[0] === 'grep' && s.includes('-c')),
+        why: 'There are 180. Even with a much higher ERRORS, these 180 lines would all be rejected. The fix is the format, not a higher limit.' },
+      { text: 'Check the partly loaded table and empty it', hint: 'sqlplus app/App#2026\nselect count(*) from ord_stage;\ntruncate table ord_stage;\nexit', done: () => !!L34().truncd,
+        why: 'The 1,650 rows loaded before the stop are committed and remain. Loading the fixed file again with APPEND in this state would load those 1,650 rows twice. It is a migration table that was empty, so empty it with TRUNCATE.' },
+      { text: 'Change the control file to the CSV format', hint: 'sed -i "s/FIELDS TERMINATED BY \',\'/FIELDS CSV WITHOUT EMBEDDED/" ord.ctl\ncat ord.ctl', done: () => /FIELDS\s+CSV/i.test((lookup('/home/oracle/load/ord.ctl').node || {}).txt || ''),
+        why: 'Control File Reference 19c: FIELDS CSV splits at commas and reads a field enclosed in double quotes as one field, with \',\' as the separator and \'"\' as the enclosing character by default. WITHOUT EMBEDDED means there are no line breaks inside fields. Writing FIELDS TERMINATED BY \',\' OPTIONALLY ENCLOSED BY \'"\' also works.' },
+      { text: 'Load again and check the exit code and row count', hint: 'sqlldr app control=ord.ctl log=ord2.log\n(password App#2026)\necho $?\nsqlplus app/App#2026\nselect count(*) from ord_stage;', done: ev => okSql(ev) && ev.select && ev.select.views.some(v => /ORD_STAGE/.test(v)) && S.db.tables['APP.ORD_STAGE'].count === 3000 && L34().runs.some(r => r.loaded === 3000 && r.code === 0),
+        why: 'All 3,000 rows went in and the exit code is 0 (EX_SUCC).' },
+    ],
+    field: 'For a migration load, confirm that it "went all the way" with three things: the exit code, Rows successfully loaded in the log, and COUNT on the target table. A very high ERRORS keeps the load from stopping, but bad rows then fall silently into the bad file. For a migration where not a single row may be missing, ERRORS=0, which stops at the first error, is actually safer (documentation: ERRORS=0 allows no errors at all).',
+    sources: ['ldrcmd', 'ldrctl'] },
+
+  { id: 333, stage: 34, title: 'Graduation mission: who deleted the customers? LogMiner', short: 'Graduation mission', start: 'oracle',
+    who: 'Incident (sales team)',
+    situation: 'Three GOLD customers disappeared yesterday afternoon. The table is still in use, so it cannot be taken back to the past. Analyze the archived logs with LogMiner to find who deleted them, when and with what statement, and restore just the three rows with the undo statements LogMiner builds (SQL_UNDO). The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and check minimal supplemental logging', hint: 'sqlplus / as sysdba\nselect supplemental_log_data_min from v$database;', done: ev => qsel(ev, 'V$DATABASE') && rowsHave(ev, 'SUPPLEMENTAL_LOG_DATA_MIN', 'YES'),
+        why: 'Utilities 19c: to use LogMiner you must at least enable minimal supplemental logging (ALTER DATABASE ADD SUPPLEMENTAL LOG DATA). A value of YES or IMPLICIT means it is enabled. Logs generated before it was enabled may lack the needed information, so it is a setting to turn on before an incident happens.' },
+      { text: 'Find yesterday afternoon\'s archived log', hint: "select sequence#, to_char(first_time, 'MM-DD HH24:MI') first_t, to_char(next_time, 'MM-DD HH24:MI') next_t from v$archived_log where first_time > sysdate - 2 order by sequence#;\ncol name format a90\nselect name from v$archived_log where sequence# = 4808;", done: ev => qsel(ev, 'V$ARCHIVED_LOG') && ev.select.cols.includes('NAME'),
+        why: `Choose the log whose FIRST_TIME and NEXT_TIME cover yesterday afternoon. You do not know the exact time, so analyze the logs covering the afternoon one by one. In this lab SEQUENCE# 4808 covers 13:20 to 15:00 yesterday.` },
+      { text: 'Add that log to LogMiner and start it', hint: `exec dbms_logmnr.add_logfile(logfilename => '${FRAD}/archivelog/${ymd(ago(1), '_')}/o1_mf_1_4808_kq7d4808_.arc', options => dbms_logmnr.new)
+exec dbms_logmnr.start_logmnr(options => dbms_logmnr.dict_from_online_catalog)
+(copy NAME from the query result above)`, done: () => !!(L34().lm && L34().lm.started && L34().lm.files.includes(L34().hit.name)),
+        why: 'DBMS_LOGMNR 19c: OPTIONS => DBMS_LOGMNR.NEW in ADD_LOGFILE ends the current LogMiner session and starts a new list, and ADDFILE (the default) adds more files. DICT_FROM_ONLINE_CATALOG in START_LOGMNR uses the current database dictionary to show object numbers as table and column names. The privileges needed are EXECUTE_CATALOG_ROLE and LOGMINING (or SYSDBA).' },
+      { text: 'Find the record of the APP.CUSTOMER deletion', hint: "col username format a10\ncol os_username format a8\ncol machine_name format a9\ncol sql_redo format a60\nset linesize 220\nselect to_char(timestamp, 'YYYY-MM-DD HH24:MI:SS') at_time, username, os_username, machine_name, sql_redo from v$logmnr_contents where seg_owner = 'APP' and table_name = 'CUSTOMER' and operation = 'DELETE';", done: ev => qsel(ev, 'V$LOGMNR_CONTENTS') && rowsHave(ev, 'USERNAME', 'APPDEV01'),
+        why: 'At 14:21:37 yesterday the APPDEV01 account deleted three rows from dev-pc07. Utilities 19c: the WHERE clause of the original statement is not logged in the redo. So SQL_REDO is rebuilt as one statement per deleted row, from the column values and the ROWID. Even though three rows were deleted with one statement, they show as three lines.' },
+      { text: 'Look at the statements to restore (SQL_UNDO)', hint: "col sql_undo format a100\nselect sql_undo from v$logmnr_contents where seg_owner = 'APP' and table_name = 'CUSTOMER' and operation = 'DELETE';", done: ev => qsel(ev, 'V$LOGMNR_CONTENTS') && ev.select && ev.select.cols.includes('SQL_UNDO') && ev.select.rows.length === 3,
+        why: 'SQL_UNDO in V$LOGMNR_CONTENTS is a statement that can be used to undo the effect of the original change (Database Reference). The SQL_UNDO of a DELETE is an INSERT that puts back the deleted values. The documentation says to save results you need again in a table rather than querying again, because each query reads the logs again.' },
+      { text: 'Restore the three rows with SQL_UNDO and commit', hint: `insert into "APP"."CUSTOMER"("CUST_ID","CUST_NAME","GRADE") values ('10233','Kim Haneul','GOLD');
+insert into "APP"."CUSTOMER"("CUST_ID","CUST_NAME","GRADE") values ('77102','Park Seojun','GOLD');
+insert into "APP"."CUSTOMER"("CUST_ID","CUST_NAME","GRADE") values ('31877','Choi Yuna','GOLD');
+commit;`, done: () => L34().committed.length === 3,
+        why: 'Only the three deleted rows were restored, and data other users changed since then is unchanged. That is the difference from taking the whole table back to the past. In real work, first check whether a new row with the same key was added in the meantime.' },
+      { text: 'End LogMiner', hint: 'exec dbms_logmnr.end_logmnr', done: () => !!L34().ended,
+        why: 'DBMS_LOGMNR 19c: END_LOGMNR closes the open log files and releases the resources LogMiner holds. If it is not called, the resources are held until the session ends.' },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "APP.CUSTOMER 3 rows (10233, 77102, 31877) deleted: yesterday 14:21:37, DB account APPDEV01, OS devuser, machine dev-pc07 (LogMiner, one archived log analyzed). Restored by running the 3 SQL_UNDO statements and committing. Next: review revoking write access to the production DB from development accounts." > ~/logminer_note.txt', done: () => !!lookup('/home/oracle/logminer_note.txt').node },
+    ],
+    field: 'LogMiner is the tool for finding "who changed what" in the redo. It is only useful if minimal supplemental logging was enabled beforehand. The CONTINUOUS_MINE option was removed in 19c (Utilities 19c), so add the logs to analyze yourself or give a time or SCN range. Results are usually saved with CREATE TABLE ... AS SELECT ... FROM V$LOGMNR_CONTENTS and examined at leisure. If the purpose is auditing, unified auditing from stage 18 fits better.',
+    sources: ['lmnr', 'lmnrsteps', 'lmnrpkg', 'lmnrview'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -13000,8 +13355,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null;
-  if (S.stage === 33) { makeWorld33(L.id - 320); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null;
+  if (S.stage === 34) { makeWorld34(L.id - 330); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 33) { makeWorld33(L.id - 320); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 32) { makeWorld32(L.id - 310); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 31) { makeWorld31(L.id - 300); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 30) { makeWorld30(L.id - 290); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -13074,7 +13430,8 @@ function checkLesson(ev) {
   if (moved) renderMission();
 }
 const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' }, 29: { name: 'Stage 29 · Resource Manager and automated maintenance', sub: 'Stage 29 · Resource plans, consumer groups, maintenance windows and automated tasks' }, 30: { name: 'Stage 30 · ASM operations', sub: 'Stage 30 · Disk group space, adding disks and rebalance, OFFLINE disks, asmcmd' }, 31: { name: 'Stage 31 · RAC global cache waits', sub: 'Stage 31 · gc buffer busy, sequences and reverse key indexes, gc block lost and the interconnect' }, 32: { name: 'Stage 32 · Creating databases and Oracle Restart', sub: 'Stage 32 · CREATE DATABASE, DBCA silent mode, registering automatic startup with srvctl' },
-  33: { name: 'Stage 33 · Performance comparison and memory', sub: 'Stage 33 · AWR compare periods, real-time SQL monitoring, PGA limit' } };
+  33: { name: 'Stage 33 · Performance comparison and memory', sub: 'Stage 33 · AWR compare periods, real-time SQL monitoring, PGA limit' },
+  34: { name: 'Stage 34 · SQL*Loader and LogMiner', sub: 'Stage 34 · File loads and rejected rows, the ERRORS limit, finding who deleted rows from the redo' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
