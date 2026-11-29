@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Users and privileges · Oracle Anatomy</title>
+<meta name="description" content="A 10-step animated lesson, based on the Oracle Database 19c Security Guide, that follows how a new user is created with no privileges and becomes a read-only account by receiving the CREATE SESSION system privilege and an object privilege on one table. It covers schemas, roles and default roles, the rule that roles are disabled in definer's rights PL/SQL, PUBLIC, and the privilege dictionary views.">
+<meta name="theme-color" content="#e5e9ee">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- 링크 미리보기 -->
+<link rel="canonical" href="https://batiappa.github.io/oracle-anatomy/en/oracle/privilege/">
+<link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/privilege/">
+<link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/privilege/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://batiappa.github.io/oracle-anatomy/en/oracle/privilege/">
+<meta property="og:image" content="https://batiappa.github.io/oracle-anatomy/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Mr.Oracle">
+<meta property="og:title" content="Users and privileges · Oracle Anatomy">
+<meta property="og:description" content="The report owner asks for an account that can only read. Follow in 10 steps what an account needs before it can log in and read one table.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // 저장된 테마를 첫 화면 그리기 전에 적용해 깜빡임을 막는다.
+  try { var t = JSON.parse(localStorage.getItem('ohb:theme')); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="../../lang.js"></script>
+<script src="../../stats.js" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../anatomy.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../../" aria-label="Mr.Oracle home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-word">Mr.<b>Oracle</b></span></a>
+    <div class="brand">
+      <span class="brand-name">Oracle Anatomy</span>
+      <span class="brand-sub">A step-by-step course on database internals</span>
+    </div>
+    <nav class="site-tabs" aria-label="Learning order: see the principles in the anatomy, then practice"><a class="site-tab" href="../../linux/"><span class="n">1</span>Linux Anatomy</a><a class="site-tab" href="../../lab/"><span class="n">2</span>Linux Lab</a><a class="site-tab" aria-current="page" href="../../"><span class="n">3</span>Oracle Anatomy</a><a class="site-tab" href="../../dba/"><span class="n">4</span>DBA Lab</a></nav>
+    <div class="top-spacer"></div>
+    <a class="top-link" id="githubLink" href="#" target="_blank" rel="noopener" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark theme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col-main">
+    <section class="lesson-head">
+      <div class="eyebrow"><b>Part 5 · Operations</b> / lesson 1 of 5</div>
+      <div class="head-row">
+        <h1>Users and privileges</h1>
+        <div class="badges"><span class="badge ver">Oracle Database 19c</span><span class="badge">12 min</span><span class="badge">Beginner</span><span class="badge" id="stepBadge">10 steps</span></div>
+      </div>
+      <p class="summary">Creating a user and deciding what that user can do are separate things. Find out what system privileges, object privileges and roles each open up.</p>
+    </section>
+
+    <section class="card stage" aria-label="Scene">
+      <div class="metrics" id="metrics"></div>
+      <div class="scene-wrap"><svg id="scene" role="img" aria-label="Diagram of privilege checks passing between the APP_RO user and a role, the system privilege, object privilege and role grant records in the data dictionary, and the tables in the APP schema"></svg></div>
+      <div class="stage-foot">
+        <div class="console" aria-live="polite">
+          <div class="console-title"><i></i><span id="consoleTitle">SQL*Plus</span></div>
+          <pre id="consoleBody"></pre>
+        </div>
+        <div class="foot-side">
+          <ul class="legend">
+            <li><i style="background:var(--c-sql)"></i>Users · commands</li>
+            <li><i style="background:var(--c-redo)"></i>System privileges · roles</li>
+            <li><i style="background:var(--c-undo)"></i>Object privileges</li>
+            <li><i style="background:var(--c-data)"></i>Schema · tables</li>
+            <li><i style="background:var(--c-signal)"></i>Denied · errors</li>
+          </ul>
+          <div class="ctrls">
+            <button class="icon-btn" id="replayBtn" type="button" aria-label="Replay the animation from the start">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause the animation">
+              <svg id="pauseIc" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stepper" aria-label="Step list">
+      <div class="stepper-head"><b>Steps in this lesson</b><span id="stepperCount"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card step-card" id="stepCard" aria-live="polite"></section>
+    <section class="card side-card">
+      <h2>What you will learn</h2>
+      <ul class="goals" id="goals"></ul>
+    </section>
+    <section class="card side-card">
+      <h2>Course roadmap</h2>
+      <div class="outline" id="outline"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h2>About this project</h2>
+      <p>A learning site for new DBAs who run Oracle 19c on Linux: first see the principles as pictures, then do the same things yourself with commands in the DBA labs. Each scene has a "Practice this" link that takes you straight to the matching lab lesson.</p>
+      <p class="credit"><svg class="logo-mark sm" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Created by: Mr.Oracle · <a href="mailto:ambrokim@gmail.com">ambrokim@gmail.com</a> · <a href="https://github.com/batiappa/oracle-anatomy" target="_blank" rel="noopener">GitHub repository</a></p>
+    </div>
+    <div class="legal">
+      <h2>Notes</h2>
+      <p>The explanations follow the official Oracle Database 19c documentation. The account APP_RO, its password and the table APP.ORDER_HIST match the DBA labs stage 3 lesson "Create a read-only user and grant privileges"; the role name RPT_READ, the procedure name, row counts and error positions (line/column) are examples for explanation.</p>
+      <p>Sources: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/creating-user-accounts.html" target="_blank" rel="noopener">Security Guide 19c · Managing Security for Oracle Database Users (CREATE SESSION, quotas, default roles, schemas)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/managing-system-privileges.html" target="_blank" rel="noopener">Managing System Privileges</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/managing-object-privileges.html" target="_blank" rel="noopener">Managing Object Privileges</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/user-roles.html" target="_blank" rel="noopener">User Roles (roles in definer's rights blocks)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/grants-and-revokes-privileges-and-public-role.html" target="_blank" rel="noopener">The PUBLIC role</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/user-privilege-and-role-data-dictionary-views.html" target="_blank" rel="noopener">Privilege and role dictionary views</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/CREATE-USER.html" target="_blank" rel="noopener">SQL Language Reference · CREATE USER</a></p>
+      <p>This site is not affiliated with, sponsored by, or endorsed by Oracle Corporation or its affiliates. Oracle and Java are registered trademarks of Oracle and/or its affiliates. 'Mr.Oracle' is the creator's pen name, not the name of an Oracle product or service. Other names may be trademarks of their respective owners.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SITE = {
+  github: 'https://github.com/batiappa/oracle-anatomy',
+};
+/* 만든 사람 표기(이름·메일)는 아래쪽 footer의 .credit 줄에 직접 적는다. 다른 페이지와 같은 문구. */
+
+/* =====================================================================
+   Oracle 해부도 파트 5 "사용자와 권한". 엔진(../../anatomy.js)은 다른 해부도와 같다.
+   색 뜻(이 페이지): sql=사용자·명령, redo=시스템 권한·롤, undo=객체 권한, data=스키마·테이블, signal=거부·오류
+   APP_RO, Report#2026, APP.ORDER_HIST는 DBA 실습(dba/) 3단계 레슨 25와 같은 값이다.
+   ===================================================================== */
+const LESSON = {
+  page: 'privilege',
+  base: '../../',
+  storeKey: 'privilege:maxSeen',
+  consoleTitle: 'SQL*Plus',
+  multiHost: true,
+  metrics: [
+    { key: 'acct', label: 'APP_RO account' },
+    { key: 'sys', label: 'System privileges' },
+    { key: 'obj', label: 'Object priv' },
+    { key: 'role', label: 'Roles' },
+    { key: 'res', label: 'Result' },
+  ],
+  goals: [
+    { text: 'A new user has no privileges', step: 2 },
+    { text: 'CREATE SESSION, needed to log in', step: 3 },
+    { text: 'System privileges versus object privileges', step: 4 },
+    { text: 'Schemas and owner.table names', step: 5 },
+    { text: 'Roles, and when default roles are enabled', step: 6 },
+    { text: 'Why roles are off in definer\'s rights PL/SQL', step: 7 },
+    { text: 'Checking who has what in the dictionary', step: 9 },
+  ],
+  zones: [
+    { id: 'who', from: [0.4, -1.6], to: [4.6, 7.6], label: 'Users and roles', members: ['usr', 'role'] },
+    { id: 'dict', from: [5.4, -1.6], to: [10.2, 7.8], label: 'Data dictionary · grant records', members: ['sysp', 'objp', 'rolep'] },
+    { id: 'app', from: [11.0, -1.6], to: [18.6, 7.8], label: 'APP schema', members: ['oh', 'cu', 'ts'] },
+  ],
+  entities: {
+    term:  { type: 'box', at: [-2.8, 3.2], size: [2, 2, 0.5], label: 'sqlplus / as sysdba', tone: 'sql' },
+    usr:   { type: 'box', at: [1.4, -0.6], size: [2.0, 1.8, 1.0], label: 'APP_RO (new user)', tone: 'sql', led: true },
+    role:  { type: 'box', at: [1.4, 4.0], size: [2.0, 1.6, 0.7], label: 'Role RPT_READ', tone: 'redo', tagDir: 'down' },
+    sysp:  { type: 'box', at: [6.4, -0.8], size: [2.8, 1.4, 0.5], label: 'System privs · DBA_SYS_PRIVS', tone: 'redo' },
+    objp:  { type: 'box', at: [6.4, 2.4], size: [2.8, 1.4, 0.5], label: 'Object privs · DBA_TAB_PRIVS', tone: 'undo' },
+    rolep: { type: 'box', at: [6.4, 5.6], size: [2.8, 1.4, 0.5], label: 'Role grants · DBA_ROLE_PRIVS', tone: 'redo', tagDir: 'down' },
+    oh:    { type: 'box', at: [12.0, -0.8], size: [3.0, 2.2, 0.6], label: 'APP.ORDER_HIST', tone: 'data', cells: [4, 2] },
+    cu:    { type: 'box', at: [12.0, 3.2], size: [3.0, 1.6, 0.6], label: 'APP.CUSTOMER (no grant)', tone: 'data', cells: [4, 1], tagDir: 'down' },
+    ts:    { type: 'cyl', at: [16.8, 2.4], r: 0.9, h: 1.2, label: 'USERS tablespace', tone: 'data', labelPos: 'right' },
+  },
+  links: {
+    mk:  { from: 'term', to: 'usr', via: [[-1.8, 0.2]], onDemand: true },
+    gs:  { from: 'term', to: 'sysp', via: [[-1.8, -1.4], [7.8, -1.4]], onDemand: true },
+    go:  { from: 'term', to: 'objp', via: [[-1.8, 7.2], [5.0, 7.2], [5.0, 3.1]], onDemand: true },
+    gr:  { from: 'term', to: 'rolep', via: [[-1.8, 7.6], [7.8, 7.6]], onDemand: true },
+    u2s: { from: 'usr', to: 'sysp', onDemand: true },
+    u2o: { from: 'usr', to: 'objp', via: [[4.2, 0.2], [4.2, 3.1]], onDemand: true },
+    u2r: { from: 'usr', to: 'role', onDemand: true },
+    r2o: { from: 'role', to: 'objp', via: [[4.6, 4.8], [5.6, 3.4]], onDemand: true },
+    rd:  { from: 'objp', to: 'oh', via: [[10.6, 3.1], [10.6, 0.3]], onDemand: true },
+    no:  { from: 'usr', to: 'cu', via: [[3.4, -1.4], [10.6, -1.4], [10.6, 4.0]], onDemand: true },
+    q:   { from: 'term', to: 'objp', via: [[-1.8, 6.8], [7.8, 6.8]], onDemand: true },
+  },
+  baseCells: {  },
+  steps: [
+    {
+      short: 'Problem',
+      chapter: 'problem',
+      title: '"Give me an account that can only read order history"',
+      body: [
+        'An email from Mr. Jung, who owns reporting: "I am building the month-end sales report. Please create an account that can see order history (APP.ORDER_HIST). It only needs to read." The account will be called <code>app_ro</code>.',
+        'It looks easy, but the key words are "only read" and "only this table". In Oracle, creating an account and deciding what it can do are separate jobs. This lesson follows, one at a time, the <span class="term">privileges</span> an account needs before it can log in and read one table.',
+      ],
+      callout: { kind: 'insight', text: 'Get permission requests in writing: what, and how far. It becomes your answer later when an auditor asks why this account can see that table.' },
+      changes: ['~ request: read-only on APP.ORDER_HIST', '~ account name: app_ro'],
+      metrics: { acct: 'None', sys: '-', obj: '-', role: '-', res: '?' },
+      show: ['term', 'sysp', 'objp', 'rolep', 'oh', 'cu', 'ts'],
+      focus: ['term', 'oh'],
+      dim: ['sysp', 'objp', 'rolep', 'cu', 'ts'],
+      cells: { oh: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data' } },
+      tags: { oh: [{ text: 'Read-only target', tone: 'data' }] },
+      flows: [],
+      console: { title: 'SQL*Plus', lines: ['SQL> select username from dba_users where username = \'APP_RO\';', 'no rows selected|ok'] },
+    },
+    {
+      short: 'Create user',
+      chapter: 'technique',
+      title: 'CREATE USER: the account exists, but its privileges are empty',
+      body: [
+        'Create the user with <code>create user app_ro identified by ...</code> and set its default and temporary tablespaces. CREATE USER in the SQL Language Reference says the privilege domain of a user created this way is <b>empty</b>.',
+        'Space works the same way. The Security Guide says that by default a user has no <span class="term">quota</span> on any tablespace. With no QUOTA given, app_ro has no space to create tables in, which is right for a read-only account.',
+      ],
+      callout: { kind: 'tip', text: 'The Security Guide says each user has an associated schema. Think of creating a user as also creating an empty schema of the same name.' },
+      changes: ['+ user APP_RO', '~ privilege domain: empty · quota: none'],
+      metrics: { acct: 'Exists', sys: '0', obj: '0', role: '0', res: 'User created.' },
+      show: ['term', 'usr', 'sysp', 'objp', 'rolep', 'oh', 'cu', 'ts'],
+      focus: ['usr'],
+      dim: ['oh', 'cu', 'objp', 'rolep'],
+      tags: { usr: [{ text: '0 privileges', tone: 'muted' }], ts: [{ text: 'No quota', tone: 'muted' }] },
+      flows: [{ link: 'mk', kind: 'sql', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: ['SQL> create user app_ro identified by Report#2026', '  2  default tablespace users temporary tablespace temp;', 'User created.|ok'],
+      },
+    },
+    {
+      short: 'CREATE SESSION',
+      chapter: 'technique',
+      title: 'To log in, a user needs the CREATE SESSION system privilege',
+      body: [
+        'Try <code>conn app_ro/...</code> right away and you get <code>ORA-01045: user APP_RO lacks</code> <code>CREATE SESSION privilege;</code> <code>logon denied</code>. The Security Guide states that a newly created user cannot connect to the database until granted the CREATE SESSION privilege.',
+        'CREATE SESSION is a <span class="term">system privilege</span>. As the documentation defines it, a system privilege is the right to perform an action or to perform actions on schema objects. It is attached to an action, such as logging in or creating tables, not to one specific table.',
+      ],
+      callout: { kind: 'warn', text: 'In SQL*Plus a failed conn also drops your previous connection. Run conn / as sysdba again to grant the privilege.' },
+      changes: ['× conn app_ro → ORA-01045', '+ GRANT CREATE SESSION TO app_ro'],
+      metrics: { acct: 'Can log in', sys: 'CREATE SESSION', obj: '0', role: '0', res: 'Grant succeeded.' },
+      show: ['term', 'usr', 'sysp', 'objp', 'rolep', 'oh', 'cu', 'ts'],
+      focus: ['usr', 'sysp'],
+      dim: ['oh', 'cu', 'objp', 'rolep', 'ts'],
+      tags: { sysp: [{ text: 'APP_RO: CREATE SESSION', tone: 'redo' }], usr: [{ text: 'ORA-01045', tone: 'signal' }] },
+      flows: [{ link: 'gs', kind: 'redo', n: 2 }, { link: 'u2s', kind: 'signal', n: 1, bounce: true }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> conn app_ro/Report#2026',
+          'ERROR:',
+          'ORA-01045: user APP_RO lacks CREATE SESSION privilege; logon denied|warn',
+          'SQL> conn / as sysdba',
+          'Connected.',
+          'SQL> grant create session to app_ro;',
+          'Grant succeeded.|ok',
+        ],
+      },
+    },
+    {
+      short: 'Object priv',
+      chapter: 'technique',
+      title: 'Object privilege: SELECT on this one table only',
+      body: [
+        '<code>grant select on app.order_hist to app_ro</code> is an <span class="term">object privilege</span>. As the documentation defines it, an object privilege grants permission to perform a particular action on a specific schema object. app_ro can read ORDER_HIST, but not CUSTOMER in the same schema.',
+        'Solving the same request with a system privilege such as <code>SELECT ANY TABLE</code> opens almost every table in the database. The Security Guide says system privileges are very powerful, so grant them only to trusted users, and follow the principle of <span class="term">least privilege</span>.',
+      ],
+      callout: { kind: 'warn', text: '"It is urgent, just give an ANY privilege for now" is hard to take back later. The default is to get the list of tables and grant object privileges one by one.' },
+      changes: ['+ SELECT ON APP.ORDER_HIST → APP_RO', '~ APP.CUSTOMER: no grant'],
+      metrics: { acct: 'Can log in', sys: 'CREATE SESSION', obj: 'SELECT · ORDER_HIST', role: '0', res: 'Grant succeeded.' },
+      show: ['term', 'usr', 'sysp', 'objp', 'rolep', 'oh', 'cu', 'ts'],
+      focus: ['objp', 'oh'],
+      dim: ['rolep', 'ts', 'sysp'],
+      cells: { oh: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' } },
+      tags: { objp: [{ text: 'SELECT · APP.ORDER_HIST', tone: 'undo' }], cu: [{ text: 'No grant', tone: 'muted' }] },
+      flows: [{ link: 'go', kind: 'undo', n: 2 }, { link: 'rd', kind: 'undo', n: 2 }],
+      console: { title: 'SQL*Plus', lines: ['SQL> grant select on app.order_hist to app_ro;', 'Grant succeeded.|ok'] },
+    },
+    {
+      short: 'Schema',
+      chapter: 'technique',
+      title: 'Name another user\'s table as owner.table',
+      body: [
+        'Log in as app_ro and <code>select count(*) from app.order_hist</code> returns a count. But write just <code>from order_hist</code> and you get <code>ORA-00942: table or view</code> <code>does not exist</code>. Without an owner in front of the name, Oracle looks in the current user\'s (APP_RO\'s) schema.',
+        'The Security Guide explains that each user has an associated <span class="term">schema</span>, and that object names must be unique within a schema. The APP_RO schema is empty; ORDER_HIST lives in the APP schema. A grant only lets you see the table; it does not move it into your schema.',
+      ],
+      callout: { kind: 'tip', text: 'If the report tool uses bare table names, either change its SQL to app.order_hist or create a synonym to bridge the name. Decide which, and write it down.' },
+      changes: ['+ app.order_hist → count returned', '× order_hist → ORA-00942'],
+      metrics: { acct: 'Connected', sys: 'CREATE SESSION', obj: 'SELECT · ORDER_HIST', role: '0', res: 'Query OK' },
+      show: ['term', 'usr', 'sysp', 'objp', 'rolep', 'oh', 'cu', 'ts'],
+      focus: ['usr', 'oh'],
+      dim: ['rolep', 'ts', 'sysp'],
+      cells: { oh: { 0: 'dataDirty', 1: 'dataDirty', 2: 'dataDirty', 3: 'dataDirty', 4: 'dataDirty', 5: 'dataDirty', 6: 'dataDirty', 7: 'dataDirty' } },
+      tags: { usr: [{ text: 'APP_RO schema: empty', tone: 'muted' }], oh: [{ text: 'Owner APP', tone: 'data' }] },
+      flows: [{ link: 'u2o', kind: 'sql', n: 2 }, { link: 'rd', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus · app_ro',
+        lines: [
+          'SQL> conn app_ro/Report#2026',
+          'Connected.',
+          'SQL> select count(*) from order_hist;',
+          'ORA-00942: table or view does not exist|warn',
+          'SQL> select count(*) from app.order_hist;',
+          '  COUNT(*)',
+          '----------',
+          '     48210|ok',
+        ],
+      },
+    },
+    {
+      short: 'Roles',
+      chapter: 'technique',
+      title: 'Roles: named bundles of privileges, enabled at login',
+      body: [
+        'With several report users and ten tables, granting each table to each person is tedious. In the Security Guide\'s definition, a <span class="term">role</span> is a named group of related privileges that you can grant as a group to users or other roles. For example, collect the SELECT privileges in a <code>RPT_READ</code> role and grant the role to people.',
+        'The documentation says that when a user logs on, all privileges granted directly and all privileges in the user\'s <span class="term">default roles</span> are enabled. See the roles and privileges currently enabled in SESSION_ROLES and SESSION_PRIVS.',
+      ],
+      callout: { kind: 'tip', text: 'SELECT_CATALOG_ROLE in DBA labs stage 38 is an example of a predefined Oracle role: a bundle of privileges for reading the dictionary views.' },
+      changes: ['+ role RPT_READ: several SELECTs', '+ GRANT rpt_read TO app_ro (default role)'],
+      metrics: { acct: 'Can log in', sys: 'CREATE SESSION', obj: 'Via role', role: 'RPT_READ', res: 'Enabled at login' },
+      show: ['term', 'usr', 'role', 'sysp', 'objp', 'rolep', 'oh', 'cu', 'ts'],
+      focus: ['role', 'rolep'],
+      dim: ['cu', 'ts', 'sysp'],
+      cells: { oh: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' } },
+      tags: { role: [{ text: 'Default role', tone: 'redo' }], rolep: [{ text: 'APP_RO ← RPT_READ', tone: 'redo' }] },
+      flows: [{ link: 'gr', kind: 'redo', n: 2 }, { link: 'u2r', kind: 'redo', n: 2 }, { link: 'r2o', kind: 'undo', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> create role rpt_read;',
+          'Role created.',
+          'SQL> grant select on app.order_hist to rpt_read;',
+          'Grant succeeded.',
+          'SQL> grant rpt_read to app_ro;',
+          'Grant succeeded.|ok',
+        ],
+      },
+    },
+    {
+      short: 'Role trap',
+      chapter: 'case',
+      title: 'Case: works in plain SQL, but ORA-00942 inside a procedure',
+      body: [
+        'One day the report developer says: "The SELECT works when I run it in SQL*Plus, but when I compile a procedure with the same SELECT, it says the table does not exist." The account received ORDER_HIST only through a role (RPT_READ).',
+        'From the User Roles section of the Security Guide: all roles are disabled in any named PL/SQL block that executes with definer\'s rights, and roles are not used for privilege checking there. The same guide\'s role guidelines say privileges to access objects from stored program units need to be granted <b>directly</b>.',
+      ],
+      callout: { kind: 'tip', text: 'Privileges for people go through roles; privileges for procedure and package owners are granted directly. Knowing this split solves "the SQL works but the procedure does not" in minutes.' },
+      changes: ['~ SQL*Plus: role enabled → query works', '× definer\'s rights procedure: roles off → ORA-00942'],
+      metrics: { acct: 'Connected', sys: 'CREATE SESSION', obj: 'Role only', role: 'Off in procedure', res: 'ORA-00942' },
+      show: ['term', 'usr', 'role', 'sysp', 'objp', 'rolep', 'oh', 'cu', 'ts'],
+      focus: ['role', 'usr'],
+      dim: ['cu', 'ts', 'sysp'],
+      cells: { oh: { 0: 'signal', 1: 'signal', 2: 'signal', 3: 'signal', 4: 'signal', 5: 'signal', 6: 'signal', 7: 'signal' } },
+      tags: { role: [{ text: 'Definer\'s rights block: off', tone: 'signal' }], usr: [{ text: 'PROCEDURE rpt_sum', tone: 'sql' }] },
+      flows: [{ link: 'u2r', kind: 'signal', n: 1, bounce: true }],
+      console: {
+        title: 'SQL*Plus · developer',
+        lines: [
+          'SQL> select count(*) from app.order_hist;',
+          '  COUNT(*)',
+          '----------',
+          '     48210|ok',
+          'SQL> alter procedure rpt_sum compile;',
+          'Warning: Procedure altered with compilation errors.|warn',
+          'SQL> show errors',
+          '4/24     PL/SQL: ORA-00942: table or view does not exist|warn',
+        ],
+      },
+    },
+    {
+      short: 'PUBLIC',
+      chapter: 'technique',
+      title: 'A privilege granted to PUBLIC belongs to every user',
+      body: [
+        'A GRANT can name <code>PUBLIC</code> as the grantee instead of a user. The Security Guide explains that because PUBLIC is accessible to every database user, all privileges and roles granted to PUBLIC are accessible to every database user, including accounts you create later.',
+        'So unless the answer to "may anyone at all see this table?" is a clear yes, do not grant it to PUBLIC. In privilege reviews, also look at rows in <code>DBA_TAB_PRIVS</code> whose GRANTEE is PUBLIC.',
+      ],
+      callout: { kind: 'warn', text: 'Revoking a privilege from an individual user does nothing if it was granted to PUBLIC; the user still has it through PUBLIC.' },
+      changes: ['~ GRANT ... TO PUBLIC = every user', '~ check: DBA_TAB_PRIVS WHERE grantee = \'PUBLIC\''],
+      metrics: { acct: 'Can log in', sys: 'CREATE SESSION', obj: 'SELECT · ORDER_HIST', role: 'RPT_READ', res: 'PUBLIC review' },
+      show: ['term', 'usr', 'role', 'sysp', 'objp', 'rolep', 'oh', 'cu', 'ts'],
+      focus: ['objp'],
+      dim: ['role', 'rolep', 'ts'],
+      tags: { objp: [{ text: 'GRANTEE = PUBLIC?', tone: 'signal' }] },
+      flows: [{ link: 'q', kind: 'sql', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: ['SQL> select owner, table_name, privilege from dba_tab_privs', '  2  where grantee = \'PUBLIC\' and owner = \'APP\';', 'no rows selected|ok'],
+      },
+    },
+    {
+      short: 'Review',
+      chapter: 'case',
+      title: 'Case: answer "what can this account do?" from the dictionary',
+      body: [
+        'The audit team asks: "Show us everything APP_RO can do." The grant records are in the data dictionary. Per the Security Guide\'s list of views, <code>DBA_SYS_PRIVS</code> shows system privileges granted to users and roles, <code>DBA_TAB_PRIVS</code> shows object privileges, and <code>DBA_ROLE_PRIVS</code> shows roles granted to users and roles.',
+        'Privileges that come through a role only show up fully when you look up the role name again. From inside the account, <code>SESSION_PRIVS</code> lists the privileges currently enabled and <code>SESSION_ROLES</code> lists the roles currently enabled (it does not list PUBLIC).',
+      ],
+      callout: {
+        kind: 'tip',
+        text: 'WITH ADMIN OPTION (system privileges and roles) and WITH GRANT OPTION (object privileges), which let a user pass a privilege on, appear in the ADMIN_OPTION and GRANTABLE columns of these views. For a read-only account both should be NO.',
+      },
+      changes: ['~ DBA_SYS_PRIVS: CREATE SESSION', '~ DBA_TAB_PRIVS: SELECT ORDER_HIST · DBA_ROLE_PRIVS: RPT_READ'],
+      metrics: { acct: 'APP_RO', sys: '1', obj: '1', role: '1', res: 'Audit answer' },
+      show: ['term', 'usr', 'role', 'sysp', 'objp', 'rolep', 'oh', 'cu', 'ts'],
+      focus: ['sysp', 'objp', 'rolep'],
+      dim: ['oh', 'cu', 'ts'],
+      tags: {
+        sysp: [{ text: 'CREATE SESSION · NO', tone: 'redo' }],
+        objp: [{ text: 'SELECT · GRANTABLE NO', tone: 'undo' }],
+        rolep: [{ text: 'RPT_READ · DEFAULT YES', tone: 'redo' }],
+      },
+      flows: [{ link: 'gs', kind: 'sql', n: 1 }, { link: 'q', kind: 'sql', n: 1 }, { link: 'gr', kind: 'sql', n: 1 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select privilege, admin_option from dba_sys_privs where grantee = \'APP_RO\';',
+          'SQL> select owner, table_name, privilege, grantable',
+          '  2  from dba_tab_privs where grantee = \'APP_RO\';',
+          'SQL> select granted_role, default_role from dba_role_privs',
+          '  2  where grantee = \'APP_RO\';|ok',
+        ],
+      },
+    },
+    {
+      short: 'Recap',
+      chapter: 'recap',
+      title: 'Recap: an account is born empty, and you open only what is needed',
+      body: [
+        'CREATE USER makes an account with no privileges and no quota. The CREATE SESSION system privilege opens login, and an object privilege on a table opens reading that table. Another user\'s table is named owner.table.',
+        'Roles bundle privileges to hand to people, and default roles are enabled at login. Roles are off in definer\'s rights PL/SQL, though, so grant directly to program owners. Who has what is always recorded in the dictionary.',
+      ],
+      callout: { kind: 'insight', text: 'The default for privileges is "do not grant". Grant only what the request says, and keep the dictionary query results as the record. Continues in DBA labs stage 18 (account security and auditing).' },
+      changes: ['~ login: CREATE SESSION', '~ read: object privilege · bundle: role'],
+      metrics: { acct: 'APP_RO', sys: 'CREATE SESSION', obj: 'SELECT · ORDER_HIST', role: 'RPT_READ', res: 'Read-only' },
+      show: ['term', 'usr', 'role', 'sysp', 'objp', 'rolep', 'oh', 'cu', 'ts'],
+      focus: [],
+      cells: { oh: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data' } },
+      tags: {
+        usr: [{ text: '① User', tone: 'sql' }],
+        sysp: [{ text: '② CREATE SESSION', tone: 'redo' }],
+        objp: [{ text: '③ Object privilege', tone: 'undo' }],
+        role: [{ text: '④ Role', tone: 'redo' }],
+      },
+      flows: [{ link: 'u2s', kind: 'redo', n: 1, rate: 0.6 }, { link: 'u2o', kind: 'undo', n: 1, rate: 0.6 }, { link: 'rd', kind: 'data', n: 1, rate: 0.6 }],
+      console: {
+        title: 'SQL*Plus · app_ro',
+        lines: ['SQL> select * from session_privs;', 'PRIVILEGE', '----------------------------------------', 'CREATE SESSION|ok'],
+      },
+    },
+  ],
+  outline: [
+    { part: 'See first · Linux Anatomy', items: [{ text: 'The journey of one command line', href: '../../linux/', note: 'Linux basics' }] },
+    { part: 'Part 1 · Architecture', items: [{ text: 'Instance and database', href: '../instance/', note: 'Ready' }, { text: 'SGA, PGA and background processes', href: '../memory/', note: 'Ready' }] },
+    { part: 'Part 2 · Transactions', items: [{ text: 'The Journey of a COMMIT', href: '../../', note: 'Ready' }, { text: 'Undo and read consistency', href: '../undo/', note: 'Ready' }, { text: 'Locks and waits', href: '../lock/', note: 'Ready' }, { text: 'Checkpoints', href: '../checkpoint/', note: 'Ready' }] },
+    { part: 'Part 3 · SQL execution', items: [{ text: 'Reading a SELECT statement', href: '../sql/', note: 'Ready' }, { text: 'Parsing and the shared pool', href: '../parse/', note: 'Ready' }, { text: 'The optimizer and execution plans', href: '../optimizer/', note: 'Ready' }, { text: 'B-tree indexes', href: '../btree/', note: 'Ready' }] },
+    { part: 'Part 4 · Availability', items: [{ text: 'Archivelog and RMAN', href: '../archive/', note: 'Ready' }, { text: 'Data Guard', href: '../dataguard/', note: 'Ready' }, { text: 'RAC and Cache Fusion', href: '../rac/', note: 'Ready' }] },
+    { part: 'Part 5 · Operations', items: ['Users and privileges', { text: 'The recycle bin and Flashback Drop', href: '../recyclebin/', note: 'Ready' }, { text: 'Patching: binaries and the data dictionary', href: '../patch/', note: 'Ready' }, { text: 'Clusterware resources and time', href: '../crs/', note: 'Ready' }, { text: 'How an incident is handled', href: '../incident/', note: 'Ready' }], current: 0 },
+  ],
+};
+</script>
+<script src="../../course.js"></script>
+<script src="../../anatomy.js"></script>
+
+</body>
+</html>

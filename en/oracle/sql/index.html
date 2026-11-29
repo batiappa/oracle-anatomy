@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reading a SELECT statement · Oracle Anatomy</title>
+<meta name="description" content="A 10-step animated lesson, based on the Oracle Database 19c SQL Language Reference, that follows what each clause of a SELECT statement (FROM and JOIN, WHERE, GROUP BY, HAVING, the select list, ORDER BY) and a subquery does. It covers inner and outer joins, NULL and UNKNOWN, the rule that aggregate functions ignore nulls, and when row order is not guaranteed.">
+<meta name="theme-color" content="#e5e9ee">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- 링크 미리보기 -->
+<link rel="canonical" href="https://batiappa.github.io/oracle-anatomy/en/oracle/sql/">
+<link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/sql/">
+<link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/sql/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://batiappa.github.io/oracle-anatomy/en/oracle/sql/">
+<meta property="og:image" content="https://batiappa.github.io/oracle-anatomy/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Mr.Oracle">
+<meta property="og:title" content="Reading a SELECT statement · Oracle Anatomy">
+<meta property="og:description" content="HR asked for head count and average salary by department. Read one SELECT statement clause by clause in 10 steps.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // 저장된 테마를 첫 화면 그리기 전에 적용해 깜빡임을 막는다.
+  try { var t = JSON.parse(localStorage.getItem('ohb:theme')); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="../../lang.js"></script>
+<script src="../../stats.js" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../anatomy.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../../" aria-label="Mr.Oracle home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-word">Mr.<b>Oracle</b></span></a>
+    <div class="brand">
+      <span class="brand-name">Oracle Anatomy</span>
+      <span class="brand-sub">A step-by-step course on database internals</span>
+    </div>
+    <nav class="site-tabs" aria-label="Learning order: see the principles in the anatomy, then practice"><a class="site-tab" href="../../linux/"><span class="n">1</span>Linux Anatomy</a><a class="site-tab" href="../../lab/"><span class="n">2</span>Linux Lab</a><a class="site-tab" aria-current="page" href="../../"><span class="n">3</span>Oracle Anatomy</a><a class="site-tab" href="../../dba/"><span class="n">4</span>DBA Lab</a></nav>
+    <div class="top-spacer"></div>
+    <a class="top-link" id="githubLink" href="#" target="_blank" rel="noopener" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark theme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col-main">
+    <section class="lesson-head">
+      <div class="eyebrow"><b>Part 3 · SQL execution</b> / lesson 1 of 4</div>
+      <div class="head-row">
+        <h1>Reading a SELECT statement</h1>
+        <div class="badges"><span class="badge ver">Oracle Database 19c</span><span class="badge">12 min</span><span class="badge">Beginner</span><span class="badge" id="stepBadge">10 steps</span></div>
+      </div>
+      <p class="summary">Each clause of a SELECT statement has its own job. Read one statement by splitting it into joining, filtering, grouping, filtering groups and sorting.</p>
+    </section>
+
+    <section class="card stage" aria-label="Scene">
+      <div class="metrics" id="metrics"></div>
+      <div class="scene-wrap"><svg id="scene" role="img" aria-label="Diagram of rows from the EMP and DEPT tables passing through the FROM and JOIN, WHERE, GROUP BY, HAVING, select list and ORDER BY clauses to become the result"></svg></div>
+      <div class="stage-foot">
+        <div class="console" aria-live="polite">
+          <div class="console-title"><i></i><span id="consoleTitle">SQL*Plus</span></div>
+          <pre id="consoleBody"></pre>
+        </div>
+        <div class="foot-side">
+          <ul class="legend">
+            <li><i style="background:var(--c-sql)"></i>Commands · clauses</li>
+            <li><i style="background:var(--c-data)"></i>Tables · rows</li>
+            <li><i style="background:var(--c-redo)"></i>Grouping · groups</li>
+            <li><i style="background:var(--c-undo)"></i>Subquery</li>
+            <li><i style="background:var(--c-signal)"></i>Dropped rows · errors</li>
+          </ul>
+          <div class="ctrls">
+            <button class="icon-btn" id="replayBtn" type="button" aria-label="Replay the animation from the start">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause the animation">
+              <svg id="pauseIc" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stepper" aria-label="Step list">
+      <div class="stepper-head"><b>Steps in this lesson</b><span id="stepperCount"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card step-card" id="stepCard" aria-live="polite"></section>
+    <section class="card side-card">
+      <h2>What you will learn</h2>
+      <ul class="goals" id="goals"></ul>
+    </section>
+    <section class="card side-card">
+      <h2>Course roadmap</h2>
+      <div class="outline" id="outline"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h2>About this project</h2>
+      <p>A learning site for new DBAs who run Oracle 19c on Linux: first see the principles as pictures, then do the same things yourself with commands in the DBA labs. Each scene has a "Practice this" link that takes you straight to the matching lab lesson.</p>
+      <p class="credit"><svg class="logo-mark sm" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Created by: Mr.Oracle · <a href="mailto:ambrokim@gmail.com">ambrokim@gmail.com</a> · <a href="https://github.com/batiappa/oracle-anatomy" target="_blank" rel="noopener">GitHub repository</a></p>
+    </div>
+    <div class="legal">
+      <h2>Notes</h2>
+      <p>The explanations follow the official Oracle Database 19c documentation. The tables (EMP, DEPT, TRAINING), employee and department names and salary values are practice examples that match DBA labs stage 4 "SQL basics". This lesson reads the clauses in the order FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. That is an order for understanding what each clause means; the documentation does not say statements are executed in that order. The optimizer decides the actual order and method.</p>
+      <p>Sources: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/SELECT.html" target="_blank" rel="noopener">SQL Language Reference 19c · SELECT (WHERE, GROUP BY, HAVING, ORDER BY)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Joins.html" target="_blank" rel="noopener">Joins (inner and outer joins, Cartesian products)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Nulls.html" target="_blank" rel="noopener">Nulls</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Aggregate-Functions.html" target="_blank" rel="noopener">Aggregate Functions</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Using-Subqueries.html" target="_blank" rel="noopener">Using Subqueries</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/COMMIT.html" target="_blank" rel="noopener">COMMIT (implicit commit around DDL)</a></p>
+      <p>This site is not affiliated with, sponsored by, or endorsed by Oracle Corporation or its affiliates. Oracle and Java are registered trademarks of Oracle and/or its affiliates. 'Mr.Oracle' is the creator's pen name, not the name of an Oracle product or service. Other names may be trademarks of their respective owners.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SITE = {
+  github: 'https://github.com/batiappa/oracle-anatomy',
+};
+/* 만든 사람 표기(이름·메일)는 아래쪽 footer의 .credit 줄에 직접 적는다. 다른 페이지와 같은 문구. */
+
+/* =====================================================================
+   Oracle 해부도 파트 3 "SELECT 문 읽기". 엔진(../../anatomy.js)은 다른 해부도와 같다.
+   색 뜻(이 페이지): sql=명령·절, data=테이블·행, redo=묶기, undo=서브쿼리, signal=빠진 행·오류
+   EMP 10명(합계 50,000,000, 평균 5,000,000), DEPT 4개(고객지원팀 0명), 부서 없는 한예린은 DBA 실습 4단계(레슨 91~96)와 같은 값이다.
+   ===================================================================== */
+const LESSON = {
+  page: 'sql',
+  base: '../../',
+  storeKey: 'sql:maxSeen',
+  consoleTitle: 'SQL*Plus',
+  multiHost: true,
+  metrics: [
+    { key: 'rows', label: 'Rows in flight' },
+    { key: 'cl', label: 'Clause' },
+    { key: 'grp', label: 'Groups' },
+    { key: 'nul', label: 'NULL' },
+    { key: 'out', label: 'Result' },
+  ],
+  goals: [
+    { text: 'Inner joins, and what happens without a join condition', step: 2 },
+    { text: 'How an outer join keeps rows with no match', step: 3 },
+    { text: 'Why = NULL selects nothing in WHERE', step: 4 },
+    { text: 'GROUP BY and the NULL rule of aggregate functions', step: 5 },
+    { text: 'The difference between WHERE and HAVING', step: 6 },
+    { text: 'Without ORDER BY, order is not guaranteed', step: 7 },
+    { text: 'How a subquery returns a single value', step: 8 },
+  ],
+  zones: [
+    { id: 'tbl', from: [0.4, -1.6], to: [4.6, 8.8], label: 'Tables', members: ['emp', 'dept', 'trn'] },
+    { id: 'q', from: [5.4, -1.8], to: [13.8, 7.6], label: 'Clauses of the SELECT statement', members: ['from', 'whr', 'grp', 'hav', 'sel', 'ord', 'sub'] },
+    { id: 'out', from: [14.4, -0.8], to: [18.6, 5.0], label: 'Result', members: ['res'] },
+  ],
+  entities: {
+    term: { type: 'box', at: [-2.8, 3.2], size: [2, 2, 0.5], label: 'sqlplus', tone: 'sql' },
+    emp:  { type: 'box', at: [1.2, -0.8], size: [2.6, 3.0, 0.6], label: 'EMP · 10 employees', tone: 'data', cells: [2, 5] },
+    dept: { type: 'box', at: [1.2, 4.0], size: [2.6, 1.6, 0.6], label: 'DEPT · 4 departments', tone: 'data', cells: [2, 2], tagDir: 'down' },
+    trn:  { type: 'box', at: [1.2, 7.0], size: [2.6, 1.2, 0.6], label: 'TRAINING (new table)', tone: 'data', cells: [2, 1], tagDir: 'down' },
+    from: { type: 'box', at: [6.0, -0.8], size: [1.8, 1.3, 0.5], label: 'FROM · JOIN', tone: 'sql' },
+    whr:  { type: 'box', at: [8.6, -0.8], size: [1.8, 1.3, 0.5], label: 'WHERE', tone: 'sql' },
+    grp:  { type: 'box', at: [11.2, -0.8], size: [1.8, 1.3, 0.5], label: 'GROUP BY', tone: 'redo' },
+    hav:  { type: 'box', at: [11.2, 2.6], size: [1.8, 1.3, 0.5], label: 'HAVING', tone: 'redo', tagDir: 'down' },
+    sel:  { type: 'box', at: [8.6, 2.6], size: [1.8, 1.3, 0.5], label: 'Select list', tone: 'sql', tagDir: 'down' },
+    ord:  { type: 'box', at: [6.0, 2.6], size: [1.8, 1.3, 0.5], label: 'ORDER BY', tone: 'sql', tagDir: 'down' },
+    sub:  { type: 'box', at: [8.6, 5.6], size: [1.8, 1.3, 0.5], label: 'Subquery', tone: 'undo', tagDir: 'down' },
+    res:  { type: 'box', at: [15.2, 0.4], size: [2.2, 3.0, 0.6], label: 'Result rows', tone: 'data', cells: [2, 5], labelPos: 'right' },
+  },
+  links: {
+    q:     { from: 'term', to: 'from', via: [[-1.8, -1.4], [6.9, -1.4]], onDemand: true },
+    e2f:   { from: 'emp', to: 'from' },
+    d2f:   { from: 'dept', to: 'from', via: [[5.0, 4.8], [5.0, 0.2]], onDemand: true },
+    f2w:   { from: 'from', to: 'whr' },
+    w2g:   { from: 'whr', to: 'grp', onDemand: true },
+    g2h:   { from: 'grp', to: 'hav', onDemand: true },
+    h2s:   { from: 'hav', to: 'sel', onDemand: true },
+    w2s:   { from: 'whr', to: 'sel', onDemand: true },
+    s2o:   { from: 'sel', to: 'ord', onDemand: true },
+    o2r:   { from: 'ord', to: 'res', via: [[6.9, 4.6], [14.2, 4.6], [14.2, 1.9]], onDemand: true },
+    sub2w: { from: 'sub', to: 'whr', via: [[10.8, 6.2], [10.8, -0.1]], onDemand: true },
+    e2s:   { from: 'emp', to: 'sub', via: [[4.2, 6.2]], onDemand: true },
+    mk:    { from: 'term', to: 'trn', via: [[-1.8, 7.6]], onDemand: true },
+  },
+  baseCells: {  },
+  steps: [
+    {
+      short: 'Problem',
+      chapter: 'problem',
+      title: 'Three questions from HR, one SQL statement',
+      body: [
+        'HR asks: "Can you put the department name next to each employee? We also need head count and average salary by department. And who earns more than the average?" The data is in <code>EMP</code>, which holds 10 employees, and <code>DEPT</code>, which holds 4 departments.',
+        'A SELECT statement describes the shape of the result you want. The optimizer decides in what order and by what method to produce it (see the optimizer lesson). This lesson splits the statement into <span class="term">clauses</span> and follows what each clause does to the rows.',
+      ],
+      callout: { kind: 'insight', text: 'Even a long SQL statement becomes readable once you split it into clauses. When a developer sends you SQL during an incident, start with FROM: which tables, joined how.' },
+      changes: ['+ EMP 10 rows, DEPT 4 rows', '~ 3 questions: department name, per-department totals, above average'],
+      metrics: { rows: '-', cl: '-', grp: '-', nul: '?', out: '?' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['term', 'emp', 'dept'],
+      dim: ['from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      cells: {
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        dept: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+      },
+      tags: { emp: [{ text: '10 rows', tone: 'data' }], dept: [{ text: '4 rows', tone: 'data' }] },
+      flows: [],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select count(*) from emp;',
+          '  COUNT(*)',
+          '----------',
+          '        10|ok',
+          'SQL> select count(*) from dept;',
+          '  COUNT(*)',
+          '----------',
+          '         4|ok',
+        ],
+      },
+    },
+    {
+      short: 'JOIN',
+      chapter: 'technique',
+      title: 'FROM and JOIN: rows are paired only where the condition matches',
+      body: [
+        '<code>FROM emp e JOIN dept d</code> <code>ON e.dept_id = d.dept_id</code> pairs rows of the two tables wherever the <code>ON</code> condition matches. Keeping only rows that have a match is an <span class="term">inner join</span>. The result is 9 employees. Han Yerin, whose department is empty, has no matching DEPT row and drops out.',
+        'The Joins section of the SQL Language Reference explains that when a join has no join condition, Oracle returns the <span class="term">Cartesian product</span> of the two tables: every row of one table is combined with every row of the other, so 10 rows × 4 rows = 40 rows. This is what happens when you list tables with commas, the older syntax, and forget the join condition in WHERE.',
+      ],
+      callout: { kind: 'warn', text: 'With n tables you usually need n-1 join conditions. If the row count suddenly multiplies, first check for a missing join condition.' },
+      changes: ['+ EMP × DEPT, ON e.dept_id = d.dept_id', '× Han Yerin: no match → dropped'],
+      metrics: { rows: '9', cl: 'FROM', grp: '-', nul: '1 row dropped', out: '9 rows' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['emp', 'dept', 'from'],
+      dim: ['whr', 'grp', 'hav', 'sel', 'ord'],
+      cells: {
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'signal' },
+        dept: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+        res: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data' },
+      },
+      tags: { emp: [{ text: 'Han Yerin: dept_id NULL', tone: 'signal' }], from: [{ text: 'Matched rows only', tone: 'sql' }] },
+      flows: [{ link: 'q', kind: 'sql', n: 1 }, { link: 'e2f', kind: 'data', n: 3 }, { link: 'd2f', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select count(*) from emp e join dept d',
+          '  2  on e.dept_id = d.dept_id;',
+          '  COUNT(*)',
+          '----------',
+          '         9|ok',
+          'SQL> select count(*) from emp e, dept d;   -- no join condition',
+          '  COUNT(*)',
+          '----------',
+          '        40|warn',
+        ],
+      },
+    },
+    {
+      short: 'Outer join',
+      chapter: 'technique',
+      title: 'LEFT JOIN: keep rows with no match and fill the gaps with NULL',
+      body: [
+        'Change it to <code>emp e LEFT JOIN dept d</code> and all 10 employees appear. As the Joins section explains, when the left side (EMP) is the outer side, rows with no match on the right (DEPT) get <span class="term">NULL</span> for the DEPT columns. Han Yerin\'s department name comes out blank.',
+        'Turn it around as <code>dept d LEFT JOIN emp e</code> and the department with no employees (Support) is kept. The same document recommends the FROM clause OUTER JOIN syntax over the older <code>(+)</code> operator.',
+      ],
+      callout: { kind: 'tip', text: 'Questions about what is missing (departments with no employees, customers with no orders) are usually outer joins. The side you want to keep goes on the left of LEFT JOIN.' },
+      changes: ['~ LEFT JOIN: all 10 rows kept', '+ Han Yerin\'s dept_name = NULL'],
+      metrics: { rows: '10', cl: 'LEFT JOIN', grp: '-', nul: '1 dept_name', out: '10 rows' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['emp', 'from', 'res'],
+      dim: ['whr', 'grp', 'hav', 'sel', 'ord'],
+      cells: {
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        dept: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+        res: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'undo' },
+      },
+      tags: { res: [{ text: 'Han Yerin | (NULL)', tone: 'undo' }], from: [{ text: 'LEFT JOIN', tone: 'sql' }] },
+      flows: [{ link: 'e2f', kind: 'data', n: 3 }, { link: 'd2f', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select e.emp_name, d.dept_name',
+          '  2  from emp e left join dept d on e.dept_id = d.dept_id;',
+          'EMP_NAME     DEPT_NAME',
+          '------------ --------------',
+          '...',
+          'Han Yerin',
+          '',
+          '10 rows selected.|ok',
+        ],
+      },
+    },
+    {
+      short: 'WHERE',
+      chapter: 'technique',
+      title: 'WHERE: only rows where the condition is true pass, and a comparison with NULL is never true',
+      body: [
+        'The SELECT documentation says the WHERE clause restricts the rows to those that satisfy the condition. With <code>dept_id = 20</code> only the 4 people in Development remain, and <code>salary BETWEEN 4000000</code> <code>AND 5000000</code> includes both ends.',
+        'If you write <code>dept_id = NULL</code> to find people with no department, nobody comes back. The Nulls section explains that a null can be neither equal nor unequal to any value or to another null. The comparison is not true but <span class="term">UNKNOWN</span>, and WHERE passes only rows where the condition is true. Look for nulls with <code>IS NULL</code>.',
+      ],
+      callout: { kind: 'warn', text: 'The same mistake shows up in incident checks. If a query that looks for rows with no value uses =, do not trust a result of 0 rows; check again with IS NULL.' },
+      changes: ['× dept_id = NULL → 0 rows (UNKNOWN)', '+ dept_id IS NULL → 1 row'],
+      metrics: { rows: '1', cl: 'WHERE', grp: '-', nul: 'UNKNOWN', out: '1 row' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['whr', 'emp'],
+      dim: ['dept', 'grp', 'hav', 'sel', 'ord'],
+      cells: {
+        emp: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other', 8: 'other', 9: 'dataDirty' },
+        res: { 0: 'data' },
+      },
+      tags: { whr: [{ text: '= NULL → UNKNOWN', tone: 'signal' }], emp: [{ text: 'IS NULL', tone: 'data' }] },
+      flows: [{ link: 'e2f', kind: 'data', n: 2 }, { link: 'f2w', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select emp_name from emp where dept_id = null;',
+          'no rows selected|warn',
+          'SQL> select emp_name from emp where dept_id is null;',
+          'EMP_NAME',
+          '------------',
+          'Han Yerin|ok',
+        ],
+      },
+    },
+    {
+      short: 'GROUP BY',
+      chapter: 'technique',
+      title: 'GROUP BY: group equal values and make one row per group',
+      body: [
+        'The SELECT documentation says the GROUP BY clause groups the selected rows and returns a single row of summary information for each group. <code>GROUP BY dept_id</code> turns the 10 employees into groups by department number, and <span class="term">aggregate functions</span> such as <code>COUNT(*)</code> and <code>AVG(salary)</code> return one value per group. Han Yerin, with no department, forms a group of her own: NULL.',
+        'From the Aggregate Functions section: all aggregate functions except <code>COUNT(*)</code>, GROUPING and GROUPING_ID ignore nulls. So <code>COUNT(*)</code> is 10 and <code>COUNT(dept_id)</code> is 9. AVG also leaves rows with NULL out of the average.',
+      ],
+      callout: { kind: 'tip', text: 'When someone says "the average looks wrong" or "the counts do not match", suspect NULL first. Put COUNT(*) and COUNT(column) side by side and it shows at once.' },
+      changes: ['+ 4 groups: 10 · 20 · 30 · NULL', '~ COUNT(*) 10, COUNT(dept_id) 9'],
+      metrics: { rows: '10', cl: 'GROUP BY', grp: '4', nul: 'Not counted', out: '4 rows' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['grp'],
+      dim: ['dept', 'hav', 'sel', 'ord'],
+      cells: {
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        res: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo' },
+      },
+      tags: { grp: [{ text: '4 groups by dept_id', tone: 'redo' }] },
+      flows: [{ link: 'e2f', kind: 'data', n: 2 }, { link: 'f2w', kind: 'data', n: 2 }, { link: 'w2g', kind: 'redo', n: 3 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select count(*), count(dept_id) from emp;',
+          '  COUNT(*) COUNT(DEPT_ID)',
+          '---------- --------------',
+          '        10              9|ok',
+          'SQL> select dept_id, count(*) cnt, round(avg(salary)) avg_sal',
+          '  2  from emp group by dept_id order by dept_id;',
+        ],
+      },
+    },
+    {
+      short: 'HAVING',
+      chapter: 'technique',
+      title: 'HAVING: filter the groups after grouping',
+      body: [
+        'Where WHERE filters <b>rows</b> before grouping, the HAVING clause in the SELECT documentation keeps only the <b>groups</b> for which the condition is true. <code>HAVING count(*) &gt;= 3</code> leaves only departments 20 (4 people) and 30 (3 people).',
+        'Aggregate functions can appear in the select list and in ORDER BY and HAVING clauses (Aggregate Functions section). That is why you cannot write <code>WHERE count(*) &gt;= 3</code>. Select an aggregate together with a plain column and leave out GROUP BY, and you get <code>ORA-00937:</code> <code>not a single-group group function</code>.',
+      ],
+      callout: { kind: 'tip', text: 'If a condition can be decided by looking at one row, put it in WHERE. If it needs the whole group (a count, a sum, an average), put it in HAVING.' },
+      changes: ['~ 4 groups → 2 (20, 30)', '× aggregate + plain column + no GROUP BY → ORA-00937'],
+      metrics: { rows: '10', cl: 'HAVING', grp: '4 → 2', nul: '-', out: '2 rows' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['grp', 'hav'],
+      dim: ['dept', 'sel', 'ord', 'emp'],
+      cells: { res: { 0: 'redoDirty', 1: 'redoDirty' } },
+      tags: { hav: [{ text: 'count(*) >= 3', tone: 'redo' }] },
+      flows: [{ link: 'w2g', kind: 'redo', n: 2 }, { link: 'g2h', kind: 'redo', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select dept_id, count(*) from emp',
+          '  2  group by dept_id having count(*) >= 3;',
+          '   DEPT_ID   COUNT(*)',
+          '---------- ----------',
+          '        20          4',
+          '        30          3|ok',
+          'SQL> select dept_id, count(*) from emp;',
+          'ORA-00937: not a single-group group function|warn',
+        ],
+      },
+    },
+    {
+      short: 'SELECT · sort',
+      chapter: 'technique',
+      title: 'Select list and ORDER BY: without ORDER BY, there is no promised order',
+      body: [
+        'The select list decides which columns and expressions go out in the result, and gives aliases such as <code>AS cnt</code>. The order_by_clause syntax in the SELECT documentation accepts a <span class="term">column alias</span> (c_alias) besides expressions and positions, so ORDER BY can use a select-list alias, as in <code>order by avg_sal desc</code>.',
+        'The same document notes that without an order_by_clause there is no guarantee that the same query run more than once returns rows in the same order. Coming out in employee-number order today does not mean it will tomorrow.',
+      ],
+      callout: { kind: 'warn', text: 'Any SQL where order matters (reports, screen lists, paging) must have ORDER BY. If an index or the execution plan changes, the order can change too.' },
+      changes: ['+ aliases cnt, avg_sal', '~ ORDER BY avg_sal DESC'],
+      metrics: { rows: '4', cl: 'SELECT · ORDER BY', grp: '4', nul: '-', out: '4 sorted rows' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['sel', 'ord', 'res'],
+      dim: ['emp', 'dept', 'from', 'whr'],
+      cells: { res: { 0: 'dataDirty', 1: 'data', 2: 'data', 3: 'data' } },
+      tags: { sel: [{ text: 'AS cnt, AS avg_sal', tone: 'sql' }], ord: [{ text: 'avg_sal DESC', tone: 'sql' }] },
+      flows: [{ link: 'h2s', kind: 'redo', n: 2 }, { link: 's2o', kind: 'sql', n: 2 }, { link: 'o2r', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select dept_id, count(*) as cnt, round(avg(salary)) as avg_sal',
+          '  2  from emp group by dept_id order by avg_sal desc;',
+          '-- without ORDER BY, row order is not guaranteed',
+        ],
+      },
+    },
+    {
+      short: 'Subquery',
+      chapter: 'case',
+      title: 'Case: who earns more than average? Use a subquery',
+      body: [
+        'The average is an aggregate, but comparing it with each employee needs a row-level condition. So the average is computed separately by a SELECT in parentheses. In <code>where salary &gt;</code> <code>(select avg(salary) from emp)</code>, the subquery returns 5,000,000 and the outer query picks the 4 people who earn more.',
+        'From the Using Subqueries section: a <span class="term">scalar subquery</span>, which returns exactly one column value from one row, can be used where an expression is expected. If the subquery returns several rows and you compare with <code>&gt;</code> or <code>=</code>, you get <code>ORA-01427:</code> <code>single-row subquery returns</code> <code>more than one row</code>.',
+      ],
+      callout: { kind: 'tip', text: 'When a subquery can return several rows, compare with IN or EXISTS. If ORA-01427 suddenly starts in production, data that should be one row has become two.' },
+      changes: ['+ subquery: AVG(salary) = 5,000,000', '~ outer query: salary > 5,000,000 → 4 rows'],
+      metrics: { rows: '10', cl: 'WHERE + subquery', grp: '-', nul: '-', out: '4 rows' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'sub', 'res'],
+      focus: ['sub', 'whr'],
+      dim: ['dept', 'grp', 'hav'],
+      cells: {
+        emp: { 0: 'dataDirty', 1: 'dataDirty', 2: 'dataDirty', 3: 'dataDirty', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        res: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+      },
+      tags: { sub: [{ text: 'AVG = 5,000,000', tone: 'undo' }] },
+      flows: [
+        { link: 'e2s', kind: 'undo', n: 2 },
+        { link: 'sub2w', kind: 'undo', n: 1 },
+        { link: 'f2w', kind: 'data', n: 2 },
+        { link: 'w2s', kind: 'data', n: 2 },
+      ],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select emp_name, salary from emp',
+          '  2  where salary > (select avg(salary) from emp)',
+          '  3  order by salary desc;',
+          '',
+          '4 rows selected.|ok',
+        ],
+      },
+    },
+    {
+      short: 'Report',
+      chapter: 'case',
+      title: 'Case: create a new table and save a department report',
+      body: [
+        'The graduation mission starts by creating <code>TRAINING</code>, a table for course records. It gets a primary key, a foreign key to EMP, NOT NULL and a default value as constraints, each with an explicit name. As the COMMIT documentation says, DDL such as CREATE TABLE commits implicitly before and after it runs, so DDL cannot be undone with ROLLBACK.',
+        'The report uses every clause so far. <code>dept d LEFT JOIN emp e</code> keeps departments with no employees, GROUP BY groups them, and <code>count(e.emp_id)</code> counts. Because it does not count NULL, Support comes out as 0. Counting with <code>count(*)</code> would give 1, which is wrong.',
+      ],
+      callout: { kind: 'tip', text: 'Use SQL*Plus SPOOL to save results to a file. Reports and check results must be kept as files, not just on screen, so you can look at them again.' },
+      changes: ['+ CREATE TABLE training (implicit commit)', '+ 4-row department report: Support has 0'],
+      metrics: { rows: '10', cl: 'All', grp: '4', nul: 'count(e.emp_id)=0', out: '4 rows → file' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'sub', 'res', 'trn'],
+      focus: ['trn', 'dept', 'res'],
+      dim: ['sub'],
+      cells: {
+        trn: { 0: 'dataDirty', 1: 'dataDirty' },
+        dept: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        res: { 0: 'data', 1: 'data', 2: 'data', 3: 'signal' },
+      },
+      tags: { trn: [{ text: 'PK · FK · NOT NULL · DEFAULT', tone: 'data' }], res: [{ text: 'Support 0', tone: 'signal' }] },
+      flows: [{ link: 'mk', kind: 'sql', n: 1 }, { link: 'd2f', kind: 'data', n: 2 }, { link: 'w2g', kind: 'redo', n: 2 }, { link: 'o2r', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> spool /home/oracle/dept_report.txt',
+          'SQL> select d.dept_name, count(e.emp_id) as emp_cnt,',
+          '  2         round(avg(e.salary)) as avg_salary',
+          '  3  from dept d left join emp e on d.dept_id = e.dept_id',
+          '  4  group by d.dept_name order by d.dept_name;',
+          'SQL> spool off|ok',
+        ],
+      },
+    },
+    {
+      short: 'Recap',
+      chapter: 'recap',
+      title: 'Recap: know what each clause does and SQL becomes readable',
+      body: [
+        'FROM and JOIN pair rows, WHERE filters rows, GROUP BY groups them, HAVING filters groups, the select list decides the output columns and ORDER BY sorts. Comparing with NULL gives UNKNOWN, and aggregate functions other than COUNT(*) ignore nulls.',
+        'This is the order for reading meaning. Which table is read first and which join method is used is decided by the optimizer from statistics. That is why the same SELECT can take very different time when its execution plan changes. Continue with "Parsing and the shared pool" and "The optimizer and execution plans".',
+      ],
+      callout: { kind: 'insight', text: 'For a DBA, SQL is both your own language and evidence sent by others. When you get a slow SQL statement, first read it clause by clause to understand what it wants, then look at its execution plan.' },
+      changes: ['~ join → filter → group → filter groups → output → sort', '~ the optimizer decides the real execution order'],
+      metrics: { rows: '-', cl: '6 clauses', grp: '-', nul: 'IS NULL', out: 'ORDER BY' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'sub', 'res'],
+      focus: [],
+      cells: {
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        dept: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+        res: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+      },
+      tags: {
+        from: [{ text: '①', tone: 'sql' }],
+        whr: [{ text: '②', tone: 'sql' }],
+        grp: [{ text: '③', tone: 'redo' }],
+        hav: [{ text: '④', tone: 'redo' }],
+        sel: [{ text: '⑤', tone: 'sql' }],
+        ord: [{ text: '⑥', tone: 'sql' }],
+      },
+      flows: [
+        { link: 'e2f', kind: 'data', n: 1, rate: 0.6 },
+        { link: 'f2w', kind: 'data', n: 1, rate: 0.6 },
+        { link: 'w2g', kind: 'redo', n: 1, rate: 0.6 },
+        { link: 'g2h', kind: 'redo', n: 1, rate: 0.6 },
+        { link: 'h2s', kind: 'sql', n: 1, rate: 0.6 },
+        { link: 's2o', kind: 'sql', n: 1, rate: 0.6 },
+        { link: 'o2r', kind: 'data', n: 1, rate: 0.6 },
+      ],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select ...      -- 5',
+          '  2  from ...         -- 1',
+          '  3  where ...        -- 2',
+          '  4  group by ...     -- 3',
+          '  5  having ...       -- 4',
+          '  6  order by ...;    -- 6|ok',
+        ],
+      },
+    },
+  ],
+  outline: [
+    { part: 'See first · Linux Anatomy', items: [{ text: 'The journey of one command line', href: '../../linux/', note: 'Linux basics' }] },
+    { part: 'Part 1 · Architecture', items: [{ text: 'Instance and database', href: '../instance/', note: 'Ready' }, { text: 'SGA, PGA and background processes', href: '../memory/', note: 'Ready' }] },
+    { part: 'Part 2 · Transactions', items: [{ text: 'The Journey of a COMMIT', href: '../../', note: 'Ready' }, { text: 'Undo and read consistency', href: '../undo/', note: 'Ready' }, { text: 'Locks and waits', href: '../lock/', note: 'Ready' }, { text: 'Checkpoints', href: '../checkpoint/', note: 'Ready' }] },
+    { part: 'Part 3 · SQL execution', items: ['Reading a SELECT statement', { text: 'Parsing and the shared pool', href: '../parse/', note: 'Ready' }, { text: 'The optimizer and execution plans', href: '../optimizer/', note: 'Ready' }, { text: 'B-tree indexes', href: '../btree/', note: 'Ready' }], current: 0 },
+    { part: 'Part 4 · Availability', items: [{ text: 'Archivelog and RMAN', href: '../archive/', note: 'Ready' }, { text: 'Data Guard', href: '../dataguard/', note: 'Ready' }, { text: 'RAC and Cache Fusion', href: '../rac/', note: 'Ready' }] },
+    { part: 'Part 5 · Operations', items: [{ text: 'Users and privileges', href: '../privilege/', note: 'Ready' }, { text: 'The recycle bin and Flashback Drop', href: '../recyclebin/', note: 'Ready' }, { text: 'Patching: binaries and the data dictionary', href: '../patch/', note: 'Ready' }, { text: 'Clusterware resources and time', href: '../crs/', note: 'Ready' }, { text: 'How an incident is handled', href: '../incident/', note: 'Ready' }] },
+  ],
+};
+</script>
+<script src="../../course.js"></script>
+<script src="../../anatomy.js"></script>
+
+</body>
+</html>

@@ -102,9 +102,17 @@ OUTLINE = [
     ('먼저 보기 · 리눅스 해부도', [('명령 한 줄의 여정', 'linux')]),
     ('파트 1 · 아키텍처', [('인스턴스와 데이터베이스', 'instance'), ('SGA·PGA와 백그라운드 프로세스', 'memory')]),
     ('파트 2 · 트랜잭션', [('COMMIT의 여정', 'oracle'), ('Undo와 읽기 일관성', 'undo'), ('잠금과 대기', 'lock'), ('체크포인트', 'checkpoint')]),
-    ('파트 3 · SQL 실행', [('파싱과 Shared Pool', 'parse'), ('옵티마이저와 실행계획', 'optimizer'), ('B-tree 인덱스', 'btree')]),
+    ('파트 3 · SQL 실행', [('SELECT 문 읽기', 'sql'), ('파싱과 Shared Pool', 'parse'), ('옵티마이저와 실행계획', 'optimizer'), ('B-tree 인덱스', 'btree')]),
     ('파트 4 · 가용성', [('Archivelog와 RMAN', 'archive'), ('Data Guard', 'dataguard'), ('RAC와 Cache Fusion', 'rac')]),
+    ('파트 5 · 운영', [('사용자와 권한', 'privilege'), ('휴지통과 Flashback Drop', 'recyclebin'), ('패치: 바이너리와 데이터 사전', 'patch'), ('Clusterware 자원과 시간', 'crs'), ('장애 대응의 흐름', 'incident')]),
 ]
+P['파트 5 · 운영'] = 'Part 5 · Operations'
+P['SELECT 문 읽기'] = 'Reading a SELECT statement'
+P['사용자와 권한'] = 'Users and privileges'
+P['휴지통과 Flashback Drop'] = 'The recycle bin and Flashback Drop'
+P['패치: 바이너리와 데이터 사전'] = 'Patching: binaries and the data dictionary'
+P['Clusterware 자원과 시간'] = 'Clusterware resources and time'
+P['장애 대응의 흐름'] = 'How an incident is handled'
 P['SGA·PGA와 백그라운드 프로세스'] = 'SGA, PGA and background processes'
 DIRS = {'linux': 'linux/', 'oracle': ''}
 
@@ -168,7 +176,7 @@ def update_outlines():
             if s2 != s:
                 open(f, 'w', encoding='utf-8').write(s2)
             pnum = re.search(r'\d', part).group(0)
-            pen = {'1': 'Architecture', '2': 'Transactions', '3': 'SQL execution', '4': 'Availability'}[pnum]
+            pen = {'1': 'Architecture', '2': 'Transactions', '3': 'SQL execution', '4': 'Availability', '5': 'Operations'}[pnum]
             ords = {1: '1', 2: '2', 3: '3', 4: '4'}
             P[ko] = '<b>Part %s · %s</b> / lesson %d of %d' % (pnum, pen, i + 1, len(items))
 

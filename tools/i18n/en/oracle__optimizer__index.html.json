@@ -9,7 +9,6 @@
 "학습 순서: 해부도로 원리를 본 뒤 실습": "Learning order: see the principles in the anatomy, then practice",
 "<a class=\"site-tab\" href=\"../../linux/\"><span class=\"n\">1</span>리눅스 해부도</a><a class=\"site-tab\" href=\"../../lab/\"><span class=\"n\">2</span>리눅스 실습</a><a class=\"site-tab\" aria-current=\"page\" href=\"../../\"><span class=\"n\">3</span>Oracle 해부도</a><a class=\"site-tab\" href=\"../../dba/\"><span class=\"n\">4</span>DBA 실습</a>": "<a class=\"site-tab\" href=\"../../linux/\"><span class=\"n\">1</span>Linux Anatomy</a><a class=\"site-tab\" href=\"../../lab/\"><span class=\"n\">2</span>Linux Lab</a><a class=\"site-tab\" aria-current=\"page\" href=\"../../\"><span class=\"n\">3</span>Oracle Anatomy</a><a class=\"site-tab\" href=\"../../dba/\"><span class=\"n\">4</span>DBA Lab</a>",
 "밝은 테마와 어두운 테마 전환": "Switch between light and dark theme",
-"<b>파트 3 · SQL 실행</b> / 3개 중 2번째 레슨": "<b>Part 3 · SQL execution</b> / lesson 2 of 3",
 "옵티마이저와 실행계획": "The optimizer and execution plans",
 "<span class=\"badge ver\">Oracle Database 19c</span><span class=\"badge\">14분</span><span class=\"badge\">입문</span><span class=\"badge\" id=\"stepBadge\">10단계</span>": "<span class=\"badge ver\">Oracle Database 19c</span><span class=\"badge\">14 min</span><span class=\"badge\">Beginner</span><span class=\"badge\" id=\"stepBadge\">10 steps</span>",
 "옵티마이저는 통계를 보고 비용이 가장 낮은 계획을 고릅니다. 통계가 실제와 다르면 계획도 틀립니다. 그 과정을 실행 계획 화면과 함께 따라갑니다.": "The optimizer looks at statistics and picks the lowest-cost plan. If the statistics differ from reality, so does the plan. Follow the process alongside the execution plan screen.",
@@ -153,5 +152,13 @@
 "파트 4 · 가용성": "Part 4 · Availability",
 "Archivelog와 RMAN": "Archivelog and RMAN",
 "RAC와 Cache Fusion": "RAC and Cache Fusion",
-"통계가 아예 없으면 최적화할 때 표본을 읽어 보는 동적 통계를 씁니다. 그리고 데이터베이스는 통계가 없거나 낡은(stale) 객체를 골라 자동으로 <code>DBMS_STATS</code>를 돌립니다. 이 자동 작업은 유지보수 시간에 돌기 때문에, 오늘 아침 넣은 320만 건은 아직 통계에 반영되지 않았습니다.": "If there are no statistics at all, dynamic statistics read a sample at parse time. And the database automatically runs <code>DBMS_STATS</code> for objects with missing or stale statistics. This automatic job runs in the maintenance window, so the 3.2 million rows loaded this morning are not yet reflected in the statistics."
+"통계가 아예 없으면 최적화할 때 표본을 읽어 보는 동적 통계를 씁니다. 그리고 데이터베이스는 통계가 없거나 낡은(stale) 객체를 골라 자동으로 <code>DBMS_STATS</code>를 돌립니다. 이 자동 작업은 유지보수 시간에 돌기 때문에, 오늘 아침 넣은 320만 건은 아직 통계에 반영되지 않았습니다.": "If there are no statistics at all, dynamic statistics read a sample at parse time. And the database automatically runs <code>DBMS_STATS</code> for objects with missing or stale statistics. This automatic job runs in the maintenance window, so the 3.2 million rows loaded this morning are not yet reflected in the statistics.",
+"<b>파트 3 · SQL 실행</b> / 4개 중 3번째 레슨": "<b>Part 3 · SQL execution</b> / lesson 3 of 4",
+"SELECT 문 읽기": "Reading a SELECT statement",
+"파트 5 · 운영": "Part 5 · Operations",
+"사용자와 권한": "Users and privileges",
+"휴지통과 Flashback Drop": "The recycle bin and Flashback Drop",
+"패치: 바이너리와 데이터 사전": "Patching: binaries and the data dictionary",
+"Clusterware 자원과 시간": "Clusterware resources and time",
+"장애 대응의 흐름": "How an incident is handled"
 }

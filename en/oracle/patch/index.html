@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Patching: binaries and the data dictionary · Oracle Anatomy</title>
+<meta name="description" content="A 10-step animated lesson that follows the two parts of applying a Release Update (RU) to Oracle Database 19c: OPatch changes the program files in the Oracle home, and datapatch completes the SQL changes inside the database. It covers the inventory and pre-checks, conflict checks, DBA_REGISTRY_SQLPATCH, rollback and out-of-place patching.">
+<meta name="theme-color" content="#e5e9ee">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- 링크 미리보기 -->
+<link rel="canonical" href="https://batiappa.github.io/oracle-anatomy/en/oracle/patch/">
+<link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/patch/">
+<link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/patch/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://batiappa.github.io/oracle-anatomy/en/oracle/patch/">
+<meta property="og:image" content="https://batiappa.github.io/oracle-anatomy/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Mr.Oracle">
+<meta property="og:title" content="Patching: binaries and the data dictionary · Oracle Anatomy">
+<meta property="og:description" content="An email says to apply the quarterly security patch. Follow in 10 steps the two places on the server that a patch changes.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // 저장된 테마를 첫 화면 그리기 전에 적용해 깜빡임을 막는다.
+  try { var t = JSON.parse(localStorage.getItem('ohb:theme')); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="../../lang.js"></script>
+<script src="../../stats.js" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../anatomy.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../../" aria-label="Mr.Oracle home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-word">Mr.<b>Oracle</b></span></a>
+    <div class="brand">
+      <span class="brand-name">Oracle Anatomy</span>
+      <span class="brand-sub">A step-by-step course on database internals</span>
+    </div>
+    <nav class="site-tabs" aria-label="Learning order: see the principles in the anatomy, then practice"><a class="site-tab" href="../../linux/"><span class="n">1</span>Linux Anatomy</a><a class="site-tab" href="../../lab/"><span class="n">2</span>Linux Lab</a><a class="site-tab" aria-current="page" href="../../"><span class="n">3</span>Oracle Anatomy</a><a class="site-tab" href="../../dba/"><span class="n">4</span>DBA Lab</a></nav>
+    <div class="top-spacer"></div>
+    <a class="top-link" id="githubLink" href="#" target="_blank" rel="noopener" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark theme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col-main">
+    <section class="lesson-head">
+      <div class="eyebrow"><b>Part 5 · Operations</b> / lesson 3 of 5</div>
+      <div class="head-row">
+        <h1>Patching: binaries and the data dictionary</h1>
+        <div class="badges"><span class="badge ver">Oracle Database 19c</span><span class="badge">12 min</span><span class="badge">Intermediate</span><span class="badge" id="stepBadge">10 steps</span></div>
+      </div>
+      <p class="summary">One RU changes two places: the Oracle home on disk and the dictionary inside the database. Learn the order that keeps the two in step.</p>
+    </section>
+
+    <section class="card stage" aria-label="Scene">
+      <div class="metrics" id="metrics"></div>
+      <div class="scene-wrap"><svg id="scene" role="img" aria-label="Diagram of an RU patch passing through OPatch to change the program files and inventory of the Oracle home, and through datapatch to change the database dictionary and DBA_REGISTRY_SQLPATCH"></svg></div>
+      <div class="stage-foot">
+        <div class="console" aria-live="polite">
+          <div class="console-title"><i></i><span id="consoleTitle">SQL*Plus</span></div>
+          <pre id="consoleBody"></pre>
+        </div>
+        <div class="foot-side">
+          <ul class="legend">
+            <li><i style="background:var(--c-sql)"></i>Commands · instance</li>
+            <li><i style="background:var(--c-redo)"></i>Oracle home (binaries)</li>
+            <li><i style="background:var(--c-data)"></i>Database · dictionary</li>
+            <li><i style="background:var(--c-undo)"></i>Records (inventory · history)</li>
+            <li><i style="background:var(--c-signal)"></i>Conflicts · errors</li>
+          </ul>
+          <div class="ctrls">
+            <button class="icon-btn" id="replayBtn" type="button" aria-label="Replay the animation from the start">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause the animation">
+              <svg id="pauseIc" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stepper" aria-label="Step list">
+      <div class="stepper-head"><b>Steps in this lesson</b><span id="stepperCount"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card step-card" id="stepCard" aria-live="polite"></section>
+    <section class="card side-card">
+      <h2>What you will learn</h2>
+      <ul class="goals" id="goals"></ul>
+    </section>
+    <section class="card side-card">
+      <h2>Course roadmap</h2>
+      <div class="outline" id="outline"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h2>About this project</h2>
+      <p>A learning site for new DBAs who run Oracle 19c on Linux: first see the principles as pictures, then do the same things yourself with commands in the DBA labs. Each scene has a "Practice this" link that takes you straight to the matching lab lesson.</p>
+      <p class="credit"><svg class="logo-mark sm" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Created by: Mr.Oracle · <a href="mailto:ambrokim@gmail.com">ambrokim@gmail.com</a> · <a href="https://github.com/batiappa/oracle-anatomy" target="_blank" rel="noopener">GitHub repository</a></p>
+    </div>
+    <div class="legal">
+      <h2>Notes</h2>
+      <p>The explanations follow the official Oracle documentation. Patch number 38291812, version 19.29 and the path /u01/stage/RU are example values that match DBA labs stage 8 "Patching". The 19c books have no matching chapter for the single-instance OPatch procedure, so the newer (26ai) "Single-Instance Maintenance with OPatch" is cited. No documented examples of OPatch and datapatch screen output were found, so their output here is shortened imitation.</p>
+      <p>Sources: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dbptc/index.html" target="_blank" rel="noopener">Database Patch Maintenance, Release 19c and Later (RU cadence, out-of-place recommendation)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/dbpss/opatch-si.pdf" target="_blank" rel="noopener">26ai · Single-Instance Maintenance with OPatch (lsinventory, prereq, apply, datapatch)</a>, <a href="https://docs.oracle.com/en/enterprise-manager/cloud-control/enterprise-manager-cloud-control/13.4/optch/oracle-opatch-users-guide.pdf" target="_blank" rel="noopener">OPatch User's Guide (lspatches, rollback -id)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/DBA_REGISTRY_SQLPATCH.html" target="_blank" rel="noopener">Database Reference 19c · DBA_REGISTRY_SQLPATCH</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/upgrd/oracle-database-release-numbers.html" target="_blank" rel="noopener">Upgrade Guide 19c · Release Numbers</a></p>
+      <p>This site is not affiliated with, sponsored by, or endorsed by Oracle Corporation or its affiliates. Oracle and Java are registered trademarks of Oracle and/or its affiliates. 'Mr.Oracle' is the creator's pen name, not the name of an Oracle product or service. Other names may be trademarks of their respective owners.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SITE = {
+  github: 'https://github.com/batiappa/oracle-anatomy',
+};
+/* 만든 사람 표기(이름·메일)는 아래쪽 footer의 .credit 줄에 직접 적는다. 다른 페이지와 같은 문구. */
+
+/* =====================================================================
+   Oracle 해부도 파트 5 "패치: 바이너리와 데이터 사전". 엔진(../../anatomy.js)은 다른 해부도와 같다.
+   색 뜻(이 페이지): sql=명령·인스턴스, redo=오라클 홈, data=데이터베이스·딕셔너리, undo=인벤토리·이력, signal=충돌·오류
+   RU 38291812(19.29)와 /u01/stage/RU는 DBA 실습(dba/) 8단계 레슨 61~63과 같은 설명용 값이다.
+   ===================================================================== */
+const LESSON = {
+  page: 'patch',
+  base: '../../',
+  storeKey: 'patch:maxSeen',
+  consoleTitle: 'SQL*Plus',
+  multiHost: true,
+  metrics: [
+    { key: 'bin', label: 'Oracle home' },
+    { key: 'sql', label: 'SQL in DB' },
+    { key: 'db', label: 'ORCL' },
+    { key: 'reg', label: 'SQLPATCH' },
+    { key: 'st', label: 'Now' },
+  ],
+  goals: [
+    { text: 'The two places an RU changes: binaries and SQL in the DB', step: 2 },
+    { text: 'Why you save the inventory before patching', step: 3 },
+    { text: 'Conflict checks and the README', step: 4 },
+    { text: 'Why OPatch needs the database and listener down', step: 5 },
+    { text: 'What datapatch does, and DBA_REGISTRY_SQLPATCH', step: 7 },
+    { text: 'Rollback also happens in two places', step: 8 },
+    { text: 'Why out-of-place patching is recommended', step: 9 },
+  ],
+  zones: [
+    { id: 'oh', from: [0.4, -1.8], to: [6.0, 7.6], label: 'Oracle home · /u01/app/oracle/product/19.0.0/dbhome_1', members: ['ohb', 'opt', 'inv'] },
+    { id: 'db', from: [6.8, -1.8], to: [13.8, 7.6], label: 'Database ORCL', members: ['inst', 'dict', 'reg'] },
+    { id: 'stg', from: [14.4, -0.8], to: [18.6, 5.0], label: '/u01/stage/RU', members: ['ru'] },
+  ],
+  entities: {
+    term: { type: 'box', at: [-2.8, 3.2], size: [2, 2, 0.5], label: 'oracle@dbserver', tone: 'sql' },
+    ohb:  { type: 'box', at: [1.0, -1.0], size: [3.6, 2.4, 0.7], label: 'Program files (oracle, libraries)', tone: 'redo', cells: [4, 2] },
+    opt:  { type: 'box', at: [1.0, 2.6], size: [1.6, 1.2, 0.5], label: 'OPatch', tone: 'sql', tagDir: 'down' },
+    inv:  { type: 'cyl', at: [4.2, 4.6], r: 0.8, h: 1.0, label: 'Inventory', tone: 'undo' },
+    inst: { type: 'box', at: [7.6, -1.0], size: [2.6, 1.8, 1.0], label: 'Instance ORCL', tone: 'sql', led: true },
+    dict: { type: 'cyl', at: [8.8, 4.0], r: 1.0, h: 1.3, label: 'Data dictionary (SQL objects)', tone: 'data' },
+    reg:  { type: 'box', at: [11.0, 2.2], size: [2.4, 1.4, 0.6], label: 'DBA_REGISTRY_SQLPATCH', tone: 'undo', tagDir: 'down' },
+    ru:   { type: 'box', at: [15.2, 0.4], size: [2.4, 2.4, 0.7], label: 'RU 38291812 (19.29)', tone: 'redo', cells: [2, 2], labelPos: 'right' },
+  },
+  links: {
+    cmd:   { from: 'term', to: 'opt', via: [[-1.8, 3.2]], onDemand: true },
+    apply: { from: 'opt', to: 'ohb', onDemand: true },
+    rec:   { from: 'opt', to: 'inv', via: [[1.8, 5.2]], onDemand: true },
+    src:   { from: 'ru', to: 'opt', via: [[16.4, -1.6], [5.2, -1.6], [5.2, 3.2]], onDemand: true },
+    run:   { from: 'ohb', to: 'inst' },
+    down:  { from: 'term', to: 'inst', via: [[-1.8, -1.6], [8.9, -1.6]], onDemand: true },
+    dp:    { from: 'ohb', to: 'dict', via: [[5.6, 0.2], [5.6, 6.6], [8.8, 6.6]], onDemand: true },
+    reg:   { from: 'dict', to: 'reg', onDemand: true },
+    q:     { from: 'term', to: 'reg', via: [[-1.8, 7.2], [12.2, 7.2]], onDemand: true },
+    look:  { from: 'term', to: 'inv', via: [[-1.8, 6.8], [4.2, 6.8]], onDemand: true },
+  },
+  baseCells: {  },
+  steps: [
+    {
+      short: 'Problem',
+      chapter: 'problem',
+      title: '"Apply the latest RU during the maintenance window"',
+      body: [
+        'An email from Choi in security: "This quarter\'s Critical Patch Update is out. Please apply the latest 19c Release Update (RU) to the database server during the maintenance window." A senior colleague has already downloaded the patch to <code>/u01/stage/RU</code>.',
+        'According to the Patch Maintenance documentation, RUs are released quarterly, on the third Tuesday of January, April, July and October. A patch is not "overwrite one file". This lesson follows which two places on the server an RU changes, and why the order matters.',
+      ],
+      callout: { kind: 'insight', text: 'Half of patching is done the day before. Checks that do not need the database down (recording the current state, the README, conflict checks) done in advance mean fewer surprises on the night.' },
+      changes: ['~ now: 19.3 (RU from installation)', '+ downloaded RU: 19.29'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'OPEN', reg: '19.3 applied', st: 'Pre-checks' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['ru', 'ohb'],
+      dim: ['opt', 'inv', 'reg', 'dict'],
+      cells: {
+        ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' },
+        ru: { 0: 'redoDirty', 1: 'redoDirty', 2: 'dataDirty', 3: 'dataDirty' },
+      },
+      tags: { ru: [{ text: 'Downloaded patch', tone: 'redo' }] },
+      flows: [{ link: 'run', kind: 'sql', n: 1, rate: 0.5 }],
+      console: { title: 'bash', lines: ['$ ls -l /u01/stage/RU', '-rw-r--r--. 1 oracle oinstall ... p38291812_190000_Linux-x86-64.zip|ok'] },
+    },
+    {
+      short: 'Two places',
+      chapter: 'technique',
+      title: 'An RU changes both files in the Oracle home and SQL inside the database',
+      body: [
+        'Applying an RU first changes the program files (binaries) in the <span class="term">Oracle home</span> on disk. OPatch does this. But the patch also carries SQL-side changes, to dictionary packages and views. The 26ai OPatch documentation describes <span class="term">datapatch</span> as the patching tool that completes the post-patch SQL actions for RDBMS patches.',
+        'Read the version number the same way. According to the Upgrade Guide, in 19.29.0.0.0 the second number is the RU version. After patching, both the binaries and the SQL inside the database must be at 19.29.',
+      ],
+      callout: { kind: 'warn', text: 'Run OPatch but skip datapatch, and the binaries are 19.29 while the database stays at 19.3 inside. This is where "we patched, but the bug is still there" comes from.' },
+      changes: ['~ binary side: OPatch', '~ SQL side: datapatch'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'OPEN', reg: '19.3 applied', st: 'Understand' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['ohb', 'dict'],
+      dim: ['inv', 'reg', 'inst'],
+      cells: {
+        ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' },
+        ru: { 0: 'redoDirty', 1: 'redoDirty', 2: 'dataDirty', 3: 'dataDirty' },
+      },
+      tags: { ohb: [{ text: '① changed by OPatch', tone: 'redo' }], dict: [{ text: '② changed by datapatch', tone: 'data' }] },
+      flows: [{ link: 'src', kind: 'redo', n: 1 }, { link: 'dp', kind: 'data', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ $ORACLE_HOME/OPatch/opatch lspatches',
+          '29585399;OCW RELEASE UPDATE 19.3.0.0.0 (29585399)',
+          '29517242;Database Release Update : 19.3.0.0.190416 (29517242)',
+          '',
+          'OPatch succeeded.|ok',
+        ],
+      },
+    },
+    {
+      short: 'Record',
+      chapter: 'technique',
+      title: 'Record the pre-patch state from the inventory and the database history',
+      body: [
+        'OPatch keeps track of the patches in an Oracle home in the <span class="term">inventory</span>. The 26ai OPatch documentation says to run <code>opatch lsinventory</code> <code>-detail -oh</code> before patching and save the output, so you have the state of the inventory before you start.',
+        'The record inside the database is <code>DBA_REGISTRY_SQLPATCH</code>. According to the Database Reference, datapatch updates this view, and each row is one installation attempt (apply or roll back) of a patch. Right now it has a SUCCESS row for applying the 19.3 RU.',
+      ],
+      callout: { kind: 'tip', text: 'If something goes wrong and you open a support request, the first thing asked for is the lsinventory output. With the pre-patch file you can show at once what changed.' },
+      changes: ['+ ~/lsinv_before.txt', '~ SQLPATCH: 19.3 RU · APPLY · SUCCESS'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'OPEN', reg: '19.3 applied', st: 'Record' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['inv', 'reg'],
+      dim: ['ru', 'opt'],
+      cells: { ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: { inv: [{ text: 'lsinventory -detail', tone: 'undo' }], reg: [{ text: '19.3 · APPLY · SUCCESS', tone: 'undo' }] },
+      flows: [{ link: 'look', kind: 'undo', n: 2 }, { link: 'q', kind: 'sql', n: 2 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ $ORACLE_HOME/OPatch/opatch lsinventory -detail -oh $ORACLE_HOME > ~/lsinv_before.txt',
+          'SQL> select patch_id, patch_type, action, status, target_version',
+          '  2  from dba_registry_sqlpatch;',
+          '  PATCH_ID PATCH_TYPE ACTION STATUS  TARGET_VERSION',
+          '---------- ---------- ------ ------- ---------------',
+          '  29517242 RU         APPLY  SUCCESS 19.3.0.0.0|ok',
+        ],
+      },
+    },
+    {
+      short: 'Conflict check',
+      chapter: 'technique',
+      title: 'Read the README and check in advance for clashes with installed patches',
+      body: [
+        'Each patch needs its own OPatch version, preparation and post-steps, so unzip it and read the README first. If the OPatch in the Oracle home is older than the README requires, replace it with a new OPatch (patch 6880880).',
+        'The 26ai OPatch documentation says to run <code>opatch prereq</code> <code>CheckConflictAgainstOHWithDetail</code> <code>-ph ./</code> from the unzipped patch directory to find out whether any currently installed interim patches conflict with the patch being installed. If there is a conflict, you must ask support for a merge patch before the window.',
+      ],
+      callout: { kind: 'warn', text: 'The conflict check does not need the database down. Always do it by the day before. Find a conflict on the night itself and that night\'s patching is off.' },
+      changes: ['+ README read · OPatch version checked', '+ prereq: no conflict'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'OPEN', reg: '19.3 applied', st: 'Conflict check' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['opt', 'ru', 'inv'],
+      dim: ['dict', 'reg', 'inst'],
+      cells: {
+        ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' },
+        ru: { 0: 'redoDirty', 1: 'redoDirty', 2: 'dataDirty', 3: 'dataDirty' },
+      },
+      tags: { opt: [{ text: 'prereq', tone: 'sql' }], ru: [{ text: 'README', tone: 'redo' }] },
+      flows: [{ link: 'cmd', kind: 'sql', n: 1 }, { link: 'src', kind: 'redo', n: 1 }, { link: 'rec', kind: 'undo', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ cd /u01/stage/RU/38291812',
+          '$ $ORACLE_HOME/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -ph ./',
+          'Prereq "checkConflictAgainstOHWithDetail" passed.',
+          '',
+          'OPatch succeeded.|ok',
+        ],
+      },
+    },
+    {
+      short: 'Shut down',
+      chapter: 'technique',
+      title: 'Window opens: shut down the database and all listeners',
+      body: [
+        'The first step in the 26ai OPatch documentation is to shut down the database and <b>all listeners</b> associated with the Oracle home being updated. The instance and listener run from the program files in the Oracle home, so no process may be using those files when they are replaced.',
+        'Shut the database down cleanly with <code>shutdown immediate</code>, stop the listener with <code>lsnrctl stop</code>, then use <code>ps</code> to confirm no process from that home is left.',
+      ],
+      callout: { kind: 'tip', text: 'Write the planned stop time in the change plan and record the actual time. That record is how you later report whether the work finished inside the announced window.' },
+      changes: ['~ ORCL: OPEN → down', '~ listener down · no processes left'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'Down', reg: '19.3 applied', st: 'Down' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['inst'],
+      dim: ['dict', 'reg', 'ru', 'inv'],
+      cells: { ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: { inst: [{ text: 'Down', tone: 'muted' }] },
+      flows: [{ link: 'down', kind: 'sql', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          'SQL> shutdown immediate',
+          'Database closed.',
+          'Database dismounted.',
+          'ORACLE instance shut down.',
+          '$ lsnrctl stop',
+          '$ ps -ef | grep -E "ora_pmon|tnslsnr" | grep -v grep',
+          '$|ok',
+        ],
+      },
+    },
+    {
+      short: 'opatch apply',
+      chapter: 'technique',
+      title: 'opatch apply: only the files in the Oracle home change',
+      body: [
+        'Run <code>opatch apply</code> from the unzipped patch directory. OPatch replaces program files in the Oracle home and records the patch in the inventory. Run <code>opatch lspatches</code> again and the 19.29 RU appears.',
+        'The database does not know about it yet. It is down, so the SQL objects in the dictionary are still at 19.3. Right now the binaries and the database are out of step, and the next step closes that gap.',
+      ],
+      callout: { kind: 'warn', text: 'If apply fails, keep the message and the OPatch log location exactly as shown. Read the reason for the failure before rerunning the same command over and over.' },
+      changes: ['~ program files: 19.3 → 19.29', '+ inventory: 38291812'],
+      metrics: { bin: '19.29', sql: '19.3', db: 'Down', reg: '19.3 applied', st: 'opatch apply' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['ohb', 'opt', 'inv'],
+      dim: ['dict', 'reg'],
+      cells: {
+        ohb: { 0: 'redoDirty', 1: 'redoDirty', 2: 'redoDirty', 3: 'redoDirty', 4: 'redoDirty', 5: 'redoDirty', 6: 'redoDirty', 7: 'redoDirty' },
+        ru: { 0: 'redo', 1: 'redo', 2: 'dataDirty', 3: 'dataDirty' },
+      },
+      tags: { ohb: [{ text: '19.29', tone: 'redo' }], dict: [{ text: 'Still 19.3', tone: 'signal' }] },
+      flows: [{ link: 'cmd', kind: 'sql', n: 1 }, { link: 'src', kind: 'redo', n: 2 }, { link: 'apply', kind: 'redo', n: 3 }, { link: 'rec', kind: 'undo', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ cd /u01/stage/RU/38291812',
+          '$ $ORACLE_HOME/OPatch/opatch apply',
+          '... (answer y to the prompts) ...',
+          '$ $ORACLE_HOME/OPatch/opatch lspatches',
+          '38291812;Database Release Update : 19.29.0.0.251021 (38291812)',
+          '29585399;OCW RELEASE UPDATE 19.3.0.0.0 (29585399)|ok',
+        ],
+      },
+    },
+    {
+      short: 'datapatch',
+      chapter: 'technique',
+      title: 'Start the database and finish the SQL changes with datapatch',
+      body: [
+        'The post-apply steps in the 26ai OPatch documentation are: <code>startup</code> the database (open all PDBs if any), check first with <code>./datapatch -sanity_checks</code>, then run <code>./datapatch -verbose</code>. The documentation says datapatch applies and removes or rolls back SQL changes in the database as required.',
+        'datapatch compares the patches in the binaries with the record in the database, applies the missing SQL changes and adds a row to DBA_REGISTRY_SQLPATCH. The documentation says to check that the row\'s STATUS is SUCCESS.',
+      ],
+      callout: { kind: 'tip', text: 'Note the log file location in the datapatch output; if there is an error, start there. The Upgrade Guide troubleshooting section also says that if only datapatch fails, rerun datapatch directly.' },
+      changes: ['~ ORCL: down → OPEN', '+ SQLPATCH: 38291812 · APPLY · SUCCESS'],
+      metrics: { bin: '19.29', sql: '19.29', db: 'OPEN', reg: '19.29 SUCCESS', st: 'datapatch' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['dict', 'reg', 'inst'],
+      dim: ['ru', 'opt'],
+      cells: { ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: { dict: [{ text: '19.29', tone: 'data' }], reg: [{ text: '38291812 · APPLY · SUCCESS', tone: 'undo' }] },
+      flows: [{ link: 'down', kind: 'sql', n: 1 }, { link: 'run', kind: 'sql', n: 1 }, { link: 'dp', kind: 'data', n: 3 }, { link: 'reg', kind: 'undo', n: 2 }],
+      console: {
+        title: 'bash',
+        lines: [
+          'SQL> startup',
+          '$ cd $ORACLE_HOME/OPatch',
+          '$ ./datapatch -sanity_checks',
+          '$ ./datapatch -verbose',
+          '... (patches to apply, log location) ...',
+          'SQL> select patch_id, action, status from dba_registry_sqlpatch order by action_time;',
+          '  38291812 APPLY  SUCCESS|ok',
+        ],
+      },
+    },
+    {
+      short: 'Rollback',
+      chapter: 'case',
+      title: 'Case: rolling back also touches both places, in the same order',
+      body: [
+        'After patching, the application has a problem and the decision is to roll back the RU. First save the current state with lsinventory, shut down the database and listener, then put the Oracle home files back with <code>opatch rollback -id 38291812</code> (OPatch User\'s Guide).',
+        'Then start the database and run the <b>same command</b>, <code>datapatch -verbose</code>. datapatch sees that the binaries are back on the old RU, rolls back the SQL changes in the database and adds a row whose ACTION is ROLLBACK to DBA_REGISTRY_SQLPATCH.',
+      ],
+      callout: { kind: 'warn', text: 'Skip datapatch after a rollback and the mismatch runs the other way: binaries at 19.3, the database at 19.29. Both apply and rollback are "OPatch, then datapatch".' },
+      changes: ['~ program files: 19.29 → 19.3', '+ SQLPATCH: 38291812 · ROLLBACK · SUCCESS'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'OPEN', reg: 'ROLLBACK SUCCESS', st: 'Rollback' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['ohb', 'reg'],
+      dim: ['ru'],
+      cells: { ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: { ohb: [{ text: 'rollback -id 38291812', tone: 'redo' }], reg: [{ text: 'ROLLBACK · SUCCESS', tone: 'undo' }] },
+      flows: [{ link: 'apply', kind: 'redo', n: 2 }, { link: 'rec', kind: 'undo', n: 1 }, { link: 'dp', kind: 'data', n: 2 }, { link: 'reg', kind: 'undo', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ $ORACLE_HOME/OPatch/opatch rollback -id 38291812',
+          '... (answer y to the prompts) ...',
+          'SQL> startup',
+          '$ ./datapatch -verbose',
+          'SQL> select patch_id, action, status from dba_registry_sqlpatch order by action_time;',
+          '  38291812 APPLY    SUCCESS',
+          '  38291812 ROLLBACK SUCCESS|ok',
+        ],
+      },
+    },
+    {
+      short: 'out-of-place',
+      chapter: 'technique',
+      title: 'Out-of-place: patch a new Oracle home and move the database to it',
+      body: [
+        'So far the patch went straight into the home in use: in-place. The 19c Patch Maintenance documentation recommends that all patch operations be performed out-of-place. Set up a second Oracle home in a new path, apply the RU to it ahead of time, and during the window restart the database from the new home.',
+        'The file work is finished before the window, so the database is down for less time, and if something goes wrong you start it again from the old home. Running datapatch after starting the database from the new home is still required.',
+      ],
+      callout: { kind: 'tip', text: 'In RAC you drain each node\'s instance and take its home down and up in turn, patching node by node. The "patch rehearsal" in DBA labs stage 11 follows that flow.' },
+      changes: ['+ new home dbhome_2 (19.29)', '~ window: start from new home → datapatch'],
+      metrics: { bin: 'New home 19.29', sql: '19.29', db: 'OPEN', reg: '19.29 SUCCESS', st: 'out-of-place' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['ohb', 'inst'],
+      dim: ['reg', 'inv'],
+      cells: { ohb: { 0: 'redoDirty', 1: 'redoDirty', 2: 'redoDirty', 3: 'redoDirty', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: { ohb: [{ text: 'dbhome_1 (old) · dbhome_2 (new)', tone: 'redo' }] },
+      flows: [{ link: 'run', kind: 'sql', n: 2 }, { link: 'dp', kind: 'data', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: ['$ ls -d /u01/app/oracle/product/19.0.0/dbhome_*', '/u01/app/oracle/product/19.0.0/dbhome_1', '/u01/app/oracle/product/19.0.0/dbhome_2|ok'],
+      },
+    },
+    {
+      short: 'Recap',
+      chapter: 'recap',
+      title: 'Recap: OPatch changes the home, datapatch changes the database',
+      body: [
+        'An RU changes both the binaries in the Oracle home and the SQL inside the database. Before the window, record the current state from the inventory and DBA_REGISTRY_SQLPATCH, and finish the README and conflict checks. In the window: stop the database and listener, opatch apply, start up, datapatch.',
+        'Rollback walks the same two steps in reverse. The final check always covers both places: the patch is done only when <code>opatch lspatches</code> and <code>DBA_REGISTRY_SQLPATCH</code> show the same version.',
+      ],
+      callout: { kind: 'insight', text: 'A "patched" report needs two lines attached: the lspatches output and the SQLPATCH query result. With only one, you have checked half.' },
+      changes: ['~ home: OPatch · DB: datapatch', '~ check: lspatches = SQLPATCH'],
+      metrics: { bin: '19.29', sql: '19.29', db: 'OPEN', reg: '19.29 SUCCESS', st: 'Done' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: [],
+      cells: { ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: {
+        inv: [{ text: '① Record', tone: 'undo' }],
+        opt: [{ text: '② Check · apply', tone: 'sql' }],
+        dict: [{ text: '③ datapatch', tone: 'data' }],
+        reg: [{ text: '④ Verify', tone: 'undo' }],
+      },
+      flows: [{ link: 'apply', kind: 'redo', n: 1, rate: 0.6 }, { link: 'dp', kind: 'data', n: 1, rate: 0.6 }, { link: 'reg', kind: 'undo', n: 1, rate: 0.6 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ $ORACLE_HOME/OPatch/opatch lspatches | head -1',
+          '38291812;Database Release Update : 19.29.0.0.251021 (38291812)',
+          'SQL> select target_version, status from dba_registry_sqlpatch where patch_id = 38291812;',
+          '19.29.0.0.0     SUCCESS|ok',
+        ],
+      },
+    },
+  ],
+  outline: [
+    { part: 'See first · Linux Anatomy', items: [{ text: 'The journey of one command line', href: '../../linux/', note: 'Linux basics' }] },
+    { part: 'Part 1 · Architecture', items: [{ text: 'Instance and database', href: '../instance/', note: 'Ready' }, { text: 'SGA, PGA and background processes', href: '../memory/', note: 'Ready' }] },
+    { part: 'Part 2 · Transactions', items: [{ text: 'The Journey of a COMMIT', href: '../../', note: 'Ready' }, { text: 'Undo and read consistency', href: '../undo/', note: 'Ready' }, { text: 'Locks and waits', href: '../lock/', note: 'Ready' }, { text: 'Checkpoints', href: '../checkpoint/', note: 'Ready' }] },
+    { part: 'Part 3 · SQL execution', items: [{ text: 'Reading a SELECT statement', href: '../sql/', note: 'Ready' }, { text: 'Parsing and the shared pool', href: '../parse/', note: 'Ready' }, { text: 'The optimizer and execution plans', href: '../optimizer/', note: 'Ready' }, { text: 'B-tree indexes', href: '../btree/', note: 'Ready' }] },
+    { part: 'Part 4 · Availability', items: [{ text: 'Archivelog and RMAN', href: '../archive/', note: 'Ready' }, { text: 'Data Guard', href: '../dataguard/', note: 'Ready' }, { text: 'RAC and Cache Fusion', href: '../rac/', note: 'Ready' }] },
+    { part: 'Part 5 · Operations', items: [{ text: 'Users and privileges', href: '../privilege/', note: 'Ready' }, { text: 'The recycle bin and Flashback Drop', href: '../recyclebin/', note: 'Ready' }, 'Patching: binaries and the data dictionary', { text: 'Clusterware resources and time', href: '../crs/', note: 'Ready' }, { text: 'How an incident is handled', href: '../incident/', note: 'Ready' }], current: 2 },
+  ],
+};
+</script>
+<script src="../../course.js"></script>
+<script src="../../anatomy.js"></script>
+
+</body>
+</html>

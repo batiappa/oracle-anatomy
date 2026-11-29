@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clusterware 자원과 시간 · Oracle 해부도</title>
+<meta name="description" content="Oracle 19c RAC에서 Clusterware가 데이터베이스를 자원(ora.paydb.db)으로 관리하며 목표 상태를 기억하고, srvctl stop과 disable이 각각 무엇을 바꾸는지, 그리고 노드 시계가 어긋날 때 CTSS와 chronyd가 하는 일을 10단계 애니메이션으로 따라가는 레슨. 서비스 비우기(drain), AUTO_START, CRS-2409를 다룹니다.">
+<meta name="theme-color" content="#e5e9ee">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- 링크 미리보기 -->
+<link rel="canonical" href="https://batiappa.github.io/oracle-anatomy/oracle/crs/">
+<link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/crs/">
+<link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/crs/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://batiappa.github.io/oracle-anatomy/oracle/crs/">
+<meta property="og:image" content="https://batiappa.github.io/oracle-anatomy/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="미스터오라클">
+<meta property="og:title" content="Clusterware 자원과 시간 · Oracle 해부도">
+<meta property="og:description" content="스토리지 작업 동안 DB가 저절로 올라오면 안 됩니다. Clusterware가 무엇을 기억하고 언제 DB를 다시 올리는지 10단계로 따라갑니다.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // 저장된 테마를 첫 화면 그리기 전에 적용해 깜빡임을 막는다.
+  try { var t = JSON.parse(localStorage.getItem('ohb:theme')); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="../../lang.js"></script>
+<script src="../../stats.js" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../anatomy.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../../" aria-label="미스터오라클 처음 화면"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-word">미스터<b>오라클</b></span></a>
+    <div class="brand">
+      <span class="brand-name">Oracle 해부도</span>
+      <span class="brand-sub">한 단계씩 따라가는 DB 내부 강좌</span>
+    </div>
+    <nav class="site-tabs" aria-label="학습 순서: 해부도로 원리를 본 뒤 실습"><a class="site-tab" href="../../linux/"><span class="n">1</span>리눅스 해부도</a><a class="site-tab" href="../../lab/"><span class="n">2</span>리눅스 실습</a><a class="site-tab" aria-current="page" href="../../"><span class="n">3</span>Oracle 해부도</a><a class="site-tab" href="../../dba/"><span class="n">4</span>DBA 실습</a></nav>
+    <div class="top-spacer"></div>
+    <a class="top-link" id="githubLink" href="#" target="_blank" rel="noopener" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="밝은 테마와 어두운 테마 전환">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col-main">
+    <section class="lesson-head">
+      <div class="eyebrow"><b>파트 5 · 운영</b> / 5개 중 4번째 레슨</div>
+      <div class="head-row">
+        <h1>Clusterware 자원과 시간</h1>
+        <div class="badges"><span class="badge ver">Oracle Database 19c</span><span class="badge">12분</span><span class="badge">중급</span><span class="badge" id="stepBadge">10단계</span></div>
+      </div>
+      <p class="summary">RAC에서는 DB를 사람이 아니라 Clusterware가 지킵니다. 그래서 "내린다", "못 올라오게 한다", "시간을 맞춘다"가 모두 Clusterware를 거칩니다.</p>
+    </section>
+
+    <section class="card stage" aria-label="장면">
+      <div class="metrics" id="metrics"></div>
+      <div class="scene-wrap"><svg id="scene" role="img" aria-label="racnode1과 racnode2의 인스턴스, Clusterware의 데이터베이스·서비스 자원, CTSS, alert log, 시간 서버 사이를 명령과 상태가 오가는 다이어그램"></svg></div>
+      <div class="stage-foot">
+        <div class="console" aria-live="polite">
+          <div class="console-title"><i></i><span id="consoleTitle">SQL*Plus</span></div>
+          <pre id="consoleBody"></pre>
+        </div>
+        <div class="foot-side">
+          <ul class="legend">
+            <li><i style="background:var(--c-sql)"></i>명령 · 인스턴스</li>
+            <li><i style="background:var(--c-redo)"></i>Clusterware 자원</li>
+            <li><i style="background:var(--c-data)"></i>서비스 · 정상 상태</li>
+            <li><i style="background:var(--c-undo)"></i>시간 동기화</li>
+            <li><i style="background:var(--c-signal)"></i>중지 · 경고</li>
+          </ul>
+          <div class="ctrls">
+            <button class="icon-btn" id="replayBtn" type="button" aria-label="애니메이션 처음부터 다시 보기">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="애니메이션 일시정지">
+              <svg id="pauseIc" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stepper" aria-label="단계 목록">
+      <div class="stepper-head"><b>이 레슨의 단계</b><span id="stepperCount"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card step-card" id="stepCard" aria-live="polite"></section>
+    <section class="card side-card">
+      <h2>배울 내용</h2>
+      <ul class="goals" id="goals"></ul>
+    </section>
+    <section class="card side-card">
+      <h2>강좌 로드맵</h2>
+      <div class="outline" id="outline"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h2>이 프로젝트에 대해</h2>
+      <p>리눅스 위에서 오라클 19c를 다루는 신입 DBA가 원리를 그림으로 먼저 익히고, DBA 실습에서 같은 내용을 직접 명령으로 해 보도록 만든 학습 사이트입니다. 장면마다 "이 내용 실습하기"로 해당 실습 레슨에 바로 갈 수 있습니다.</p>
+      <p class="credit"><svg class="logo-mark sm" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>만든 사람: 미스터오라클 · <a href="mailto:ambrokim@gmail.com">ambrokim@gmail.com</a> · <a href="https://github.com/batiappa/oracle-anatomy" target="_blank" rel="noopener">GitHub 저장소</a></p>
+    </div>
+    <div class="legal">
+      <h2>참고 사항</h2>
+      <p>설명은 Oracle 19c 공식 문서 기준입니다. DB 이름 PAYDB, 노드 racnode1·racnode2, 서비스 pay_oltp·pay_report는 DBA 실습 11·12단계와 같은 값이고, 시각과 마이크로초 값은 설명을 위한 예시입니다. crsctl stat res -t의 열 이름(Target, State)과 srvctl 상태 문구는 문서 예시로 모두 확인하지 못해 실습 화면과 같은 모양으로 줄였습니다. TARGET과 STATE의 정의는 Clusterware 자원 속성 부록의 요약을 따랐고, srvctl stop 뒤 TARGET이 OFFLINE이 되는 것은 문서 문장이 아니라 실습 화면과 TARGET의 정의(start·stop이 바꾸는 목표 상태)를 근거로 설명했습니다.</p>
+      <p>근거 문서: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/cwadd/oracle-clusterware-resource-reference.html" target="_blank" rel="noopener">Clusterware Administration and Deployment Guide 19c · Resource Reference (AUTO_START, RESTART_ATTEMPTS, TARGET, STATE)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/server-control-utility-reference.html" target="_blank" rel="noopener">RAC Administration 19c · SRVCTL (stop, disable, enable, start)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/haovw/server-side-planned-maintenance-command-examples.html" target="_blank" rel="noopener">High Availability Overview 19c · 계획 작업 명령 예시 (-drain_timeout)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/cwlin/setting-network-time-protocol-for-cluster-time-synchronization.html" target="_blank" rel="noopener">Grid Infrastructure Installation 19c · 클러스터 시간 동기화 (CTSS observer·active)</a>, <a href="https://docs.oracle.com/en/error-help/db/crs-02409/" target="_blank" rel="noopener">CRS-02409</a>, <a href="https://docs.oracle.com/en/error-help/db/crs-04700/" target="_blank" rel="noopener">CRS-04700</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/cwadd/troubleshooting-oracle-clusterware.html" target="_blank" rel="noopener">Troubleshooting Oracle Clusterware (alert.log 위치)</a>, <a href="https://chrony-project.org/doc/4.5/chronyc.html" target="_blank" rel="noopener">chronyc(1)</a>, <a href="https://chrony-project.org/doc/4.5/chrony.conf.html" target="_blank" rel="noopener">chrony.conf(5)</a></p>
+      <p>이 사이트는 Oracle Corporation 및 그 계열사와 관련이 없으며, 후원이나 승인을 받지 않았습니다. Oracle과 Java는 Oracle 및 그 계열사의 등록상표입니다. ‘미스터오라클’은 만든 사람의 필명이며 Oracle 제품이나 서비스 이름이 아닙니다. 그 밖의 이름은 각 소유자의 상표일 수 있습니다.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SITE = {
+  github: 'https://github.com/batiappa/oracle-anatomy',
+};
+/* 만든 사람 표기(이름·메일)는 아래쪽 footer의 .credit 줄에 직접 적는다. 다른 페이지와 같은 문구. */
+
+/* =====================================================================
+   Oracle 해부도 파트 5 "Clusterware 자원과 시간". 엔진(../../anatomy.js)은 다른 해부도와 같다.
+   색 뜻(이 페이지): sql=명령·인스턴스, redo=Clusterware 자원, data=서비스·정상, undo=시간 동기화, signal=중지·경고
+   PAYDB, racnode1/2, pay_oltp·pay_report는 DBA 실습(dba/) 11단계 레슨 107, 12단계 레슨 113과 같은 값이다.
+   ===================================================================== */
+const LESSON = {
+  page: 'crs',
+  base: '../../',
+  storeKey: 'crs:maxSeen',
+  consoleTitle: 'SQL*Plus',
+  multiHost: true,
+  metrics: [
+    { key: 'tgt', label: 'TARGET' },
+    { key: 'st', label: 'STATE' },
+    { key: 'en', label: 'enable/disable' },
+    { key: 'svc', label: 'pay_report' },
+    { key: 'clk', label: 'racnode1 시계' },
+  ],
+  goals: [
+    { text: 'DB가 Clusterware 자원이라는 뜻', step: 2 },
+    { text: '서비스를 비우며 내리기(drain)', step: 3 },
+    { text: 'stop은 지금 끄고 목표를 OFFLINE으로', step: 4 },
+    { text: 'disable은 관리 대상에서 빼기', step: 5 },
+    { text: '따로 멈춘 서비스는 따로 올린다', step: 6 },
+    { text: 'CTSS의 observer 모드와 CRS-2409', step: 8 },
+    { text: 'chronyd의 start와 enable', step: 9 },
+  ],
+  zones: [
+    { id: 'n1', from: [0.4, -1.8], to: [5.4, 2.8], label: 'racnode1', members: ['i1', 'ch1'] },
+    { id: 'n2', from: [0.4, 3.6], to: [5.4, 8.0], label: 'racnode2', members: ['i2', 'ch2'] },
+    { id: 'crs', from: [6.2, -1.8], to: [13.6, 8.0], label: 'Oracle Clusterware', members: ['res', 'svc', 'alert', 'ctss'] },
+    { id: 'tm', from: [14.4, -0.8], to: [18.6, 5.0], label: '시간 서버', members: ['ntp'] },
+  ],
+  entities: {
+    term:  { type: 'box', at: [-2.8, 3.2], size: [2, 2, 0.5], label: 'srvctl · crsctl', tone: 'sql' },
+    i1:    { type: 'box', at: [1.0, -1.0], size: [1.9, 1.6, 1.0], label: 'paydb1', tone: 'sql', led: true },
+    ch1:   { type: 'box', at: [3.4, -1.0], size: [1.6, 1.4, 0.6], label: 'chronyd', tone: 'undo' },
+    i2:    { type: 'box', at: [1.0, 4.4], size: [1.9, 1.6, 1.0], label: 'paydb2', tone: 'sql', led: true, tagDir: 'down' },
+    ch2:   { type: 'box', at: [3.4, 4.4], size: [1.6, 1.4, 0.6], label: 'chronyd', tone: 'undo', tagDir: 'down' },
+    res:   { type: 'box', at: [6.8, -1.0], size: [3.2, 2.0, 0.6], label: 'ora.paydb.db', tone: 'redo', cells: [2, 1] },
+    svc:   { type: 'box', at: [6.8, 3.6], size: [3.2, 1.6, 0.5], label: '서비스 pay_oltp · pay_report', tone: 'data', cells: [2, 1], tagDir: 'down' },
+    alert: { type: 'box', at: [11.0, -1.0], size: [2.2, 1.6, 0.5], label: 'alert.log (CRS)', tone: 'signal' },
+    ctss:  { type: 'box', at: [11.0, 3.6], size: [2.2, 1.6, 0.6], label: 'CTSS (ctssd)', tone: 'undo', tagDir: 'down' },
+    ntp:   { type: 'cyl', at: [16.4, 2.0], r: 1.0, h: 1.2, label: 'NTP 서버', tone: 'undo', labelPos: 'right' },
+  },
+  links: {
+    cmd:  { from: 'term', to: 'res', via: [[-1.8, -1.6], [8.4, -1.6]], onDemand: true },
+    cmds: { from: 'term', to: 'svc', via: [[-1.8, 7.6], [8.4, 7.6]], onDemand: true },
+    r1:   { from: 'res', to: 'i1', onDemand: true },
+    r2:   { from: 'res', to: 'i2', via: [[6.2, 0.0], [6.2, 5.2]], onDemand: true },
+    s1:   { from: 'svc', to: 'i2', onDemand: true },
+    t1:   { from: 'ntp', to: 'ch1', via: [[16.4, -1.6], [4.2, -1.6]], onDemand: true },
+    t2:   { from: 'ntp', to: 'ch2', via: [[16.4, 8.4], [4.2, 8.4]], onDemand: true },
+    obs:  { from: 'ctss', to: 'ch1', via: [[12.1, 2.6], [4.2, 2.6]], onDemand: true },
+    warn: { from: 'ctss', to: 'alert', onDemand: true },
+    look: { from: 'term', to: 'alert', via: [[-1.8, -1.9], [12.1, -1.9]], onDemand: true },
+  },
+  baseCells: {  },
+  steps: [
+    {
+      short: '문제',
+      chapter: 'problem',
+      title: '"작업 중에 DB가 저절로 올라오는 일이 없게 해 주세요"',
+      body: [
+        '스토리지팀 공지입니다. "오늘 22시부터 30분 동안 스토리지 컨트롤러 작업이 있습니다. PAYDB 전체를 내려 주시고, 작업 중에 DB가 저절로 올라오는 일이 없게 해 주세요." PAYDB는 racnode1, racnode2 두 노드에서 인스턴스 paydb1, paydb2로 도는 RAC입니다.',
+        '요구는 둘입니다. 지금 내리기, 그리고 올라오지 않게 하기. RAC에서는 DB를 지키는 쪽이 <span class="term">Clusterware</span>이므로 두 요구 모두 Clusterware에게 말해야 합니다.',
+      ],
+      callout: { kind: 'insight', text: '작업 전에 지금 상태를 기록합니다. srvctl status database -db paydb -detail 결과를 남겨 두어야 작업 뒤 "원래대로 돌아왔는지"를 같은 명령으로 비교할 수 있습니다.' },
+      changes: ['~ 요구 ①: 지금 내리기', '~ 요구 ②: 작업 중 올라오지 않게'],
+      metrics: { tgt: 'ONLINE', st: 'ONLINE', en: 'enabled', svc: '실행 중', clk: '정상' },
+      show: ['term', 'i1', 'i2', 'res', 'svc'],
+      focus: ['i1', 'i2', 'res'],
+      dim: ['svc'],
+      cells: { res: { 0: 'redo', 1: 'redo' }, svc: { 0: 'data', 1: 'data' } },
+      tags: { res: [{ text: '2 instances · ONLINE', tone: 'redo' }] },
+      flows: [{ link: 'r1', kind: 'redo', n: 1, rate: 0.5 }, { link: 'r2', kind: 'redo', n: 1, rate: 0.5 }],
+      console: {
+        title: 'srvctl',
+        lines: ['$ srvctl status database -db paydb', 'Instance paydb1 is running on node racnode1', 'Instance paydb2 is running on node racnode2|ok'],
+      },
+    },
+    {
+      short: '자원',
+      chapter: 'technique',
+      title: 'DB는 Clusterware의 자원이다: 목표와 현재 상태를 따로 기억한다',
+      body: [
+        'Clusterware는 DB를 <code>ora.paydb.db</code>라는 <span class="term">자원</span>(resource)으로 관리합니다. 자원 속성 부록에 따르면 <code>TARGET</code>은 자원이 있어야 할 <b>목표</b> 상태이고 start·stop 명령이 바꾸며, <code>STATE</code>는 자원의 <b>지금</b> 상태입니다.',
+        '같은 부록의 <code>RESTART_ATTEMPTS</code>는 Clusterware가 자원을 지금 서버에서 다시 시작해 보는 횟수입니다. <code>AUTO_START</code>의 restore 값은 서버가 멈추기 전 TARGET이 ONLINE이었으면 다시 시작한다는 뜻입니다. 그래서 인스턴스를 OS에서 몰래 죽여도, 서버를 재부팅해도 Clusterware가 다시 올립니다.',
+      ],
+      callout: { kind: 'warn', text: 'RAC에서 SQL*Plus로 shutdown만 하면 Clusterware와 사람의 뜻이 어긋날 수 있습니다. DB를 내리고 올리는 일은 srvctl로 해서 Clusterware의 목표 상태도 함께 바꿉니다.' },
+      changes: ['~ ora.paydb.db: TARGET ONLINE · STATE ONLINE', '~ 목표와 다르면 Clusterware가 되돌림'],
+      metrics: { tgt: 'ONLINE', st: 'ONLINE', en: 'enabled', svc: '실행 중', clk: '정상' },
+      show: ['term', 'i1', 'i2', 'res', 'svc'],
+      focus: ['res'],
+      dim: ['svc'],
+      cells: { res: { 0: 'redoDirty', 1: 'redoDirty' }, svc: { 0: 'data', 1: 'data' } },
+      tags: { res: [{ text: 'TARGET = STATE = ONLINE', tone: 'redo' }] },
+      flows: [{ link: 'r1', kind: 'redo', n: 2 }, { link: 'r2', kind: 'redo', n: 2 }],
+      console: {
+        title: 'crsctl',
+        lines: [
+          '$ crsctl stat res ora.paydb.db -t',
+          'Name           Target  State        Server',
+          '-------------- ------- ------------ ----------',
+          'ora.paydb.db',
+          '      1        ONLINE  ONLINE       racnode1',
+          '      2        ONLINE  ONLINE       racnode2|ok',
+        ],
+      },
+    },
+    {
+      short: 'drain',
+      chapter: 'technique',
+      title: '먼저 서비스를 비운다: 새 접속은 막고 일하던 세션은 마치게',
+      body: [
+        'DB를 바로 내리면 일하던 세션이 한꺼번에 끊깁니다. High Availability Overview의 계획 작업 예시는 서비스를 <code>srvctl stop service ...</code> <code>-drain_timeout 60</code> <code>-stopoption transactional</code>처럼 내립니다. <code>-drain_timeout</code>은 새 접속을 막고, 붙어 있던 세션에게 일을 마치고 나갈 시간을 최대 60초 줍니다.',
+        '시간이 지나도 남은 세션은 <code>-stopoption</code> 방식으로 정리됩니다. 리포트처럼 오래 도는 작업이 붙는 서비스부터 비우면, DB를 내릴 때 끊기는 일이 줄어듭니다.',
+      ],
+      callout: { kind: 'tip', text: 'drain은 앱이 서비스 이름으로 접속할 때 효과가 있습니다. SID로 직접 붙는 앱은 서비스를 내려도 비워지지 않으니, 접속 방식을 평소에 파악해 둡니다.' },
+      changes: ['~ pay_report: 새 접속 막힘 → 세션 비움', '~ pay_report: 중지'],
+      metrics: { tgt: 'ONLINE', st: 'ONLINE', en: 'enabled', svc: '중지 (drain)', clk: '정상' },
+      show: ['term', 'i1', 'i2', 'res', 'svc'],
+      focus: ['svc'],
+      dim: ['res'],
+      cells: { res: { 0: 'redo', 1: 'redo' }, svc: { 0: 'data', 1: 'signal' } },
+      tags: { svc: [{ text: 'pay_report · drain 60s', tone: 'signal' }] },
+      flows: [{ link: 'cmds', kind: 'sql', n: 1 }, { link: 's1', kind: 'data', n: 2 }],
+      console: {
+        title: 'srvctl',
+        lines: ['$ srvctl stop service -db paydb -service pay_report \\', '    -drain_timeout 60 -stopoption transactional -wait yes|ok'],
+      },
+    },
+    {
+      short: 'stop',
+      chapter: 'technique',
+      title: 'srvctl stop: 두 인스턴스를 함께 내리고 목표도 OFFLINE으로',
+      body: [
+        '<code>srvctl stop database -db paydb</code> <code>-stopoption immediate</code> 한 명령으로 두 인스턴스가 함께 내려갑니다. -stopoption 값은 NORMAL, TRANSACTIONAL, IMMEDIATE, ABORT입니다. 노드마다 SQL*Plus로 SHUTDOWN을 치는 것보다 빠뜨릴 위험이 적습니다.',
+        'srvctl로 내리면 자원의 TARGET도 OFFLINE이 됩니다. 이제 STATE와 TARGET이 모두 OFFLINE이니 Clusterware는 "일부러 내린 것"으로 보고 다시 올리지 않습니다. AUTO_START가 restore라면 서버를 재부팅해도 TARGET이 OFFLINE이었으므로 올라오지 않습니다.',
+      ],
+      callout: { kind: 'warn', text: '그래도 작업 중에 누군가 srvctl start를 치면 그대로 올라옵니다. "작업 중 절대 올라오지 않게"는 stop만으로는 약속할 수 없습니다.' },
+      changes: ['~ paydb1, paydb2: 중지', '~ TARGET OFFLINE · STATE OFFLINE'],
+      metrics: { tgt: 'OFFLINE', st: 'OFFLINE', en: 'enabled', svc: '중지', clk: '정상' },
+      show: ['term', 'i1', 'i2', 'res', 'svc'],
+      focus: ['res', 'i1', 'i2'],
+      dim: ['svc'],
+      cells: { res: { 0: 'signal', 1: 'signal' }, svc: { 0: 'signal', 1: 'signal' } },
+      tags: { i1: [{ text: '중지', tone: 'muted' }], i2: [{ text: '중지', tone: 'muted' }], res: [{ text: 'TARGET OFFLINE', tone: 'signal' }] },
+      flows: [{ link: 'cmd', kind: 'sql', n: 1 }, { link: 'r1', kind: 'signal', n: 1 }, { link: 'r2', kind: 'signal', n: 1 }],
+      console: {
+        title: 'srvctl',
+        lines: [
+          '$ srvctl stop database -db paydb -stopoption immediate',
+          '$ srvctl status database -db paydb',
+          'Instance paydb1 is not running on node racnode1',
+          'Instance paydb2 is not running on node racnode2|ok',
+        ],
+      },
+    },
+    {
+      short: 'disable',
+      chapter: 'technique',
+      title: 'srvctl disable: Clusterware가 이 DB를 시작하지 않게 표시한다',
+      body: [
+        'RAC 관리 문서에 따르면 <code>srvctl disable database</code>는 DB를 비활성화하고, 클러스터 DB라면 인스턴스도 함께 비활성화합니다. disable은 stop이 아닙니다. 돌고 있는 것을 끄지 않고, Clusterware가 이 자원을 시작·관리하지 않게 표시만 바꿉니다. 그래서 순서는 stop 다음 disable입니다.',
+        '이제 재부팅이 되든 누가 실수로 start를 치든 PAYDB는 올라오지 않습니다. <code>srvctl config database -db paydb</code>로 비활성화된 것을 확인하고 기록에 남깁니다.',
+      ],
+      callout: { kind: 'tip', text: 'stop은 "지금 끄기", disable은 "앞으로 켜지 않기"입니다. 리눅스의 systemctl stop과 disable의 관계와 같습니다. 이 레슨 9단계에서 chronyd로 다시 봅니다.' },
+      changes: ['+ srvctl disable database -db paydb', '~ 재부팅·start 해도 안 올라옴'],
+      metrics: { tgt: 'OFFLINE', st: 'OFFLINE', en: 'disabled', svc: '중지', clk: '정상' },
+      show: ['term', 'i1', 'i2', 'res', 'svc'],
+      focus: ['res'],
+      dim: ['svc', 'i1', 'i2'],
+      cells: { res: { 0: 'other', 1: 'other' }, svc: { 0: 'signal', 1: 'signal' } },
+      tags: { res: [{ text: 'disabled', tone: 'signal' }] },
+      flows: [{ link: 'cmd', kind: 'sql', n: 1 }],
+      console: {
+        title: 'srvctl',
+        lines: ['$ srvctl disable database -db paydb', '$ srvctl config database -db paydb', 'Database unique name: paydb', '...', 'Database is disabled|ok'],
+      },
+    },
+    {
+      short: '되돌리기',
+      chapter: 'technique',
+      title: '작업 뒤: enable, start, 그리고 따로 멈춘 서비스는 따로',
+      body: [
+        '작업이 끝나면 <code>srvctl enable database</code>로 먼저 표시를 되돌리고 <code>srvctl start database</code>로 올립니다. -startoption을 주지 않으면 기본값 OPEN으로 엽니다. enable을 빼먹으면 disable 상태라 시작되지 않습니다.',
+        '서비스를 보면 pay_oltp는 DB와 함께 올라왔지만 pay_report는 멈춰 있습니다. 우리가 srvctl stop service로 따로 멈췄기 때문입니다. 일부러 멈춘 것은 일부러 다시 시작해야 합니다.',
+      ],
+      callout: { kind: 'insight', text: '마지막으로 작업 전에 남긴 status -detail 결과와 지금 결과를 나란히 비교합니다. 서비스 하나가 빠져 있는 것을 다음 날 아침 리포트팀 전화로 알게 되는 일을 막아 줍니다.' },
+      changes: ['~ enable → start: 두 인스턴스 OPEN', '+ pay_report 다시 시작'],
+      metrics: { tgt: 'ONLINE', st: 'ONLINE', en: 'enabled', svc: '실행 중', clk: '정상' },
+      show: ['term', 'i1', 'i2', 'res', 'svc'],
+      focus: ['res', 'svc'],
+      dim: [],
+      cells: { res: { 0: 'redoDirty', 1: 'redoDirty' }, svc: { 0: 'data', 1: 'dataDirty' } },
+      tags: { svc: [{ text: 'pay_report: 따로 시작', tone: 'data' }] },
+      flows: [
+        { link: 'cmd', kind: 'sql', n: 1 },
+        { link: 'r1', kind: 'redo', n: 2 },
+        { link: 'r2', kind: 'redo', n: 2 },
+        { link: 'cmds', kind: 'sql', n: 1 },
+        { link: 's1', kind: 'data', n: 2 },
+      ],
+      console: {
+        title: 'srvctl',
+        lines: [
+          '$ srvctl enable database -db paydb',
+          '$ srvctl start database -db paydb',
+          '$ srvctl status service -db paydb',
+          'Service pay_oltp is running on instance(s) paydb1,paydb2',
+          'Service pay_report is not running.|warn',
+          '$ srvctl start service -db paydb -service pay_report|ok',
+        ],
+      },
+    },
+    {
+      short: '시계 경고',
+      chapter: 'case',
+      title: '사례: Clusterware alert log에 CRS-2409가 한 시간마다',
+      body: [
+        '다른 날, 관제팀이 알려 옵니다. "racnode1의 Clusterware alert log에 CRS-2409가 밤새 한 시간마다 찍혀요. 숫자가 점점 커져요." Clusterware의 alert log는 Grid의 ADR 홈 아래 <code>diag/crs/racnode1/crs/trace/</code><code>alert.log</code>에 있습니다.',
+        '오류 도움말에 따르면 CRS-2409는 이 노드의 시계가 클러스터 평균 시각과 1000마이크로초(1밀리초)를 넘게 차이 나는데, CTSS가 observer 모드라서 아무 조치도 하지 않았다는 뜻입니다. 조치는 "그 노드의 시간 동기화 서비스가 제대로 도는지 확인하라"입니다.',
+      ],
+      callout: { kind: 'tip', text: '경고 숫자가 점점 커진다는 것은 시계가 계속 벗어나고 있다는 뜻입니다. 어제 그 노드에 무슨 작업이 있었는지(OS 패치, 재부팅)부터 확인합니다.' },
+      changes: ['× CRS-2409: racnode1 시계 어긋남', '~ 차이: 점점 커짐'],
+      metrics: { tgt: 'ONLINE', st: 'ONLINE', en: 'enabled', svc: '실행 중', clk: '2.3초 늦음' },
+      show: ['term', 'i1', 'i2', 'ch1', 'ch2', 'res', 'svc', 'alert', 'ctss', 'ntp'],
+      focus: ['alert', 'i1'],
+      dim: ['svc', 'res', 'i2', 'ch2'],
+      cells: { res: { 0: 'redo', 1: 'redo' }, svc: { 0: 'data', 1: 'data' } },
+      tags: { alert: [{ text: 'CRS-2409', tone: 'signal' }], ch1: [{ text: '?', tone: 'signal' }] },
+      flows: [{ link: 'look', kind: 'sql', n: 1 }, { link: 'warn', kind: 'signal', n: 2 }],
+      console: {
+        title: 'racnode1',
+        lines: [
+          '$ grep CRS-2409 /u01/app/grid/diag/crs/racnode1/crs/trace/alert.log | tail -1',
+          'CRS-2409: The clock on host racnode1 differs from mean cluster time by 2316542 microseconds. No action has been taken because the Cluster Time Synchronization Service is running in observer mode.|warn',
+        ],
+      },
+    },
+    {
+      short: 'CTSS',
+      chapter: 'technique',
+      title: 'CTSS는 NTP가 있으면 지켜보기만 한다',
+      body: [
+        'Grid 설치 가이드 19c: NTP(리눅스에서는 chrony)를 쓰면 <span class="term">CTSS</span>의 데몬 ctssd는 <b>observer</b> 모드로 뜨고, NTP 데몬이 없으면 <b>active</b> 모드로 떠서 외부 시간 서버 없이 노드끼리 시간을 맞춥니다. 같은 문서는 CTSS가 19c에서 deprecated라고 적습니다.',
+        '<code>crsctl check ctss</code>가 <code>CRS-4700: The Cluster Time</code> <code>Synchronization Service</code> <code>is in Observer mode.</code>를 돌려줍니다. 즉 이 클러스터에서 시간을 맞추는 책임은 Clusterware가 아니라 운영체제의 chronyd에 있습니다.',
+      ],
+      callout: { kind: 'warn', text: 'observer 모드의 CTSS는 차이를 알려 줄 뿐 고치지 않습니다. CRS-2409를 "Clusterware가 알아서 맞추겠지"라고 넘기면 안 되는 이유입니다.' },
+      changes: ['~ CTSS: Observer 모드', '~ 시간 책임: chronyd'],
+      metrics: { tgt: 'ONLINE', st: 'ONLINE', en: 'enabled', svc: '실행 중', clk: '2.3초 늦음' },
+      show: ['term', 'i1', 'i2', 'ch1', 'ch2', 'res', 'svc', 'alert', 'ctss', 'ntp'],
+      focus: ['ctss', 'ch1', 'ch2'],
+      dim: ['svc', 'res'],
+      cells: { res: { 0: 'redo', 1: 'redo' }, svc: { 0: 'data', 1: 'data' } },
+      tags: { ctss: [{ text: 'Observer', tone: 'undo' }], ch2: [{ text: '동기화 중', tone: 'undo' }] },
+      flows: [{ link: 'obs', kind: 'undo', n: 2 }, { link: 't2', kind: 'undo', n: 2 }],
+      console: { title: 'racnode1', lines: ['$ crsctl check ctss', 'CRS-4700: The Cluster Time Synchronization Service is in Observer mode.|ok'] },
+    },
+    {
+      short: 'chronyd',
+      chapter: 'case',
+      title: '사례: 꺼진 chronyd를 켜고(start) 부팅 때도 켜지게(enable)',
+      body: [
+        '<code>systemctl status chronyd</code>를 보니 inactive(dead)이고 disabled입니다. 어제 OS 패치 중에 꺼진 뒤 다시 켜지지 않았습니다. root로 <code>systemctl start chronyd</code>(지금 켜기)와 <code>systemctl enable chronyd</code>(부팅 때 켜기)를 둘 다 합니다.',
+        '<code>chronyc tracking</code>의 System time이 시간 서버와의 차이입니다. chronyc 문서에 따르면 시계는 보통 조금 빠르게 또는 느리게 가게 해서(slew) 고치므로, 차이가 크면 시간이 걸립니다. chrony.conf 문서의 최대 slew 속도 기본값 83333.333ppm(1/12)이면 2.3초 차이는 30초쯤에 따라잡습니다.',
+      ],
+      callout: { kind: 'warn', text: 'chronyc makestep으로 시계를 한 번에 옮길 수도 있지만, chronyc 문서는 이런 시간 점프에 어떤 소프트웨어는 심각한 영향을 받는다고 경고합니다. DB가 도는 노드에서는 slew로 따라잡게 둡니다.' },
+      changes: ['+ systemctl start · enable chronyd', '~ System time: 2.3초 → 0.000006초'],
+      metrics: { tgt: 'ONLINE', st: 'ONLINE', en: 'enabled', svc: '실행 중', clk: '1ms 안' },
+      show: ['term', 'i1', 'i2', 'ch1', 'ch2', 'res', 'svc', 'alert', 'ctss', 'ntp'],
+      focus: ['ch1', 'ntp'],
+      dim: ['svc', 'res', 'alert'],
+      cells: { res: { 0: 'redo', 1: 'redo' }, svc: { 0: 'data', 1: 'data' } },
+      tags: { ch1: [{ text: 'start + enable', tone: 'undo' }], ntp: [{ text: 'Leap status: Normal', tone: 'undo' }] },
+      flows: [{ link: 't1', kind: 'undo', n: 3 }, { link: 't2', kind: 'undo', n: 1 }],
+      console: {
+        title: 'racnode1 · root',
+        lines: [
+          '# systemctl start chronyd',
+          '# systemctl enable chronyd',
+          '# chronyc tracking',
+          'System time     : 0.000006210 seconds fast of NTP time',
+          'Leap status     : Normal|ok',
+        ],
+      },
+    },
+    {
+      short: '정리',
+      chapter: 'recap',
+      title: '정리: Clusterware는 목표를 기억하고, 시간은 OS가 맞춘다',
+      body: [
+        'RAC의 DB는 Clusterware 자원이고, Clusterware는 목표(TARGET)와 지금(STATE)을 비교해 다시 올립니다. srvctl stop은 지금 끄고 목표를 OFFLINE으로, disable은 관리 대상에서 빼고, enable과 start가 되돌립니다. 따로 멈춘 서비스는 따로 올립니다.',
+        '시간은 다른 이야기입니다. NTP(chrony)가 있으면 CTSS는 observer로 지켜보기만 하고, 1밀리초를 넘는 차이를 CRS-2409로 알립니다. 고치는 것은 chronyd이고, start와 enable을 둘 다 해야 다음 재부팅에도 안전합니다.',
+      ],
+      callout: { kind: 'insight', text: '작업 뒤 점검 목록에 두 줄을 넣어 두면 좋습니다. "srvctl status가 작업 전과 같은가", "모든 노드에서 chronyd가 active이고 enabled인가".' },
+      changes: ['~ stop/start: 목표 바꿈 · disable/enable: 관리 여부', '~ 시간: chronyd (CTSS는 observer)'],
+      metrics: { tgt: 'ONLINE', st: 'ONLINE', en: 'enabled', svc: '실행 중', clk: '정상' },
+      show: ['term', 'i1', 'i2', 'ch1', 'ch2', 'res', 'svc', 'alert', 'ctss', 'ntp'],
+      focus: [],
+      cells: { res: { 0: 'redo', 1: 'redo' }, svc: { 0: 'data', 1: 'data' } },
+      tags: {
+        res: [{ text: '① TARGET · STATE', tone: 'redo' }],
+        svc: [{ text: '② drain', tone: 'data' }],
+        ctss: [{ text: '③ Observer', tone: 'undo' }],
+        ch1: [{ text: '④ chronyd', tone: 'undo' }],
+      },
+      flows: [
+        { link: 'r1', kind: 'redo', n: 1, rate: 0.5 },
+        { link: 'r2', kind: 'redo', n: 1, rate: 0.5 },
+        { link: 't1', kind: 'undo', n: 1, rate: 0.5 },
+        { link: 't2', kind: 'undo', n: 1, rate: 0.5 },
+      ],
+      console: {
+        title: 'srvctl',
+        lines: ['$ srvctl status database -db paydb -detail', 'Instance paydb1 is running on node racnode1', 'Instance paydb2 is running on node racnode2|ok'],
+      },
+    },
+  ],
+  outline: [
+    { part: '먼저 보기 · 리눅스 해부도', items: [{ text: '명령 한 줄의 여정', href: '../../linux/', note: '리눅스 기초' }] },
+    { part: '파트 1 · 아키텍처', items: [{ text: '인스턴스와 데이터베이스', href: '../instance/', note: '완성' }, { text: 'SGA·PGA와 백그라운드 프로세스', href: '../memory/', note: '완성' }] },
+    { part: '파트 2 · 트랜잭션', items: [{ text: 'COMMIT의 여정', href: '../../', note: '완성' }, { text: 'Undo와 읽기 일관성', href: '../undo/', note: '완성' }, { text: '잠금과 대기', href: '../lock/', note: '완성' }, { text: '체크포인트', href: '../checkpoint/', note: '완성' }] },
+    { part: '파트 3 · SQL 실행', items: [{ text: 'SELECT 문 읽기', href: '../sql/', note: '완성' }, { text: '파싱과 Shared Pool', href: '../parse/', note: '완성' }, { text: '옵티마이저와 실행계획', href: '../optimizer/', note: '완성' }, { text: 'B-tree 인덱스', href: '../btree/', note: '완성' }] },
+    { part: '파트 4 · 가용성', items: [{ text: 'Archivelog와 RMAN', href: '../archive/', note: '완성' }, { text: 'Data Guard', href: '../dataguard/', note: '완성' }, { text: 'RAC와 Cache Fusion', href: '../rac/', note: '완성' }] },
+    { part: '파트 5 · 운영', items: [{ text: '사용자와 권한', href: '../privilege/', note: '완성' }, { text: '휴지통과 Flashback Drop', href: '../recyclebin/', note: '완성' }, { text: '패치: 바이너리와 데이터 사전', href: '../patch/', note: '완성' }, 'Clusterware 자원과 시간', { text: '장애 대응의 흐름', href: '../incident/', note: '완성' }], current: 3 },
+  ],
+};
+</script>
+<script src="../../course.js"></script>
+<script src="../../anatomy.js"></script>
+
+</body>
+</html>

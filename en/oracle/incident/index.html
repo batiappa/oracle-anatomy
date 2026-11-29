@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How an incident is handled · Oracle Anatomy</title>
+<meta name="description" content="A 10-step animated lesson that follows one incident report through intake, fact checking, the first report, a change plan with pre-checks, the approved work, times gathered from the records, and the incident report. Fact checking uses the Oracle Database 19c ADR, the alert log and ORA-01653. Severity criteria and forms are practice examples that differ from company to company.">
+<meta name="theme-color" content="#e5e9ee">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- 링크 미리보기 -->
+<link rel="canonical" href="https://batiappa.github.io/oracle-anatomy/en/oracle/incident/">
+<link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/incident/">
+<link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/incident/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://batiappa.github.io/oracle-anatomy/en/oracle/incident/">
+<meta property="og:image" content="https://batiappa.github.io/oracle-anatomy/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Mr.Oracle">
+<meta property="og:title" content="How an incident is handled · Oracle Anatomy">
+<meta property="og:description" content="At 09:14 a call comes in: some orders are not being saved. Follow in 10 steps what to record before and after the fix.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // 저장된 테마를 첫 화면 그리기 전에 적용해 깜빡임을 막는다.
+  try { var t = JSON.parse(localStorage.getItem('ohb:theme')); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="../../lang.js"></script>
+<script src="../../stats.js" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../anatomy.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../../" aria-label="Mr.Oracle home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-word">Mr.<b>Oracle</b></span></a>
+    <div class="brand">
+      <span class="brand-name">Oracle Anatomy</span>
+      <span class="brand-sub">A step-by-step course on database internals</span>
+    </div>
+    <nav class="site-tabs" aria-label="Learning order: see the principles in the anatomy, then practice"><a class="site-tab" href="../../linux/"><span class="n">1</span>Linux Anatomy</a><a class="site-tab" href="../../lab/"><span class="n">2</span>Linux Lab</a><a class="site-tab" aria-current="page" href="../../"><span class="n">3</span>Oracle Anatomy</a><a class="site-tab" href="../../dba/"><span class="n">4</span>DBA Lab</a></nav>
+    <div class="top-spacer"></div>
+    <a class="top-link" id="githubLink" href="#" target="_blank" rel="noopener" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark theme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col-main">
+    <section class="lesson-head">
+      <div class="eyebrow"><b>Part 5 · Operations</b> / lesson 5 of 5</div>
+      <div class="head-row">
+        <h1>How an incident is handled</h1>
+        <div class="badges"><span class="badge ver">Oracle Database 19c</span><span class="badge">10 min</span><span class="badge">Beginner</span><span class="badge" id="stepBadge">10 steps</span></div>
+      </div>
+      <p class="summary">The command that fixes an incident is often one line. Before and after that line come fact checks, reports, a plan, approval and records.</p>
+    </section>
+
+    <section class="card stage" aria-label="Scene">
+      <div class="metrics" id="metrics"></div>
+      <div class="scene-wrap"><svg id="scene" role="img" aria-label="Diagram of an incident report flowing into the intake record and first report, the alert log and ADR on the database server, the USERS tablespace, the change plan and the incident report"></svg></div>
+      <div class="stage-foot">
+        <div class="console" aria-live="polite">
+          <div class="console-title"><i></i><span id="consoleTitle">SQL*Plus</span></div>
+          <pre id="consoleBody"></pre>
+        </div>
+        <div class="foot-side">
+          <ul class="legend">
+            <li><i style="background:var(--c-sql)"></i>People · commands</li>
+            <li><i style="background:var(--c-signal)"></i>Reports · errors</li>
+            <li><i style="background:var(--c-undo)"></i>Diagnostic records (ADR)</li>
+            <li><i style="background:var(--c-data)"></i>Tablespace · recovery</li>
+            <li><i style="background:var(--c-redo)"></i>Plans · reports</li>
+          </ul>
+          <div class="ctrls">
+            <button class="icon-btn" id="replayBtn" type="button" aria-label="Replay the animation from the start">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause the animation">
+              <svg id="pauseIc" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stepper" aria-label="Step list">
+      <div class="stepper-head"><b>Steps in this lesson</b><span id="stepperCount"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card step-card" id="stepCard" aria-live="polite"></section>
+    <section class="card side-card">
+      <h2>What you will learn</h2>
+      <ul class="goals" id="goals"></ul>
+    </section>
+    <section class="card side-card">
+      <h2>Course roadmap</h2>
+      <div class="outline" id="outline"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h2>About this project</h2>
+      <p>A learning site for new DBAs who run Oracle 19c on Linux: first see the principles as pictures, then do the same things yourself with commands in the DBA labs. Each scene has a "Practice this" link that takes you straight to the matching lab lesson.</p>
+      <p class="credit"><svg class="logo-mark sm" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Created by: Mr.Oracle · <a href="mailto:ambrokim@gmail.com">ambrokim@gmail.com</a> · <a href="https://github.com/batiappa/oracle-anatomy" target="_blank" rel="noopener">GitHub repository</a></p>
+    </div>
+    <div class="legal">
+      <h2>Notes</h2>
+      <p>The Oracle explanations (ADR, the alert log, ORA-01653, adding a data file) follow the official Oracle Database 19c documentation. The order and forms for incident intake, severity, the first report, the change plan, approval and the incident report are not from Oracle documentation; they are a practice summary of a flow commonly used in operations teams, and real criteria differ from company to company. Ticket numbers, names, times, counts and paths are example values that match DBA labs stage 13 "Workflow on the job".</p>
+      <p>Sources: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/admin/diagnosing-and-resolving-problems.html" target="_blank" rel="noopener">Administrator's Guide 19c · Diagnosing and Resolving Problems (ADR, alert log, problems and incidents, V$DIAG_INFO)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/errmg/ORA-01500.html" target="_blank" rel="noopener">Error Messages 19c (ORA-01653)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/admin/managing-data-files-and-temp-files.html" target="_blank" rel="noopener">Administrator's Guide 19c · Managing Data Files and Temp Files</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqpug/SPOOL.html" target="_blank" rel="noopener">SQL*Plus · SPOOL</a></p>
+      <p>This site is not affiliated with, sponsored by, or endorsed by Oracle Corporation or its affiliates. Oracle and Java are registered trademarks of Oracle and/or its affiliates. 'Mr.Oracle' is the creator's pen name, not the name of an Oracle product or service. Other names may be trademarks of their respective owners.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SITE = {
+  github: 'https://github.com/batiappa/oracle-anatomy',
+};
+/* 만든 사람 표기(이름·메일)는 아래쪽 footer의 .credit 줄에 직접 적는다. 다른 페이지와 같은 문구. */
+
+/* =====================================================================
+   Oracle 해부도 파트 5 "장애 대응의 흐름". 엔진(../../anatomy.js)은 다른 해부도와 같다.
+   색 뜻(이 페이지): sql=사람·명령, signal=신고·오류, undo=ADR, data=테이블스페이스·복구, redo=계획서·보고서
+   INC-1127-01, CHG-1127-01, 09:02/09:14는 DBA 실습(dba/) 13단계 레슨 121~123과 같은 값이다. 업무 흐름은 오라클 문서가 아니라 실습용 예시다.
+   ===================================================================== */
+const LESSON = {
+  page: 'incident',
+  base: '../../',
+  storeKey: 'incident:maxSeen',
+  consoleTitle: 'SQL*Plus',
+  multiHost: true,
+  metrics: [
+    { key: 'ph', label: 'Phase' },
+    { key: 'sev', label: 'Severity' },
+    { key: 'fact', label: 'Confirmed facts' },
+    { key: 'svc', label: 'Order saving' },
+    { key: 'doc', label: 'Records kept' },
+  ],
+  goals: [
+    { text: 'Separate what was reported from confirmed facts', step: 2 },
+    { text: 'Find evidence in the alert log and ADR', step: 3 },
+    { text: 'Keep the first report short, facts apart from guesses', step: 4 },
+    { text: 'A change plan that includes how to roll back', step: 5 },
+    { text: 'Why pre-checks are saved to a file', step: 6 },
+    { text: 'Gather occurrence, detection and recovery times from records', step: 8 },
+    { text: 'The incident report and preventing recurrence', step: 9 },
+  ],
+  zones: [
+    { id: 'desk', from: [-3.6, -1.8], to: [4.6, 7.8], label: 'Intake and reporting', members: ['call', 'dba', 'rec'] },
+    { id: 'srv', from: [5.4, -1.8], to: [13.4, 7.8], label: 'Database server dbserver02', members: ['alert', 'adr', 'ts'] },
+    { id: 'docs', from: [14.2, -1.0], to: [18.6, 7.0], label: 'Plans and reports', members: ['plan', 'rep'] },
+  ],
+  entities: {
+    call:  { type: 'box', at: [-2.8, -0.8], size: [2.2, 1.6, 0.6], label: 'Report INC-1127-01', tone: 'signal' },
+    dba:   { type: 'box', at: [1.2, 1.6], size: [2.0, 1.8, 1.0], label: 'On-call DBA', tone: 'sql', led: true },
+    rec:   { type: 'box', at: [-2.8, 4.8], size: [2.4, 1.6, 0.5], label: 'Intake record · first report', tone: 'redo', tagDir: 'down' },
+    alert: { type: 'box', at: [6.2, -1.0], size: [3.0, 1.8, 0.5], label: 'alert_ORCL.log', tone: 'signal', cells: [4, 2] },
+    adr:   { type: 'cyl', at: [11.6, 0.0], r: 0.9, h: 1.2, label: 'ADR (diag)', tone: 'undo' },
+    ts:    { type: 'box', at: [6.2, 3.6], size: [3.4, 2.0, 0.6], label: 'USERS tablespace', tone: 'data', cells: [4, 2], tagDir: 'down' },
+    plan:  { type: 'box', at: [15.0, -0.4], size: [2.4, 1.8, 0.5], label: 'Change plan CHG-1127-01', tone: 'redo', labelPos: 'right' },
+    rep:   { type: 'box', at: [15.0, 3.6], size: [2.4, 1.8, 0.5], label: 'Incident report', tone: 'redo', labelPos: 'right', tagDir: 'down' },
+  },
+  links: {
+    in:     { from: 'call', to: 'dba', via: [[-1.7, 2.4]], onDemand: true },
+    read:   { from: 'dba', to: 'alert', via: [[2.2, -1.4], [7.7, -1.4]], onDemand: true },
+    diag:   { from: 'adr', to: 'alert', onDemand: true },
+    write:  { from: 'dba', to: 'rec', via: [[2.2, 5.6]], onDemand: true },
+    fail:   { from: 'ts', to: 'alert', onDemand: true },
+    plan:   { from: 'dba', to: 'plan', via: [[4.0, 2.4], [4.0, -1.6], [16.2, -1.6]], onDemand: true },
+    fix:    { from: 'dba', to: 'ts', onDemand: true },
+    times:  { from: 'alert', to: 'rep', via: [[13.8, 0.0], [13.8, 4.4]], onDemand: true },
+    times2: { from: 'rec', to: 'rep', via: [[-1.6, 7.4], [16.2, 7.4]], onDemand: true },
+    appr:   { from: 'plan', to: 'dba', via: [[16.2, 2.8], [3.2, 2.8]], onDemand: true },
+  },
+  baseCells: {  },
+  steps: [
+    {
+      short: 'Report',
+      chapter: 'problem',
+      title: '09:14: "Some orders are not being saved"',
+      body: [
+        'The service desk passes on a call from Kim on the order team as incident INC-1127-01: "Some orders are not being saved. Queries still work." The on-call DBA\'s hands go to the keyboard first.',
+        'But today\'s job is not to fix it right away. It is to confirm the facts and log the intake, give the team lead a first report, write a plan and get approval, do the work, and finally write the report. This lesson follows the <span class="term">flow</span> one incident goes through.',
+      ],
+      callout: { kind: 'insight', text: 'A change during business hours can create a second incident. The more urgent it is, the more it pays to settle first what the facts are; in the end that is fastest.' },
+      changes: ['+ INC-1127-01 received (09:14)', '~ symptom: some saves fail, queries fine'],
+      metrics: { ph: 'Intake', sev: '?', fact: '0', svc: 'Partly failing', doc: '-' },
+      show: ['call', 'dba', 'alert', 'ts'],
+      focus: ['call', 'dba'],
+      dim: ['alert', 'ts'],
+      tags: { call: [{ text: '09:14', tone: 'signal' }] },
+      flows: [{ link: 'in', kind: 'signal', n: 2 }],
+      console: { title: 'bash', lines: ['$ cat ~/inbox/INC-1127-01.txt', 'Report: some orders not saving, queries work (Kim, order team)|warn'] },
+    },
+    {
+      short: 'Fact check',
+      chapter: 'technique',
+      title: 'The report is a symptom; the facts are in the database\'s records',
+      body: [
+        'What the caller says is a symptom, not yet a fact. Before guessing at a cause, look at the database\'s records. According to the Administrator\'s Guide, Oracle collects diagnostic data in the <span class="term">ADR</span> (Automatic Diagnostic Repository), and the <span class="term">alert log</span> in it is a chronological log of messages and errors.',
+        'Check which directory holds the alert log with <code>V$DIAG_INFO</code>. On this lab server it is <code>/u01/app/oracle/diag/rdbms/</code> <code>orcl/ORCL/trace/alert_ORCL.log</code>.',
+      ],
+      callout: { kind: 'tip', text: 'For critical errors such as ORA-600, the ADR also records an incident. Package the material for support with IPS in adrci (DBA labs stage 23).' },
+      changes: ['~ report = symptom', '+ alert log location confirmed (V$DIAG_INFO)'],
+      metrics: { ph: 'Fact check', sev: '?', fact: '0', svc: 'Partly failing', doc: '-' },
+      show: ['call', 'dba', 'alert', 'adr', 'ts'],
+      focus: ['alert', 'adr'],
+      dim: ['call', 'ts'],
+      cells: { alert: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other' } },
+      tags: { adr: [{ text: 'V$DIAG_INFO', tone: 'undo' }] },
+      flows: [{ link: 'read', kind: 'sql', n: 1 }, { link: 'diag', kind: 'undo', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select value from v$diag_info where name = \'Diag Trace\';',
+          'VALUE',
+          '--------------------------------------------------',
+          '/u01/app/oracle/diag/rdbms/orcl/ORCL/trace|ok',
+        ],
+      },
+    },
+    {
+      short: 'ORA-01653',
+      chapter: 'technique',
+      title: 'The alert log: ORA-1653 ten times since 09:02',
+      body: [
+        '<code>grep -n ORA- alert_ORCL.log</code> shows <code>ORA-1653: unable to extend table</code> <code>APP.ORDER_HIST by 1024</code> <code>in tablespace USERS</code> repeating from 09:02. ORA-01653 in Error Messages means the table could not get another extent in that tablespace. It matches the report time, and matches "queries work": running out of space blocks only new rows.',
+        'Count with <code>grep -c ORA-1653</code>. A 19c alert log writes the timestamp line above the content, so the line just above an error is its time. "Ten times since 09:02" is a far better backbone for a report than "it happens a lot".',
+      ],
+      callout: { kind: 'tip', text: 'The alert log prints error numbers without leading zeros, as in ORA-1653. Look them up in the documentation and searches as ORA-01653.' },
+      changes: ['+ fact: ORA-1653 10 times since 09:02', '+ fact: USERS out of space (APP.ORDER_HIST)'],
+      metrics: { ph: 'Fact check', sev: '?', fact: '2', svc: 'Partly failing', doc: '-' },
+      show: ['call', 'dba', 'alert', 'adr', 'ts'],
+      focus: ['alert', 'ts'],
+      dim: ['call', 'adr'],
+      cells: {
+        alert: { 0: 'signal', 1: 'signal', 2: 'signal', 3: 'signal', 4: 'signal', 5: 'signal', 6: 'signal', 7: 'signal' },
+        ts: { 0: 'dataDirty', 1: 'dataDirty', 2: 'dataDirty', 3: 'dataDirty', 4: 'dataDirty', 5: 'dataDirty', 6: 'dataDirty', 7: 'dataDirty' },
+      },
+      tags: { alert: [{ text: 'ORA-1653 × 10', tone: 'signal' }], ts: [{ text: 'Full', tone: 'signal' }] },
+      flows: [{ link: 'fail', kind: 'signal', n: 3 }, { link: 'read', kind: 'sql', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ grep -n ORA- /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/alert_ORCL.log',
+          '...:ORA-1653: unable to extend table APP.ORDER_HIST by 1024 in tablespace USERS|warn',
+          '$ grep -c ORA-1653 /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/alert_ORCL.log',
+          '10|ok',
+        ],
+      },
+    },
+    {
+      short: 'First report',
+      chapter: 'technique',
+      title: 'Set the severity, and keep the first report short with facts apart from guesses',
+      body: [
+        'Check the company\'s severity criteria. In the practice criteria, "part of a core business function failing, hard to work around" is severity 2, which needs an immediate report to the team lead and progress reports at a set interval. Severity criteria and reporting intervals are set by the company, not by Oracle.',
+        'The intake record holds the ticket number, time, caller, symptom, scope of impact and severity. The first report needs only four lines: current situation (facts), suspected cause (labeled as a guess), next action, and time of the next report.',
+      ],
+      callout: { kind: 'warn', text: 'Report a guess as a fact, and when the cause turns out different, nobody trusts the rest of the report. Always label it "suspected cause:".' },
+      changes: ['+ intake record: severity 2', '+ first report: facts · guess · next action · next report'],
+      metrics: { ph: 'First report', sev: 'Sev 2', fact: '2', svc: 'Partly failing', doc: 'Intake · 1st' },
+      show: ['call', 'dba', 'rec', 'alert', 'adr', 'ts'],
+      focus: ['rec', 'dba'],
+      dim: ['alert', 'adr', 'ts', 'call'],
+      tags: { rec: [{ text: 'Sev 2 · 09:14', tone: 'redo' }] },
+      flows: [{ link: 'write', kind: 'redo', n: 2 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ cat ~/incident/INC-1127-01_1st.txt',
+          'Current situation: some order saves failing since 09:02 (sev 2)',
+          'Suspected cause: USERS tablespace out of space (ORA-1653)',
+          'Next action: write change plan, request approval',
+          'Next report: 10:15|ok',
+        ],
+      },
+    },
+    {
+      short: 'Change plan',
+      chapter: 'technique',
+      title: 'The change plan: what, why, how, and what if it goes wrong',
+      body: [
+        'This is a change during business hours, so write the change plan first. The practice form has purpose, target, pre-checks, procedure, verification, rollback and impact, so the approver can judge it at a glance.',
+        'The procedure contains the exact statement to run; here it is adding a data file as described in the Administrator\'s Guide, <code>alter tablespace users</code> <code>add datafile ... size 1g</code>. Write the rollback as a command you can actually run, and write the verification as an outcome: "orders save and no more ORA-1653".',
+      ],
+      callout: { kind: 'tip', text: 'Writing the rollback is what exposes a plan\'s risk. If you cannot think of a way back, talk to the team lead before asking for approval.' },
+      changes: ['+ CHG-1127-01: purpose · target · procedure', '+ verification · rollback · impact'],
+      metrics: { ph: 'Plan', sev: 'Sev 2', fact: '2', svc: 'Partly failing', doc: '+ Plan' },
+      show: ['call', 'dba', 'rec', 'alert', 'adr', 'ts', 'plan', 'rep'],
+      focus: ['plan', 'dba'],
+      dim: ['alert', 'adr', 'call', 'rep'],
+      tags: { plan: [{ text: 'Includes rollback', tone: 'redo' }] },
+      flows: [{ link: 'plan', kind: 'redo', n: 2 }],
+      console: { title: 'bash', lines: ['$ cat ~/forms/change_plan_form.txt', 'Change no.: / Purpose: / Target: / Pre-checks:', 'Procedure: / Verification: / Rollback: / Impact:|ok'] },
+    },
+    {
+      short: 'Pre-check',
+      chapter: 'technique',
+      title: 'Save the pre-checks to a file with SPOOL',
+      body: [
+        'Turning on <code>spool ~/incident/precheck.txt</code> in SQL*Plus saves the screen output after it to a file as well. Check in turn the USERS data files, their sizes and autoextend settings, free space on <code>/u02</code> where the new file goes, and that no file with the same name exists.',
+        'The pre-check output is evidence of the state before the work, and the baseline to return to if you roll back. The file is closed only by <code>spool off</code>. With the checks done, wait for the team lead\'s approval.',
+      ],
+      callout: { kind: 'tip', text: 'Keep the approval record (who, when) with the change plan. Until the approval arrives, do not run anything, however certain it looks.' },
+      changes: ['+ ~/incident/precheck.txt', '+ approval: team lead (email)'],
+      metrics: { ph: 'Pre-check', sev: 'Sev 2', fact: '4', svc: 'Partly failing', doc: '+ Checks · approval' },
+      show: ['call', 'dba', 'rec', 'alert', 'adr', 'ts', 'plan', 'rep'],
+      focus: ['ts', 'plan'],
+      dim: ['call', 'rep', 'adr'],
+      cells: { ts: { 0: 'dataDirty', 1: 'dataDirty', 2: 'dataDirty', 3: 'dataDirty', 4: 'dataDirty', 5: 'dataDirty', 6: 'dataDirty', 7: 'dataDirty' } },
+      tags: { ts: [{ text: 'users01.dbf · AUTOEXTEND NO', tone: 'data' }], plan: [{ text: 'Approved', tone: 'redo' }] },
+      flows: [{ link: 'fix', kind: 'sql', n: 1 }, { link: 'appr', kind: 'redo', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> spool ~/incident/precheck.txt',
+          'SQL> select file_name, bytes/1024/1024 mb, autoextensible',
+          '  2  from dba_data_files where tablespace_name = \'USERS\';',
+          'SQL> host df -h /u02',
+          'SQL> host ls /u02/app/oracle/oradata/ORCL',
+          'SQL> spool off|ok',
+        ],
+      },
+    },
+    {
+      short: 'Work',
+      chapter: 'case',
+      title: 'Case: run the statement exactly as written in the plan',
+      body: [
+        'Just before the work, read the plan again and copy the statement exactly as written, so you do nothing other than what was approved. When <code>alter tablespace users</code> <code>add datafile</code> finishes, the alert log records <code>Completed: alter tablespace users</code> <code>add datafile ...</code> with its time.',
+        'Then check the result exactly as the plan\'s verification says. The recovery is complete only when the new data file is visible, the order team confirms saves work, and no new ORA-1653 appears in the alert log.',
+      ],
+      callout: { kind: 'warn', text: 'If something not in the plan comes up mid-work, stop and report. Trying other commands on the spot adds an "unapproved change" line to the incident report.' },
+      changes: ['+ users02.dbf 1 GB added', '+ alert log: Completed: alter tablespace ...'],
+      metrics: { ph: 'Work', sev: 'Sev 2', fact: '5', svc: 'Normal', doc: '+ Work log' },
+      show: ['call', 'dba', 'rec', 'alert', 'adr', 'ts', 'plan', 'rep'],
+      focus: ['ts', 'alert', 'dba'],
+      dim: ['call', 'rec', 'rep'],
+      cells: {
+        ts: { 0: 'dataDirty', 1: 'dataDirty', 2: 'dataDirty', 3: 'dataDirty', 4: 'data', 5: 'data', 6: 'data', 7: 'data' },
+        alert: { 0: 'signal', 1: 'signal', 2: 'signal', 3: 'signal', 4: 'signal', 5: 'signal', 6: 'signal', 7: 'data' },
+      },
+      tags: { ts: [{ text: '+ users02.dbf', tone: 'data' }], alert: [{ text: 'Completed', tone: 'data' }] },
+      flows: [{ link: 'fix', kind: 'data', n: 2 }, { link: 'fail', kind: 'data', n: 1 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: ['SQL> alter tablespace users add datafile', '  2  \'/u02/app/oracle/oradata/ORCL/users02.dbf\' size 1g;', 'Tablespace altered.|ok'],
+      },
+    },
+    {
+      short: 'Times',
+      chapter: 'technique',
+      title: 'Occurrence, detection and recovery times come from records, not memory',
+      body: [
+        'Gather the three times for the incident report. <b>Occurrence</b> is the timestamp above the first ORA-1653 in the alert log (09:02), <b>detection</b> is the time in the intake record (09:14), and <b>recovery</b> is the timestamp above <code>Completed: alter tablespace</code>. <code>grep -B2</code> shows two lines before each match, so the timestamp line comes along.',
+        'The 12 minutes between occurrence and detection mean monitoring did not notice first. It is a sign that the DBA should have known before the user called, and it leads straight to the prevention measures.',
+      ],
+      callout: { kind: 'tip', text: 'Note in brackets where each time in the report came from, and there will be no arguments about the numbers later.' },
+      changes: ['~ occurred 09:02 (alert log) · detected 09:14 (intake)', '~ recovered (alert log Completed line)'],
+      metrics: { ph: 'Records', sev: 'Sev 2', fact: '3 times', svc: 'Normal', doc: '+ Times' },
+      show: ['call', 'dba', 'rec', 'alert', 'adr', 'ts', 'plan', 'rep'],
+      focus: ['alert', 'rec', 'rep'],
+      dim: ['ts', 'adr', 'plan'],
+      cells: { alert: { 0: 'signal', 7: 'data' } },
+      tags: { alert: [{ text: 'Occurred · recovered', tone: 'signal' }], rec: [{ text: 'Detected 09:14', tone: 'redo' }] },
+      flows: [{ link: 'times', kind: 'redo', n: 2 }, { link: 'times2', kind: 'redo', n: 2 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ grep -n -E "ORA-1653|Completed: alter tablespace" -B2 \\',
+          '    /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/alert_ORCL.log',
+          '2026-11-27T09:02:...',
+          'ORA-1653: unable to extend table APP.ORDER_HIST by 1024 in tablespace USERS',
+          '...',
+          'Completed: alter tablespace users add datafile ...|ok',
+        ],
+      },
+    },
+    {
+      short: 'Report',
+      chapter: 'case',
+      title: 'Case: an incident report ends with cause and prevention',
+      body: [
+        'The incident report holds the three times, the impact (what failed, and how much), the cause, the action taken, and prevention. Write the cause as confirmed fact, such as "USERS tablespace out of space; autoextend off on users01.dbf".',
+        'Prevention is about closing the 12-minute gap: set a threshold for tablespace usage monitoring, and add a regular check that adds space ahead of the growth trend. When the report is done, read it once more to check that the times, error numbers and severity agree.',
+      ],
+      callout: { kind: 'insight', text: 'A good incident report answers not "who was at fault" but "what change would let us know first next time".' },
+      changes: ['+ cause: USERS out of space (autoextend off)', '+ prevention: usage monitoring · regular checks'],
+      metrics: { ph: 'Report', sev: 'Sev 2', fact: 'Cause confirmed', svc: 'Normal', doc: '+ Report' },
+      show: ['call', 'dba', 'rec', 'alert', 'adr', 'ts', 'plan', 'rep'],
+      focus: ['rep'],
+      dim: ['call', 'adr'],
+      tags: { rep: [{ text: 'Cause · prevention', tone: 'redo' }] },
+      flows: [{ link: 'times', kind: 'redo', n: 1 }, { link: 'times2', kind: 'redo', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ cat ~/incident/INC-1127-01_report.txt',
+          'Occurred: 09:02 (first ORA-1653 in alert log)',
+          'Detected: 09:14 (intake record)',
+          'Cause: USERS out of space, autoextend off on users01.dbf',
+          'Prevention: add tablespace usage monitoring threshold|ok',
+        ],
+      },
+    },
+    {
+      short: 'Recap',
+      chapter: 'recap',
+      title: 'Recap: intake → plan → work → report, and every step leaves a record',
+      body: [
+        'A report is a symptom; the facts are in the alert log and ADR. Give a first report with facts and guesses kept apart, get approval with a change plan that includes rollback and a pre-check file, then run the plan\'s statement exactly as written.',
+        'Finally, gather the occurrence, detection and recovery times from the records and write the cause and prevention. The command may be one line, but the records around it are what reduce the next incident.',
+      ],
+      callout: { kind: 'insight', text: 'Names and forms for this flow differ between companies, but the skeleton is similar. When you join a team, find and read the severity criteria, reporting intervals and change approval procedure first.' },
+      changes: ['~ intake · first report · plan · checks · work · report', '~ evidence: alert log · intake record · SPOOL file'],
+      metrics: { ph: 'Closed', sev: 'Sev 2', fact: 'All recorded', svc: 'Normal', doc: '5 kinds' },
+      show: ['call', 'dba', 'rec', 'alert', 'adr', 'ts', 'plan', 'rep'],
+      focus: [],
+      cells: { ts: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data' } },
+      tags: {
+        rec: [{ text: '① Intake', tone: 'redo' }],
+        alert: [{ text: '② Facts', tone: 'signal' }],
+        plan: [{ text: '③ Plan · approval', tone: 'redo' }],
+        rep: [{ text: '④ Report', tone: 'redo' }],
+      },
+      flows: [
+        { link: 'in', kind: 'signal', n: 1, rate: 0.5 },
+        { link: 'read', kind: 'sql', n: 1, rate: 0.5 },
+        { link: 'plan', kind: 'redo', n: 1, rate: 0.5 },
+        { link: 'times', kind: 'redo', n: 1, rate: 0.5 },
+      ],
+      console: { title: 'bash', lines: ['$ ls ~/incident', 'CHG-1127-01.txt  INC-1127-01.txt  INC-1127-01_1st.txt  INC-1127-01_report.txt  precheck.txt|ok'] },
+    },
+  ],
+  outline: [
+    { part: 'See first · Linux Anatomy', items: [{ text: 'The journey of one command line', href: '../../linux/', note: 'Linux basics' }] },
+    { part: 'Part 1 · Architecture', items: [{ text: 'Instance and database', href: '../instance/', note: 'Ready' }, { text: 'SGA, PGA and background processes', href: '../memory/', note: 'Ready' }] },
+    { part: 'Part 2 · Transactions', items: [{ text: 'The Journey of a COMMIT', href: '../../', note: 'Ready' }, { text: 'Undo and read consistency', href: '../undo/', note: 'Ready' }, { text: 'Locks and waits', href: '../lock/', note: 'Ready' }, { text: 'Checkpoints', href: '../checkpoint/', note: 'Ready' }] },
+    { part: 'Part 3 · SQL execution', items: [{ text: 'Reading a SELECT statement', href: '../sql/', note: 'Ready' }, { text: 'Parsing and the shared pool', href: '../parse/', note: 'Ready' }, { text: 'The optimizer and execution plans', href: '../optimizer/', note: 'Ready' }, { text: 'B-tree indexes', href: '../btree/', note: 'Ready' }] },
+    { part: 'Part 4 · Availability', items: [{ text: 'Archivelog and RMAN', href: '../archive/', note: 'Ready' }, { text: 'Data Guard', href: '../dataguard/', note: 'Ready' }, { text: 'RAC and Cache Fusion', href: '../rac/', note: 'Ready' }] },
+    { part: 'Part 5 · Operations', items: [{ text: 'Users and privileges', href: '../privilege/', note: 'Ready' }, { text: 'The recycle bin and Flashback Drop', href: '../recyclebin/', note: 'Ready' }, { text: 'Patching: binaries and the data dictionary', href: '../patch/', note: 'Ready' }, { text: 'Clusterware resources and time', href: '../crs/', note: 'Ready' }, 'How an incident is handled'], current: 4 },
+  ],
+};
+</script>
+<script src="../../course.js"></script>
+<script src="../../anatomy.js"></script>
+
+</body>
+</html>

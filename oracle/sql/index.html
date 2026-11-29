@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SELECT 문 읽기 · Oracle 해부도</title>
+<meta name="description" content="Oracle Database 19c SQL Language Reference를 근거로 SELECT 문의 절(FROM·JOIN, WHERE, GROUP BY, HAVING, SELECT 목록, ORDER BY)과 서브쿼리가 각각 무엇을 하는지 10단계 애니메이션으로 따라가는 레슨. 내부·외부 조인, NULL과 UNKNOWN, 집계 함수가 NULL을 무시하는 규칙, 정렬이 보장되지 않는 경우를 다룹니다.">
+<meta name="theme-color" content="#e5e9ee">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- 링크 미리보기 -->
+<link rel="canonical" href="https://batiappa.github.io/oracle-anatomy/oracle/sql/">
+<link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/sql/">
+<link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/sql/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://batiappa.github.io/oracle-anatomy/oracle/sql/">
+<meta property="og:image" content="https://batiappa.github.io/oracle-anatomy/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="미스터오라클">
+<meta property="og:title" content="SELECT 문 읽기 · Oracle 해부도">
+<meta property="og:description" content="인사팀이 부서별 인원과 평균 급여를 물었습니다. SELECT 문 한 줄을 절 하나씩 나눠 10단계로 읽어 봅니다.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // 저장된 테마를 첫 화면 그리기 전에 적용해 깜빡임을 막는다.
+  try { var t = JSON.parse(localStorage.getItem('ohb:theme')); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="../../lang.js"></script>
+<script src="../../stats.js" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../anatomy.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../../" aria-label="미스터오라클 처음 화면"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-word">미스터<b>오라클</b></span></a>
+    <div class="brand">
+      <span class="brand-name">Oracle 해부도</span>
+      <span class="brand-sub">한 단계씩 따라가는 DB 내부 강좌</span>
+    </div>
+    <nav class="site-tabs" aria-label="학습 순서: 해부도로 원리를 본 뒤 실습"><a class="site-tab" href="../../linux/"><span class="n">1</span>리눅스 해부도</a><a class="site-tab" href="../../lab/"><span class="n">2</span>리눅스 실습</a><a class="site-tab" aria-current="page" href="../../"><span class="n">3</span>Oracle 해부도</a><a class="site-tab" href="../../dba/"><span class="n">4</span>DBA 실습</a></nav>
+    <div class="top-spacer"></div>
+    <a class="top-link" id="githubLink" href="#" target="_blank" rel="noopener" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="밝은 테마와 어두운 테마 전환">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col-main">
+    <section class="lesson-head">
+      <div class="eyebrow"><b>파트 3 · SQL 실행</b> / 4개 중 1번째 레슨</div>
+      <div class="head-row">
+        <h1>SELECT 문 읽기</h1>
+        <div class="badges"><span class="badge ver">Oracle Database 19c</span><span class="badge">12분</span><span class="badge">입문</span><span class="badge" id="stepBadge">10단계</span></div>
+      </div>
+      <p class="summary">SELECT 문은 절마다 하는 일이 다릅니다. 행을 잇고, 고르고, 묶고, 거르고, 정렬하는 순서로 한 문장을 나눠 읽습니다.</p>
+    </section>
+
+    <section class="card stage" aria-label="장면">
+      <div class="metrics" id="metrics"></div>
+      <div class="scene-wrap"><svg id="scene" role="img" aria-label="EMP와 DEPT 테이블의 행이 FROM·JOIN, WHERE, GROUP BY, HAVING, SELECT 목록, ORDER BY 절을 차례로 지나 결과가 되는 다이어그램"></svg></div>
+      <div class="stage-foot">
+        <div class="console" aria-live="polite">
+          <div class="console-title"><i></i><span id="consoleTitle">SQL*Plus</span></div>
+          <pre id="consoleBody"></pre>
+        </div>
+        <div class="foot-side">
+          <ul class="legend">
+            <li><i style="background:var(--c-sql)"></i>명령 · 절</li>
+            <li><i style="background:var(--c-data)"></i>테이블 · 행</li>
+            <li><i style="background:var(--c-redo)"></i>묶기 · 그룹</li>
+            <li><i style="background:var(--c-undo)"></i>서브쿼리</li>
+            <li><i style="background:var(--c-signal)"></i>빠진 행 · 오류</li>
+          </ul>
+          <div class="ctrls">
+            <button class="icon-btn" id="replayBtn" type="button" aria-label="애니메이션 처음부터 다시 보기">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="애니메이션 일시정지">
+              <svg id="pauseIc" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stepper" aria-label="단계 목록">
+      <div class="stepper-head"><b>이 레슨의 단계</b><span id="stepperCount"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card step-card" id="stepCard" aria-live="polite"></section>
+    <section class="card side-card">
+      <h2>배울 내용</h2>
+      <ul class="goals" id="goals"></ul>
+    </section>
+    <section class="card side-card">
+      <h2>강좌 로드맵</h2>
+      <div class="outline" id="outline"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h2>이 프로젝트에 대해</h2>
+      <p>리눅스 위에서 오라클 19c를 다루는 신입 DBA가 원리를 그림으로 먼저 익히고, DBA 실습에서 같은 내용을 직접 명령으로 해 보도록 만든 학습 사이트입니다. 장면마다 "이 내용 실습하기"로 해당 실습 레슨에 바로 갈 수 있습니다.</p>
+      <p class="credit"><svg class="logo-mark sm" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>만든 사람: 미스터오라클 · <a href="mailto:ambrokim@gmail.com">ambrokim@gmail.com</a> · <a href="https://github.com/batiappa/oracle-anatomy" target="_blank" rel="noopener">GitHub 저장소</a></p>
+    </div>
+    <div class="legal">
+      <h2>참고 사항</h2>
+      <p>설명은 Oracle Database 19c 공식 문서 기준입니다. 테이블(EMP, DEPT, TRAINING), 사원과 부서 이름, 급여 값은 DBA 실습 4단계 "SQL 기초"와 같은 실습용 예시입니다. 이 레슨은 절을 FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 순서로 읽습니다. 이 순서는 각 절의 뜻을 이해하기 위한 읽는 순서이며, 문서가 "이 순서로 실행한다"고 정해 둔 것은 아닙니다. 실제 실행 순서와 방법은 옵티마이저가 정합니다.</p>
+      <p>근거 문서: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/SELECT.html" target="_blank" rel="noopener">SQL Language Reference 19c · SELECT (WHERE, GROUP BY, HAVING, ORDER BY)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Joins.html" target="_blank" rel="noopener">Joins (내부·외부 조인, 카티션 곱)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Nulls.html" target="_blank" rel="noopener">Nulls</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Aggregate-Functions.html" target="_blank" rel="noopener">Aggregate Functions</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Using-Subqueries.html" target="_blank" rel="noopener">Using Subqueries</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/COMMIT.html" target="_blank" rel="noopener">COMMIT (DDL 앞뒤의 자동 커밋)</a></p>
+      <p>이 사이트는 Oracle Corporation 및 그 계열사와 관련이 없으며, 후원이나 승인을 받지 않았습니다. Oracle과 Java는 Oracle 및 그 계열사의 등록상표입니다. ‘미스터오라클’은 만든 사람의 필명이며 Oracle 제품이나 서비스 이름이 아닙니다. 그 밖의 이름은 각 소유자의 상표일 수 있습니다.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SITE = {
+  github: 'https://github.com/batiappa/oracle-anatomy',
+};
+/* 만든 사람 표기(이름·메일)는 아래쪽 footer의 .credit 줄에 직접 적는다. 다른 페이지와 같은 문구. */
+
+/* =====================================================================
+   Oracle 해부도 파트 3 "SELECT 문 읽기". 엔진(../../anatomy.js)은 다른 해부도와 같다.
+   색 뜻(이 페이지): sql=명령·절, data=테이블·행, redo=묶기, undo=서브쿼리, signal=빠진 행·오류
+   EMP 10명(합계 50,000,000, 평균 5,000,000), DEPT 4개(고객지원팀 0명), 부서 없는 한예린은 DBA 실습 4단계(레슨 91~96)와 같은 값이다.
+   ===================================================================== */
+const LESSON = {
+  page: 'sql',
+  base: '../../',
+  storeKey: 'sql:maxSeen',
+  consoleTitle: 'SQL*Plus',
+  multiHost: true,
+  metrics: [
+    { key: 'rows', label: '지나가는 행' },
+    { key: 'cl', label: '지금 읽는 절' },
+    { key: 'grp', label: '그룹' },
+    { key: 'nul', label: 'NULL' },
+    { key: 'out', label: '결과' },
+  ],
+  goals: [
+    { text: '내부 조인과 조인 조건이 빠졌을 때', step: 2 },
+    { text: '외부 조인이 짝 없는 행을 남기는 방식', step: 3 },
+    { text: 'WHERE에서 = NULL이 아무것도 고르지 못하는 이유', step: 4 },
+    { text: 'GROUP BY와 집계 함수의 NULL 규칙', step: 5 },
+    { text: 'WHERE와 HAVING의 차이', step: 6 },
+    { text: 'ORDER BY가 없으면 순서가 보장되지 않는다', step: 7 },
+    { text: '서브쿼리가 값 하나를 돌려주는 방식', step: 8 },
+  ],
+  zones: [
+    { id: 'tbl', from: [0.4, -1.6], to: [4.6, 8.8], label: '테이블', members: ['emp', 'dept', 'trn'] },
+    { id: 'q', from: [5.4, -1.8], to: [13.8, 7.6], label: 'SELECT 문의 절', members: ['from', 'whr', 'grp', 'hav', 'sel', 'ord', 'sub'] },
+    { id: 'out', from: [14.4, -0.8], to: [18.6, 5.0], label: '결과', members: ['res'] },
+  ],
+  entities: {
+    term: { type: 'box', at: [-2.8, 3.2], size: [2, 2, 0.5], label: 'sqlplus', tone: 'sql' },
+    emp:  { type: 'box', at: [1.2, -0.8], size: [2.6, 3.0, 0.6], label: 'EMP · 사원 10명', tone: 'data', cells: [2, 5] },
+    dept: { type: 'box', at: [1.2, 4.0], size: [2.6, 1.6, 0.6], label: 'DEPT · 부서 4개', tone: 'data', cells: [2, 2], tagDir: 'down' },
+    trn:  { type: 'box', at: [1.2, 7.0], size: [2.6, 1.2, 0.6], label: 'TRAINING (새 테이블)', tone: 'data', cells: [2, 1], tagDir: 'down' },
+    from: { type: 'box', at: [6.0, -0.8], size: [1.8, 1.3, 0.5], label: 'FROM · JOIN', tone: 'sql' },
+    whr:  { type: 'box', at: [8.6, -0.8], size: [1.8, 1.3, 0.5], label: 'WHERE', tone: 'sql' },
+    grp:  { type: 'box', at: [11.2, -0.8], size: [1.8, 1.3, 0.5], label: 'GROUP BY', tone: 'redo' },
+    hav:  { type: 'box', at: [11.2, 2.6], size: [1.8, 1.3, 0.5], label: 'HAVING', tone: 'redo', tagDir: 'down' },
+    sel:  { type: 'box', at: [8.6, 2.6], size: [1.8, 1.3, 0.5], label: 'SELECT 목록', tone: 'sql', tagDir: 'down' },
+    ord:  { type: 'box', at: [6.0, 2.6], size: [1.8, 1.3, 0.5], label: 'ORDER BY', tone: 'sql', tagDir: 'down' },
+    sub:  { type: 'box', at: [8.6, 5.6], size: [1.8, 1.3, 0.5], label: '서브쿼리', tone: 'undo', tagDir: 'down' },
+    res:  { type: 'box', at: [15.2, 0.4], size: [2.2, 3.0, 0.6], label: '결과 행', tone: 'data', cells: [2, 5], labelPos: 'right' },
+  },
+  links: {
+    q:     { from: 'term', to: 'from', via: [[-1.8, -1.4], [6.9, -1.4]], onDemand: true },
+    e2f:   { from: 'emp', to: 'from' },
+    d2f:   { from: 'dept', to: 'from', via: [[5.0, 4.8], [5.0, 0.2]], onDemand: true },
+    f2w:   { from: 'from', to: 'whr' },
+    w2g:   { from: 'whr', to: 'grp', onDemand: true },
+    g2h:   { from: 'grp', to: 'hav', onDemand: true },
+    h2s:   { from: 'hav', to: 'sel', onDemand: true },
+    w2s:   { from: 'whr', to: 'sel', onDemand: true },
+    s2o:   { from: 'sel', to: 'ord', onDemand: true },
+    o2r:   { from: 'ord', to: 'res', via: [[6.9, 4.6], [14.2, 4.6], [14.2, 1.9]], onDemand: true },
+    sub2w: { from: 'sub', to: 'whr', via: [[10.8, 6.2], [10.8, -0.1]], onDemand: true },
+    e2s:   { from: 'emp', to: 'sub', via: [[4.2, 6.2]], onDemand: true },
+    mk:    { from: 'term', to: 'trn', via: [[-1.8, 7.6]], onDemand: true },
+  },
+  baseCells: {  },
+  steps: [
+    {
+      short: '문제',
+      chapter: 'problem',
+      title: '인사팀의 질문 세 개를 SQL 한 문장으로',
+      body: [
+        '인사팀이 묻습니다. "사원 이름 옆에 부서 이름을 붙여 주세요. 부서별 인원과 평균 급여도요. 그리고 평균보다 급여가 많은 사람은 누구죠?" 데이터는 사원 10명이 든 <code>EMP</code>와 부서 4개가 든 <code>DEPT</code>에 있습니다.',
+        'SELECT 문은 원하는 결과의 모양을 적는 문장입니다. 그 결과를 어떤 순서와 방법으로 만들지는 옵티마이저가 정합니다(옵티마이저 해부도). 이 레슨은 문장을 <span class="term">절</span> 단위로 나눠, 절마다 행에 무슨 일을 하는지 따라갑니다.',
+      ],
+      callout: { kind: 'insight', text: '긴 SQL도 절 단위로 나누면 읽힙니다. 장애 때 개발자가 보내 온 SQL을 볼 때도, 먼저 FROM에서 어떤 테이블이 어떻게 이어지는지부터 봅니다.' },
+      changes: ['+ EMP 10행, DEPT 4행', '~ 질문 3개: 부서 이름, 부서별 집계, 평균 이상'],
+      metrics: { rows: '-', cl: '-', grp: '-', nul: '?', out: '?' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['term', 'emp', 'dept'],
+      dim: ['from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      cells: {
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        dept: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+      },
+      tags: { emp: [{ text: '10행', tone: 'data' }], dept: [{ text: '4행', tone: 'data' }] },
+      flows: [],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select count(*) from emp;',
+          '  COUNT(*)',
+          '----------',
+          '        10|ok',
+          'SQL> select count(*) from dept;',
+          '  COUNT(*)',
+          '----------',
+          '         4|ok',
+        ],
+      },
+    },
+    {
+      short: 'JOIN',
+      chapter: 'technique',
+      title: 'FROM과 JOIN: 조건에 맞는 짝만 이어 붙인다',
+      body: [
+        '<code>FROM emp e JOIN dept d</code> <code>ON e.dept_id = d.dept_id</code>는 두 테이블의 행을 <code>ON</code> 조건이 맞는 것끼리 이어 붙입니다. 짝이 있는 행만 남기는 것이 <span class="term">내부 조인</span>입니다. 결과는 9명입니다. 부서가 비어 있는 한예린은 짝이 되는 DEPT 행이 없어 빠졌습니다.',
+        'SQL Language Reference의 Joins 절은 조인 조건이 없으면 두 테이블의 <span class="term">카티션 곱</span>을 돌려준다고 설명합니다. 한 테이블의 모든 행이 다른 테이블의 모든 행과 짝지어지므로, 10행 × 4행 = 40행이 나옵니다. 쉼표로 테이블을 늘어놓는 옛 문법에서 WHERE의 조인 조건을 빠뜨리면 이렇게 됩니다.',
+      ],
+      callout: { kind: 'warn', text: '테이블이 n개면 조인 조건은 보통 n-1개입니다. 결과 건수가 갑자기 몇 배로 늘었다면 조인 조건이 빠지지 않았는지 먼저 봅니다.' },
+      changes: ['+ EMP × DEPT, ON e.dept_id = d.dept_id', '× 한예린: 짝 없음 → 빠짐'],
+      metrics: { rows: '9', cl: 'FROM', grp: '-', nul: '1행 빠짐', out: '9행' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['emp', 'dept', 'from'],
+      dim: ['whr', 'grp', 'hav', 'sel', 'ord'],
+      cells: {
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'signal' },
+        dept: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+        res: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data' },
+      },
+      tags: { emp: [{ text: '한예린: dept_id NULL', tone: 'signal' }], from: [{ text: '짝 있는 행만', tone: 'sql' }] },
+      flows: [{ link: 'q', kind: 'sql', n: 1 }, { link: 'e2f', kind: 'data', n: 3 }, { link: 'd2f', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select count(*) from emp e join dept d',
+          '  2  on e.dept_id = d.dept_id;',
+          '  COUNT(*)',
+          '----------',
+          '         9|ok',
+          'SQL> select count(*) from emp e, dept d;   -- 조인 조건 없음',
+          '  COUNT(*)',
+          '----------',
+          '        40|warn',
+        ],
+      },
+    },
+    {
+      short: '외부 조인',
+      chapter: 'technique',
+      title: 'LEFT JOIN: 짝이 없는 행도 남기고 빈 칸은 NULL로',
+      body: [
+        '<code>emp e LEFT JOIN dept d</code>로 바꾸면 10명이 모두 나옵니다. Joins 절의 설명대로, 왼쪽(EMP)이 바깥 쪽이면 오른쪽(DEPT)에 짝이 없는 행에 대해서는 DEPT 열 자리에 <span class="term">NULL</span>을 돌려줍니다. 한예린의 부서 이름이 빈 칸으로 나옵니다.',
+        '방향을 뒤집어 <code>dept d LEFT JOIN emp e</code>로 쓰면 사원이 없는 부서(고객지원팀)가 남습니다. 같은 문서는 예전의 <code>(+)</code> 연산자보다 FROM 절의 OUTER JOIN 문법을 쓰라고 권합니다.',
+      ],
+      callout: { kind: 'tip', text: '"없는 것"을 찾는 질문(사원이 없는 부서, 주문이 없는 고객)은 대부분 외부 조인입니다. 어느 쪽을 남길지가 LEFT의 왼쪽입니다.' },
+      changes: ['~ LEFT JOIN: 10행 모두 남음', '+ 한예린의 dept_name = NULL'],
+      metrics: { rows: '10', cl: 'LEFT JOIN', grp: '-', nul: 'dept_name 1개', out: '10행' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['emp', 'from', 'res'],
+      dim: ['whr', 'grp', 'hav', 'sel', 'ord'],
+      cells: {
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        dept: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+        res: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'undo' },
+      },
+      tags: { res: [{ text: '한예린 | (NULL)', tone: 'undo' }], from: [{ text: 'LEFT JOIN', tone: 'sql' }] },
+      flows: [{ link: 'e2f', kind: 'data', n: 3 }, { link: 'd2f', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select e.emp_name, d.dept_name',
+          '  2  from emp e left join dept d on e.dept_id = d.dept_id;',
+          'EMP_NAME     DEPT_NAME',
+          '------------ --------------',
+          '...',
+          '한예린',
+          '',
+          '10 rows selected.|ok',
+        ],
+      },
+    },
+    {
+      short: 'WHERE',
+      chapter: 'technique',
+      title: 'WHERE: 조건이 참인 행만 통과한다. NULL과의 비교는 참이 아니다',
+      body: [
+        'SELECT 문서는 WHERE 절이 조건을 만족하는 행으로 결과를 좁힌다고 설명합니다. <code>dept_id = 20</code>이면 개발팀 4명만 남고, <code>salary BETWEEN 4000000</code> <code>AND 5000000</code>은 양 끝을 포함합니다.',
+        '부서가 없는 사람을 찾으려고 <code>dept_id = NULL</code>이라고 쓰면 한 명도 나오지 않습니다. Nulls 절은 NULL은 어떤 값과도, 다른 NULL과도 같거나 다를 수 없다고 설명합니다. 비교 결과는 참이 아니라 <span class="term">UNKNOWN</span>이고, WHERE는 참인 행만 통과시킵니다. NULL은 <code>IS NULL</code>로 찾습니다.',
+      ],
+      callout: { kind: 'warn', text: '장애 점검 쿼리에서도 같은 실수가 납니다. "값이 없는 행"을 찾는 조건에 =를 썼다면 결과가 0건이어도 믿지 말고 IS NULL로 다시 봅니다.' },
+      changes: ['× dept_id = NULL → 0행 (UNKNOWN)', '+ dept_id IS NULL → 1행'],
+      metrics: { rows: '1', cl: 'WHERE', grp: '-', nul: 'UNKNOWN', out: '1행' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['whr', 'emp'],
+      dim: ['dept', 'grp', 'hav', 'sel', 'ord'],
+      cells: {
+        emp: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other', 8: 'other', 9: 'dataDirty' },
+        res: { 0: 'data' },
+      },
+      tags: { whr: [{ text: '= NULL → UNKNOWN', tone: 'signal' }], emp: [{ text: 'IS NULL', tone: 'data' }] },
+      flows: [{ link: 'e2f', kind: 'data', n: 2 }, { link: 'f2w', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select emp_name from emp where dept_id = null;',
+          'no rows selected|warn',
+          'SQL> select emp_name from emp where dept_id is null;',
+          'EMP_NAME',
+          '------------',
+          '한예린|ok',
+        ],
+      },
+    },
+    {
+      short: 'GROUP BY',
+      chapter: 'technique',
+      title: 'GROUP BY: 같은 값끼리 묶고, 묶음마다 한 줄을 만든다',
+      body: [
+        'SELECT 문서는 GROUP BY 절이 고른 행을 묶어 그룹마다 요약 정보 한 행을 돌려준다고 설명합니다. <code>GROUP BY dept_id</code>로 사원 10명이 부서 번호별 묶음이 되고, <code>COUNT(*)</code>, <code>AVG(salary)</code> 같은 <span class="term">집계 함수</span>가 묶음마다 값 하나를 냅니다. 부서가 없는 한예린은 NULL이라는 한 묶음이 됩니다.',
+        'Aggregate Functions 절: <code>COUNT(*)</code>, GROUPING, GROUPING_ID를 뺀 모든 집계 함수는 NULL을 무시합니다. 그래서 <code>COUNT(*)</code>는 10, <code>COUNT(dept_id)</code>는 9입니다. AVG도 NULL인 행을 빼고 평균을 냅니다.',
+      ],
+      callout: { kind: 'tip', text: '"평균이 이상하다", "건수가 안 맞는다"는 문의를 받으면 NULL부터 의심합니다. COUNT(*)와 COUNT(열)을 나란히 찍어 보면 바로 보입니다.' },
+      changes: ['+ 그룹 4개: 10 · 20 · 30 · NULL', '~ COUNT(*) 10, COUNT(dept_id) 9'],
+      metrics: { rows: '10', cl: 'GROUP BY', grp: '4', nul: 'COUNT에서 빠짐', out: '4행' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['grp'],
+      dim: ['dept', 'hav', 'sel', 'ord'],
+      cells: {
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        res: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo' },
+      },
+      tags: { grp: [{ text: 'dept_id별 4묶음', tone: 'redo' }] },
+      flows: [{ link: 'e2f', kind: 'data', n: 2 }, { link: 'f2w', kind: 'data', n: 2 }, { link: 'w2g', kind: 'redo', n: 3 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select count(*), count(dept_id) from emp;',
+          '  COUNT(*) COUNT(DEPT_ID)',
+          '---------- --------------',
+          '        10              9|ok',
+          'SQL> select dept_id, count(*) cnt, round(avg(salary)) avg_sal',
+          '  2  from emp group by dept_id order by dept_id;',
+        ],
+      },
+    },
+    {
+      short: 'HAVING',
+      chapter: 'technique',
+      title: 'HAVING: 묶은 뒤의 그룹을 거른다',
+      body: [
+        'WHERE가 묶기 전의 <b>행</b>을 거른다면, SELECT 문서의 HAVING 절은 조건이 참인 <b>그룹</b>만 남깁니다. <code>HAVING count(*) &gt;= 3</code>으로 인원이 3명 이상인 부서 20(4명)과 30(3명)만 남습니다.',
+        '집계 함수는 SELECT 목록, ORDER BY, HAVING에 쓸 수 있습니다(Aggregate Functions 절). 그래서 <code>WHERE count(*) &gt;= 3</code>처럼은 쓰지 못합니다. 집계 함수와 보통 열을 함께 고르면서 GROUP BY를 빼면 <code>ORA-00937:</code> <code>not a single-group group function</code>이 납니다.',
+      ],
+      callout: { kind: 'tip', text: '조건이 행 하나만 보고 판단할 수 있으면 WHERE에, 묶음 전체를 봐야 판단할 수 있으면(건수, 합계, 평균) HAVING에 씁니다.' },
+      changes: ['~ 그룹 4개 → 2개 (20, 30)', '× 집계 + 보통 열 + GROUP BY 없음 → ORA-00937'],
+      metrics: { rows: '10', cl: 'HAVING', grp: '4 → 2', nul: '-', out: '2행' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['grp', 'hav'],
+      dim: ['dept', 'sel', 'ord', 'emp'],
+      cells: { res: { 0: 'redoDirty', 1: 'redoDirty' } },
+      tags: { hav: [{ text: 'count(*) >= 3', tone: 'redo' }] },
+      flows: [{ link: 'w2g', kind: 'redo', n: 2 }, { link: 'g2h', kind: 'redo', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select dept_id, count(*) from emp',
+          '  2  group by dept_id having count(*) >= 3;',
+          '   DEPT_ID   COUNT(*)',
+          '---------- ----------',
+          '        20          4',
+          '        30          3|ok',
+          'SQL> select dept_id, count(*) from emp;',
+          'ORA-00937: not a single-group group function|warn',
+        ],
+      },
+    },
+    {
+      short: 'SELECT·정렬',
+      chapter: 'technique',
+      title: 'SELECT 목록과 ORDER BY: ORDER BY가 없으면 순서는 약속되지 않는다',
+      body: [
+        'SELECT 목록은 결과에 내보낼 열과 식을 정하고, <code>AS cnt</code>처럼 별칭을 붙입니다. SELECT 문서의 order_by_clause 문법에는 식, 위치 번호와 함께 <span class="term">열 별칭</span>(c_alias)이 있어서, ORDER BY에서는 <code>order by avg_sal desc</code>처럼 SELECT 목록의 별칭을 쓸 수 있습니다.',
+        '같은 문서는 order_by_clause가 없으면 같은 쿼리를 여러 번 실행해도 같은 순서로 행을 가져온다는 보장이 없다고 적습니다. 오늘 사번 순서로 나왔다고 내일도 그렇다는 보장은 없습니다.',
+      ],
+      callout: { kind: 'warn', text: '보고서, 화면 목록, 페이지 나누기처럼 순서가 의미 있는 SQL에는 반드시 ORDER BY를 씁니다. 인덱스나 실행계획이 바뀌면 순서도 바뀔 수 있습니다.' },
+      changes: ['+ 별칭 cnt, avg_sal', '~ ORDER BY avg_sal DESC'],
+      metrics: { rows: '4', cl: 'SELECT · ORDER BY', grp: '4', nul: '-', out: '정렬된 4행' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'res'],
+      focus: ['sel', 'ord', 'res'],
+      dim: ['emp', 'dept', 'from', 'whr'],
+      cells: { res: { 0: 'dataDirty', 1: 'data', 2: 'data', 3: 'data' } },
+      tags: { sel: [{ text: 'AS cnt, AS avg_sal', tone: 'sql' }], ord: [{ text: 'avg_sal DESC', tone: 'sql' }] },
+      flows: [{ link: 'h2s', kind: 'redo', n: 2 }, { link: 's2o', kind: 'sql', n: 2 }, { link: 'o2r', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select dept_id, count(*) as cnt, round(avg(salary)) as avg_sal',
+          '  2  from emp group by dept_id order by avg_sal desc;',
+          '-- ORDER BY가 없으면 행 순서는 보장되지 않음',
+        ],
+      },
+    },
+    {
+      short: '서브쿼리',
+      chapter: 'case',
+      title: '사례: 평균보다 많이 받는 사람은 서브쿼리로',
+      body: [
+        '평균은 집계이고 사원 한 명 한 명과 비교하려면 행 단위 조건이 필요합니다. 그래서 평균을 괄호 안의 SELECT로 따로 구합니다. <code>where salary &gt;</code> <code>(select avg(salary) from emp)</code>에서 서브쿼리가 5,000,000을 돌려주고, 바깥 쿼리가 그보다 많이 받는 4명을 고릅니다.',
+        'Using Subqueries 절: 한 행에서 열 값 하나를 돌려주는 <span class="term">스칼라 서브쿼리</span>는 식이 올 자리에 쓸 수 있습니다. 서브쿼리가 여러 행을 돌려주는데 <code>&gt;</code>나 <code>=</code>로 비교하면 <code>ORA-01427:</code> <code>single-row subquery returns</code> <code>more than one row</code>가 납니다.',
+      ],
+      callout: { kind: 'tip', text: '여러 행을 돌려주는 서브쿼리와 비교할 때는 IN이나 EXISTS를 씁니다. 운영 중에 갑자기 ORA-01427이 나기 시작했다면, 한 행이어야 할 데이터가 두 행이 된 것입니다.' },
+      changes: ['+ 서브쿼리: AVG(salary) = 5,000,000', '~ 바깥 쿼리: salary > 5,000,000 → 4행'],
+      metrics: { rows: '10', cl: 'WHERE + 서브쿼리', grp: '-', nul: '-', out: '4행' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'sub', 'res'],
+      focus: ['sub', 'whr'],
+      dim: ['dept', 'grp', 'hav'],
+      cells: {
+        emp: { 0: 'dataDirty', 1: 'dataDirty', 2: 'dataDirty', 3: 'dataDirty', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        res: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+      },
+      tags: { sub: [{ text: 'AVG = 5,000,000', tone: 'undo' }] },
+      flows: [
+        { link: 'e2s', kind: 'undo', n: 2 },
+        { link: 'sub2w', kind: 'undo', n: 1 },
+        { link: 'f2w', kind: 'data', n: 2 },
+        { link: 'w2s', kind: 'data', n: 2 },
+      ],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select emp_name, salary from emp',
+          '  2  where salary > (select avg(salary) from emp)',
+          '  3  order by salary desc;',
+          '',
+          '4 rows selected.|ok',
+        ],
+      },
+    },
+    {
+      short: '보고서',
+      chapter: 'case',
+      title: '사례: 새 테이블을 만들고 부서별 보고서를 남긴다',
+      body: [
+        '졸업 미션은 교육 이수 기록 테이블 <code>TRAINING</code>을 만드는 것으로 시작합니다. 기본 키, EMP를 가리키는 외래 키, NOT NULL, 기본값을 제약 조건으로 붙이고 이름을 직접 줍니다. COMMIT 문서대로 CREATE TABLE 같은 DDL 앞뒤에는 자동 커밋이 일어나므로, DDL은 ROLLBACK으로 되돌릴 수 없습니다.',
+        '보고서는 지금까지의 절을 모두 씁니다. <code>dept d LEFT JOIN emp e</code>로 사원이 없는 부서까지 남기고, GROUP BY로 묶고, <code>count(e.emp_id)</code>로 셉니다. NULL을 세지 않으므로 고객지원팀은 0이 됩니다. <code>count(*)</code>로 세면 1이 나와 틀립니다.',
+      ],
+      callout: { kind: 'tip', text: '결과를 파일로 남길 때는 SQL*Plus의 SPOOL을 씁니다. 보고서와 점검 결과는 화면이 아니라 파일로 남겨야 다시 볼 수 있습니다.' },
+      changes: ['+ CREATE TABLE training (자동 커밋)', '+ 부서 4행 보고서: 고객지원팀 0명'],
+      metrics: { rows: '10', cl: '전체', grp: '4', nul: 'count(e.emp_id)=0', out: '4행 → 파일' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'sub', 'res', 'trn'],
+      focus: ['trn', 'dept', 'res'],
+      dim: ['sub'],
+      cells: {
+        trn: { 0: 'dataDirty', 1: 'dataDirty' },
+        dept: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        res: { 0: 'data', 1: 'data', 2: 'data', 3: 'signal' },
+      },
+      tags: { trn: [{ text: 'PK · FK · NOT NULL · DEFAULT', tone: 'data' }], res: [{ text: '고객지원팀 0', tone: 'signal' }] },
+      flows: [{ link: 'mk', kind: 'sql', n: 1 }, { link: 'd2f', kind: 'data', n: 2 }, { link: 'w2g', kind: 'redo', n: 2 }, { link: 'o2r', kind: 'data', n: 2 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> spool /home/oracle/dept_report.txt',
+          'SQL> select d.dept_name, count(e.emp_id) as emp_cnt,',
+          '  2         round(avg(e.salary)) as avg_salary',
+          '  3  from dept d left join emp e on d.dept_id = e.dept_id',
+          '  4  group by d.dept_name order by d.dept_name;',
+          'SQL> spool off|ok',
+        ],
+      },
+    },
+    {
+      short: '정리',
+      chapter: 'recap',
+      title: '정리: 절마다 하는 일을 알면 SQL이 읽힌다',
+      body: [
+        'FROM과 JOIN이 행을 잇고, WHERE가 행을 거르고, GROUP BY가 묶고, HAVING이 그룹을 거르고, SELECT 목록이 내보낼 열을 정하고, ORDER BY가 정렬합니다. NULL은 비교하면 UNKNOWN이고, COUNT(*)를 뺀 집계 함수는 NULL을 무시합니다.',
+        '이 순서는 뜻을 읽는 순서입니다. 실제로 테이블을 어떤 순서로 읽고 어떤 조인 방법을 쓸지는 옵티마이저가 통계를 보고 정합니다. 같은 SELECT라도 실행계획이 바뀌면 걸리는 시간이 크게 달라지는 이유입니다. 다음은 "파싱과 Shared Pool"과 "옵티마이저와 실행계획"에서 이어집니다.',
+      ],
+      callout: { kind: 'insight', text: 'DBA에게 SQL은 "내가 쓰는 말"이면서 "남이 보낸 증거"입니다. 느린 SQL을 받으면 먼저 절 단위로 읽어 무엇을 원하는지 이해한 뒤 실행계획을 봅니다.' },
+      changes: ['~ 잇기 → 거르기 → 묶기 → 그룹 거르기 → 내보내기 → 정렬', '~ 실제 실행 순서는 옵티마이저가 정함'],
+      metrics: { rows: '-', cl: '6개 절', grp: '-', nul: 'IS NULL', out: 'ORDER BY' },
+      show: ['term', 'emp', 'dept', 'from', 'whr', 'grp', 'hav', 'sel', 'ord', 'sub', 'res'],
+      focus: [],
+      cells: {
+        emp: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data', 8: 'data', 9: 'data' },
+        dept: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+        res: { 0: 'data', 1: 'data', 2: 'data', 3: 'data' },
+      },
+      tags: {
+        from: [{ text: '①', tone: 'sql' }],
+        whr: [{ text: '②', tone: 'sql' }],
+        grp: [{ text: '③', tone: 'redo' }],
+        hav: [{ text: '④', tone: 'redo' }],
+        sel: [{ text: '⑤', tone: 'sql' }],
+        ord: [{ text: '⑥', tone: 'sql' }],
+      },
+      flows: [
+        { link: 'e2f', kind: 'data', n: 1, rate: 0.6 },
+        { link: 'f2w', kind: 'data', n: 1, rate: 0.6 },
+        { link: 'w2g', kind: 'redo', n: 1, rate: 0.6 },
+        { link: 'g2h', kind: 'redo', n: 1, rate: 0.6 },
+        { link: 'h2s', kind: 'sql', n: 1, rate: 0.6 },
+        { link: 's2o', kind: 'sql', n: 1, rate: 0.6 },
+        { link: 'o2r', kind: 'data', n: 1, rate: 0.6 },
+      ],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> select ...      -- 5',
+          '  2  from ...         -- 1',
+          '  3  where ...        -- 2',
+          '  4  group by ...     -- 3',
+          '  5  having ...       -- 4',
+          '  6  order by ...;    -- 6|ok',
+        ],
+      },
+    },
+  ],
+  outline: [
+    { part: '먼저 보기 · 리눅스 해부도', items: [{ text: '명령 한 줄의 여정', href: '../../linux/', note: '리눅스 기초' }] },
+    { part: '파트 1 · 아키텍처', items: [{ text: '인스턴스와 데이터베이스', href: '../instance/', note: '완성' }, { text: 'SGA·PGA와 백그라운드 프로세스', href: '../memory/', note: '완성' }] },
+    { part: '파트 2 · 트랜잭션', items: [{ text: 'COMMIT의 여정', href: '../../', note: '완성' }, { text: 'Undo와 읽기 일관성', href: '../undo/', note: '완성' }, { text: '잠금과 대기', href: '../lock/', note: '완성' }, { text: '체크포인트', href: '../checkpoint/', note: '완성' }] },
+    { part: '파트 3 · SQL 실행', items: ['SELECT 문 읽기', { text: '파싱과 Shared Pool', href: '../parse/', note: '완성' }, { text: '옵티마이저와 실행계획', href: '../optimizer/', note: '완성' }, { text: 'B-tree 인덱스', href: '../btree/', note: '완성' }], current: 0 },
+    { part: '파트 4 · 가용성', items: [{ text: 'Archivelog와 RMAN', href: '../archive/', note: '완성' }, { text: 'Data Guard', href: '../dataguard/', note: '완성' }, { text: 'RAC와 Cache Fusion', href: '../rac/', note: '완성' }] },
+    { part: '파트 5 · 운영', items: [{ text: '사용자와 권한', href: '../privilege/', note: '완성' }, { text: '휴지통과 Flashback Drop', href: '../recyclebin/', note: '완성' }, { text: '패치: 바이너리와 데이터 사전', href: '../patch/', note: '완성' }, { text: 'Clusterware 자원과 시간', href: '../crs/', note: '완성' }, { text: '장애 대응의 흐름', href: '../incident/', note: '완성' }] },
+  ],
+};
+</script>
+<script src="../../course.js"></script>
+<script src="../../anatomy.js"></script>
+
+</body>
+</html>

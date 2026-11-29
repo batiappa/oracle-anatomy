@@ -160,8 +160,9 @@ const LESSON = {
     { part: '먼저 보기 · 리눅스 해부도', items: [{ text: '명령 한 줄의 여정', href: '../../linux/', note: '리눅스 기초' }] },
     { part: '파트 1 · 아키텍처', items: [{ text: '인스턴스와 데이터베이스', href: '../instance/', note: '완성' }, { text: 'SGA·PGA와 백그라운드 프로세스', href: '../memory/', note: '완성' }] },
     { part: '파트 2 · 트랜잭션', items: [{ text: 'COMMIT의 여정', href: '../../', note: '완성' }, { text: 'Undo와 읽기 일관성', href: '../undo/', note: '완성' }, { text: '잠금과 대기', href: '../lock/', note: '완성' }, { text: '체크포인트', href: '../checkpoint/', note: '완성' }] },
-    { part: '파트 3 · SQL 실행', items: [{ text: '파싱과 Shared Pool', href: '../parse/', note: '완성' }, { text: '옵티마이저와 실행계획', href: '../optimizer/', note: '완성' }, { text: 'B-tree 인덱스', href: '../btree/', note: '완성' }] },
+    { part: '파트 3 · SQL 실행', items: [{ text: 'SELECT 문 읽기', href: '../sql/', note: '완성' }, { text: '파싱과 Shared Pool', href: '../parse/', note: '완성' }, { text: '옵티마이저와 실행계획', href: '../optimizer/', note: '완성' }, { text: 'B-tree 인덱스', href: '../btree/', note: '완성' }] },
     { part: '파트 4 · 가용성', items: ['Archivelog와 RMAN', { text: 'Data Guard', href: '../dataguard/', note: '완성' }, { text: 'RAC와 Cache Fusion', href: '../rac/', note: '완성' }], current: 0 },
+    { part: '파트 5 · 운영', items: [{ text: '사용자와 권한', href: '../privilege/', note: '완성' }, { text: '휴지통과 Flashback Drop', href: '../recyclebin/', note: '완성' }, { text: '패치: 바이너리와 데이터 사전', href: '../patch/', note: '완성' }, { text: 'Clusterware 자원과 시간', href: '../crs/', note: '완성' }, { text: '장애 대응의 흐름', href: '../incident/', note: '완성' }] },
   ],
   zones: [
     { id: 'proc', from: [0.8, -1.4], to: [4.4, 7.6], label: '백그라운드 프로세스', members: ['lgwr', 'arcn'] },
