@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -10146,6 +10146,254 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   24단계. 공간 회수 (레슨 231~233)
+   근거: Administrator's Guide 19c 19장(Managing Space for Schema Objects: 세그먼트 축소, ENABLE ROW MOVEMENT, COMPACT, CASCADE,
+   ASSM 조건, 축소 제외 대상, DEALLOCATE UNUSED), 20장(ALTER TABLE...MOVE 동안 DML 불가), SQL Language Reference 19c
+   (ALTER DATABASE ... RESIZE, ALTER INDEX ... REBUILD ONLINE), Database Reference 19c(DBA_SEGMENTS, ALL_TABLES, ALL_INDEXES),
+   Error Help(ORA-03297, ORA-01502).
+   ===================================================================== */
+const BLK24 = 8192, EXT24 = 1024; // 블록 8KB, 익스텐트 1024블록(8MB)
+const spSeg = (full) => S.db.sp && S.db.sp.segs.find(s => s.owner + '.' + s.name === full);
+const spAlloc = (s) => s.ext.reduce((a, e) => a + e.n, 0);
+const spNeed = (t) => Math.max(8, Math.ceil(t.rows * t.len / (BLK24 * 0.9))); // 블록당 약 90% 채움(PCTFREE 10 가정)
+function spFree24(file, n) { // 파일 앞쪽부터 n블록이 들어갈 빈 자리
+  const used = S.db.sp.segs.flatMap(s => s.ext.filter(e => e.file === file)).sort((a, b) => a.b - b.b);
+  let at = 128; for (const e of used) { if (e.b - at >= n) return at; at = Math.max(at, e.b + e.n); } return at;
+}
+function spPlace(s, blocks) { // 세그먼트를 앞쪽 빈 자리로 다시 만든다
+  const file = s.ext[0].file; s.ext = []; let left = Math.ceil(blocks / EXT24) * EXT24;
+  while (left > 0) { const at = spFree24(file, EXT24); s.ext.push({ file, b: at, n: EXT24 }); left -= EXT24; }
+}
+function spTrim(s, blocks) { let keep = Math.max(1, Math.ceil(blocks / EXT24)); s.ext = s.ext.slice(0, keep); }
+VIEWS['DBA_SEGMENTS'] = { cols: [C('OWNER', 128), C('SEGMENT_NAME', 128), C('SEGMENT_TYPE', 18), C('TABLESPACE_NAME', 30), N('HEADER_FILE'), N('BYTES'), N('BLOCKS'), N('EXTENTS')],
+  rows: () => !S.db.sp ? [] : S.db.sp.segs.map(s => ({ OWNER: s.owner, SEGMENT_NAME: s.name, SEGMENT_TYPE: s.type, TABLESPACE_NAME: s.ts, HEADER_FILE: s.ext[0].file, BYTES: spAlloc(s) * BLK24, BLOCKS: spAlloc(s), EXTENTS: s.ext.length })) };
+VIEWS['DBA_TABLES'] = { cols: [C('OWNER', 128), C('TABLE_NAME', 128), C('TABLESPACE_NAME', 30), N('NUM_ROWS'), N('BLOCKS'), N('EMPTY_BLOCKS'), N('AVG_ROW_LEN'), C('ROW_MOVEMENT', 8), Dt('LAST_ANALYZED')],
+  rows: () => !S.db.sp ? [] : S.db.sp.segs.filter(s => s.type === 'TABLE').map(s => ({ OWNER: s.owner, TABLE_NAME: s.name, TABLESPACE_NAME: s.ts, NUM_ROWS: s.st.rows, BLOCKS: s.st.blocks, EMPTY_BLOCKS: 0, AVG_ROW_LEN: s.st.len, ROW_MOVEMENT: s.rowMove ? 'ENABLED' : 'DISABLED', LAST_ANALYZED: s.st.at })) };
+{ const v = VIEWS['DBA_INDEXES']; const oldRows = v.rows; v.cols = v.cols.concat([C('INDEX_TYPE', 27)]);
+  v.rows = () => {
+    if (!S.db.sp) return oldRows().map(r => Object.assign({ INDEX_TYPE: 'NORMAL' }, r));
+    return S.db.sp.segs.filter(s => s.type === 'INDEX').map(s => ({ OWNER: s.owner, INDEX_NAME: s.name, TABLE_NAME: s.table, UNIQUENESS: s.uniq ? 'UNIQUE' : 'NONUNIQUE', STATUS: s.status, BLEVEL: 2, LEAF_BLOCKS: Math.max(1, spAlloc(s) - 64), DISTINCT_KEYS: null, CLUSTERING_FACTOR: null, NUM_ROWS: null, LAST_ANALYZED: null, INDEX_TYPE: s.itype }));
+  }; }
+{ const v = VIEWS['DBA_EXTENTS']; const oldRows = v.rows;
+  v.rows = () => {
+    if (!S.db.sp) return oldRows();
+    const r = []; for (const s of S.db.sp.segs) s.ext.forEach((e, i) => r.push({ OWNER: s.owner, SEGMENT_NAME: s.name, SEGMENT_TYPE: s.type, TABLESPACE_NAME: s.ts, EXTENT_ID: i, FILE_ID: e.file, BLOCK_ID: e.b, BYTES: e.n * BLK24, BLOCKS: e.n, RELATIVE_FNO: e.file }));
+    return r;
+  }; }
+/* 통계 수집: 이 단계의 테이블이면 DBA_TABLES 통계를 새로 매긴다 */
+{ const old = sql8exec; sql8exec = function (t) {
+  const U = t.replace(/\s+/g, ' ').trim().toUpperCase().replace(/;$/, '');
+  const m = /^EXEC(?:UTE)? DBMS_STATS\.GATHER_TABLE_STATS ?\( ?(?:OWNNAME ?=> ?)?'(\w+)' ?, ?(?:TABNAME ?=> ?)?'(\w+)'(.*)\)$/.exec(U);
+  const s = m && spSeg(m[1] + '.' + m[2]);
+  if (!s) return old(t);
+  if (!needConn()) return true;
+  s.st = { rows: s.rows, blocks: s.hwm, len: s.len, at: new Date() };
+  for (const x of S.db.sp.segs) if (x.table === s.name) x.analyzed = new Date();
+  S.ev.gathered = m[1] + '.' + m[2]; print('\nPL/SQL procedure successfully completed.\n\n'); return true;
+}; }
+function sql24(sql, raw) {
+  const db = S.db, ev = S.ev; if (!db.sp) return undefined; let m;
+  const tab = (name) => { const full = /\./.test(name) ? name.toUpperCase() : (S.sql.schema + '.' + name).toUpperCase(); const s = spSeg(full); if (!s || s.type !== 'TABLE') throw new SqlErr('ORA-00942: table or view does not exist', raw.toUpperCase().indexOf(name.toUpperCase())); return s; };
+  const deps = (s) => db.sp.segs.filter(x => x.type === 'INDEX' && x.owner === s.owner && x.table === s.name);
+  if ((m = /^ALTER TABLE ([\w.$#]+) (ENABLE|DISABLE) ROW MOVEMENT$/i.exec(sql))) {
+    needOpen(); const s = tab(m[1]); s.rowMove = m[2].toUpperCase() === 'ENABLE'; ev.rowMove = s.name; return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER TABLE ([\w.$#]+) SHRINK SPACE( COMPACT)?( CASCADE)?$/i.exec(sql))) {
+    needOpen(); const s = tab(m[1]);
+    if (deps(s).some(x => /FUNCTION-BASED/.test(x.itype))) { unverified('shrink-fbi', 'Documentation: tables with function-based indexes are not eligible for segment shrink (Administrator\'s Guide 19c chapter 19). The error number and wording shown in that case were not verified this time.'); throw new SqlErr('ORA-10631: SHRINK clause should not be specified for this object', 0); }
+    if (!s.rowMove) { unverified('shrink-rm', 'Documentation: shrink moves rows to new locations, so you must first ENABLE ROW MOVEMENT (Administrator\'s Guide 19c chapter 19). The error number and wording shown in that case were not verified this time.'); throw new SqlErr('ORA-10636: ROW MOVEMENT is not enabled', 0); }
+    const need = spNeed(s);
+    if (m[2]) { s.compacted = true; ev.shrink = { name: s.name, compact: true }; }
+    else { s.hwm = need; spTrim(s, need); s.compacted = false; ev.shrink = { name: s.name, compact: false, cascade: !!m[3] };
+      if (m[3]) for (const x of deps(s)) { const nb = Math.max(EXT24, Math.ceil(spAlloc(x) * s.rows / s.rowsBefore)); spTrim(x, nb); } }
+    return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER TABLE ([\w.$#]+) MOVE(?: TABLESPACE (\w+))?( ONLINE)?$/i.exec(sql))) {
+    needOpen(); const s = tab(m[1]);
+    if (m[2] && m[2].toUpperCase() !== s.ts) { unverified('move-ts', 'In this lab you can move a table only within the same tablespace.'); return note('In this lab, write it as ALTER TABLE ... MOVE without TABLESPACE.'); }
+    const need = spNeed(s); s.hwm = need; spPlace(s, need); s.rowsBefore = s.rows;
+    if (m[3]) unverified('move-online', 'Administrator\'s Guide 19c chapter 20 explains that using ONLINE when moving a partition does not block DML and keeps the indexes. An explanation for using ONLINE on a nonpartitioned table was not found in the 19c documentation checked this time.');
+    else { for (const x of deps(s)) x.status = 'UNUSABLE';
+      unverified('move-unusable', 'Documentation: while ALTER TABLE...MOVE runs, DML against the table is not permitted (Administrator\'s Guide 19c chapter 20). Indexes becoming UNUSABLE after the move matches the cause given for ORA-01502 ("marked unusable by a DDL operation"), but the wording on the MOVE side was not verified this time.'); }
+    ev.move = { name: s.name, online: !!m[3] }; return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER INDEX ([\w.$#]+) REBUILD( ONLINE)?$/i.exec(sql))) {
+    const full = /\./.test(m[1]) ? m[1].toUpperCase() : (S.sql.schema + '.' + m[1]).toUpperCase(); const s = spSeg(full);
+    if (!s || s.type !== 'INDEX') return undefined;
+    needOpen(); const t = spSeg(s.owner + '.' + s.table); const nb = Math.max(EXT24, Math.ceil(t.rows * 20 / BLK24));
+    s.status = 'VALID'; spPlace(s, nb); ev.rebuild = (ev.rebuild || []).concat(s.name);
+    return '\nIndex altered.\n\n';
+  }
+  if ((m = /^ALTER TABLE ([\w.$#]+) DEALLOCATE UNUSED(?: KEEP (\d+)([KMG])?)?$/i.exec(sql))) {
+    needOpen(); const s = tab(m[1]); spTrim(s, s.hwm); return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER DATABASE DATAFILE '([^']+)' RESIZE (\d+)([KMGT]?)$/i.exec(sql))) {
+    needDba(); needOpen(); const f = db.files.find(x => x.name === m[1]); if (!f) return undefined;
+    const nb = sizeOfSpec(m[2], m[3]); const end = Math.max(0, ...db.sp.segs.flatMap(s => s.ext.filter(e => e.file === f.id).map(e => e.b + e.n)));
+    if (nb < end * BLK24) { ev.resizeFail = f.id; throw new SqlErr('ORA-03297: file contains used data beyond requested RESIZE value', 0); }
+    f.bytes = nb; f.used = Math.min(f.used || 0, nb - MB); syncDbf(); ev.ddl = { kind: 'resize', path: f.name, bytes: nb };
+    alertAdd(`alter database datafile '${f.name}' resize ${Math.round(nb / MB)}M`, `Completed: alter database datafile '${f.name}' resize ${Math.round(nb / MB)}M`);
+    return '\nDatabase altered.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql24(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+/* 인덱스가 UNUSABLE인데 그 테이블을 고치면 ORA-01502 */
+{ const old = execSql; execSql = function (sql, raw) {
+  const db = S.db;
+  if (db.sp && db.state === 'OPEN' && /^(INSERT INTO|UPDATE|DELETE FROM)\s+(APP\.)?(\w+)/i.test(sql)) {
+    const t = /^(?:INSERT INTO|UPDATE|DELETE FROM)\s+(?:APP\.)?(\w+)/i.exec(sql)[1].toUpperCase();
+    const bad = db.sp.segs.find(x => x.type === 'INDEX' && x.table === t && x.uniq && x.status === 'UNUSABLE');
+    if (bad) throw new SqlErr(`ORA-01502: index '${bad.owner}.${bad.name}' or partition of such index is in unusable state`, 0);
+  }
+  return old(sql, raw);
+}; }
+
+function makeWorld24(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall'; const now = Date.now(); const T = (h) => new Date(now - h * 3600e3);
+  const f7 = db.files.find(f => f.id === 7), f2 = db.files.find(f => f.id === 2);
+  f7.bytes = 4 * GB; f2.bytes = 1 * GB; syncDbf();
+  const seg = (o) => Object.assign({ owner: 'APP', ts: 'USERS', rowMove: false, status: 'VALID', itype: 'NORMAL' }, o);
+  const ext = (file, from, nExt) => Array.from({ length: nExt }, (_, i) => ({ file, b: from + i * EXT24, n: EXT24 }));
+  const segs = [];
+  const H = { rows: 1200000, rowsBefore: 4000000, len: 120 };
+  if (lid === 1) {
+    segs.push(seg({ name: 'ORDER_HIST', type: 'TABLE', ...H, hwm: 65000, ext: ext(7, 128, 64), st: { rows: 4000000, blocks: 65000, len: 120, at: T(24 * 6) } }));
+    segs.push(seg({ name: 'PK_ORDER_HIST', type: 'INDEX', table: 'ORDER_HIST', uniq: true, ext: ext(7, 128 + 64 * EXT24, 12) }));
+    segs.push(seg({ name: 'ORDER_ARCH', type: 'TABLE', rows: 900000, rowsBefore: 900000, len: 60, hwm: 7400, ext: ext(7, 400000, 8), st: { rows: 900000, blocks: 7400, len: 60, at: T(24 * 6) } }));
+    segs.push(seg({ name: 'PK_ORDER_ARCH', type: 'INDEX', table: 'ORDER_ARCH', uniq: true, ext: ext(7, 400000 + 8 * EXT24, 2) }));
+  }
+  if (lid === 2) {
+    const need = Math.max(8, Math.ceil(H.rows * H.len / (BLK24 * 0.9)));
+    segs.push(seg({ name: 'ORDER_HIST', type: 'TABLE', ...H, rowsBefore: 1200000, hwm: need, rowMove: true, ext: ext(7, 128, Math.ceil(need / EXT24)), st: { rows: 1200000, blocks: need, len: 120, at: T(20) } }));
+    segs.push(seg({ name: 'PK_ORDER_HIST', type: 'INDEX', table: 'ORDER_HIST', uniq: true, ext: ext(7, 128 + 64 * EXT24, 4) }));
+    segs.push(seg({ name: 'ORDER_ARCH', type: 'TABLE', rows: 900000, rowsBefore: 900000, len: 60, hwm: 7400, ext: ext(7, 400000, 8), st: { rows: 900000, blocks: 7400, len: 60, at: T(24 * 6) } }));
+    segs.push(seg({ name: 'PK_ORDER_ARCH', type: 'INDEX', table: 'ORDER_ARCH', uniq: true, ext: ext(7, 400000 + 8 * EXT24, 2) }));
+  }
+  if (lid === 3) {
+    segs.push(seg({ name: 'ORDER_HIST', type: 'TABLE', ...H, rowsBefore: 1200000, hwm: 20345, rowMove: true, ext: ext(7, 128, 20), st: { rows: 1200000, blocks: 20345, len: 120, at: T(20) } }));
+    segs.push(seg({ name: 'PK_ORDER_HIST', type: 'INDEX', table: 'ORDER_HIST', uniq: true, ext: ext(7, 128 + 20 * EXT24, 4) }));
+    segs.push(seg({ name: 'CUST_MEMO', type: 'TABLE', rows: 18342, rowsBefore: 412000, len: 230, hwm: 14100, ext: ext(2, 128 + 12 * EXT24, 14), st: { rows: 412000, blocks: 14100, len: 230, at: T(24 * 9) } }));
+    segs.push(seg({ name: 'PK_CUST_MEMO', type: 'INDEX', table: 'CUST_MEMO', uniq: true, ext: ext(2, 128 + 12 * EXT24 + 14 * EXT24 + 40000, 2) }));
+    segs.push(seg({ name: 'IX_CUST_MEMO_UPPER', type: 'INDEX', table: 'CUST_MEMO', itype: 'FUNCTION-BASED NORMAL', ext: ext(2, 128 + 12 * EXT24 + 16 * EXT24 + 60000, 3) }));
+    segs.push(seg({ name: 'CUSTOMER', type: 'TABLE', rows: 52000, rowsBefore: 52000, len: 140, hwm: 1100, ext: ext(2, 128, 2), st: { rows: 52000, blocks: 1100, len: 140, at: T(20) } }));
+    putTable('APP.CUST_MEMO', CUST_MEMO_DEF());
+  }
+  db.sp = { segs };
+  if (lid === 1) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] Infrastructure team (email)
+- Last night, under the retention policy, we deleted 2.8 million orders older than 3 years from APP.ORDER_HIST with DELETE (committed).
+- But USERS tablespace usage did not go down at all. Can we get back the space we deleted?
+
+[Team lead]
+- Order history is used during the day too, so use a method that does not block the service.
+- Today shrink only the table segment; we will look at the data file size separately tomorrow.
+`, { mt: T(0.2) }));
+  if (lid === 2) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] Infrastructure team (email)
+- We shrank ORDER_HIST yesterday, so now we want to shrink users01.dbf (4G) to 1G and get the disk back.
+
+[Team lead]
+- A maintenance window is booked tonight from 22:00 to 23:00. Nobody uses the archive table APP.ORDER_ARCH at that time.
+- If shrinking the file gets blocked, find what occupies the end of the file and deal with it. When you finish, check the index status as well.
+`, { mt: T(0.2) }));
+  if (lid === 3) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Maintenance window work] Team lead (email)
+- We deleted about 390,000 expired rows from the customer memo table APP.CUST_MEMO. About 18,000 rows remain.
+- In tonight's maintenance window (service outage approved), get this table's space back and shrink users02.dbf (1G) to 256M.
+- Try SHRINK first, and use another method if it does not work. When you finish, check that the indexes and statistics are healthy too.
+- Leave the result in ~/space_reclaim.txt.
+`, { mt: T(0.2) }));
+}
+Object.assign(SRC, {
+  spadm: ['Administrator\'s Guide 19c · Managing Space for Schema Objects (segment shrink, ENABLE ROW MOVEMENT, COMPACT, CASCADE, exclusions)', D19 + 'admin/managing-space-for-schema-objects.html'],
+  tbladm: ['Administrator\'s Guide 19c · Managing Tables (no DML during ALTER TABLE...MOVE)', D19 + 'admin/managing-tables.html'],
+  altdb: ['SQL Language Reference 19c · ALTER DATABASE (DATAFILE ... RESIZE)', D19 + 'sqlrf/ALTER-DATABASE.html'],
+  altidx: ['SQL Language Reference 19c · ALTER INDEX (REBUILD, ONLINE)', D19 + 'sqlrf/ALTER-INDEX.html'],
+  dbaseg: ['Database Reference 19c · DBA_SEGMENTS (BYTES, BLOCKS = size allocated to the segment)', D19 + 'refrn/DBA_SEGMENTS.html'],
+  alltab: ['Database Reference 19c · ALL_TABLES (BLOCKS = number of used blocks, filled when statistics are gathered)', D19 + 'refrn/ALL_TABLES.html'],
+  allidx: ['Database Reference 19c · ALL_INDEXES (STATUS: VALID, UNUSABLE / INDEX_TYPE)', D19 + 'refrn/ALL_INDEXES.html'],
+  e3297: ['Oracle Error Help · ORA-03297', 'https://docs.oracle.com/en/error-help/db/ora-03297/'],
+  e1502: ['Oracle Error Help · ORA-01502', 'https://docs.oracle.com/en/error-help/db/ora-01502/'],
+});
+const segQ = "col segment_name format a20\nselect segment_name, segment_type, round(bytes/1024/1024) mb, extents from dba_segments where owner = 'APP' order by bytes desc;";
+const tabQ = "col table_name format a12\nselect table_name, num_rows, blocks, avg_row_len, round(num_rows*avg_row_len/1024/1024) data_mb, round(blocks*8192/1024/1024) blocks_mb, row_movement from dba_tables where owner = 'APP';";
+const idxQ = "col index_name format a20\ncol table_name format a12\ncol index_type format a22\nselect index_name, table_name, index_type, status from dba_indexes where owner = 'APP';";
+const extQ24 = (f) => `col segment_name format a20\nselect segment_name, max(block_id + blocks - 1) last_block from dba_extents where file_id = ${f} group by segment_name order by 2 desc;`;
+LESSONS.push(
+  { id: 231, stage: 24, title: 'Deleted but the space is still there: segment shrink (SHRINK)', short: 'SHRINK', start: 'oracle',
+    who: 'Infrastructure team (email)',
+    situation: '2.8 million rows were deleted from APP.ORDER_HIST with DELETE, but tablespace usage did not go down. The note is in ~/handover.txt. Get the space back without blocking the service.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'DELETE removes only the rows inside the blocks. The extents once allocated to the segment and its high water mark (HWM) stay the same, so tablespace usage stays the same too.' },
+      { text: 'Connect as SYSDBA and look at the APP segment sizes', hint: 'sqlplus / as sysdba\n' + segQ, done: ev => qsel(ev, 'DBA_SEGMENTS'),
+        why: 'BYTES and BLOCKS in DBA_SEGMENTS are the size allocated to the segment (Database Reference 19c). ORDER_HIST is still 512 MB.' },
+      { text: 'Look at the table size the statistics show', hint: tabQ, done: ev => qsel(ev, 'DBA_TABLES'),
+        why: 'NUM_ROWS is still 4 million. NUM_ROWS, BLOCKS and AVG_ROW_LEN in DBA_TABLES are filled only when you gather statistics with DBMS_STATS (Database Reference 19c ALL_TABLES), so the current values are the statistics from before the delete.' },
+      { text: 'Gather statistics again and calculate the size actually needed', hint: "exec dbms_stats.gather_table_stats('APP', 'ORDER_HIST')\n" + tabQ, done: ev => qsel(ev, 'DBA_TABLES') && S.db.sp.segs.find(s => s.name === 'ORDER_HIST').st.rows === 1200000,
+        why: 'Now NUM_ROWS is 1.2 million and AVG_ROW_LEN is 120 bytes. Calculation: 1,200,000 × 120 = 144,000,000 bytes ≈ 137 MB (DATA_MB). But BLOCKS (used blocks, up to the high water mark) is 65,000 blocks × 8 KB ≈ 508 MB. Because each block keeps free space (PCTFREE) the two are not exactly equal, but about 370 MB is tied up empty.' },
+      { text: 'Try shrinking right away', hint: 'alter table app.order_hist shrink space;', done: ev => /ORA-10636/.test(ev.sqlErr || '') || !!ev.shrink,
+        why: 'Documentation: shrink moves rows to new locations, so you must first enable row movement on the object (Administrator\'s Guide 19c).' },
+      { text: 'Enable row movement', hint: 'alter table app.order_hist enable row movement;', done: () => S.db.sp.segs.find(s => s.name === 'ORDER_HIST').rowMove,
+        why: 'When rows move, their ROWIDs change. If an application stores and uses ROWIDs, check it first. Shrink works only on segments in locally managed tablespaces that use ASSM (automatic segment space management). USERS has SEGMENT_SPACE_MANAGEMENT AUTO.' },
+      { text: 'Phase 1: gather the rows toward the front with COMPACT', hint: 'alter table app.order_hist shrink space compact;\n' + segQ, done: ev => !!(ev.shrink && ev.shrink.compact) || S.db.sp.segs.find(s => s.name === 'ORDER_HIST').compacted,
+        why: 'Documentation: COMPACT divides the shrink into two phases. It defragments the segment space but postpones lowering the high water mark and releasing the space. So the size (MB) is still the same. Queries and DML can run during most of the operation.' },
+      { text: 'Phase 2: lower the high water mark and shrink the indexes too', hint: 'alter table app.order_hist shrink space cascade;\n' + segQ, done: ev => qsel(ev, 'DBA_SEGMENTS') && spAlloc(spSeg('APP.ORDER_HIST')) < 30000,
+        why: 'Documentation: run phase 2 without COMPACT during off-peak hours. It lowers the high water mark and releases the space, and DML is blocked briefly at the end. CASCADE also shrinks dependent segments such as indexes (documentation example: ALTER TABLE employees SHRINK SPACE CASCADE). Indexes are maintained during the operation and remain usable afterward. ORDER_HIST shrank to about 160 MB.' },
+      { text: 'Check index status and statistics again', hint: idxQ + "\nexec dbms_stats.gather_table_stats('APP', 'ORDER_HIST')\n" + tabQ, done: ev => qsel(ev, 'DBA_TABLES') && S.db.sp.segs.find(s => s.name === 'ORDER_HIST').st.blocks < 30000,
+        why: 'The indexes are VALID and BLOCKS went down too. The space returned this way becomes free space inside the tablespace. The data file itself stays the same size; shrinking the file is the next lesson.' },
+    ],
+    field: '"The space did not go down after a big DELETE" is a very common question. First calculate from statistics whether there really is enough free space to get back (rows × average row length vs. used blocks); if the table will fill up again, not shrinking it is also an option. When you do shrink, the two-phase way, gathering rows with COMPACT during the day and running the final phase during quiet hours, has the least service impact. Tables with function-based indexes, SECUREFILE LOBs, basic-compressed tables and others are not eligible for shrink, so check the documentation\'s exclusion list first.',
+    sources: ['spadm', 'dbaseg', 'alltab'] },
+
+  { id: 232, stage: 24, title: 'ORA-03297: when a data file will not shrink', short: 'Shrink a file', start: 'oracle',
+    who: 'Infrastructure team (email) and team lead',
+    situation: 'You want to shrink users01.dbf (4G) to 1G and get the disk back. If there is data at the end of the file, it cannot be shrunk. Find what occupies the end and deal with it in the maintenance window. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and try shrinking to 1G', hint: "sqlplus / as sysdba\nalter database datafile '/u02/app/oracle/oradata/ORCL/users01.dbf' resize 1g;", done: ev => /ORA-03297/.test(ev.sqlErr || '') || S.db.files.find(f => f.id === 7).bytes <= GB,
+        why: 'ORA-03297: there is used data beyond the requested size. Error Help gives the cause as "part of the region to be trimmed is in use by one or more objects", and the action as dropping or moving the segments in that region before resizing, or resizing only as far as the free space at the end of the file. Even with a lot of free space, if a single extent sits near the end of the file, you can shrink only up to it.' },
+      { text: 'Find the segment furthest back in file 7', hint: extQ24(7), done: ev => qsel(ev, 'DBA_EXTENTS') && rowsHave(ev, 'SEGMENT_NAME', 'ORDER_ARCH'),
+        why: 'We got the last block number of each segment. ORDER_ARCH and its index are around block 400,000 (about the 3.1 GB point). 1G is 131,072 blocks (1,073,741,824 ÷ 8,192), so these two must move forward before the file can shrink to 1G.' },
+      { text: 'Move ORDER_ARCH to a new segment (maintenance window)', hint: 'alter table app.order_arch move;', done: ev => !!ev.move || spSeg('APP.ORDER_ARCH').ext[0].b < 131072,
+        why: '<code>ALTER TABLE ... MOVE</code> rebuilds the table in a new segment. Documentation: DML against the table is not permitted while MOVE runs. So do it in a maintenance window when nobody uses it. In this lab the new segment is created in free space near the front of the file, but where it actually lands depends on the free space at the time.' },
+      { text: 'Look at index status', hint: idxQ, done: ev => qsel(ev, 'DBA_INDEXES') && rowsHave(ev, 'STATUS', 'UNUSABLE'),
+        why: 'PK_ORDER_ARCH is UNUSABLE. This is because the rows went to a new segment and all their ROWIDs changed. The cause given for ORA-01502 is also "marked unusable by a direct load or by a DDL operation". As it is, inserting a row into this table fails with ORA-01502.' },
+      { text: 'Rebuild the index', hint: 'alter index app.pk_order_arch rebuild online;\n' + idxQ, done: () => spSeg('APP.PK_ORDER_ARCH').status === 'VALID',
+        why: 'Documentation: if an index is marked UNUSABLE, a successful rebuild marks it USABLE. With ONLINE, DML on the table is allowed while the index is rebuilt (SQL Language Reference 19c ALTER INDEX). The index is also built in a new segment and comes forward.' },
+      { text: 'Check again that the end is empty', hint: extQ24(7), done: ev => qsel(ev, 'DBA_EXTENTS') && Math.max(...S.db.sp.segs.flatMap(s => s.ext.filter(e => e.file === 7).map(e => e.b + e.n))) < 131072,
+        why: 'The last block is now before 131,072.' },
+      { text: 'Shrink to 1G again and check', hint: "alter database datafile '/u02/app/oracle/oradata/ORCL/users01.dbf' resize 1g;\ncol file_name format a45\nselect file_name, bytes/1024/1024 mb from dba_data_files where file_id = 7;", done: ev => qsel(ev, 'DBA_DATA_FILES') && S.db.files.find(f => f.id === 7).bytes <= GB,
+        why: 'Documentation: RESIZE increases or decreases the data file to the specified absolute size, and returns an error if the file contains data beyond the decreased size (SQL Language Reference 19c ALTER DATABASE). You got 3 GB of disk back.' },
+    ],
+    field: 'Shrinking a data file works only as far as "the free space continuing from the end of the file", not "the total free space". So keep a query ready that finds the last block of each file in DBA_EXTENTS. MOVE, used to relocate segments at the end, blocks DML and makes indexes UNUSABLE, so do it in a maintenance window and always check index status afterward. If the tablespace will fill up again soon, you only end up shrinking the file and watching autoextend grow it back, so look at the growth trend before shrinking.',
+    sources: ['e3297', 'altdb', 'tbladm', 'allidx', 'altidx', 'e1502'] },
+
+  { id: 233, stage: 24, title: 'Graduation mission: clean up a table that cannot be shrunk and shrink the file', short: 'Graduation mission', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'About 390,000 rows were deleted from the customer memo table. In the maintenance window (service outage approved), get the space back and shrink users02.dbf from 1G to 256M. The instructions are in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the work order', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and look at segments and statistics', hint: 'sqlplus / as sysdba\n' + segQ, done: ev => qsel(ev, 'DBA_SEGMENTS') },
+      { text: 'Gather statistics again and calculate the size actually needed', hint: "exec dbms_stats.gather_table_stats('APP', 'CUST_MEMO')\n" + tabQ, done: ev => qsel(ev, 'DBA_TABLES') && spSeg('APP.CUST_MEMO').st.rows === 18342,
+        why: '18,342 rows × 230 bytes ≈ 4 MB, but the used blocks are 14,100 blocks × 8 KB ≈ 110 MB.' },
+      { text: 'Enable row movement and try shrinking', hint: 'alter table app.cust_memo enable row movement;\nalter table app.cust_memo shrink space cascade;', done: ev => /ORA-10631/.test(ev.sqlErr || '') || !!ev.shrink,
+        why: 'It is refused. The documentation\'s list of objects not eligible for shrink includes "tables with function-based indexes".' },
+      { text: 'Check the index types', hint: idxQ, done: ev => qsel(ev, 'DBA_INDEXES') && rowsHave(ev, 'INDEX_TYPE', 'FUNCTION-BASED NORMAL'),
+        why: 'The INDEX_TYPE of IX_CUST_MEMO_UPPER is FUNCTION-BASED NORMAL (Database Reference 19c ALL_INDEXES). So instead of shrinking, since this is a maintenance window with the service stopped, rebuild the table with MOVE.' },
+      { text: 'Move the table', hint: 'alter table app.cust_memo move;', done: ev => !!ev.move || spSeg('APP.CUST_MEMO').hwm < 1000 },
+      { text: 'Rebuild both indexes', hint: 'alter index app.pk_cust_memo rebuild online;\nalter index app.ix_cust_memo_upper rebuild online;\n' + idxQ, done: () => S.db.sp.segs.filter(s => s.table === 'CUST_MEMO').every(s => s.status === 'VALID'),
+        why: 'Both indexes were UNUSABLE after the move. If you miss one, queries that used that index get slower (the index cannot be used) or inserts fail with ORA-01502.' },
+      { text: 'Gather statistics again', hint: "exec dbms_stats.gather_table_stats('APP', 'CUST_MEMO')\n" + tabQ, done: ev => qsel(ev, 'DBA_TABLES') && spSeg('APP.CUST_MEMO').st.blocks < 1000,
+        why: 'After the structure changes, gather statistics again so the optimizer does not plan with the old size.' },
+      { text: 'Check the last segment in users02.dbf and shrink it to 256M', hint: extQ24(2) + "\nalter database datafile '/u02/app/oracle/oradata/ORCL/users02.dbf' resize 256m;", done: () => S.db.files.find(f => f.id === 2).bytes <= 256 * MB,
+        why: '256M is 32,768 blocks (268,435,456 ÷ 8,192). All the moved and rebuilt segments must be before that for the shrink to work. If it is blocked, find the segment still at the end again.' },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "CUST_MEMO: SHRINK not possible because of a function-based index (ORA-10631) → MOVE in the maintenance window, REBUILD ONLINE of 2 indexes (checked VALID), statistics gathered. users02.dbf 1G → 256M." > ~/space_reclaim.txt', done: () => !!(lookup('/home/oracle/space_reclaim.txt') || {}).node },
+    ],
+    field: 'The basic flow of reclaiming space is "SHRINK (online) if possible; otherwise MOVE + index rebuild + statistics in a maintenance window". Either way, the habit of checking STATUS in DBA_INDEXES and the statistics date afterward prevents outages. For a partitioned table, you can move partition by partition with ONLINE so DML is not blocked (Administrator\'s Guide 19c).',
+    sources: ['spadm', 'allidx', 'tbladm', 'altidx', 'e3297', 'e1502'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -10160,7 +10408,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 23) { makeWorld23(L.id - 220); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 23) { makeWorld23(L.id - 220); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 22) { makeWorld22(L.id - 210); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -10222,7 +10471,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
