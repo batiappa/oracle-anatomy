@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -11140,6 +11140,239 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   28단계. 파티셔닝 운영 (레슨 271~273)
+   근거: VLDB and Partitioning Guide 19c(파티션 만들기, 파티션 프루닝, 파티션 유지 관리, 비동기 전역 인덱스 유지 관리),
+   Database Reference 19c(ALL_TAB_PARTITIONS, ALL_PART_TABLES, ALL_INDEXES, ALL_PART_INDEXES), Error Help(ORA-14400, ORA-14074, ORA-01502),
+   Licensing Information User Manual 19c(Oracle Partitioning은 EE의 추가 비용 옵션).
+   APP.SALES_HIST: SALE_DATE 기준 월별 범위 파티션 테이블. 행 수와 실행 계획 숫자는 설명용 예시다.
+   ===================================================================== */
+const P28 = () => S.p28;
+APP_TABLES['APP.SALES_HIST'] = [N('SALE_ID'), Dt('SALE_DATE'), N('CUST_ID'), N('AMOUNT')];
+TABLE_SAMPLES['APP.SALES_HIST'] = () => [[98120011, new Date(2026, 10, 28, 9, 12), 10233, 54000], [98120012, new Date(2026, 10, 28, 9, 15), 48211, 12900], [98120013, new Date(2026, 10, 28, 9, 31), 31877, 230000]];
+const ymKey = (y, m) => `P${y}_${p2(m)}`;
+function p28Make(fromY, fromM, toY, toM) { // [from, to] 월, 각 월은 다음 달 1일 미만
+  const out = []; let y = fromY, m = fromM; let i = 0;
+  while (y < toY || (y === toY && m <= toM)) { const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1; out.push({ name: ymKey(y, m), hi: new Date(ny, nm - 1, 1), rows: 141000 + ((i * 7919) % 23000) }); i++; y = ny; m = nm; }
+  return out;
+}
+const hiText = (d) => `TO_DATE(' ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')`;
+VIEWS['DBA_PART_TABLES'] = { cols: [C('OWNER', 128), C('TABLE_NAME', 128), C('PARTITIONING_TYPE', 9), N('PARTITION_COUNT'), N('PARTITIONING_KEY_COUNT'), C('INTERVAL', 1000), C('DEF_TABLESPACE_NAME', 30)],
+  rows: () => P28() ? [{ OWNER: 'APP', TABLE_NAME: 'SALES_HIST', PARTITIONING_TYPE: 'RANGE', PARTITION_COUNT: P28().parts.length, PARTITIONING_KEY_COUNT: 1, INTERVAL: null, DEF_TABLESPACE_NAME: 'USERS' }] : [] };
+VIEWS['DBA_TAB_PARTITIONS'] = { cols: [C('TABLE_OWNER', 128), C('TABLE_NAME', 128), C('PARTITION_NAME', 128), C('HIGH_VALUE', 100), N('PARTITION_POSITION'), C('TABLESPACE_NAME', 30), N('NUM_ROWS'), Dt('LAST_ANALYZED'), C('INTERVAL', 3)],
+  rows: () => P28() ? P28().parts.map((p, i) => ({ TABLE_OWNER: 'APP', TABLE_NAME: 'SALES_HIST', PARTITION_NAME: p.name, HIGH_VALUE: hiText(p.hi), PARTITION_POSITION: i + 1, TABLESPACE_NAME: 'USERS', NUM_ROWS: p.rows, LAST_ANALYZED: p.rows == null ? null : P28().an, INTERVAL: 'NO' })) : [] };
+VIEWS['DBA_PART_INDEXES'] = { cols: [C('OWNER', 128), C('INDEX_NAME', 128), C('TABLE_NAME', 128), C('PARTITIONING_TYPE', 9), N('PARTITION_COUNT'), C('LOCALITY', 6), C('ALIGNMENT', 12)],
+  rows: () => P28() ? [{ OWNER: 'APP', INDEX_NAME: 'IX_SALES_HIST_CUST', TABLE_NAME: 'SALES_HIST', PARTITIONING_TYPE: 'RANGE', PARTITION_COUNT: P28().parts.length, LOCALITY: 'LOCAL', ALIGNMENT: 'NON_PREFIXED' }] : [] };
+{ const v = VIEWS['DBA_INDEXES']; const oldRows = v.rows; v.cols = v.cols.concat([C('PARTITIONED', 3), C('ORPHANED_ENTRIES', 3)]);
+  v.rows = () => {
+    const g = P28(); if (!g) return oldRows().map(r => Object.assign({ PARTITIONED: 'NO', ORPHANED_ENTRIES: 'NO' }, r));
+    const n = g.parts.reduce((a, p) => a + (p.rows || 0), 0);
+    return [
+      { OWNER: 'APP', INDEX_NAME: 'PK_SALES_HIST', TABLE_NAME: 'SALES_HIST', UNIQUENESS: 'UNIQUE', STATUS: g.pk, BLEVEL: 2, LEAF_BLOCKS: 5120, DISTINCT_KEYS: n, CLUSTERING_FACTOR: null, NUM_ROWS: n, LAST_ANALYZED: g.an, INDEX_TYPE: 'NORMAL', PARTITIONED: 'NO', ORPHANED_ENTRIES: g.orph ? 'YES' : 'NO' },
+      { OWNER: 'APP', INDEX_NAME: 'IX_SALES_HIST_CUST', TABLE_NAME: 'SALES_HIST', UNIQUENESS: 'NONUNIQUE', STATUS: 'N/A', BLEVEL: 2, LEAF_BLOCKS: 4410, DISTINCT_KEYS: 52817, CLUSTERING_FACTOR: null, NUM_ROWS: n, LAST_ANALYZED: g.an, INDEX_TYPE: 'NORMAL', PARTITIONED: 'YES', ORPHANED_ENTRIES: 'NO' },
+    ];
+  }; }
+function part28For(d) { const g = P28(); for (let i = 0; i < g.parts.length; i++) if (d < g.parts[i].hi) return i; return -1; }
+const D28 = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+function plan28(src) {
+  const g = P28(); const U = src.replace(/\s+/g, ' ').trim().toUpperCase(); const n = g.parts.length;
+  let lo = 0, hi = n - 1, pruned = false, m; const preds = []; const re = /SALE_DATE ?(>=|<=|>|<|=) ?DATE ?'(\d{4}-\d{2}-\d{2})'/g;
+  while ((m = re.exec(U))) {
+    const d = D28(m[2]); if (!d) continue; pruned = true; preds.push(`"SALE_DATE"${m[1]}TO_DATE(' ${m[2]} 00:00:00', 'syyyy-mm-dd hh24:mi:ss')`);
+    const k = part28For(d);
+    if (m[1] === '>=' || m[1] === '>') lo = Math.max(lo, k < 0 ? n : k);
+    else if (m[1] === '<') { const kk = part28For(new Date(d.getTime() - 1)); hi = Math.min(hi, kk < 0 ? n - 1 : kk); }
+    else if (m[1] === '<=') hi = Math.min(hi, k < 0 ? n - 1 : k);
+    else { lo = Math.max(lo, k); hi = Math.min(hi, k); }
+  }
+  const fn = /(TO_CHAR|TRUNC|EXTRACT) ?\( ?SALE_DATE/.exec(U);
+  if (fn) preds.push(/TO_CHAR ?\( ?SALE_DATE ?, ?'YYYYMM' ?\) ?= ?'(\d+)'/.test(U) ? `TO_CHAR(INTERNAL_FUNCTION("SALE_DATE"),'YYYYMM')='${/'(\d{6})'/.exec(U)[1]}'` : 'INTERNAL_FUNCTION("SALE_DATE")');
+  const all = !pruned; const cnt = all ? n : Math.max(0, hi - lo + 1);
+  const op = all ? 'PARTITION RANGE ALL' : cnt === 1 ? 'PARTITION RANGE SINGLE' : 'PARTITION RANGE ITERATOR';
+  const ps = all ? 1 : lo + 1, pe = all ? n : hi + 1;
+  const per = 152000; const rows = fn ? Math.round(per * n / 100) : per * cnt; const cost = 690 * cnt + 2;
+  const agg = /\b(SUM|COUNT|AVG|MIN|MAX) ?\(/.test(U);
+  const L = [];
+  if (agg) L.push(['SELECT STATEMENT', '', 1, 13, cost], ['SORT AGGREGATE', '', 1, 13, null]);
+  else L.push(['SELECT STATEMENT', '', rows, rows * 22, cost]);
+  L.push([op, '', rows, rows * (agg ? 13 : 22), cost, ps, pe], ['TABLE ACCESS FULL', 'SALES_HIST', rows, rows * (agg ? 13 : 22), cost, ps, pe]);
+  const k = (x) => x >= 1e6 ? Math.round(x / 1e6) + 'M' : x >= 1e5 ? Math.round(x / 1e3) + 'K' : String(x);
+  const opW = 26, nmW = 11;
+  const head = `| Id  | ${'Operation'.padEnd(opW)}| ${'Name'.padEnd(nmW)}| Rows  | Bytes | Cost (%CPU)| Time     | Pstart| Pstop |`;
+  const dash = '-'.repeat(head.length); let o = `Plan hash value: ${agg ? 293801114 : 160473329}${all ? 7 : cnt === 1 ? 1 : 3}\n\n${dash}\n${head}\n${dash}\n`;
+  const fil = preds.length ? L.length - 1 : -1;
+  L.forEach((l, i) => {
+    const t = l[4] == null ? '          ' : ` 00:00:${p2(Math.min(59, Math.ceil(l[4] / 100)))} `;
+    o += `|${i === fil ? '*' : ' '}${String(i).padStart(3)} | ${(' '.repeat(i) + l[0]).padEnd(opW)}| ${l[1].padEnd(nmW)}|${k(l[2]).padStart(6)} |${k(l[3]).padStart(6)} |${l[4] == null ? '           ' : (String(l[4]) + ' (2)').padStart(11)}|${t}|${l[5] == null ? '       ' : String(l[5]).padStart(6) + ' '}|${l[6] == null ? '       ' : String(l[6]).padStart(6) + ' '}|\n`;
+  });
+  o += `${dash}\n`;
+  if (preds.length) o += `\nPredicate Information (identified by operation id):\n---------------------------------------------------\n\n${String(fil).padStart(4)} - filter(${preds.join(' AND ')})\n`;
+  return { p28: true, text: o, op, ps, pe, src: src.replace(/\s+/g, ' ').trim(), usesIndex: null, full: true, cost };
+}
+{ const o = planText; planText = function (pl, cursor) { if (pl && pl.p28) return pl.text; return o(pl, cursor); }; }
+function sql28(sql, raw) {
+  const g = P28(); if (!g) return undefined;
+  const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const U = one.toUpperCase(); const ev = S.ev; const me = S.sql; let m;
+  if ((m = /^EXPLAIN PLAN FOR (SELECT\b.*\bAPP\.SALES_HIST\b.*)$/i.exec(one))) {
+    needOpen(); const pl = plan28(m[1]); me.plan = pl; ev.explain = { p28: { op: pl.op, ps: pl.ps, pe: pl.pe, fn: /TO_CHAR|TRUNC/.test(pl.src.toUpperCase()) }, full: true, sqlU: pl.src.toUpperCase() };
+    unverified('p28-plan', 'As in the VLDB and Partitioning Guide 19c examples, the Pstart and Pstop columns and the operation names PARTITION RANGE SINGLE/ITERATOR/ALL are shown. The Rows, Bytes, Cost, Time and Plan hash value numbers and the layout of Predicate Information are examples.');
+    return '\nExplained.\n\n';
+  }
+  if ((m = /^INSERT INTO APP\.SALES_HIST VALUES ?\( ?(\d+) ?, ?DATE ?'(\d{4}-\d{2}-\d{2})' ?, ?(\d+) ?, ?(\d+) ?\)$/i.exec(one))) {
+    needOpen(); if (!me.priv && me.user !== 'APP') throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    if (g.pk === 'UNUSABLE') { ev.p28err = 'ORA-01502'; throw new SqlErr("ORA-01502: index 'APP.PK_SALES_HIST' or partition of such index is in unusable state", 0); }
+    const k = part28For(D28(m[2]));
+    if (k < 0) { ev.p28err = 'ORA-14400'; unverified('p28-14400', 'Error Help lists two wordings for ORA-14400: "inserted partition key does not map to any partition" and "no partition found in table ... for inserted partition key ...". The documentation does not say which one 19c prints, so this lab uses the first. The meaning is the same: the value being inserted is above the bound of the last partition.'); throw new SqlErr('ORA-14400: inserted partition key does not map to any partition', raw ? raw.toUpperCase().indexOf('SALES_HIST') : 0); }
+    g.pend = (g.pend || 0) + 1; g.ins = (g.ins || 0) + 1; ev.p28ins = g.parts[k].name;
+    return '\n1 row created.\n\n';
+  }
+  if (/^COMMIT( WORK)?$/.test(U) && g.pend) { g.pend = 0; ev.p28commit = true; return '\nCommit complete.\n\n'; }
+  if ((m = /^ALTER TABLE APP\.SALES_HIST ADD PARTITION (\w+) VALUES LESS THAN ?\( ?DATE ?'(\d{4}-\d{2}-\d{2})' ?\)(?: TABLESPACE USERS)?$/.exec(U))) {
+    needOpen(); needDba(); const d = D28(m[2]);
+    if (g.parts.some(p => p.name === m[1])) throw new SqlErr('ORA-14013: duplicate partition name', 0);
+    if (d <= g.parts[g.parts.length - 1].hi) { ev.p28err = 'ORA-14074'; throw new SqlErr('ORA-14074: partition bound must collate higher than that of the last partition', 0); }
+    g.parts.push({ name: m[1], hi: d, rows: null }); ev.p28add = m[1];
+    return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER TABLE APP\.SALES_HIST DROP PARTITION (\w+)( UPDATE (?:GLOBAL )?INDEXES)?$/.exec(U))) {
+    needOpen(); needDba(); const i = g.parts.findIndex(p => p.name === m[1]);
+    if (i < 0) return '\n' + note('There is no partition with that name. Check the name in DBA_TAB_PARTITIONS. The actual error wording for this case was not verified this time.');
+    if (g.parts.length === 1) return '\n' + note('The last remaining partition cannot be dropped (lab).');
+    const empty = !g.parts[i].rows; g.parts.splice(i, 1);
+    if (m[2]) { if (!empty) g.orph = true; } else if (!empty) g.pk = 'UNUSABLE';
+    ev.p28drop = { name: m[1], upd: !!m[2] };
+    return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER INDEX APP\.PK_SALES_HIST REBUILD( ONLINE)?$/.exec(U))) {
+    needOpen(); needDba(); g.pk = 'VALID'; g.orph = false; ev.p28rebuild = true;
+    return '\nIndex altered.\n\n';
+  }
+  if (/^(EXEC(UTE)? |BEGIN )DBMS_PART\.CLEANUP_GIDX ?\(/.test(U)) {
+    needOpen(); needDba();
+    if (!/'APP' ?, ?'SALES_HIST'/.test(U) && !/CLEANUP_GIDX ?\( ?\)/.test(U)) return '\n' + note("In this lab only the form EXEC DBMS_PART.CLEANUP_GIDX('APP', 'SALES_HIST') is simulated.");
+    g.orph = false; ev.p28clean = true;
+    unverified('p28-gidx', "The VLDB and Partitioning Guide 19c says DBMS_PART.CLEANUP_GIDX \"gathers the list of global indexes that may require cleanup\" and cleans them. The parameter form (schema name, table name) and the output when it finishes were not verified in the documentation this time.");
+    return '\nPL/SQL procedure successfully completed.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql28(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+{ const o6 = sql6; sql6 = function (t) {
+  if (P28() && /^EXEC(?:UTE)? DBMS_PART\./i.test(t.trim())) {
+    if (!needConn()) return true;
+    try { print(sql28(t.trim()) || ''); } catch (e) { if (!(e instanceof SqlErr)) throw e; S.ev.sqlErr = e.msg; print(`\n*\nERROR at line 1:\n${e.msg}\n\n`); }
+    return true;
+  }
+  return o6(t);
+}; }
+
+function makeWorld28(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall';
+  const parts = p28Make(2025, 10, 2026, 11);
+  S.p28 = { parts, pk: 'VALID', orph: false, an: ago(1, 22, 0), pend: 0 };
+  db.tables['APP.SALES_HIST'] = { count: parts.reduce((a, p) => a + p.rows, 0), cols: [['SALE_ID', 'NUMBER(12)'], ['SALE_DATE', 'DATE'], ['CUST_ID', 'NUMBER(10)'], ['AMOUNT', 'NUMBER(12,2)']] };
+  if (lid === 1) { parts.shift(); putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Incident] 15:20 Order team
+- A test load that inserts December 1 reservation orders in advance failed with ORA-14400.
+- Test statement (APP account, password App#2026): insert into app.sales_hist values (99000001, date '2026-12-01', 10233, 15000);
+- APP.SALES_HIST is a monthly range-partitioned table. The DBA has added next month's partition at the end of every month, but this month's owner was on vacation.
+- To do: find the cause, add the December partition and run the test load again.
+`)); }
+  if (lid === 2) { parts.shift(); putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] Settlement team
+- The monthly sales report is slow. The report query is:
+    select sum(amount) from app.sales_hist where to_char(sale_date, 'YYYYMM') = '202611';
+- We expected it to read only one month because the table is partitioned by month, but it takes about as long as reading a whole year.
+- To do: check with the execution plan how many partitions it reads, and send the settlement team a statement with the condition changed so it reads only one month. Leave the result in ~/pruning.txt.
+`)); }
+  if (lid === 3) {
+    parts.shift(); parts.push({ name: 'P2026_12', hi: new Date(2027, 0, 1), rows: 0 }); S.p28.pk = 'UNUSABLE';
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Handover] 08:30
+- The retention period of APP.SALES_HIST is 12 months. Last night the night shift dropped the oldest partition, P2025_10.
+    alter table app.sales_hist drop partition p2025_10;
+- This morning the order load batch is failing with ORA-01502.
+- To do: 1) Find the cause and get the load working again.
+        2) This month's purge target P2025_11 must also be dropped. This time drop it without breaking the global index.
+        3) Leave the result in ~/partition_purge.txt.
+- Test load statement (APP account, password App#2026): insert into app.sales_hist values (99000002, date '2026-11-30', 10233, 21000);
+`));
+  }
+}
+Object.assign(SRC, {
+  partcr: ['VLDB and Partitioning Guide 19c · Specifying Partitioning When Creating Tables and Indexes (range and interval partitions)', D19 + 'vldbg/partition-create-tables-indexes.html'],
+  partmt: ['VLDB and Partitioning Guide 19c · Maintenance Operations for Partitioned Tables and Indexes (ADD, DROP, EXCHANGE, UPDATE INDEXES)', D19 + 'vldbg/maintenance-partition-tables-indexes.html'],
+  partasync: ['VLDB and Partitioning Guide 19c · Maintenance Operations Supported on Partitions (asynchronous global index maintenance, DBMS_PART.CLEANUP_GIDX)', D19 + 'vldbg/maintenance-partition-can-be-performed.html'],
+  partprune: ['VLDB and Partitioning Guide 19c · Partition Pruning (Pstart, Pstop, PARTITION RANGE ALL)', D19 + 'vldbg/partition-pruning.html'],
+  tabpart: ['Database Reference 19c · ALL_TAB_PARTITIONS', D19 + 'refrn/ALL_TAB_PARTITIONS.html'],
+  parttab: ['Database Reference 19c · ALL_PART_TABLES', D19 + 'refrn/ALL_PART_TABLES.html'],
+  allidx: ['Database Reference 19c · ALL_INDEXES (PARTITIONED, STATUS, ORPHANED_ENTRIES)', D19 + 'refrn/ALL_INDEXES.html'],
+  e14400: ['Oracle Error Help · ORA-14400', 'https://docs.oracle.com/en/error-help/db/ora-14400/'],
+  e1502: ['Oracle Error Help · ORA-01502', 'https://docs.oracle.com/en/error-help/db/ora-01502/'],
+  partlic: ['Database Licensing Information User Manual 19c · Oracle Partitioning (extra cost option for EE)', D19 + 'dblic/Licensing-Information.html'],
+});
+const partQ = "col partition_name format a10\ncol high_value format a40 trunc\nselect partition_name, high_value, partition_position, num_rows from dba_tab_partitions where table_name = 'SALES_HIST' order by partition_position;";
+const pidxQ = "col index_name format a20\nselect index_name, partitioned, status, orphaned_entries from dba_indexes where table_name = 'SALES_HIST';";
+LESSONS.push(
+  { id: 271, stage: 28, title: 'When the load fails with ORA-14400 at the start of the month', short: 'Add a partition', start: 'oracle',
+    who: 'Incident (order team)',
+    situation: 'A test load that inserts December 1 reservation orders in advance failed. The order table APP.SALES_HIST is a monthly range-partitioned table, and next month\'s partition has been added at the end of every month. Read the note (~/handover.txt), find the cause and fix it.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and look at the partitioning type', hint: "sqlplus / as sysdba\ncol table_name format a12\ncol interval format a10\nselect owner, table_name, partitioning_type, partition_count, interval from dba_part_tables where table_name = 'SALES_HIST';", done: ev => qsel(ev, 'DBA_PART_TABLES'),
+        why: '<code>RANGE</code>, and INTERVAL is empty. So it is a range-partitioned table where partitions are added by hand. For an interval-partitioned table the INTERVAL column shows the interval expression (Database Reference 19c ALL_PART_TABLES).' },
+      { text: 'Look at the partition list and bounds', hint: partQ, done: ev => qsel(ev, 'DBA_TAB_PARTITIONS'),
+        why: 'HIGH_VALUE is the "less than this value" bound. The bound of the last partition P2026_11 is 2026-12-01, so values from December 1 on have nowhere to go.' },
+      { text: 'Try the test load again as APP', hint: "conn app/App#2026\ninsert into app.sales_hist values (99000001, date '2026-12-01', 10233, 15000);", done: ev => ev.p28err === 'ORA-14400',
+        why: '<code>ORA-14400</code>. Error Help: it means you tried to insert a key above the bound of the last partition, and the action is "add a partition that can accept the key".' },
+      { text: 'Add the December partition as SYSDBA', hint: "conn / as sysdba\nalter table app.sales_hist add partition p2026_12 values less than (date '2027-01-01');", done: () => P28().parts.some(p => p.name === 'P2026_12'),
+        why: 'VLDB and Partitioning Guide 19c: adding a new partition at the end of a range-partitioned table with ADD PARTITION leaves local and global indexes usable. The bound must be higher than the last partition; if it is lower or equal, ORA-14074 is raised.' },
+      { text: 'Run the test load again as APP and commit', hint: "conn app/App#2026\ninsert into app.sales_hist values (99000001, date '2026-12-01', 10233, 15000);\ncommit;", done: ev => !!ev.p28commit || (P28().ins > 0 && !P28().pend),
+        why: 'The new row goes into the P2026_12 partition.' },
+      { text: 'Look at the partition list again', hint: 'conn / as sysdba\n' + partQ, done: ev => qsel(ev, 'DBA_TAB_PARTITIONS') && P28().parts.some(p => p.name === 'P2026_12'),
+        why: 'P2026_12 was added at the end. NUM_ROWS is empty because statistics have not been gathered yet.' },
+    ],
+    field: 'Adding partitions by hand every month causes failures like this when the owner is away. So create several months ahead, and add a check to the morning check that warns when the bound of the last partition is near. For a new table, you can create it with interval partitioning (PARTITION BY RANGE ... INTERVAL(NUMTOYMINTERVAL(1, \'MONTH\'))) so the database creates partitions automatically when a value beyond the bound arrives (VLDB and Partitioning Guide 19c). Partitioning is an extra cost option of Enterprise Edition (Licensing Information User Manual 19c).',
+    sources: ['partcr', 'partmt', 'tabpart', 'parttab', 'e14400', 'partlic'] },
+
+  { id: 272, stage: 28, title: 'A report that reads a whole year from a partitioned table (partition pruning)', short: 'Partition pruning', start: 'oracle',
+    who: 'Settlement team request',
+    situation: 'The monthly sales report is slow. We expected it to read only one month because the order table is partitioned by month, but it takes about as long as reading a whole year. Check with the execution plan how many partitions it reads. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Look at the execution plan of the report query', hint: "sqlplus / as sysdba\nset linesize 200\nexplain plan for select sum(amount) from app.sales_hist where to_char(sale_date, 'YYYYMM') = '202611';\nselect * from table(dbms_xplan.display);", done: ev => !!(ev.xplan && ev.xplan.plan && ev.xplan.plan.p28 && ev.xplan.plan.op === 'PARTITION RANGE ALL'),
+        why: '<code>PARTITION RANGE ALL</code>, Pstart 1, Pstop 13. VLDB and Partitioning Guide 19c: if OPERATION shows PARTITION RANGE ALL, all partitions are accessed. Because a function (TO_CHAR) wraps the partition key column (SALE_DATE), the optimizer cannot tell in advance which partition matches.' },
+      { text: 'Look at the plan of the query with the function removed and a date range instead', hint: "explain plan for select sum(amount) from app.sales_hist where sale_date >= date '2026-11-01' and sale_date < date '2026-12-01';\nselect * from table(dbms_xplan.display);", done: ev => !!(ev.xplan && ev.xplan.plan && ev.xplan.plan.p28 && ev.xplan.plan.op === 'PARTITION RANGE SINGLE'),
+        why: '<code>PARTITION RANGE SINGLE</code>, with Pstart and Pstop both 13. Only the 13th partition (P2026_11) is read. Removing unneeded partitions like this is partition pruning. The result is the same, and the amount read is about 1/13.' },
+      { text: 'Also look at the plan of a quarter (3 months) query', hint: "explain plan for select sum(amount) from app.sales_hist where sale_date >= date '2026-09-01' and sale_date < date '2026-12-01';\nselect * from table(dbms_xplan.display);", done: ev => !!(ev.xplan && ev.xplan.plan && ev.xplan.plan.p28 && ev.xplan.plan.op === 'PARTITION RANGE ITERATOR'),
+        why: '<code>PARTITION RANGE ITERATOR</code>, Pstart 11, Pstop 13. Only a few consecutive partitions are read in turn. For a query with bind variables the values are not known until execution, so Pstart/Pstop show KEY (documentation example).' },
+      { text: 'Leave SQL*Plus and record the result', hint: "exit\necho \"Monthly sales report: to_char(sale_date,'YYYYMM') condition → PARTITION RANGE ALL (1-13). Changed to sale_date >= date '2026-11-01' and sale_date < date '2026-12-01' → PARTITION RANGE SINGLE (13). Asked the settlement team to change the query.\" > ~/pruning.txt", done: () => !!lookup('/home/oracle/pruning.txt').node },
+    ],
+    field: 'When a function or type conversion is applied to the partition key column, pruning often does not happen. Tell developers to "leave the partition key as is and change the value it is compared with" (half-open range: from ... up to but not including). When you hear that a report is slow, look at Pstart/Pstop in the execution plan first. If they are 1 and the last number, or the operation is PARTITION RANGE ALL, it is reading everything.',
+    sources: ['partprune', 'tabpart'] },
+
+  { id: 273, stage: 28, title: 'Graduation mission: dropping old partitions and global indexes', short: 'Graduation mission', start: 'oracle',
+    who: 'Handover note (08:30)',
+    situation: 'The order table keeps 12 months. Last night the night shift dropped the oldest partition, and this morning the order load is failing. Fix the cause, and drop this month\'s purge target without breaking the global index. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Try the test load as APP', hint: "sqlplus app/App#2026\ninsert into app.sales_hist values (99000002, date '2026-11-30', 10233, 21000);", done: ev => ev.p28err === 'ORA-01502',
+        why: "<code>ORA-01502: index 'APP.PK_SALES_HIST' or partition of such index is in unusable state</code>. The primary key index is unusable, so rows cannot be inserted." },
+      { text: 'Look at the index status as SYSDBA', hint: 'conn / as sysdba\n' + pidxQ, done: ev => qsel(ev, 'DBA_INDEXES') && rowsHave(ev, 'STATUS', 'UNUSABLE'),
+        why: 'PK_SALES_HIST is a global index with PARTITIONED=NO, and it is UNUSABLE. VLDB and Partitioning Guide 19c: dropping a non-empty partition without UPDATE INDEXES marks global indexes UNUSABLE. The local index IX_SALES_HIST_CUST is split by partition (PARTITIONED=YES), so only that partition\'s part disappears with it. The STATUS column shows the status of nonpartitioned indexes (Database Reference 19c), so for a partitioned index you look at per-partition status in DBA_IND_PARTITIONS. The N/A shown here was not verified in the documentation.' },
+      { text: 'Rebuild the primary key index', hint: 'alter index app.pk_sales_hist rebuild online;', done: () => P28().pk === 'VALID',
+        why: 'REBUILD recreates the index and brings it back to VALID. With ONLINE, table DML is not blocked while it rebuilds. A large index takes time, and the outage meanwhile is the price of "one missing UPDATE INDEXES".' },
+      { text: 'Check that the load works as APP', hint: "conn app/App#2026\ninsert into app.sales_hist values (99000002, date '2026-11-30', 10233, 21000);\ncommit;", done: () => P28().ins > 0 && !P28().pend },
+      { text: 'Drop this month\'s purge target P2025_11 with UPDATE INDEXES', hint: 'conn / as sysdba\nalter table app.sales_hist drop partition p2025_11 update indexes;', done: () => !P28().parts.some(p => p.name === 'P2025_11') && P28().pk === 'VALID',
+        why: 'VLDB and Partitioning Guide 19c: DROP PARTITION and TRUNCATE PARTITION are optimized by making index maintenance metadata only (asynchronous global index maintenance), and the UPDATE INDEXES clause is still required for backward compatibility. With this clause the index stays VALID.' },
+      { text: 'Look at the index status and orphaned entries', hint: pidxQ, done: ev => qsel(ev, 'DBA_INDEXES') && rowsHave(ev, 'ORPHANED_ENTRIES', 'YES'),
+        why: 'STATUS is VALID but <code>ORPHANED_ENTRIES</code> is YES. It means entries pointing to rows of the dropped partition still remain in the index (Database Reference 19c ALL_INDEXES). Query results are correct, but a cleanup removes them.' },
+      { text: 'Clean up the orphaned entries', hint: "exec dbms_part.cleanup_gidx('APP', 'SALES_HIST');\n" + pidxQ, done: ev => !!(qsel(ev, 'DBA_INDEXES') && !P28().orph && P28().pk === 'VALID' && !P28().parts.some(p => p.name === 'P2025_11')),
+        why: 'Documentation: this cleanup is done at scheduled times by the scheduler job SYS.PMO_DEFERRED_GIDX_MAINT_JOB, and can also be done right away with DBMS_PART.CLEANUP_GIDX or ALTER INDEX ... COALESCE CLEANUP.' },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "Cause: P2025_10 dropped without UPDATE INDEXES → PK_SALES_HIST UNUSABLE (ORA-01502). Fix: REBUILD ONLINE. P2025_11 dropped with UPDATE INDEXES (stayed VALID), orphaned entries cleaned with DBMS_PART.CLEANUP_GIDX. Asked to add UPDATE INDEXES to the nightly purge script." > ~/partition_purge.txt', done: () => !!lookup('/home/oracle/partition_purge.txt').node },
+    ],
+    field: 'If an old partition must be kept before dropping it, you can swap it with an empty table using EXCHANGE PARTITION and keep it separately. WITHOUT VALIDATION is usually fast because it only updates the data dictionary. Here too, global indexes become UNUSABLE unless UPDATE INDEXES is given (VLDB and Partitioning Guide 19c). Make "is UPDATE INDEXES there?" a review item for partition purge scripts.',
+    sources: ['partmt', 'partasync', 'allidx', 'e1502'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -11153,8 +11386,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null;
-  if (S.stage === 27) { makeWorld27(L.id - 260); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null;
+  if (S.stage === 28) { makeWorld28(L.id - 270); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 27) { makeWorld27(L.id - 260); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 25) { makeWorld25(L.id - 240); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -11220,7 +11454,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

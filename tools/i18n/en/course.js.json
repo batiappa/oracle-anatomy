@@ -144,5 +144,6 @@
 "공간 회수": "Reclaiming space",
 "증분 백업과 복구 카탈로그": "Incremental backups and the recovery catalog",
 "Data Guard 보호 모드와 Active DG": "Data Guard protection modes and Active DG",
-"DB 링크와 구체화 뷰": "Database links and materialized views"
+"DB 링크와 구체화 뷰": "Database links and materialized views",
+"파티셔닝 운영": "Partitioning operations"
 }

@@ -34,6 +34,7 @@
     { st: 25, part: 'dba', group: 'DBA', name: 'Incremental backups and the recovery catalog', ids: range(241, 243) },
     { st: 26, part: 'dba', group: 'DBA', name: 'Data Guard protection modes and Active DG', ids: range(251, 253) },
     { st: 27, part: 'dba', group: 'DBA', name: 'Database links and materialized views', ids: range(261, 263) },
+    { st: 28, part: 'dba', group: 'DBA', name: 'Partitioning operations', ids: range(271, 273) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };

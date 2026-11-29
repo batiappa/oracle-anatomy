@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -10843,6 +10843,221 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   28단계. 파티셔닝 운영 (레슨 271~273)
+   근거: VLDB and Partitioning Guide 19c(파티션 만들기, 파티션 프루닝, 파티션 유지 관리, 비동기 전역 인덱스 유지 관리),
+   Database Reference 19c(ALL_TAB_PARTITIONS, ALL_PART_TABLES, ALL_INDEXES, ALL_PART_INDEXES), Error Help(ORA-14400, ORA-14074, ORA-01502),
+   Licensing Information User Manual 19c(Oracle Partitioning은 EE의 추가 비용 옵션).
+   APP.SALES_HIST: SALE_DATE 기준 월별 범위 파티션 테이블. 행 수와 실행 계획 숫자는 설명용 예시다.
+   ===================================================================== */
+const P28 = () => S.p28;
+APP_TABLES['APP.SALES_HIST'] = [N('SALE_ID'), Dt('SALE_DATE'), N('CUST_ID'), N('AMOUNT')];
+TABLE_SAMPLES['APP.SALES_HIST'] = () => [[98120011, new Date(2026, 10, 28, 9, 12), 10233, 54000], [98120012, new Date(2026, 10, 28, 9, 15), 48211, 12900], [98120013, new Date(2026, 10, 28, 9, 31), 31877, 230000]];
+const ymKey = (y, m) => `P${y}_${p2(m)}`;
+function p28Make(fromY, fromM, toY, toM) { // [from, to] 월, 각 월은 다음 달 1일 미만
+  const out = []; let y = fromY, m = fromM; let i = 0;
+  while (y < toY || (y === toY && m <= toM)) { const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1; out.push({ name: ymKey(y, m), hi: new Date(ny, nm - 1, 1), rows: 141000 + ((i * 7919) % 23000) }); i++; y = ny; m = nm; }
+  return out;
+}
+const hiText = (d) => `TO_DATE(' ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} 00:00:00', 'SYYYY-MM-DD HH24:MI:SS', 'NLS_CALENDAR=GREGORIAN')`;
+VIEWS['DBA_PART_TABLES'] = { cols: [C('OWNER', 128), C('TABLE_NAME', 128), C('PARTITIONING_TYPE', 9), N('PARTITION_COUNT'), N('PARTITIONING_KEY_COUNT'), C('INTERVAL', 1000), C('DEF_TABLESPACE_NAME', 30)],
+  rows: () => P28() ? [{ OWNER: 'APP', TABLE_NAME: 'SALES_HIST', PARTITIONING_TYPE: 'RANGE', PARTITION_COUNT: P28().parts.length, PARTITIONING_KEY_COUNT: 1, INTERVAL: null, DEF_TABLESPACE_NAME: 'USERS' }] : [] };
+VIEWS['DBA_TAB_PARTITIONS'] = { cols: [C('TABLE_OWNER', 128), C('TABLE_NAME', 128), C('PARTITION_NAME', 128), C('HIGH_VALUE', 100), N('PARTITION_POSITION'), C('TABLESPACE_NAME', 30), N('NUM_ROWS'), Dt('LAST_ANALYZED'), C('INTERVAL', 3)],
+  rows: () => P28() ? P28().parts.map((p, i) => ({ TABLE_OWNER: 'APP', TABLE_NAME: 'SALES_HIST', PARTITION_NAME: p.name, HIGH_VALUE: hiText(p.hi), PARTITION_POSITION: i + 1, TABLESPACE_NAME: 'USERS', NUM_ROWS: p.rows, LAST_ANALYZED: p.rows == null ? null : P28().an, INTERVAL: 'NO' })) : [] };
+VIEWS['DBA_PART_INDEXES'] = { cols: [C('OWNER', 128), C('INDEX_NAME', 128), C('TABLE_NAME', 128), C('PARTITIONING_TYPE', 9), N('PARTITION_COUNT'), C('LOCALITY', 6), C('ALIGNMENT', 12)],
+  rows: () => P28() ? [{ OWNER: 'APP', INDEX_NAME: 'IX_SALES_HIST_CUST', TABLE_NAME: 'SALES_HIST', PARTITIONING_TYPE: 'RANGE', PARTITION_COUNT: P28().parts.length, LOCALITY: 'LOCAL', ALIGNMENT: 'NON_PREFIXED' }] : [] };
+{ const v = VIEWS['DBA_INDEXES']; const oldRows = v.rows; v.cols = v.cols.concat([C('PARTITIONED', 3), C('ORPHANED_ENTRIES', 3)]);
+  v.rows = () => {
+    const g = P28(); if (!g) return oldRows().map(r => Object.assign({ PARTITIONED: 'NO', ORPHANED_ENTRIES: 'NO' }, r));
+    const n = g.parts.reduce((a, p) => a + (p.rows || 0), 0);
+    return [
+      { OWNER: 'APP', INDEX_NAME: 'PK_SALES_HIST', TABLE_NAME: 'SALES_HIST', UNIQUENESS: 'UNIQUE', STATUS: g.pk, BLEVEL: 2, LEAF_BLOCKS: 5120, DISTINCT_KEYS: n, CLUSTERING_FACTOR: null, NUM_ROWS: n, LAST_ANALYZED: g.an, INDEX_TYPE: 'NORMAL', PARTITIONED: 'NO', ORPHANED_ENTRIES: g.orph ? 'YES' : 'NO' },
+      { OWNER: 'APP', INDEX_NAME: 'IX_SALES_HIST_CUST', TABLE_NAME: 'SALES_HIST', UNIQUENESS: 'NONUNIQUE', STATUS: 'N/A', BLEVEL: 2, LEAF_BLOCKS: 4410, DISTINCT_KEYS: 52817, CLUSTERING_FACTOR: null, NUM_ROWS: n, LAST_ANALYZED: g.an, INDEX_TYPE: 'NORMAL', PARTITIONED: 'YES', ORPHANED_ENTRIES: 'NO' },
+    ];
+  }; }
+function part28For(d) { const g = P28(); for (let i = 0; i < g.parts.length; i++) if (d < g.parts[i].hi) return i; return -1; }
+const D28 = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+function plan28(src) {
+  const g = P28(); const U = src.replace(/\s+/g, ' ').trim().toUpperCase(); const n = g.parts.length;
+  let lo = 0, hi = n - 1, pruned = false, m; const preds = []; const re = /SALE_DATE ?(>=|<=|>|<|=) ?DATE ?'(\d{4}-\d{2}-\d{2})'/g;
+  while ((m = re.exec(U))) {
+    const d = D28(m[2]); if (!d) continue; pruned = true; preds.push(`"SALE_DATE"${m[1]}TO_DATE(' ${m[2]} 00:00:00', 'syyyy-mm-dd hh24:mi:ss')`);
+    const k = part28For(d);
+    if (m[1] === '>=' || m[1] === '>') lo = Math.max(lo, k < 0 ? n : k);
+    else if (m[1] === '<') { const kk = part28For(new Date(d.getTime() - 1)); hi = Math.min(hi, kk < 0 ? n - 1 : kk); }
+    else if (m[1] === '<=') hi = Math.min(hi, k < 0 ? n - 1 : k);
+    else { lo = Math.max(lo, k); hi = Math.min(hi, k); }
+  }
+  const fn = /(TO_CHAR|TRUNC|EXTRACT) ?\( ?SALE_DATE/.exec(U);
+  if (fn) preds.push(/TO_CHAR ?\( ?SALE_DATE ?, ?'YYYYMM' ?\) ?= ?'(\d+)'/.test(U) ? `TO_CHAR(INTERNAL_FUNCTION("SALE_DATE"),'YYYYMM')='${/'(\d{6})'/.exec(U)[1]}'` : 'INTERNAL_FUNCTION("SALE_DATE")');
+  const all = !pruned; const cnt = all ? n : Math.max(0, hi - lo + 1);
+  const op = all ? 'PARTITION RANGE ALL' : cnt === 1 ? 'PARTITION RANGE SINGLE' : 'PARTITION RANGE ITERATOR';
+  const ps = all ? 1 : lo + 1, pe = all ? n : hi + 1;
+  const per = 152000; const rows = fn ? Math.round(per * n / 100) : per * cnt; const cost = 690 * cnt + 2;
+  const agg = /\b(SUM|COUNT|AVG|MIN|MAX) ?\(/.test(U);
+  const L = [];
+  if (agg) L.push(['SELECT STATEMENT', '', 1, 13, cost], ['SORT AGGREGATE', '', 1, 13, null]);
+  else L.push(['SELECT STATEMENT', '', rows, rows * 22, cost]);
+  L.push([op, '', rows, rows * (agg ? 13 : 22), cost, ps, pe], ['TABLE ACCESS FULL', 'SALES_HIST', rows, rows * (agg ? 13 : 22), cost, ps, pe]);
+  const k = (x) => x >= 1e6 ? Math.round(x / 1e6) + 'M' : x >= 1e5 ? Math.round(x / 1e3) + 'K' : String(x);
+  const opW = 26, nmW = 11;
+  const head = `| Id  | ${'Operation'.padEnd(opW)}| ${'Name'.padEnd(nmW)}| Rows  | Bytes | Cost (%CPU)| Time     | Pstart| Pstop |`;
+  const dash = '-'.repeat(head.length); let o = `Plan hash value: ${agg ? 293801114 : 160473329}${all ? 7 : cnt === 1 ? 1 : 3}\n\n${dash}\n${head}\n${dash}\n`;
+  const fil = preds.length ? L.length - 1 : -1;
+  L.forEach((l, i) => {
+    const t = l[4] == null ? '          ' : ` 00:00:${p2(Math.min(59, Math.ceil(l[4] / 100)))} `;
+    o += `|${i === fil ? '*' : ' '}${String(i).padStart(3)} | ${(' '.repeat(i) + l[0]).padEnd(opW)}| ${l[1].padEnd(nmW)}|${k(l[2]).padStart(6)} |${k(l[3]).padStart(6)} |${l[4] == null ? '           ' : (String(l[4]) + ' (2)').padStart(11)}|${t}|${l[5] == null ? '       ' : String(l[5]).padStart(6) + ' '}|${l[6] == null ? '       ' : String(l[6]).padStart(6) + ' '}|\n`;
+  });
+  o += `${dash}\n`;
+  if (preds.length) o += `\nPredicate Information (identified by operation id):\n---------------------------------------------------\n\n${String(fil).padStart(4)} - filter(${preds.join(' AND ')})\n`;
+  return { p28: true, text: o, op, ps, pe, src: src.replace(/\s+/g, ' ').trim(), usesIndex: null, full: true, cost };
+}
+{ const o = planText; planText = function (pl, cursor) { if (pl && pl.p28) return pl.text; return o(pl, cursor); }; }
+function sql28(sql, raw) {
+  const g = P28(); if (!g) return undefined;
+  const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const U = one.toUpperCase(); const ev = S.ev; const me = S.sql; let m;
+  if ((m = /^EXPLAIN PLAN FOR (SELECT\b.*\bAPP\.SALES_HIST\b.*)$/i.exec(one))) {
+    needOpen(); const pl = plan28(m[1]); me.plan = pl; ev.explain = { p28: { op: pl.op, ps: pl.ps, pe: pl.pe, fn: /TO_CHAR|TRUNC/.test(pl.src.toUpperCase()) }, full: true, sqlU: pl.src.toUpperCase() };
+    unverified('p28-plan', 'VLDB and Partitioning Guide 19c의 예시처럼 Pstart와 Pstop 열, PARTITION RANGE SINGLE/ITERATOR/ALL 작업 이름을 보여 줍니다. Rows, Bytes, Cost, Time, Plan hash value 숫자와 Predicate Information의 모양은 설명용 예시입니다.');
+    return '\nExplained.\n\n';
+  }
+  if ((m = /^INSERT INTO APP\.SALES_HIST VALUES ?\( ?(\d+) ?, ?DATE ?'(\d{4}-\d{2}-\d{2})' ?, ?(\d+) ?, ?(\d+) ?\)$/i.exec(one))) {
+    needOpen(); if (!me.priv && me.user !== 'APP') throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    if (g.pk === 'UNUSABLE') { ev.p28err = 'ORA-01502'; throw new SqlErr("ORA-01502: index 'APP.PK_SALES_HIST' or partition of such index is in unusable state", 0); }
+    const k = part28For(D28(m[2]));
+    if (k < 0) { ev.p28err = 'ORA-14400'; unverified('p28-14400', 'Error Help의 ORA-14400에는 두 문구가 있습니다: "inserted partition key does not map to any partition"과 "no partition found in table ... for inserted partition key ...". 어느 문구가 19c에서 나오는지 문서에 적혀 있지 않아, 이 실습은 앞의 문구를 씁니다. 뜻은 같습니다: 넣으려는 값이 마지막 파티션의 경계보다 큽니다.'); throw new SqlErr('ORA-14400: inserted partition key does not map to any partition', raw ? raw.toUpperCase().indexOf('SALES_HIST') : 0); }
+    g.pend = (g.pend || 0) + 1; g.ins = (g.ins || 0) + 1; ev.p28ins = g.parts[k].name;
+    return '\n1 row created.\n\n';
+  }
+  if (/^COMMIT( WORK)?$/.test(U) && g.pend) { g.pend = 0; ev.p28commit = true; return '\nCommit complete.\n\n'; }
+  if ((m = /^ALTER TABLE APP\.SALES_HIST ADD PARTITION (\w+) VALUES LESS THAN ?\( ?DATE ?'(\d{4}-\d{2}-\d{2})' ?\)(?: TABLESPACE USERS)?$/.exec(U))) {
+    needOpen(); needDba(); const d = D28(m[2]);
+    if (g.parts.some(p => p.name === m[1])) throw new SqlErr('ORA-14013: duplicate partition name', 0);
+    if (d <= g.parts[g.parts.length - 1].hi) { ev.p28err = 'ORA-14074'; throw new SqlErr('ORA-14074: partition bound must collate higher than that of the last partition', 0); }
+    g.parts.push({ name: m[1], hi: d, rows: null }); ev.p28add = m[1];
+    return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER TABLE APP\.SALES_HIST DROP PARTITION (\w+)( UPDATE (?:GLOBAL )?INDEXES)?$/.exec(U))) {
+    needOpen(); needDba(); const i = g.parts.findIndex(p => p.name === m[1]);
+    if (i < 0) return '\n' + note('그런 이름의 파티션이 없습니다. DBA_TAB_PARTITIONS로 이름을 확인하세요. 이때의 실제 오류 문구는 이번에 확인하지 못했습니다.');
+    if (g.parts.length === 1) return '\n' + note('마지막 남은 파티션은 지울 수 없습니다(실습).');
+    const empty = !g.parts[i].rows; g.parts.splice(i, 1);
+    if (m[2]) { if (!empty) g.orph = true; } else if (!empty) g.pk = 'UNUSABLE';
+    ev.p28drop = { name: m[1], upd: !!m[2] };
+    return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER INDEX APP\.PK_SALES_HIST REBUILD( ONLINE)?$/.exec(U))) {
+    needOpen(); needDba(); g.pk = 'VALID'; g.orph = false; ev.p28rebuild = true;
+    return '\nIndex altered.\n\n';
+  }
+  if (/^(EXEC(UTE)? |BEGIN )DBMS_PART\.CLEANUP_GIDX ?\(/.test(U)) {
+    needOpen(); needDba();
+    if (!/'APP' ?, ?'SALES_HIST'/.test(U) && !/CLEANUP_GIDX ?\( ?\)/.test(U)) return '\n' + note("이 실습에서는 EXEC DBMS_PART.CLEANUP_GIDX('APP', 'SALES_HIST') 형식만 흉내 냅니다.");
+    g.orph = false; ev.p28clean = true;
+    unverified('p28-gidx', "DBMS_PART.CLEANUP_GIDX는 VLDB and Partitioning Guide 19c에 \"정리가 필요할 수 있는 전역 인덱스를 모아 정리한다\"고 나옵니다. 매개변수(스키마 이름, 테이블 이름) 형식과 끝난 뒤의 출력은 이번에 문서로 확인하지 못했습니다.");
+    return '\nPL/SQL procedure successfully completed.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql28(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+{ const o6 = sql6; sql6 = function (t) {
+  if (P28() && /^EXEC(?:UTE)? DBMS_PART\./i.test(t.trim())) {
+    if (!needConn()) return true;
+    try { print(sql28(t.trim()) || ''); } catch (e) { if (!(e instanceof SqlErr)) throw e; S.ev.sqlErr = e.msg; print(`\n*\nERROR at line 1:\n${e.msg}\n\n`); }
+    return true;
+  }
+  return o6(t);
+}; }
+
+function makeWorld28(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall';
+  const parts = p28Make(2025, 10, 2026, 11);
+  S.p28 = { parts, pk: 'VALID', orph: false, an: ago(1, 22, 0), pend: 0 };
+  db.tables['APP.SALES_HIST'] = { count: parts.reduce((a, p) => a + p.rows, 0), cols: [['SALE_ID', 'NUMBER(12)'], ['SALE_DATE', 'DATE'], ['CUST_ID', 'NUMBER(10)'], ['AMOUNT', 'NUMBER(12,2)']] };
+  if (lid === 1) { parts.shift(); putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[장애 접수] 15:20 주문팀\n- 12월 1일자 예약 주문을 미리 넣는 시험 적재가 ORA-14400으로 실패했습니다.\n- 시험 문장(APP 계정, 암호 App#2026): insert into app.sales_hist values (99000001, date '2026-12-01', 10233, 15000);\n- APP.SALES_HIST는 월별 범위 파티션 테이블입니다. 매달 말 DBA가 다음 달 파티션을 추가해 왔는데, 이번 달 담당자가 휴가였습니다.\n- 할 일: 원인을 확인하고 12월 파티션을 추가한 뒤 시험 적재를 다시 해 주세요.\n`)); }
+  if (lid === 2) { parts.shift(); putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 정산팀\n- 월 매출 보고서가 느립니다. 보고서의 조회문은 다음과 같습니다.\n    select sum(amount) from app.sales_hist where to_char(sale_date, 'YYYYMM') = '202611';\n- 테이블이 월별 파티션이라 한 달만 읽을 줄 알았는데, 실행 시간이 1년 치를 읽는 것과 비슷하다고 합니다.\n- 할 일: 실행 계획으로 몇 개의 파티션을 읽는지 확인하고, 한 달만 읽도록 조건을 바꾼 문장을 정산팀에 알려 주세요. 결과는 ~/pruning.txt 에 남겨 주세요.\n`)); }
+  if (lid === 3) {
+    parts.shift(); parts.push({ name: 'P2026_12', hi: new Date(2027, 0, 1), rows: 0 }); S.p28.pk = 'UNUSABLE';
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[인수인계] 08:30\n- APP.SALES_HIST의 보관 기간은 12개월입니다. 어젯밤 야간 담당자가 가장 오래된 P2025_10 파티션을 지웠습니다.\n    alter table app.sales_hist drop partition p2025_10;\n- 오늘 아침 주문 적재 배치가 ORA-01502로 실패하고 있습니다.\n- 할 일: 1) 원인을 확인하고 적재가 다시 되게 하세요.\n        2) 이번 달 정리 대상인 P2025_11도 지워야 합니다. 이번에는 전역 인덱스가 망가지지 않게 지우세요.\n        3) 결과를 ~/partition_purge.txt 에 남기세요.\n- 시험 적재 문장(APP 계정, 암호 App#2026): insert into app.sales_hist values (99000002, date '2026-11-30', 10233, 21000);\n`));
+  }
+}
+Object.assign(SRC, {
+  partcr: ['VLDB and Partitioning Guide 19c · Specifying Partitioning When Creating Tables and Indexes (범위·인터벌 파티션)', D19 + 'vldbg/partition-create-tables-indexes.html'],
+  partmt: ['VLDB and Partitioning Guide 19c · Maintenance Operations for Partitioned Tables and Indexes (ADD, DROP, EXCHANGE, UPDATE INDEXES)', D19 + 'vldbg/maintenance-partition-tables-indexes.html'],
+  partasync: ['VLDB and Partitioning Guide 19c · Maintenance Operations Supported on Partitions (비동기 전역 인덱스 유지 관리, DBMS_PART.CLEANUP_GIDX)', D19 + 'vldbg/maintenance-partition-can-be-performed.html'],
+  partprune: ['VLDB and Partitioning Guide 19c · Partition Pruning (Pstart, Pstop, PARTITION RANGE ALL)', D19 + 'vldbg/partition-pruning.html'],
+  tabpart: ['Database Reference 19c · ALL_TAB_PARTITIONS', D19 + 'refrn/ALL_TAB_PARTITIONS.html'],
+  parttab: ['Database Reference 19c · ALL_PART_TABLES', D19 + 'refrn/ALL_PART_TABLES.html'],
+  allidx: ['Database Reference 19c · ALL_INDEXES (PARTITIONED, STATUS, ORPHANED_ENTRIES)', D19 + 'refrn/ALL_INDEXES.html'],
+  e14400: ['Oracle Error Help · ORA-14400', 'https://docs.oracle.com/en/error-help/db/ora-14400/'],
+  e1502: ['Oracle Error Help · ORA-01502', 'https://docs.oracle.com/en/error-help/db/ora-01502/'],
+  partlic: ['Database Licensing Information User Manual 19c · Oracle Partitioning (EE의 추가 비용 옵션)', D19 + 'dblic/Licensing-Information.html'],
+});
+const partQ = "col partition_name format a10\ncol high_value format a40 trunc\nselect partition_name, high_value, partition_position, num_rows from dba_tab_partitions where table_name = 'SALES_HIST' order by partition_position;";
+const pidxQ = "col index_name format a20\nselect index_name, partitioned, status, orphaned_entries from dba_indexes where table_name = 'SALES_HIST';";
+LESSONS.push(
+  { id: 271, stage: 28, title: '월초에 적재가 ORA-14400으로 실패할 때', short: '파티션 추가', start: 'oracle',
+    who: '장애 접수 (주문팀)',
+    situation: '12월 1일자 예약 주문을 미리 넣는 시험 적재가 실패했습니다. 주문 테이블 APP.SALES_HIST는 월별 범위 파티션 테이블이고, 매달 말 다음 달 파티션을 추가해 왔습니다. 메모(~/handover.txt)를 읽고 원인을 확인한 뒤 고칩니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 파티션 방식 보기', hint: "sqlplus / as sysdba\ncol table_name format a12\ncol interval format a10\nselect owner, table_name, partitioning_type, partition_count, interval from dba_part_tables where table_name = 'SALES_HIST';", done: ev => qsel(ev, 'DBA_PART_TABLES'),
+        why: '<code>RANGE</code>, INTERVAL이 비어 있습니다. 즉 파티션을 손으로 추가하는 범위 파티션입니다. 인터벌 파티션이라면 INTERVAL 열에 간격 식이 보입니다(Database Reference 19c ALL_PART_TABLES).' },
+      { text: '파티션 목록과 경계 보기', hint: partQ, done: ev => qsel(ev, 'DBA_TAB_PARTITIONS'),
+        why: 'HIGH_VALUE는 "이 값 미만"의 경계입니다. 마지막 파티션 P2026_11의 경계가 2026-12-01이므로, 12월 1일 이후 값은 들어갈 곳이 없습니다.' },
+      { text: 'APP 계정으로 시험 적재를 다시 해 보기', hint: "conn app/App#2026\ninsert into app.sales_hist values (99000001, date '2026-12-01', 10233, 15000);", done: ev => ev.p28err === 'ORA-14400',
+        why: '<code>ORA-14400</code>. Error Help: 마지막 파티션의 경계보다 큰 키를 넣으려 했다는 뜻이고, 조치는 "그 키를 받을 파티션을 추가하라"입니다.' },
+      { text: 'SYSDBA로 12월 파티션 추가하기', hint: "conn / as sysdba\nalter table app.sales_hist add partition p2026_12 values less than (date '2027-01-01');", done: () => P28().parts.some(p => p.name === 'P2026_12'),
+        why: 'VLDB and Partitioning Guide 19c: 범위 파티션 테이블의 끝에 ADD PARTITION으로 새 파티션을 붙여도 로컬·전역 인덱스는 그대로 쓸 수 있습니다. 경계는 마지막 파티션보다 커야 하고, 작거나 같으면 ORA-14074가 납니다.' },
+      { text: 'APP 계정으로 시험 적재를 다시 하고 커밋하기', hint: "conn app/App#2026\ninsert into app.sales_hist values (99000001, date '2026-12-01', 10233, 15000);\ncommit;", done: ev => !!ev.p28commit || (P28().ins > 0 && !P28().pend),
+        why: '새 행은 P2026_12 파티션에 들어갑니다.' },
+      { text: '파티션 목록을 다시 보기', hint: 'conn / as sysdba\n' + partQ, done: ev => qsel(ev, 'DBA_TAB_PARTITIONS') && P28().parts.some(p => p.name === 'P2026_12'),
+        why: 'P2026_12가 맨 끝에 생겼습니다. NUM_ROWS가 비어 있는 것은 아직 통계를 모으지 않았기 때문입니다.' },
+    ],
+    field: '사람이 매달 파티션을 추가하는 방식은 담당자가 빠지면 이번처럼 장애가 납니다. 그래서 몇 달 치를 미리 만들어 두고, 마지막 파티션의 경계가 가까워지면 알리는 점검을 아침 점검에 넣습니다. 새로 만드는 테이블이라면 인터벌 파티션(PARTITION BY RANGE ... INTERVAL(NUMTOYMINTERVAL(1, \'MONTH\')))으로 만들어, 경계를 넘는 값이 들어올 때 DB가 파티션을 저절로 만들게 할 수 있습니다(VLDB and Partitioning Guide 19c). 파티셔닝은 Enterprise Edition의 추가 비용 옵션입니다(Licensing Information User Manual 19c).',
+    sources: ['partcr', 'partmt', 'tabpart', 'parttab', 'e14400', 'partlic'] },
+
+  { id: 272, stage: 28, title: '파티션인데 1년 치를 다 읽는 보고서 (파티션 프루닝)', short: '파티션 프루닝', start: 'oracle',
+    who: '정산팀 요청',
+    situation: '월 매출 보고서가 느립니다. 주문 테이블이 월별 파티션이라 한 달만 읽을 줄 알았는데, 실행 시간이 1년 치를 읽는 것과 비슷하다고 합니다. 실행 계획으로 몇 개의 파티션을 읽는지 확인합니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: '보고서 조회문의 실행 계획 보기', hint: "sqlplus / as sysdba\nset linesize 200\nexplain plan for select sum(amount) from app.sales_hist where to_char(sale_date, 'YYYYMM') = '202611';\nselect * from table(dbms_xplan.display);", done: ev => !!(ev.xplan && ev.xplan.plan && ev.xplan.plan.p28 && ev.xplan.plan.op === 'PARTITION RANGE ALL'),
+        why: '<code>PARTITION RANGE ALL</code>, Pstart 1, Pstop 13입니다. VLDB and Partitioning Guide 19c: OPERATION이 PARTITION RANGE ALL이면 모든 파티션을 읽습니다. 파티션 키 열(SALE_DATE)에 함수(TO_CHAR)를 씌워서, 옵티마이저가 어느 파티션에 해당하는지 미리 알 수 없기 때문입니다.' },
+      { text: '함수를 빼고 날짜 범위로 바꾼 조회문의 계획 보기', hint: "explain plan for select sum(amount) from app.sales_hist where sale_date >= date '2026-11-01' and sale_date < date '2026-12-01';\nselect * from table(dbms_xplan.display);", done: ev => !!(ev.xplan && ev.xplan.plan && ev.xplan.plan.p28 && ev.xplan.plan.op === 'PARTITION RANGE SINGLE'),
+        why: '<code>PARTITION RANGE SINGLE</code>, Pstart와 Pstop이 모두 13입니다. 13번째 파티션(P2026_11) 하나만 읽습니다. 이렇게 필요 없는 파티션을 빼는 것이 파티션 프루닝입니다. 결과는 같고, 읽는 양은 약 1/13입니다.' },
+      { text: '분기(3개월) 조회의 계획도 보기', hint: "explain plan for select sum(amount) from app.sales_hist where sale_date >= date '2026-09-01' and sale_date < date '2026-12-01';\nselect * from table(dbms_xplan.display);", done: ev => !!(ev.xplan && ev.xplan.plan && ev.xplan.plan.p28 && ev.xplan.plan.op === 'PARTITION RANGE ITERATOR'),
+        why: '<code>PARTITION RANGE ITERATOR</code>, Pstart 11, Pstop 13입니다. 연속된 파티션 몇 개만 차례로 읽습니다. 바인드 변수를 쓰는 조회라면 실행할 때까지 값을 모르므로 Pstart/Pstop이 KEY로 보입니다(문서 예시).' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: "exit\necho \"월 매출 보고서: to_char(sale_date,'YYYYMM') 조건 → PARTITION RANGE ALL(1~13). sale_date >= date '2026-11-01' and sale_date < date '2026-12-01' 로 바꾸면 PARTITION RANGE SINGLE(13). 정산팀에 조회문 변경 요청.\" > ~/pruning.txt", done: () => !!lookup('/home/oracle/pruning.txt').node },
+    ],
+    field: '파티션 키 열에 함수나 형 변환이 걸리면 프루닝이 안 되는 경우가 많습니다. 개발팀에 "파티션 키는 그대로 두고 비교할 값 쪽을 바꾸라"(반열림 범위: 이상 ~ 미만)고 안내합니다. 보고서가 느리다는 연락을 받으면 실행 계획의 Pstart/Pstop부터 봅니다. 1과 마지막 번호이거나 PARTITION RANGE ALL이면 전체를 읽고 있는 것입니다.',
+    sources: ['partprune', 'tabpart'] },
+
+  { id: 273, stage: 28, title: '졸업 미션: 오래된 파티션 지우기와 전역 인덱스', short: '졸업 미션', start: 'oracle',
+    who: '인수인계 메모 (08:30)',
+    situation: '주문 테이블의 보관 기간은 12개월입니다. 어젯밤 야간 담당자가 가장 오래된 파티션을 지웠는데, 오늘 아침 주문 적재가 실패하고 있습니다. 원인을 고치고, 이번 달 정리 대상 파티션은 전역 인덱스가 망가지지 않게 지웁니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'APP 계정으로 시험 적재를 해 보기', hint: "sqlplus app/App#2026\ninsert into app.sales_hist values (99000002, date '2026-11-30', 10233, 21000);", done: ev => ev.p28err === 'ORA-01502',
+        why: "<code>ORA-01502: index 'APP.PK_SALES_HIST' or partition of such index is in unusable state</code>. 기본 키 인덱스가 쓸 수 없는 상태라 행을 넣을 수 없습니다." },
+      { text: 'SYSDBA로 인덱스 상태 보기', hint: 'conn / as sysdba\n' + pidxQ, done: ev => qsel(ev, 'DBA_INDEXES') && rowsHave(ev, 'STATUS', 'UNUSABLE'),
+        why: 'PK_SALES_HIST는 PARTITIONED=NO인 전역 인덱스이고 UNUSABLE입니다. VLDB and Partitioning Guide 19c: UPDATE INDEXES 없이 비어 있지 않은 파티션을 지우면 전역 인덱스가 UNUSABLE로 표시됩니다. 로컬 인덱스 IX_SALES_HIST_CUST는 파티션별로 나뉘어 있어(PARTITIONED=YES) 그 파티션 몫만 함께 사라집니다. STATUS 열은 파티션되지 않은 인덱스의 상태를 보여 주는 열이라(Database Reference 19c), 파티션된 인덱스는 파티션별 상태를 DBA_IND_PARTITIONS에서 봅니다. 여기서 N/A로 보이는 표시는 문서로 확인하지 못했습니다.' },
+      { text: '기본 키 인덱스 다시 만들기', hint: 'alter index app.pk_sales_hist rebuild online;', done: () => P28().pk === 'VALID',
+        why: 'REBUILD로 인덱스를 다시 만들어 VALID로 돌립니다. ONLINE을 주면 다시 만드는 동안에도 테이블 DML이 막히지 않습니다. 큰 인덱스는 시간이 걸리므로, 그동안의 장애 시간이 "UPDATE INDEXES 하나를 빠뜨린" 대가입니다.' },
+      { text: 'APP 계정으로 적재가 되는지 확인하기', hint: "conn app/App#2026\ninsert into app.sales_hist values (99000002, date '2026-11-30', 10233, 21000);\ncommit;", done: () => P28().ins > 0 && !P28().pend },
+      { text: '이번 달 정리 대상 P2025_11을 UPDATE INDEXES로 지우기', hint: 'conn / as sysdba\nalter table app.sales_hist drop partition p2025_11 update indexes;', done: () => !P28().parts.some(p => p.name === 'P2025_11') && P28().pk === 'VALID',
+        why: 'VLDB and Partitioning Guide 19c: DROP PARTITION과 TRUNCATE PARTITION은 인덱스 유지 관리를 메타데이터만으로 처리하도록 최적화되어 있고(비동기 전역 인덱스 유지 관리), 그래도 UPDATE INDEXES 절은 하위 호환을 위해 필요합니다. 이 절이 있으면 인덱스가 VALID로 남습니다.' },
+      { text: '인덱스 상태와 고아 항목 보기', hint: pidxQ, done: ev => qsel(ev, 'DBA_INDEXES') && rowsHave(ev, 'ORPHANED_ENTRIES', 'YES'),
+        why: 'STATUS는 VALID인데 <code>ORPHANED_ENTRIES</code>가 YES입니다. 지운 파티션의 행을 가리키던 항목이 인덱스에 아직 남아 있다는 뜻입니다(Database Reference 19c ALL_INDEXES). 조회 결과는 맞지만, 정리 작업이 이것을 치웁니다.' },
+      { text: '고아 항목 정리하기', hint: "exec dbms_part.cleanup_gidx('APP', 'SALES_HIST');\n" + pidxQ, done: ev => !!(qsel(ev, 'DBA_INDEXES') && !P28().orph && P28().pk === 'VALID' && !P28().parts.some(p => p.name === 'P2025_11')),
+        why: '문서: 이 정리는 스케줄러 작업 SYS.PMO_DEFERRED_GIDX_MAINT_JOB이 정해진 시간에 해 주고, DBMS_PART.CLEANUP_GIDX나 ALTER INDEX ... COALESCE CLEANUP으로 바로 할 수도 있습니다.' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "원인: P2025_10을 UPDATE INDEXES 없이 DROP → PK_SALES_HIST UNUSABLE(ORA-01502). 조치: REBUILD ONLINE. P2025_11은 UPDATE INDEXES로 DROP(VALID 유지), 고아 항목은 DBMS_PART.CLEANUP_GIDX로 정리. 야간 정리 스크립트에 UPDATE INDEXES 추가 요청." > ~/partition_purge.txt', done: () => !!lookup('/home/oracle/partition_purge.txt').node },
+    ],
+    field: '오래된 파티션을 지우기 전에 보관이 필요하면 EXCHANGE PARTITION으로 그 파티션을 빈 테이블과 바꿔치기해 따로 보관할 수 있습니다. WITHOUT VALIDATION이면 데이터 사전만 바꾸므로 보통 빠릅니다. 이때도 UPDATE INDEXES를 주지 않으면 전역 인덱스가 UNUSABLE이 됩니다(VLDB and Partitioning Guide 19c). 파티션 정리 스크립트는 "UPDATE INDEXES가 있는지"를 리뷰 항목으로 둡니다.',
+    sources: ['partmt', 'partasync', 'allidx', 'e1502'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -10856,8 +11071,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null;
-  if (S.stage === 27) { makeWorld27(L.id - 260); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null;
+  if (S.stage === 28) { makeWorld28(L.id - 270); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 27) { makeWorld27(L.id - 260); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 25) { makeWorld25(L.id - 240); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -10922,7 +11138,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' }, 28: { name: '28단계 · 파티셔닝 운영', sub: '28단계 · 파티션 추가, 파티션 프루닝, 파티션 삭제와 전역 인덱스' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
