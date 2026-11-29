@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -12353,6 +12353,380 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   32단계. DB 만들기와 Oracle Restart (레슨 311~313)
+   근거: Database Administrator's Guide 19c 2장(Creating a Database with the CREATE DATABASE Statement, Step 1~15)과
+   4장(Configuring Automatic Restart of an Oracle Database), RAC Installation Guide for Windows 19c 부록 A(DBCA silent 예시),
+   Database Installation Guide for Windows 19c(Running DBCA in Response File Mode), Multitenant Administrator's Guide 21c(DBCA Silent Mode Commands 옵션 표).
+   한 서버에서 여러 인스턴스를 흉내 내려고 ORACLE_SID로 S.db를 바꿔 끼운다(S.c32.dbs).
+   ===================================================================== */
+const C32 = () => S.c32;
+const T32_ROOT = '/u02/app/oracle/oradata';
+function c32Params(sid, cf) {
+  const p = JSON.parse(JSON.stringify(C32().dbs.ORCL.params));
+  Object.assign(p, { db_name: ['string', sid], db_unique_name: ['string', sid], instance_name: ['string', sid], control_files: ['string', cf], spfile: ['string', ''], audit_file_dest: ['string', OB + '/admin/' + sid + '/adump'], sga_target: ['big integer', '0'], pga_aggregate_target: ['big integer', '0'] });
+  return p;
+}
+function c32Blank(sid) {
+  const d = makeDB(1);
+  Object.assign(d, { state: 'DOWN', files: [], temps: [], tbs: {}, tbsOrder: [], users: {}, tables: {}, sessions: [], kills: [], backups: [], dbName: sid.toUpperCase(), uniq: sid, inst: sid, host: 'dbserver02.example.com', logMode: 'NOARCHIVELOG' });
+  d.pw = { exists: false, entries: {} }; d.lsnr = C32().dbs.ORCL.lsnr; d.params = c32Params(sid, ''); d.c32 = { sid, created: false, dict: false, proc: false, utlrp: false, pup: false, policy: 'AUTOMATIC', start: 'open', stop: 'immediate' };
+  return d;
+}
+/* CREATE DATABASE(또는 DBCA)가 만든 결과를 db 객체와 파일 시스템에 반영한다 */
+function c32Build(d, spec) {
+  const O = 'oracle', OI = 'oinstall'; const MBs = (n) => n * MB;
+  d.files = []; d.temps = []; d.tbs = {}; d.tbsOrder = [];
+  let id = 1;
+  const addF = (ts, path, mb, kind) => { if (kind === 'TEMP') d.temps.push({ id: 1, name: path, ts, bytes: MBs(mb), auto: true, max: 34359721984, inc: 80 }); else d.files.push({ id: id++, name: path, ts, bytes: MBs(mb), used: Math.round(MBs(mb) * (ts === 'SYSTEM' ? 0.6 : ts === 'SYSAUX' ? 0.5 : 0.02)), auto: true, max: 34359721984, inc: 1280 }); putFile(path, F(O, OI, 0o640, MBs(mb) + 8 * KB, { mt: new Date() })); };
+  for (const t of spec.ts) { d.tbs[t.name] = { contents: t.kind === 'TEMP' ? 'TEMPORARY' : t.kind === 'UNDO' ? 'UNDO' : 'PERMANENT', ssm: t.name === 'SYSTEM' || t.kind !== 'PERM' ? 'MANUAL' : 'AUTO' }; d.tbsOrder.push(t.name); addF(t.name, t.path, t.mb, t.kind); }
+  for (const p of spec.logs) putFile(p, F(O, OI, 0o640, spec.logMb * MB + 512, { mt: new Date() }));
+  for (const p of d.params.control_files[1].split(/\s*,\s*/).filter(Boolean)) putFile(p, F(O, OI, 0o640, 18 * MB + 400 * KB, { mt: new Date() }));
+  const U = (n, id2, pass, o) => { d.users[n] = Object.assign({ id: id2, status: 'OPEN', dts: 'SYSTEM', tts: spec.ts.find(t => t.kind === 'TEMP').name, created: new Date(), profile: 'DEFAULT', auth: 'PASSWORD', om: 'Y', pass, lockDate: null, expiry: null, privs: new Set(), roles: new Set(), obj: [], quota: {} }, o || {}); };
+  U('SYS', 0, spec.sysPass, { privs: new Set(['SYSDBA', 'SYSOPER']) }); U('SYSTEM', 9, spec.systemPass, { roles: new Set(['DBA']) });
+  d.pw.entries = { SYS: { SYSDBA: true, SYSOPER: true } };
+  d.params.undo_tablespace = ['string', spec.ts.find(t => t.kind === 'UNDO').name];
+  d.created = new Date(); d.state = 'OPEN'; d.startTime = d.startTime || new Date(); d.c32.created = true;
+}
+/* 레슨용으로 미리 만들어 둔 DB(testdb, devdb) */
+function c32Ready(sid, o) {
+  const d = c32Blank(sid); const dir = T32_ROOT + '/' + sid.toUpperCase(); const fra = FRA + '/' + sid.toUpperCase();
+  for (const p of [dir, fra]) { const up = lookup(dirOf(p)).node.c; up[baseOf(p)] = up[baseOf(p)] || D('oracle', 'oinstall', 0o750, {}); }
+  d.params.control_files[1] = `${dir}/control01.ctl, ${fra}/control02.ctl`; d.params.spfile[1] = OH + '/dbs/spfile' + sid + '.ora';
+  c32Build(d, { sysPass: o.pass, systemPass: o.pass, logMb: 200, logs: [1, 2, 3].map(i => `${dir}/redo0${i}.log`), ts: [{ name: 'SYSTEM', kind: 'PERM', path: dir + '/system01.dbf', mb: 700 }, { name: 'SYSAUX', kind: 'PERM', path: dir + '/sysaux01.dbf', mb: 550 }, { name: 'UNDOTBS1', kind: 'UNDO', path: dir + '/undotbs01.dbf', mb: 200 }, { name: 'TEMP', kind: 'TEMP', path: dir + '/temp01.dbf', mb: 100 }, { name: 'USERS', kind: 'PERM', path: dir + '/users01.dbf', mb: 500 }] });
+  Object.assign(d.c32, { dict: true, proc: true, utlrp: true, pup: true, how: o.how });
+  d.created = o.created || d.created;
+  putFile(OH + '/dbs/spfile' + sid + '.ora', F('oracle', 'oinstall', 0o640, 3584, { mt: d.created }));
+  C32().dbs[sid] = d; return d;
+}
+/* ORACLE_SID에 맞는 인스턴스를 고른다(없는 SID면 아직 떠 있지 않은 빈 인스턴스) */
+function c32Pick() { const c = C32(); if (!c) return; const sid = S.env.ORACLE_SID || ''; if (!sid) return; if (!c.dbs[sid]) c.dbs[sid] = c32Blank(sid); S.db = c.dbs[sid]; }
+{ const old = tryConnect; tryConnect = function (c) { if (C32() && !c.svc) c32Pick(); else if (C32() && c.svc) S.db = C32().dbs.ORCL; return old(c); }; }
+/* STARTUP: 새 인스턴스는 spfileSID.ora나 initSID.ora가 있어야 한다 */
+function c32ReadPfile(sid) {
+  const sp = lookup(OH + '/dbs/spfile' + sid + '.ora'), pf = lookup(OH + '/dbs/init' + sid + '.ora');
+  if (sp && sp.node) return sp.node.c32 || (pf && pf.node && pf.node.txt) || '';
+  if (pf && pf.node) return pf.node.txt || '';
+  return null;
+}
+{ const old = doStartup; doStartup = function (t) {
+  const d = S.db; if (!C32() || !d.c32 || !S.sql.conn || d.state !== 'DOWN') return old(t);
+  const txt = c32ReadPfile(d.c32.sid);
+  if (txt == null) { print(note(`There is no parameter file for the instance to read. By default STARTUP looks for spfile${d.c32.sid}.ora in $ORACLE_HOME/dbs, and if it is not there, init${d.c32.sid}.ora. Check that ORACLE_SID is right (including upper and lower case). The actual error wording in this case was not verified with the documentation this time, so it is not shown.`)); S.ev.sqlErr = 'nopfile'; return; }
+  const m = /control_files\s*=\s*\(?([^)\n]+)\)?/i.exec(txt); if (m) d.params.control_files[1] = m[1].replace(/['"]/g, '').split(/\s*,\s*/).map(x => x.trim()).join(', ');
+  const sp = lookup(OH + '/dbs/spfile' + d.c32.sid + '.ora'); d.params.spfile[1] = sp && sp.node ? OH + '/dbs/spfile' + d.c32.sid + '.ora' : '';
+  if (!d.c32.created && !/\bNOMOUNT\b/i.test(t)) { print(note('There is no database (control file) yet, so the instance cannot go as far as MOUNT. When creating a new database, start only the instance with STARTUP NOMOUNT (Administrator\'s Guide 19c chapter 2, Step 8: "The database itself does not yet exist.").')); S.ev.sqlErr = 'nomount-needed'; return; }
+  return old(t);
+}; }
+{ const o = VIEWS['V$DATABASE'].rows; VIEWS['V$DATABASE'].rows = () => o().map(r => S.db.c32 ? Object.assign(r, { NAME: S.db.dbName, DB_UNIQUE_NAME: S.db.uniq, CREATED: S.db.created }) : r); }
+function sql32(sql, raw) {
+  const c = C32(); if (!c) return undefined;
+  const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const U = one.toUpperCase(); const d = S.db; const ev = S.ev; let m;
+  if ((m = /^CREATE SPFILE FROM PFILE$/.exec(U)) && d.c32) {
+    if (S.sql.priv !== 'SYSDBA') throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    const pf = lookup(OH + '/dbs/init' + d.c32.sid + '.ora'); if (!pf || !pf.node) { ev.sqlErr = 'nopfile'; return note(`$ORACLE_HOME/dbs/init${d.c32.sid}.ora does not exist. The actual error wording in this case was not verified, so it is not shown.`); }
+    putFile(OH + '/dbs/spfile' + d.c32.sid + '.ora', F('oracle', 'oinstall', 0o640, 3584, { mt: new Date(), c32: pf.node.txt })); ev.c32spfile = d.c32.sid;
+    unverified('c32-filecreated', '"File created." is this lab\'s display. Administrator\'s Guide 19c Step 7: it reads the PFILE in the default location and writes the SPFILE with the default name, and the instance must be restarted before the SPFILE takes effect.');
+    return '\nFile created.\n\n';
+  }
+  if ((m = /^CREATE DATABASE (\w+)\b/.exec(U)) && d.c32) {
+    if (S.sql.priv !== 'SYSDBA') throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    if (d.c32.created) { ev.sqlErr = 'exists'; return note('A database has already been created on this instance.'); }
+    if (d.state !== 'STARTED') { ev.sqlErr = 'state'; return note('Run CREATE DATABASE while only the instance is started with STARTUP NOMOUNT (Administrator\'s Guide 19c Steps 8 and 9).'); }
+    if (m[1].toLowerCase() !== d.params.db_name[1].toLowerCase()) { ev.sqlErr = 'dbname'; return note(`The database name in the statement (${m[1]}) differs from DB_NAME in the parameter file (${d.params.db_name[1]}). Documentation: DB_NAME must match the name used in the CREATE DATABASE statement. The actual error wording in this case was not verified.`); }
+    const q = (re) => { const x = re.exec(one); return x; };
+    const pw = q(/USER SYS IDENTIFIED BY (\S+) USER SYSTEM IDENTIFIED BY (\S+)/i);
+    const logPart = (q(/LOGFILE (.+?) MAXLOG/i) || q(/LOGFILE (.+?) CHARACTER SET/i) || [, ''])[1]; const logs = (logPart.match(/'[^']+'/g) || []).map(x => x.slice(1, -1));
+    const logMb = +((/SIZE (\d+)M/i.exec(logPart) || [, 100])[1]);
+    const sys = q(/EXTENT MANAGEMENT LOCAL DATAFILE '([^']+)' SIZE (\d+)M/i), aux = q(/SYSAUX DATAFILE '([^']+)' SIZE (\d+)M/i), usr = q(/DEFAULT TABLESPACE (\w+) DATAFILE '([^']+)' SIZE (\d+)M/i), tmp = q(/DEFAULT TEMPORARY TABLESPACE (\w+) TEMPFILE '([^']+)' SIZE (\d+)M/i), und = q(/UNDO TABLESPACE (\w+) DATAFILE '([^']+)' SIZE (\d+)M/i);
+    if (!pw || !logs.length || !sys || !aux || !usr || !tmp || !und) { ev.sqlErr = 'shape'; return note('This lab simulates only statements shaped like example 1 in Administrator\'s Guide 19c Step 9 (USER SYS/SYSTEM, LOGFILE, EXTENT MANAGEMENT LOCAL DATAFILE, SYSAUX DATAFILE, DEFAULT TABLESPACE, DEFAULT TEMPORARY TABLESPACE, UNDO TABLESPACE). Try running the prepared script with @.'); }
+    const all = logs.concat([sys[1], aux[1], usr[2], tmp[2], und[2]], d.params.control_files[1].split(/\s*,\s*/).filter(Boolean));
+    const miss = [...new Set(all.map(p => dirOf(p)))].filter(p => { const r = lookup(p); return !r || !r.node || r.node.t !== 'd'; });
+    if (miss.length) { ev.sqlErr = 'nodir'; ev.c32nodir = miss; return note(`These directories do not exist: ${miss.join(', ')}
+Administrator's Guide 19c Step 9: "The CREATE DATABASE statement does not create directories." Create the directories first. The documentation says that to resubmit after a failure you must shut down the instance and delete any files created by the previous attempt. In this lab the statement is treated as stopping before any file was created, so create the directories and run it again as is. The actual error number and wording were not verified, so they are not shown.`); }
+    c32Build(d, { sysPass: pw[1], systemPass: pw[2], logMb, logs, ts: [{ name: 'SYSTEM', kind: 'PERM', path: sys[1], mb: +sys[2] }, { name: 'SYSAUX', kind: 'PERM', path: aux[1], mb: +aux[2] }, { name: und[1].toUpperCase(), kind: 'UNDO', path: und[2], mb: +und[3] }, { name: tmp[1].toUpperCase(), kind: 'TEMP', path: tmp[2], mb: +tmp[3] }, { name: usr[1].toUpperCase(), kind: 'PERM', path: usr[2], mb: +usr[3] }] });
+    d.c32.how = 'create'; ev.c32created = d.c32.sid;
+    unverified('c32-created', '"Database created." is this lab\'s display (not verified with a documentation example). In reality it can take several minutes. The database is now open, but the data dictionary views and PL/SQL packages do not exist yet (Step 11).');
+    return '\nDatabase created.\n\n';
+  }
+  if (d.c32 && d.c32.created && !d.c32.dict && /^SELECT\b/.test(U)) {
+    const v = /\bFROM\s+((?:SYS\.)?(?:DBA|ALL|USER)_\w+)/i.exec(one);
+    if (v) { ev.c32nodict = true; throw new SqlErr('ORA-00942: table or view does not exist', raw.toUpperCase().indexOf(v[1].toUpperCase())); }
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql32(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+/* @?/rdbms/admin/catalog.sql 같은 오라클 제공 스크립트: 출력은 수천 줄이라 줄여서 보여 준다 */
+{ const o = sql6; sql6 = function (t) {
+  const c = C32(); if (!c || !t.startsWith('@')) return o(t);
+  const p = t.replace(/^@+/, '').trim().replace(/;$/, '').replace(/^\?/, OH).replace(/^\$ORACLE_HOME|^\$\{ORACLE_HOME\}/, OH);
+  const k = { [OH + '/rdbms/admin/catalog.sql']: 'catalog', [OH + '/rdbms/admin/catproc.sql']: 'catproc', [OH + '/rdbms/admin/utlrp.sql']: 'utlrp', [OH + '/sqlplus/admin/pupbld.sql']: 'pupbld' }[p];
+  if (!k) return o(t);
+  if (!needConn()) return true;
+  const d = S.db, ev = S.ev, me = S.sql;
+  if (!d.c32) { print(note('This database is already created and in use. This lab does not run this script here.')); return true; }
+  if (d.state !== 'OPEN') { print('ORA-01034: ORACLE not available\n'); ev.sqlErr = 'ORA-01034'; return true; }
+  const g = d.c32;
+  if (k === 'pupbld') {
+    if (me.user !== 'SYSTEM') { print(note('Administrator\'s Guide 19c Step 11: pupbld.sql is run "as the SYSTEM user". Switch with conn system and run it.')); ev.sqlErr = 'notsystem'; return true; }
+    if (!g.proc) { print(note('Run catalog.sql and catproc.sql first.')); return true; }
+    g.pup = true; ev.c32 = 'pupbld'; print(note('Created the objects SQL*Plus uses, such as the PRODUCT_USER_PROFILE table (documentation: required for SQL*Plus). The actual output lines are shortened.')); return true;
+  }
+  if (me.priv !== 'SYSDBA') { print(note('Administrator\'s Guide 19c Step 11: catalog.sql, catproc.sql and utlrp.sql are run as a user with the SYSDBA privilege.')); ev.sqlErr = 'notsysdba'; return true; }
+  if (k === 'catproc' && !g.dict) { print(note('Run catalog.sql first. The documented order is catalog.sql, then catproc.sql.')); return true; }
+  if (k === 'utlrp' && !g.proc) { print(note('utlrp.sql recompiles invalid objects. Run catalog.sql and catproc.sql first.')); return true; }
+  if (k === 'catalog') { g.dict = true; print(note('Created the data dictionary views, dynamic performance views and public synonyms (Administrator\'s Guide 19c Step 11 table). In reality thousands of lines are printed and it takes several minutes. This lab shortens the output.')); }
+  if (k === 'catproc') { g.proc = true; print(note('Ran all the packages and scripts needed for PL/SQL (same table). The actual output is shortened. The Administrator\'s Guide also describes doing the same in parallel by running catpcat.sql with catctl.pl.')); }
+  if (k === 'utlrp') { g.utlrp = true; print(note('Recompiled INVALID objects (same table: recompiles PL/SQL modules and others in an invalid state). The actual output is shortened.')); }
+  ev.c32 = k; return true;
+}; }
+/* ---------- Oracle Restart: 단일 인스턴스 서버의 srvctl ---------- */
+function c32Reg(name) { const c = C32(); return c.reg.find(x => x.toLowerCase() === String(name).toLowerCase()); }
+function c32Db(name) { const c = C32(); const k = Object.keys(c.dbs).find(x => x.toLowerCase() === String(name).toLowerCase()); return k ? c.dbs[k] : null; }
+{ const old = CMDS.srvctl; CMDS.srvctl = function (argv) {
+  const c = C32(); if (!c || S.rac) return old(argv);
+  if (!c.restart) return fail('-bash: srvctl: command not found\n', 127);
+  const verb = (argv[1] || '').toLowerCase(), obj = (argv[2] || '').toLowerCase(); const o = srvArgs(argv); const ev = S.ev;
+  const unv = (k, m) => { unverified('c32-' + k, m); };
+  if (!verb || verb === '-h' || verb === 'help') return ok(note('Oracle Restart srvctl in this lab (Administrator\'s Guide 19c chapter 4):\n  srvctl config database [-db name]\n  srvctl status database -db name\n  srvctl start|stop database -db name [-startoption ...|-stopoption ...]\n  srvctl add database -db name -oraclehome home [-spfile file] [-policy AUTOMATIC|MANUAL|NORESTART]\n  srvctl remove database -db name\n  srvctl modify database -db name -policy ...'));
+  if (!['database', 'db'].includes(obj)) return ok(note('This lab\'s Oracle Restart srvctl simulates only the database object.'));
+  ev.srv = { verb, obj: 'database', db: o.db ? String(o.db).toLowerCase() : null };
+  if (verb === 'config') {
+    if (!o.db) return ok(c.reg.slice().sort().join('\n') + '\n');
+    const r = c32Reg(o.db); if (!r) return fail(note(`${o.db} is not registered in the Oracle Restart configuration. See the registered databases with srvctl config database. The actual error wording was not verified, so it is not shown.`));
+    const d = c32Db(r); const g = d.c32 || { policy: 'AUTOMATIC', start: 'open', stop: 'immediate' };
+    unv('cfg', 'The lines of srvctl config database -db follow example 4-10 in the Administrator\'s Guide 19c. How an empty Disk Groups line (for a database on a file system) and an empty Domain line look was not verified with a documentation example.');
+    return ok(`Database unique name: ${d.uniq}\nDatabase name: ${d.params.db_name[1]}\nOracle home: ${OH}\nOracle user: oracle\nSpfile: ${d.params.spfile[1]}\nDomain: \nStart options: ${g.start}\nStop options: ${g.stop}\nDatabase role: \nManagement policy: ${g.policy.toLowerCase()}\nDisk Groups: \nServices: \n`);
+  }
+  if (!o.db) return fail(note('Add -db db_unique_name. Example: srvctl status database -db devdb'));
+  if (verb === 'add') {
+    if (c32Reg(o.db)) return fail(note(`${o.db} is already registered. The actual error wording was not verified.`));
+    if (!o.oraclehome) return fail(note('Administrator\'s Guide 19c: srvctl add database requires -db and -oraclehome.'));
+    if (normPath(String(o.oraclehome), '/') !== OH) return fail(note(`-oraclehome must be the Oracle home the database uses (${OH}).`));
+    const d = c32Db(o.db); if (!d || !d.c32 || !d.c32.created) return fail(note(`No database named ${o.db} was found on this server.`));
+    if (S.user !== 'oracle') return fail(note('Administrator\'s Guide 19c: commands that change the configuration (add, remove, enable, disable) are run as the user who installed that Oracle home (oracle).'));
+    if (o.spfile) { const r = lookup(normPath(String(o.spfile), S.cwd)); if (!r || !r.node) return fail(note(`File ${o.spfile} does not exist. Check with ls $ORACLE_HOME/dbs.`)); d.params.spfile[1] = r.path; }
+    if (o.policy) d.c32.policy = String(o.policy).toUpperCase();
+    if (o.startoption) d.c32.start = String(o.startoption).toLowerCase();
+    c.reg.push(d.uniq); ev.c32add = d.uniq; return ok('');
+  }
+  const r = c32Reg(o.db); if (!r) return fail(note(`${o.db} is not registered in the Oracle Restart configuration. See the registered databases with srvctl config database, and register it with srvctl add database if needed. The actual error wording was not verified.`));
+  const d = c32Db(r);
+  if (verb === 'status') { if (d.state === 'OPEN') return ok('Database is running.\n'); unv('notrun', '"Database is not running." is this lab\'s display. The documentation example (Administrator\'s Guide 19c example 4-8) shows only "Database is running." for a running database.'); return ok('Database is not running.\n'); }
+  if (verb === 'start') { if (d.state === 'OPEN') return fail(note(`${r} is already running. The actual error wording was not verified.`)); d.state = 'OPEN'; d.startTime = new Date(); d.stoppedBySrv = false; ev.c32start = r; return ok(''); }
+  if (verb === 'stop') { if (d.state === 'DOWN') return fail(note(`${r} is already down.`)); d.state = 'DOWN'; d.stoppedBySrv = true; d.sessions = []; ev.c32stop = r; if (S.db === d && S.sql) { S.sql.sess = null; S.sql.idle = true; } return ok(''); }
+  if (verb === 'remove') { c.reg = c.reg.filter(x => x !== r); return ok(''); }
+  if (verb === 'modify') { if (o.policy) d.c32.policy = String(o.policy).toUpperCase(); if (o.startoption) d.c32.start = String(o.startoption).toLowerCase(); return ok(''); }
+  return ok(note('The commands available in this lab\'s srvctl can be seen with srvctl -h.'));
+}; }
+{ const old = CMDS.crsctl; CMDS.crsctl = function (argv) {
+  const c = C32(); if (!c || S.rac) return old(argv);
+  if (!c.restart) return fail('-bash: crsctl: command not found\n', 127);
+  return ok(note('Oracle Restart itself is handled with crsctl start has, crsctl stop has, crsctl enable has and crsctl disable has in the Grid home (Administrator\'s Guide 19c 4.4, Administrator\'s Reference for Linux 19c 2.1.2). This lab does not simulate them.'));
+}; }
+/* ---------- DBCA 조용한 모드(-silent) ---------- */
+INTERACTIVE.dbca = function (argv, done) {
+  const c = C32(); const ev = S.ev;
+  const end = (t) => { if (t) print(t); done(); };
+  if (!c) { print(note('This lab simulates DBCA only in stage 32.')); return end(); }
+  const a = argv.slice(1); const o = {}; for (let i = 0; i < a.length; i++) { const m = /^-(\w+)$/.exec(a[i]); if (!m) continue; const k = m[1]; const v = a[i + 1] && !/^-/.test(a[i + 1]) ? a[++i] : true; o[k] = v; }
+  const get = (k) => { const key = Object.keys(o).find(x => x.toLowerCase() === k.toLowerCase()); return key ? o[key] : undefined; };
+  if (get('help') || !a.length) return end(note('Format (silent mode): dbca -silent -createDatabase -templateName General_Purpose.dbc -gdbName name [-sid SID] [-characterSet ...] ... (RAC Installation Guide for Windows 19c example A-1; option table in Multitenant Administrator\'s Guide 21c)'));
+  if (!get('silent')) return end(note('This lab has no graphical screen, so it simulates only -silent (silent mode). Documentation: in silent mode no window is shown and the values from command-line options or a response file are used.'));
+  if (get('deleteDatabase')) return end(note('This lab does not simulate -deleteDatabase. The exact option names were not verified in the 19c documentation this time.'));
+  if (!get('createDatabase')) return end(note('Add -createDatabase.'));
+  const gdb = get('gdbName'), tpl = get('templateName');
+  if (!gdb || gdb === true) return end(note('-gdbName global_database_name is required (Multitenant Administrator\'s Guide 21c table 19-5: Required).'));
+  if (!tpl || tpl === true) return end(note('-templateName is required. Example: -templateName General_Purpose.dbc'));
+  if (!lookup(OH + '/assistants/dbca/templates/' + tpl)) return end(note(`Template ${tpl} was not found. Check with ls $ORACLE_HOME/assistants/dbca/templates. The actual error wording was not verified.`));
+  const sid = String(get('sid') && get('sid') !== true ? get('sid') : String(gdb).split('.')[0]);
+  if (c.dbs[sid] && c.dbs[sid].c32 && c.dbs[sid].c32.created || sid === 'ORCL') return end(note(`A database with SID ${sid} already exists.`));
+  if (S.user !== 'oracle') return end(note('Run DBCA as the oracle user who installed the Oracle home.'));
+  const dest = get('datafileDestination'); const destDir = dest && dest !== true ? normPath(String(dest), S.cwd) : OB + '/oradata';
+  const pw = {}; const finish = () => {
+    if (!c.dbs[sid]) c.dbs[sid] = c32Blank(sid);
+    const d = c.dbs[sid]; const DB = sid.toUpperCase(); const dir = destDir + '/' + DB; const fra = FRA + '/' + DB;
+    for (const p of [dir, fra]) { const r = lookup(dirOf(p)); if (r && r.node) { r.node.c[baseOf(p)] = r.node.c[baseOf(p)] || D('oracle', 'oinstall', 0o750, {}); } }
+    d.params.control_files[1] = `${dir}/control01.ctl, ${fra}/control02.ctl`; d.params.spfile[1] = OH + '/dbs/spfile' + sid + '.ora';
+    putFile(OH + '/dbs/spfile' + sid + '.ora', F('oracle', 'oinstall', 0o640, 3584, { mt: new Date() }));
+    c32Build(d, { sysPass: pw.sys, systemPass: pw.system, logMb: 200, logs: [1, 2, 3].map(i => `${dir}/redo0${i}.log`), ts: [{ name: 'SYSTEM', kind: 'PERM', path: dir + '/system01.dbf', mb: 700 }, { name: 'SYSAUX', kind: 'PERM', path: dir + '/sysaux01.dbf', mb: 550 }, { name: 'UNDOTBS1', kind: 'UNDO', path: dir + '/undotbs01.dbf', mb: 200 }, { name: 'TEMP', kind: 'TEMP', path: dir + '/temp01.dbf', mb: 100 }, { name: 'USERS', kind: 'PERM', path: dir + '/users01.dbf', mb: 500 }] });
+    Object.assign(d.c32, { dict: true, proc: true, utlrp: true, pup: true, how: 'dbca' });
+    if (c.restart && !c32Reg(sid)) c.reg.push(sid);
+    ev.c32dbca = sid;
+    print(note(`DBCA created the ${DB} database. In reality progress and step messages are written to standard output for several minutes (Database Installation Guide for Windows 19c: "writes progress messages to stdout"). That wording was not verified with a documentation example, so it is not shown. The data file location (${dir}) and the location of the second control file copy are this lab's values.` + (c.restart ? '\nAdministrator\'s Guide 19c 4.1.5: on a server with Oracle Restart, DBCA automatically adds a database it creates to the Oracle Restart configuration.' : '')));
+    done();
+  };
+  const ask = (label, key, next) => { const v = get(key); if (v && v !== true) { pw[label] = String(v); return next(); } mode = { type: 'password', onSubmit(x) { print(''); pw[label] = x; next(); }, cancel() { done(); } }; setPrompt(`Enter ${label.toUpperCase()} user password: `, true); };
+  unverified('c32-dbca', 'DBCA silent mode: -templateName General_Purpose.dbc, -gdbName, -sid, -characterSet, -emConfiguration and -storageType were checked in a 19c example (RAC Installation Guide for Windows 19c example A-1), and -createAsContainerDatabase and -datafileDestination in the 21c option table. If the password options are given without values or left out, DBCA asks, as in "Enter SYS user password:" (same example).');
+  ask('sys', 'sysPassword', () => ask('system', 'systemPassword', finish));
+};
+function makeWorld32(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall';
+  S.c32 = { dbs: { ORCL: S.db }, restart: lid >= 2, reg: lid >= 2 ? ['orcl'] : [] };
+  S.db.uniq = 'orcl';
+  const oh = lookup(OH).node.c;
+  oh.assistants = D(O, OI, 0o755, { dbca: D(O, OI, 0o755, { templates: D(O, OI, 0o755, { 'General_Purpose.dbc': F(O, OI, 0o644, 4 * KB), 'General_Purpose.dfb': F(O, OI, 0o644, 1100 * MB), 'Data_Warehouse.dbc': F(O, OI, 0o644, 4 * KB), 'New_Database.dbt': F(O, OI, 0o644, 9 * KB) }) }) });
+  oh.bin.c.dbca = F(O, OI, 0o755, 7 * KB); oh.bin.c.srvctl = F(O, OI, 0o755, 11 * KB);
+  const sa = oh.sqlplus.c.admin.c; sa['pupbld.sql'] = F(O, OI, 0o644, 4 * KB);
+  const ra = oh.rdbms.c.admin.c; for (const f of ['catalog.sql', 'catproc.sql', 'utlrp.sql', 'catpcat.sql', 'catctl.pl']) ra[f] = F(O, OI, 0o644, 9 * KB);
+  const home = lookup('/home/oracle').node.c; delete home['handover.txt'];
+  const T = T32_ROOT + '/TESTDB', TF = FRA + '/TESTDB';
+  if (lid === 1) {
+    oh.dbs.c['inittestdb.ora'] = F(O, OI, 0o644, `# Development test DB (written by Park, team lead)
+db_name='testdb'
+control_files=('${T}/control01.ctl', '${TF}/control02.ctl')
+memory_target=10G
+undo_tablespace='UNDOTBS1'
+diagnostic_dest='${OB}'
+`, { mt: ago(0, 9, 10) });
+    home['create_testdb.sql'] = F(O, OI, 0o644, `-- Create testdb (example 1 of Administrator's Guide 19c chapter 2 Step 9, adapted for testdb)
+CREATE DATABASE testdb
+   USER SYS IDENTIFIED BY Testdb#2026
+   USER SYSTEM IDENTIFIED BY Testdb#2026
+   LOGFILE GROUP 1 ('${T}/redo01a.log','${TF}/redo01b.log') SIZE 200M BLOCKSIZE 512,
+           GROUP 2 ('${T}/redo02a.log','${TF}/redo02b.log') SIZE 200M BLOCKSIZE 512,
+           GROUP 3 ('${T}/redo03a.log','${TF}/redo03b.log') SIZE 200M BLOCKSIZE 512
+   MAXLOGHISTORY 1
+   MAXLOGFILES 16
+   MAXLOGMEMBERS 3
+   MAXDATAFILES 1024
+   CHARACTER SET AL32UTF8
+   NATIONAL CHARACTER SET AL16UTF16
+   EXTENT MANAGEMENT LOCAL
+   DATAFILE '${T}/system01.dbf'
+     SIZE 700M REUSE AUTOEXTEND ON NEXT 10240K MAXSIZE UNLIMITED
+   SYSAUX DATAFILE '${T}/sysaux01.dbf'
+     SIZE 550M REUSE AUTOEXTEND ON NEXT 10240K MAXSIZE UNLIMITED
+   DEFAULT TABLESPACE users
+      DATAFILE '${T}/users01.dbf'
+      SIZE 500M REUSE AUTOEXTEND ON MAXSIZE UNLIMITED
+   DEFAULT TEMPORARY TABLESPACE temp
+      TEMPFILE '${T}/temp01.dbf'
+      SIZE 100M REUSE AUTOEXTEND ON NEXT 640K MAXSIZE UNLIMITED
+   UNDO TABLESPACE undotbs1
+      DATAFILE '${T}/undotbs01.dbf'
+      SIZE 200M REUSE AUTOEXTEND ON NEXT 5120K MAXSIZE UNLIMITED;
+`, { mt: ago(0, 9, 12) });
+    home['testdb_request.txt'] = F(O, OI, 0o644, `[Work request] 10:00 Development team -> DBA
+- Please create one more database, testdb, for feature testing on the same server (dbserver02). Leave the production database ORCL as it is.
+- Note from Park, team lead: our standard procedure is to create it directly with a script (CREATE DATABASE).
+    Parameter file: $ORACLE_HOME/dbs/inittestdb.ora (prepared)
+    Creation script: ~/create_testdb.sql (prepared; lab SYS/SYSTEM password Testdb#2026)
+    Data files go in ${T}, and the control file and second redo copies go in ${TF}. The directories have not been created yet.
+- When done, add a testdb line to /etc/oratab (automatic start N).
+`, { mt: ago(0, 9, 20) });
+  }
+  if (lid >= 2) {
+    const g = lookup('/u01/app').node.c; g['19.0.0'] = g['19.0.0'] || D('root', OI, 0o755, {});
+    g['19.0.0'].c.grid = D('root', OI, 0o755, { bin: D('root', OI, 0o755, { crsctl: F('root', OI, 0o755, 9 * KB), srvctl: F('grid', OI, 0o755, 11 * KB) }) });
+    const t = c32Ready('testdb', { pass: 'Testdb#2026', how: 'create', created: ago(1, 10, 40) });
+    const ot = lookup('/etc/oratab').node; ot.txt += 'testdb:' + OH + ':N\n';
+    if (lid === 2) {
+      home['devdb_request.txt'] = F(O, OI, 0o644, `[Work request] 14:00 Development team -> DBA
+- We need one more database, devdb, for performance testing. Please do it today.
+- Note from Park, team lead: last week Oracle Restart (Grid Infrastructure for a standalone server) was installed on this server.
+    This time create it with DBCA in silent mode. Template General_Purpose.dbc, non-CDB, character set AL32UTF8,
+    data files under ${T32_ROOT}, and no EM configuration (NONE).
+    The lab SYS/SYSTEM password is Devdb#2026. Do not put the password on the command line; let DBCA ask for it.
+- After creating it, check that it is registered with Oracle Restart and that you can connect, and leave the result in ~/devdb_check.txt.
+`, { mt: ago(0, 1, 30) });
+    }
+    if (lid === 3) {
+      c32Ready('devdb', { pass: 'Devdb#2026', how: 'dbca', created: ago(1, 4, 10) }); C32().reg.push('devdb');
+      t.state = 'DOWN';
+      home['handover.txt'] = F(O, OI, 0o644, `[Handover] 08:40
+- At 03:00 dbserver02 was rebooted for an OS security patch.
+- After the reboot ORCL and devdb came up by themselves, but testdb is still down. The development team uses testdb from 09:30.
+  (testdb was created yesterday directly with a CREATE DATABASE script; devdb was created with DBCA.)
+- Tonight at 22:00 there is storage maintenance for devdb. Before the maintenance, stop devdb and make sure it does not come back up by itself during the maintenance.
+- To do: find out why testdb did not come up, fix it so it comes up automatically after future reboots, and start it now. Leave the result in ~/restart_fix.txt.
+`, { mt: ago(0, 0, 20) });
+    }
+  }
+}
+Object.assign(SRC, {
+  admcreate: ['Database Administrator\'s Guide 19c · 2 Creating and Configuring an Oracle Database (CREATE DATABASE Step 1~15)', D19 + 'admin/creating-and-configuring-an-oracle-database.html'],
+  admrestart: ['Database Administrator\'s Guide 19c · 4 Configuring Automatic Restart of an Oracle Database (Oracle Restart, SRVCTL)', D19 + 'admin/configuring-automatic-restart-of-an-oracle-database.html'],
+  unxstart: ['Administrator\'s Reference for Linux and UNIX 19c · Stopping and Starting Oracle Software (oratab, crsctl has)', D19 + 'unxar/stopping-and-starting-oracle-software.html'],
+  dbcarac: ['RAC Installation Guide for Microsoft Windows 19c · DBCA silent mode example (General_Purpose.dbc, password prompts)', D19 + 'riwin/dbca-commands-for-noninteractive-silent-configuration-of-rac.html'],
+  dbcarsp: ['Database Installation Guide for Microsoft Windows 19c · Running DBCA in Response File Mode (progress messages to standard output)', D19 + 'ntdbi/running-database-configuration-assistant-in-response-file-mode.html'],
+  dbca21: ['Multitenant Administrator\'s Guide 21c · DBCA Silent Mode Commands (createDatabase option table)', 'https://docs.oracle.com/en/database/oracle/oracle-database/21/multi/dbca-command.html'],
+});
+const t32Ts = "col tablespace_name format a12\nselect tablespace_name, contents, status from dba_tablespaces;";
+LESSONS.push(
+  { id: 311, stage: 32, title: 'Create a test database yourself with CREATE DATABASE', short: 'CREATE DATABASE', start: 'oracle',
+    who: 'Work request (development team)',
+    situation: 'Create one more database, testdb, for feature testing on the server where the production database ORCL runs. The team standard is to create it directly with a parameter file and a CREATE DATABASE script, and the files are prepared. Follow the order in chapter 2 of the Administrator\'s Guide 19c (set the SID, SPFILE, NOMOUNT, CREATE DATABASE, dictionary scripts). The request is in ~/testdb_request.txt.',
+    tasks: [
+      { text: 'Read the request', hint: 'cat ~/testdb_request.txt', done: ev => ev.read.has('/home/oracle/testdb_request.txt') },
+      { text: 'Read the prepared parameter file', hint: 'cat $ORACLE_HOME/dbs/inittestdb.ora', done: ev => ev.read.has(OH + '/dbs/inittestdb.ora'),
+        why: 'Administrator\'s Guide 19c Step 4 table 2-2: the only mandatory parameter is DB_NAME (must match the name in the CREATE DATABASE statement, up to 8 characters); CONTROL_FILES is strongly recommended; MEMORY_TARGET enables automatic management of all memory. Parameters not listed use default values.' },
+      { text: 'Read the creation script', hint: 'cat ~/create_testdb.sql', done: ev => ev.read.has('/home/oracle/create_testdb.sql'),
+        why: 'It has the same shape as example 1 in Step 9 of the Administrator\'s Guide. Each redo log group has two members on different disks (/u02, /u01), and one statement creates SYSTEM, SYSAUX, the default tablespace, the temporary tablespace and UNDO.' },
+      { text: 'Create the directories for the data files and the second copies', hint: `mkdir -p ${T32_ROOT}/TESTDB ${FRA}/TESTDB\nls -ld ${T32_ROOT}/TESTDB ${FRA}/TESTDB`, done: () => !!(lookup(T32_ROOT + '/TESTDB') && lookup(T32_ROOT + '/TESTDB').node && lookup(FRA + '/TESTDB') && lookup(FRA + '/TESTDB').node),
+        why: 'Tip in Step 9 of the Administrator\'s Guide: "The CREATE DATABASE statement does not create directories." The directories for every path in the statement (control files, redo, data files) must exist beforehand.' },
+      { text: 'Set ORACLE_SID to testdb and connect as SYSDBA', hint: 'export ORACLE_SID=testdb\nsqlplus / as sysdba', done: () => !!(S.sql && S.sql.conn && S.db.c32 && S.db.c32.sid === 'testdb'),
+        why: 'Step 1: ORACLE_SID distinguishes this instance from the other instance on this server (ORCL). On Linux it is also case-sensitive. There is no instance yet, so "Connected to an idle instance." appears (Step 6).' },
+      { text: 'Create an SPFILE from the PFILE and start only the instance', hint: 'create spfile from pfile;\nstartup nomount', done: () => !!(lookup(OH + '/dbs/spfiletestdb.ora') && lookup(OH + '/dbs/spfiletestdb.ora').node && C32().dbs.testdb && C32().dbs.testdb.state !== 'DOWN'),
+        why: 'Step 7: CREATE SPFILE FROM PFILE reads the PFILE in the default location (inittestdb.ora) and writes the SPFILE with the default name. Step 8: the database does not exist yet, so start only the instance (memory and background processes) with NOMOUNT.' },
+      { text: 'Create the database with the script', hint: '@/home/oracle/create_testdb.sql', done: () => !!(C32().dbs.testdb && C32().dbs.testdb.c32.created),
+        why: 'The control files, redo logs and data files are created and the database opens. If it fails badly enough that you must rerun it, the documentation says to shut down the instance and delete the files created by the previous attempt first.' },
+      { text: 'Check that the dictionary views do not exist yet', hint: 'select name, open_mode from v$database;\n' + t32Ts, done: ev => !!ev.c32nodict || C32().dbs.testdb.c32.dict,
+        why: 'Dynamic performance views such as V$DATABASE are visible, but DBA_TABLESPACES is reported as not existing. The data dictionary views are created by catalog.sql in the next step.' },
+      { text: 'Run the dictionary and PL/SQL scripts', hint: '@?/rdbms/admin/catalog.sql\n@?/rdbms/admin/catproc.sql\n@?/rdbms/admin/utlrp.sql', done: () => { const g = C32().dbs.testdb.c32; return g.dict && g.proc && g.utlrp; },
+        why: 'Step 11: as SYSDBA run catalog.sql (data dictionary views, dynamic performance views, public synonyms), catproc.sql (what PL/SQL needs) and utlrp.sql (recompile invalid objects). ? stands for the Oracle home. You can also do the same in parallel by running catpcat.sql with catctl.pl.' },
+      { text: 'Switch to SYSTEM and run the SQL*Plus script', hint: 'conn system\n(password Testdb#2026)\n@?/sqlplus/admin/pupbld.sql', done: () => C32().dbs.testdb.c32.pup,
+        why: 'Step 11, item 3: pupbld.sql is run as the SYSTEM user and is required for SQL*Plus. The documentation\'s next steps are running Datapatch to bring the patch level up to date (Step 13) and taking a full backup (Step 14).' },
+      { text: 'Check the tablespaces', hint: t32Ts, done: ev => qsel(ev, 'DBA_TABLESPACES') && S.db.c32 && S.db.c32.sid === 'testdb' },
+      { text: 'Leave SQL*Plus and add testdb to /etc/oratab', hint: `exit\necho "testdb:${OH}:N" >> /etc/oratab\ngrep testdb /etc/oratab`, done: () => /^testdb:/m.test((lookup('/etc/oratab').node || {}).txt || ''),
+        why: 'Administrator\'s Reference for Linux 19c: an oratab line has the form $ORACLE_SID:$ORACLE_HOME:<N|Y>, and the final Y/N says whether dbstart and dbshut start and stop that database automatically. oraenv also uses this file to find the home for a SID.' },
+    ],
+    field: 'In practice DBCA is used more, but creating with a script is used when you create the same database many times or want the procedure documented. Right after creation you still need to bring the patch level up to date with Datapatch (Step 13), take a full backup (Step 14), and set up the password file (orapwd), listener registration and automatic startup before it is a database you can operate.',
+    sources: ['admcreate', 'unxstart'] },
+
+  { id: 312, stage: 32, title: 'Create a database with DBCA silent mode and check Oracle Restart', short: 'DBCA silent', start: 'oracle',
+    who: 'Work request (development team)',
+    situation: 'Create one more database, devdb, for performance testing on the same server. This time run DBCA without a screen (-silent). Oracle Restart was installed on this server last week, so also check how a database created with DBCA gets registered. The request is in ~/devdb_request.txt.',
+    tasks: [
+      { text: 'Read the request', hint: 'cat ~/devdb_request.txt', done: ev => ev.read.has('/home/oracle/devdb_request.txt') },
+      { text: 'See the databases now registered with Oracle Restart', hint: 'srvctl config database', done: ev => !!(ev.srv && ev.srv.verb === 'config' && !ev.srv.db),
+        why: 'Without a name it shows the registered db_unique_names one per line (Administrator\'s Guide 19c example 4-9). Only orcl is there; testdb, created yesterday with CREATE DATABASE, is not. Documentation table 4-2: databases created with OUI or DBCA are added automatically, but a database created with the CREATE DATABASE statement is not.' },
+      { text: 'Check the DBCA templates', hint: 'ls $ORACLE_HOME/assistants/dbca/templates', done: ev => ev.stages.some(s => s[0] === 'ls' && s.some(x => /templates/.test(x))) || !!C32().dbs.devdb },
+      { text: 'Create devdb with DBCA silent mode', hint: `dbca -silent -createDatabase -templateName General_Purpose.dbc -gdbName devdb -sid devdb -createAsContainerDatabase false -characterSet AL32UTF8 -storageType FS -datafileDestination ${T32_ROOT} -emConfiguration NONE
+(SYS password Devdb#2026)
+(SYSTEM password Devdb#2026)`, done: () => !!(C32().dbs.devdb && C32().dbs.devdb.c32.created),
+        why: '-gdbName and -templateName are required. If you do not put the passwords on the command line, DBCA asks, as in "Enter SYS user password:" (RAC Installation Guide for Windows 19c example A-1). This keeps passwords out of the command history and ps. -createAsContainerDatabase true creates a CDB. The 21c documentation says false (non-CDB) is not supported starting with 20.3, so going forward creating a CDB is the norm.' },
+      { text: 'Check the Oracle Restart registration again', hint: 'srvctl config database\nsrvctl config database -db devdb', done: ev => !!(ev.srv && ev.srv.verb === 'config' && ev.srv.db === 'devdb'),
+        why: 'Administrator\'s Guide 19c 4.1.5: if you install Oracle Restart and then create a database with DBCA, DBCA automatically adds it to the Oracle Restart configuration. With management policy automatic it comes up by itself when the server starts again.' },
+      { text: 'See devdb\'s status', hint: 'srvctl status database -db devdb', done: ev => !!(ev.srv && ev.srv.verb === 'status' && ev.srv.db === 'devdb') },
+      { text: 'Connect to devdb and check', hint: 'export ORACLE_SID=devdb\nsqlplus / as sysdba\nselect name, open_mode from v$database;\nexit', done: ev => qsel(ev, 'V$DATABASE') && S.db.c32 && S.db.c32.sid === 'devdb' },
+      { text: 'Leave the result', hint: 'echo "devdb: created with DBCA silent (General_Purpose.dbc, non-CDB, AL32UTF8). Confirmed automatic Oracle Restart registration (srvctl config database), status running, connection OK. testdb not registered with Restart (created with CREATE DATABASE)." > ~/devdb_check.txt', done: () => !!lookup('/home/oracle/devdb_check.txt').node },
+    ],
+    field: 'DBCA silent mode is run either with all options on the command line or by copying and editing the dbca.rsp response file and passing it with -responseFile (Database Installation Guide for Windows 19c). When creating the same database on several servers, a response file means fewer mistakes. The run and its errors are recorded in DBCA log files, so look at that log first if it fails (the log location was not verified with the documentation this time).',
+    sources: ['dbcarac', 'dbcarsp', 'dbca21', 'admrestart'] },
+
+  { id: 313, stage: 32, title: 'Graduation mission: a database that did not come up after a reboot, and Oracle Restart', short: 'Graduation mission', start: 'oracle',
+    who: 'Handover note (08:40)',
+    situation: 'After the server was rebooted early this morning, ORCL and devdb came up by themselves but only testdb is down. The development team uses it from 09:30. Find the cause, fix it so it comes up automatically from now on, and stop devdb, which has maintenance tonight, so that Oracle Restart does not start it again. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'See the databases registered with Oracle Restart', hint: 'srvctl config database', done: ev => !!(ev.srv && ev.srv.verb === 'config' && !ev.srv.db) },
+      { text: 'Check where testdb\'s SPFILE is', hint: 'ls -l $ORACLE_HOME/dbs', done: ev => ev.stages.some(s => s[0] === 'ls' && s.some(x => /dbs/.test(x))),
+        why: 'testdb is not in the registered list. A database created with the CREATE DATABASE statement is not added to Oracle Restart automatically (Administrator\'s Guide 19c table 4-2). So nothing started it after the reboot. The spfiletestdb.ora to use for registration is in $ORACLE_HOME/dbs.' },
+      { text: 'Register testdb with Oracle Restart', hint: 'srvctl add database -db testdb -oraclehome $ORACLE_HOME -spfile $ORACLE_HOME/dbs/spfiletestdb.ora', done: () => !!c32Reg('testdb'),
+        why: 'Administrator\'s Guide 19c 4.5.1.2: -db and -oraclehome are required, and the default -policy AUTOMATIC starts the database by itself when the server starts. Commands that change the configuration, such as add, are run as the user who installed that Oracle home (oracle).' },
+      { text: 'Start testdb and check its status', hint: 'srvctl start database -db testdb\nsrvctl status database -db testdb', done: ev => C32().dbs.testdb.state === 'OPEN' && !!(ev.srv && ev.srv.verb === 'status' && ev.srv.db === 'testdb'),
+        why: 'On a server using Oracle Restart, the documentation strongly recommends starting and stopping with SRVCTL. SRVCTL always starts a component according to its configuration (start options and so on).' },
+      { text: 'Check the registration', hint: 'srvctl config database -db testdb', done: ev => !!(ev.srv && ev.srv.verb === 'config' && ev.srv.db === 'testdb') },
+      { text: 'Before the maintenance, stop devdb with SRVCTL and check its status', hint: 'srvctl stop database -db devdb\nsrvctl status database -db devdb', done: ev => C32().dbs.devdb.state === 'DOWN' && C32().dbs.devdb.stoppedBySrv && !!(ev.srv && ev.srv.verb === 'status' && ev.srv.db === 'devdb'),
+        why: 'Administrator\'s Guide 19c 4.1.3: after you stop a component with SRVCTL, Oracle Restart does not restart it automatically even if a failure occurs. A database shut down with SQL*Plus is also not treated as a failure and is not restarted, but the documentation recommends starting and stopping with SRVCTL when Oracle Restart is in use. After the maintenance, start it with srvctl start database -db devdb.' },
+      { text: 'Leave the result', hint: 'echo "Cause: testdb was created with CREATE DATABASE and not registered with Oracle Restart, so it did not start automatically after the reboot. Fix: srvctl add database -db testdb -oraclehome $ORACLE_HOME -spfile ..., srvctl start, status running confirmed. devdb stopped with srvctl stop before the 22:00 maintenance (no automatic restart); needs srvctl start after the maintenance." > ~/restart_fix.txt', done: () => !!lookup('/home/oracle/restart_fix.txt').node },
+    ],
+    field: 'Oracle Restart watches the database, listener, ASM, disk groups and services on a single-instance server, restarts them when they fail, and starts them in dependency order (database after ASM and disk groups) when the server starts (Administrator\'s Guide 19c 4.1). If a database was created by hand or moved from another server, always check that it was registered with srvctl add database. When patching Oracle Restart itself, stop in the order srvctl stop home, crsctl disable has, crsctl stop has, and start again in reverse when done (same guide, 4.4).',
+    sources: ['admrestart', 'unxstart', 'admcreate'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -12366,8 +12740,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null;
-  if (S.stage === 31) { makeWorld31(L.id - 300); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null;
+  if (S.stage === 32) { makeWorld32(L.id - 310); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 31) { makeWorld31(L.id - 300); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 30) { makeWorld30(L.id - 290); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 29) { makeWorld29(L.id - 280); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 28) { makeWorld28(L.id - 270); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -12437,7 +12812,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' }, 29: { name: 'Stage 29 · Resource Manager and automated maintenance', sub: 'Stage 29 · Resource plans, consumer groups, maintenance windows and automated tasks' }, 30: { name: 'Stage 30 · ASM operations', sub: 'Stage 30 · Disk group space, adding disks and rebalance, OFFLINE disks, asmcmd' }, 31: { name: 'Stage 31 · RAC global cache waits', sub: 'Stage 31 · gc buffer busy, sequences and reverse key indexes, gc block lost and the interconnect' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' }, 29: { name: 'Stage 29 · Resource Manager and automated maintenance', sub: 'Stage 29 · Resource plans, consumer groups, maintenance windows and automated tasks' }, 30: { name: 'Stage 30 · ASM operations', sub: 'Stage 30 · Disk group space, adding disks and rebalance, OFFLINE disks, asmcmd' }, 31: { name: 'Stage 31 · RAC global cache waits', sub: 'Stage 31 · gc buffer busy, sequences and reverse key indexes, gc block lost and the interconnect' }, 32: { name: 'Stage 32 · Creating databases and Oracle Restart', sub: 'Stage 32 · CREATE DATABASE, DBCA silent mode, registering automatic startup with srvctl' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

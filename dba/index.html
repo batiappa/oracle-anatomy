@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (31단계 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE 이름 CACHE n NOORDER  ALTER INDEX 이름 REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'인스턴스\'\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (31단계 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE 이름 CACHE n NOORDER  ALTER INDEX 이름 REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'인스턴스\'\n  (32단계) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -11973,6 +11973,371 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   32단계. DB 만들기와 Oracle Restart (레슨 311~313)
+   근거: Database Administrator's Guide 19c 2장(Creating a Database with the CREATE DATABASE Statement, Step 1~15)과
+   4장(Configuring Automatic Restart of an Oracle Database), RAC Installation Guide for Windows 19c 부록 A(DBCA silent 예시),
+   Database Installation Guide for Windows 19c(Running DBCA in Response File Mode), Multitenant Administrator's Guide 21c(DBCA Silent Mode Commands 옵션 표).
+   한 서버에서 여러 인스턴스를 흉내 내려고 ORACLE_SID로 S.db를 바꿔 끼운다(S.c32.dbs).
+   ===================================================================== */
+const C32 = () => S.c32;
+const T32_ROOT = '/u02/app/oracle/oradata';
+function c32Params(sid, cf) {
+  const p = JSON.parse(JSON.stringify(C32().dbs.ORCL.params));
+  Object.assign(p, { db_name: ['string', sid], db_unique_name: ['string', sid], instance_name: ['string', sid], control_files: ['string', cf], spfile: ['string', ''], audit_file_dest: ['string', OB + '/admin/' + sid + '/adump'], sga_target: ['big integer', '0'], pga_aggregate_target: ['big integer', '0'] });
+  return p;
+}
+function c32Blank(sid) {
+  const d = makeDB(1);
+  Object.assign(d, { state: 'DOWN', files: [], temps: [], tbs: {}, tbsOrder: [], users: {}, tables: {}, sessions: [], kills: [], backups: [], dbName: sid.toUpperCase(), uniq: sid, inst: sid, host: 'dbserver02.example.com', logMode: 'NOARCHIVELOG' });
+  d.pw = { exists: false, entries: {} }; d.lsnr = C32().dbs.ORCL.lsnr; d.params = c32Params(sid, ''); d.c32 = { sid, created: false, dict: false, proc: false, utlrp: false, pup: false, policy: 'AUTOMATIC', start: 'open', stop: 'immediate' };
+  return d;
+}
+/* CREATE DATABASE(또는 DBCA)가 만든 결과를 db 객체와 파일 시스템에 반영한다 */
+function c32Build(d, spec) {
+  const O = 'oracle', OI = 'oinstall'; const MBs = (n) => n * MB;
+  d.files = []; d.temps = []; d.tbs = {}; d.tbsOrder = [];
+  let id = 1;
+  const addF = (ts, path, mb, kind) => { if (kind === 'TEMP') d.temps.push({ id: 1, name: path, ts, bytes: MBs(mb), auto: true, max: 34359721984, inc: 80 }); else d.files.push({ id: id++, name: path, ts, bytes: MBs(mb), used: Math.round(MBs(mb) * (ts === 'SYSTEM' ? 0.6 : ts === 'SYSAUX' ? 0.5 : 0.02)), auto: true, max: 34359721984, inc: 1280 }); putFile(path, F(O, OI, 0o640, MBs(mb) + 8 * KB, { mt: new Date() })); };
+  for (const t of spec.ts) { d.tbs[t.name] = { contents: t.kind === 'TEMP' ? 'TEMPORARY' : t.kind === 'UNDO' ? 'UNDO' : 'PERMANENT', ssm: t.name === 'SYSTEM' || t.kind !== 'PERM' ? 'MANUAL' : 'AUTO' }; d.tbsOrder.push(t.name); addF(t.name, t.path, t.mb, t.kind); }
+  for (const p of spec.logs) putFile(p, F(O, OI, 0o640, spec.logMb * MB + 512, { mt: new Date() }));
+  for (const p of d.params.control_files[1].split(/\s*,\s*/).filter(Boolean)) putFile(p, F(O, OI, 0o640, 18 * MB + 400 * KB, { mt: new Date() }));
+  const U = (n, id2, pass, o) => { d.users[n] = Object.assign({ id: id2, status: 'OPEN', dts: 'SYSTEM', tts: spec.ts.find(t => t.kind === 'TEMP').name, created: new Date(), profile: 'DEFAULT', auth: 'PASSWORD', om: 'Y', pass, lockDate: null, expiry: null, privs: new Set(), roles: new Set(), obj: [], quota: {} }, o || {}); };
+  U('SYS', 0, spec.sysPass, { privs: new Set(['SYSDBA', 'SYSOPER']) }); U('SYSTEM', 9, spec.systemPass, { roles: new Set(['DBA']) });
+  d.pw.entries = { SYS: { SYSDBA: true, SYSOPER: true } };
+  d.params.undo_tablespace = ['string', spec.ts.find(t => t.kind === 'UNDO').name];
+  d.created = new Date(); d.state = 'OPEN'; d.startTime = d.startTime || new Date(); d.c32.created = true;
+}
+/* 레슨용으로 미리 만들어 둔 DB(testdb, devdb) */
+function c32Ready(sid, o) {
+  const d = c32Blank(sid); const dir = T32_ROOT + '/' + sid.toUpperCase(); const fra = FRA + '/' + sid.toUpperCase();
+  for (const p of [dir, fra]) { const up = lookup(dirOf(p)).node.c; up[baseOf(p)] = up[baseOf(p)] || D('oracle', 'oinstall', 0o750, {}); }
+  d.params.control_files[1] = `${dir}/control01.ctl, ${fra}/control02.ctl`; d.params.spfile[1] = OH + '/dbs/spfile' + sid + '.ora';
+  c32Build(d, { sysPass: o.pass, systemPass: o.pass, logMb: 200, logs: [1, 2, 3].map(i => `${dir}/redo0${i}.log`), ts: [{ name: 'SYSTEM', kind: 'PERM', path: dir + '/system01.dbf', mb: 700 }, { name: 'SYSAUX', kind: 'PERM', path: dir + '/sysaux01.dbf', mb: 550 }, { name: 'UNDOTBS1', kind: 'UNDO', path: dir + '/undotbs01.dbf', mb: 200 }, { name: 'TEMP', kind: 'TEMP', path: dir + '/temp01.dbf', mb: 100 }, { name: 'USERS', kind: 'PERM', path: dir + '/users01.dbf', mb: 500 }] });
+  Object.assign(d.c32, { dict: true, proc: true, utlrp: true, pup: true, how: o.how });
+  d.created = o.created || d.created;
+  putFile(OH + '/dbs/spfile' + sid + '.ora', F('oracle', 'oinstall', 0o640, 3584, { mt: d.created }));
+  C32().dbs[sid] = d; return d;
+}
+/* ORACLE_SID에 맞는 인스턴스를 고른다(없는 SID면 아직 떠 있지 않은 빈 인스턴스) */
+function c32Pick() { const c = C32(); if (!c) return; const sid = S.env.ORACLE_SID || ''; if (!sid) return; if (!c.dbs[sid]) c.dbs[sid] = c32Blank(sid); S.db = c.dbs[sid]; }
+{ const old = tryConnect; tryConnect = function (c) { if (C32() && !c.svc) c32Pick(); else if (C32() && c.svc) S.db = C32().dbs.ORCL; return old(c); }; }
+/* STARTUP: 새 인스턴스는 spfileSID.ora나 initSID.ora가 있어야 한다 */
+function c32ReadPfile(sid) {
+  const sp = lookup(OH + '/dbs/spfile' + sid + '.ora'), pf = lookup(OH + '/dbs/init' + sid + '.ora');
+  if (sp && sp.node) return sp.node.c32 || (pf && pf.node && pf.node.txt) || '';
+  if (pf && pf.node) return pf.node.txt || '';
+  return null;
+}
+{ const old = doStartup; doStartup = function (t) {
+  const d = S.db; if (!C32() || !d.c32 || !S.sql.conn || d.state !== 'DOWN') return old(t);
+  const txt = c32ReadPfile(d.c32.sid);
+  if (txt == null) { print(note(`인스턴스가 읽을 매개변수 파일이 없습니다. STARTUP은 기본으로 $ORACLE_HOME/dbs의 spfile${d.c32.sid}.ora, 없으면 init${d.c32.sid}.ora를 찾습니다. ORACLE_SID가 맞는지(대소문자 포함) 확인하세요. 이때의 실제 오류 문구는 이번에 문서로 확인하지 못해 보여 주지 않습니다.`)); S.ev.sqlErr = 'nopfile'; return; }
+  const m = /control_files\s*=\s*\(?([^)\n]+)\)?/i.exec(txt); if (m) d.params.control_files[1] = m[1].replace(/['"]/g, '').split(/\s*,\s*/).map(x => x.trim()).join(', ');
+  const sp = lookup(OH + '/dbs/spfile' + d.c32.sid + '.ora'); d.params.spfile[1] = sp && sp.node ? OH + '/dbs/spfile' + d.c32.sid + '.ora' : '';
+  if (!d.c32.created && !/\bNOMOUNT\b/i.test(t)) { print(note('아직 데이터베이스(컨트롤 파일)가 없으니 MOUNT까지 갈 수 없습니다. 새로 만들 때는 STARTUP NOMOUNT 로 인스턴스만 띄웁니다(관리자 안내서 19c 2장 Step 8: "The database itself does not yet exist.").')); S.ev.sqlErr = 'nomount-needed'; return; }
+  return old(t);
+}; }
+{ const o = VIEWS['V$DATABASE'].rows; VIEWS['V$DATABASE'].rows = () => o().map(r => S.db.c32 ? Object.assign(r, { NAME: S.db.dbName, DB_UNIQUE_NAME: S.db.uniq, CREATED: S.db.created }) : r); }
+function sql32(sql, raw) {
+  const c = C32(); if (!c) return undefined;
+  const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const U = one.toUpperCase(); const d = S.db; const ev = S.ev; let m;
+  if ((m = /^CREATE SPFILE FROM PFILE$/.exec(U)) && d.c32) {
+    if (S.sql.priv !== 'SYSDBA') throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    const pf = lookup(OH + '/dbs/init' + d.c32.sid + '.ora'); if (!pf || !pf.node) { ev.sqlErr = 'nopfile'; return note(`$ORACLE_HOME/dbs/init${d.c32.sid}.ora 가 없습니다. 이때의 실제 오류 문구는 확인하지 못해 보여 주지 않습니다.`); }
+    putFile(OH + '/dbs/spfile' + d.c32.sid + '.ora', F('oracle', 'oinstall', 0o640, 3584, { mt: new Date(), c32: pf.node.txt })); ev.c32spfile = d.c32.sid;
+    unverified('c32-filecreated', '"File created."는 이 실습의 표시입니다. 관리자 안내서 19c Step 7: 기본 위치의 PFILE을 읽어 기본 이름의 SPFILE을 만들고, 인스턴스를 다시 시작해야 SPFILE이 적용됩니다.');
+    return '\nFile created.\n\n';
+  }
+  if ((m = /^CREATE DATABASE (\w+)\b/.exec(U)) && d.c32) {
+    if (S.sql.priv !== 'SYSDBA') throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    if (d.c32.created) { ev.sqlErr = 'exists'; return note('이 인스턴스에는 이미 데이터베이스가 만들어져 있습니다.'); }
+    if (d.state !== 'STARTED') { ev.sqlErr = 'state'; return note('CREATE DATABASE는 STARTUP NOMOUNT로 인스턴스만 띄운 상태에서 실행합니다(관리자 안내서 19c Step 8, 9).'); }
+    if (m[1].toLowerCase() !== d.params.db_name[1].toLowerCase()) { ev.sqlErr = 'dbname'; return note(`문장의 DB 이름(${m[1]})이 매개변수 파일의 DB_NAME(${d.params.db_name[1]})과 다릅니다. 문서: DB_NAME은 CREATE DATABASE 문의 이름과 같아야 합니다. 이때의 실제 오류 문구는 확인하지 못했습니다.`); }
+    const q = (re) => { const x = re.exec(one); return x; };
+    const pw = q(/USER SYS IDENTIFIED BY (\S+) USER SYSTEM IDENTIFIED BY (\S+)/i);
+    const logPart = (q(/LOGFILE (.+?) MAXLOG/i) || q(/LOGFILE (.+?) CHARACTER SET/i) || [, ''])[1]; const logs = (logPart.match(/'[^']+'/g) || []).map(x => x.slice(1, -1));
+    const logMb = +((/SIZE (\d+)M/i.exec(logPart) || [, 100])[1]);
+    const sys = q(/EXTENT MANAGEMENT LOCAL DATAFILE '([^']+)' SIZE (\d+)M/i), aux = q(/SYSAUX DATAFILE '([^']+)' SIZE (\d+)M/i), usr = q(/DEFAULT TABLESPACE (\w+) DATAFILE '([^']+)' SIZE (\d+)M/i), tmp = q(/DEFAULT TEMPORARY TABLESPACE (\w+) TEMPFILE '([^']+)' SIZE (\d+)M/i), und = q(/UNDO TABLESPACE (\w+) DATAFILE '([^']+)' SIZE (\d+)M/i);
+    if (!pw || !logs.length || !sys || !aux || !usr || !tmp || !und) { ev.sqlErr = 'shape'; return note('이 실습은 관리자 안내서 19c Step 9의 예시 1과 같은 모양(USER SYS/SYSTEM, LOGFILE, EXTENT MANAGEMENT LOCAL DATAFILE, SYSAUX DATAFILE, DEFAULT TABLESPACE, DEFAULT TEMPORARY TABLESPACE, UNDO TABLESPACE)의 문장만 흉내 냅니다. 준비된 스크립트를 @로 실행해 보세요.'); }
+    const all = logs.concat([sys[1], aux[1], usr[2], tmp[2], und[2]], d.params.control_files[1].split(/\s*,\s*/).filter(Boolean));
+    const miss = [...new Set(all.map(p => dirOf(p)))].filter(p => { const r = lookup(p); return !r || !r.node || r.node.t !== 'd'; });
+    if (miss.length) { ev.sqlErr = 'nodir'; ev.c32nodir = miss; return note(`다음 디렉터리가 없습니다: ${miss.join(', ')}\n관리자 안내서 19c Step 9: "The CREATE DATABASE statement does not create directories." 디렉터리를 먼저 만들어야 합니다. 실패한 뒤 다시 실행하려면 인스턴스를 내리고 앞서 만들어진 파일을 지운 뒤 해야 한다고 문서는 말합니다. 이 실습에서는 파일이 만들어지기 전에 멈춘 것으로 보고, 디렉터리를 만든 뒤 그대로 다시 실행하면 됩니다. 실제 오류 번호와 문구는 확인하지 못해 보여 주지 않습니다.`); }
+    c32Build(d, { sysPass: pw[1], systemPass: pw[2], logMb, logs, ts: [{ name: 'SYSTEM', kind: 'PERM', path: sys[1], mb: +sys[2] }, { name: 'SYSAUX', kind: 'PERM', path: aux[1], mb: +aux[2] }, { name: und[1].toUpperCase(), kind: 'UNDO', path: und[2], mb: +und[3] }, { name: tmp[1].toUpperCase(), kind: 'TEMP', path: tmp[2], mb: +tmp[3] }, { name: usr[1].toUpperCase(), kind: 'PERM', path: usr[2], mb: +usr[3] }] });
+    d.c32.how = 'create'; ev.c32created = d.c32.sid;
+    unverified('c32-created', '"Database created."는 이 실습의 표시입니다(문서 예시로 확인하지 못함). 실제로는 몇 분 걸릴 수 있습니다. 이제 데이터베이스는 열렸지만, 데이터 딕셔너리 뷰와 PL/SQL 패키지는 아직 없습니다(Step 11).');
+    return '\nDatabase created.\n\n';
+  }
+  if (d.c32 && d.c32.created && !d.c32.dict && /^SELECT\b/.test(U)) {
+    const v = /\bFROM\s+((?:SYS\.)?(?:DBA|ALL|USER)_\w+)/i.exec(one);
+    if (v) { ev.c32nodict = true; throw new SqlErr('ORA-00942: table or view does not exist', raw.toUpperCase().indexOf(v[1].toUpperCase())); }
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql32(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+/* @?/rdbms/admin/catalog.sql 같은 오라클 제공 스크립트: 출력은 수천 줄이라 줄여서 보여 준다 */
+{ const o = sql6; sql6 = function (t) {
+  const c = C32(); if (!c || !t.startsWith('@')) return o(t);
+  const p = t.replace(/^@+/, '').trim().replace(/;$/, '').replace(/^\?/, OH).replace(/^\$ORACLE_HOME|^\$\{ORACLE_HOME\}/, OH);
+  const k = { [OH + '/rdbms/admin/catalog.sql']: 'catalog', [OH + '/rdbms/admin/catproc.sql']: 'catproc', [OH + '/rdbms/admin/utlrp.sql']: 'utlrp', [OH + '/sqlplus/admin/pupbld.sql']: 'pupbld' }[p];
+  if (!k) return o(t);
+  if (!needConn()) return true;
+  const d = S.db, ev = S.ev, me = S.sql;
+  if (!d.c32) { print(note('이 DB는 이미 만들어져 쓰고 있는 DB입니다. 이 실습에서는 이 스크립트를 여기서 실행하지 않습니다.')); return true; }
+  if (d.state !== 'OPEN') { print('ORA-01034: ORACLE not available\n'); ev.sqlErr = 'ORA-01034'; return true; }
+  const g = d.c32;
+  if (k === 'pupbld') {
+    if (me.user !== 'SYSTEM') { print(note('관리자 안내서 19c Step 11: pupbld.sql은 "SYSTEM 사용자로" 실행합니다. conn system 으로 바꾼 뒤 실행하세요.')); ev.sqlErr = 'notsystem'; return true; }
+    if (!g.proc) { print(note('catalog.sql, catproc.sql을 먼저 실행하세요.')); return true; }
+    g.pup = true; ev.c32 = 'pupbld'; print(note('PRODUCT_USER_PROFILE 테이블 등 SQL*Plus가 쓰는 객체를 만들었습니다(문서: SQL*Plus에 필요). 실제 출력 줄은 줄였습니다.')); return true;
+  }
+  if (me.priv !== 'SYSDBA') { print(note('관리자 안내서 19c Step 11: catalog.sql, catproc.sql, utlrp.sql은 SYSDBA 권한이 있는 사용자로 실행합니다.')); ev.sqlErr = 'notsysdba'; return true; }
+  if (k === 'catproc' && !g.dict) { print(note('catalog.sql을 먼저 실행하세요. 문서의 순서는 catalog.sql, catproc.sql입니다.')); return true; }
+  if (k === 'utlrp' && !g.proc) { print(note('utlrp.sql은 무효가 된 객체를 다시 컴파일합니다. catalog.sql과 catproc.sql을 먼저 실행하세요.')); return true; }
+  if (k === 'catalog') { g.dict = true; print(note('데이터 딕셔너리 뷰, 동적 성능 뷰, 공용 동의어를 만들었습니다(관리자 안내서 19c Step 11 표). 실제로는 수천 줄이 나오고 몇 분 걸립니다. 이 실습은 출력을 줄였습니다.')); }
+  if (k === 'catproc') { g.proc = true; print(note('PL/SQL을 쓰는 데 필요한 패키지와 스크립트를 모두 실행했습니다(같은 표). 실제 출력은 줄였습니다. 관리자 안내서는 같은 일을 catctl.pl과 catpcat.sql로 병렬 실행하는 방법도 적어 둡니다.')); }
+  if (k === 'utlrp') { g.utlrp = true; print(note('무효(INVALID) 객체를 다시 컴파일했습니다(같은 표: 무효 상태의 PL/SQL 모듈 등을 다시 컴파일). 실제 출력은 줄였습니다.')); }
+  ev.c32 = k; return true;
+}; }
+/* ---------- Oracle Restart: 단일 인스턴스 서버의 srvctl ---------- */
+function c32Reg(name) { const c = C32(); return c.reg.find(x => x.toLowerCase() === String(name).toLowerCase()); }
+function c32Db(name) { const c = C32(); const k = Object.keys(c.dbs).find(x => x.toLowerCase() === String(name).toLowerCase()); return k ? c.dbs[k] : null; }
+{ const old = CMDS.srvctl; CMDS.srvctl = function (argv) {
+  const c = C32(); if (!c || S.rac) return old(argv);
+  if (!c.restart) return fail('-bash: srvctl: command not found\n', 127);
+  const verb = (argv[1] || '').toLowerCase(), obj = (argv[2] || '').toLowerCase(); const o = srvArgs(argv); const ev = S.ev;
+  const unv = (k, m) => { unverified('c32-' + k, m); };
+  if (!verb || verb === '-h' || verb === 'help') return ok(note('이 실습의 Oracle Restart srvctl(관리자 안내서 19c 4장):\n  srvctl config database [-db 이름]\n  srvctl status database -db 이름\n  srvctl start|stop database -db 이름 [-startoption ...|-stopoption ...]\n  srvctl add database -db 이름 -oraclehome 홈 [-spfile 파일] [-policy AUTOMATIC|MANUAL|NORESTART]\n  srvctl remove database -db 이름\n  srvctl modify database -db 이름 -policy ...'));
+  if (!['database', 'db'].includes(obj)) return ok(note('이 실습의 Oracle Restart srvctl은 database 대상만 흉내 냅니다.'));
+  ev.srv = { verb, obj: 'database', db: o.db ? String(o.db).toLowerCase() : null };
+  if (verb === 'config') {
+    if (!o.db) return ok(c.reg.slice().sort().join('\n') + '\n');
+    const r = c32Reg(o.db); if (!r) return fail(note(`${o.db}은(는) Oracle Restart 구성에 등록되어 있지 않습니다. 등록된 DB는 srvctl config database 로 봅니다. 실제 오류 문구는 확인하지 못해 보여 주지 않습니다.`));
+    const d = c32Db(r); const g = d.c32 || { policy: 'AUTOMATIC', start: 'open', stop: 'immediate' };
+    unv('cfg', 'srvctl config database -db 의 줄 구성은 관리자 안내서 19c 예시 4-10을 따랐습니다. 파일 시스템에 둔 DB라 Disk Groups가 비어 있는 모양과 Domain이 비어 있는 모양은 문서 예시로 확인하지 못했습니다.');
+    return ok(`Database unique name: ${d.uniq}\nDatabase name: ${d.params.db_name[1]}\nOracle home: ${OH}\nOracle user: oracle\nSpfile: ${d.params.spfile[1]}\nDomain: \nStart options: ${g.start}\nStop options: ${g.stop}\nDatabase role: \nManagement policy: ${g.policy.toLowerCase()}\nDisk Groups: \nServices: \n`);
+  }
+  if (!o.db) return fail(note('-db DB고유이름 을 붙여 주세요. 예: srvctl status database -db devdb'));
+  if (verb === 'add') {
+    if (c32Reg(o.db)) return fail(note(`${o.db}은(는) 이미 등록되어 있습니다. 실제 오류 문구는 확인하지 못했습니다.`));
+    if (!o.oraclehome) return fail(note('관리자 안내서 19c: srvctl add database 에는 -db 와 -oraclehome 이 꼭 필요합니다.'));
+    if (normPath(String(o.oraclehome), '/') !== OH) return fail(note(`-oraclehome 은 그 DB가 쓰는 오라클 홈(${OH})이어야 합니다.`));
+    const d = c32Db(o.db); if (!d || !d.c32 || !d.c32.created) return fail(note(`${o.db}라는 데이터베이스를 이 서버에서 찾지 못했습니다.`));
+    if (S.user !== 'oracle') return fail(note('관리자 안내서 19c: 구성을 바꾸는 명령(add, remove, enable, disable)은 그 오라클 홈을 설치한 사용자(oracle)로 실행합니다.'));
+    if (o.spfile) { const r = lookup(normPath(String(o.spfile), S.cwd)); if (!r || !r.node) return fail(note(`${o.spfile} 파일이 없습니다. ls $ORACLE_HOME/dbs 로 확인하세요.`)); d.params.spfile[1] = r.path; }
+    if (o.policy) d.c32.policy = String(o.policy).toUpperCase();
+    if (o.startoption) d.c32.start = String(o.startoption).toLowerCase();
+    c.reg.push(d.uniq); ev.c32add = d.uniq; return ok('');
+  }
+  const r = c32Reg(o.db); if (!r) return fail(note(`${o.db}은(는) Oracle Restart 구성에 등록되어 있지 않습니다. srvctl config database 로 등록된 DB를 보고, 필요하면 srvctl add database 로 등록합니다. 실제 오류 문구는 확인하지 못했습니다.`));
+  const d = c32Db(r);
+  if (verb === 'status') { if (d.state === 'OPEN') return ok('Database is running.\n'); unv('notrun', '"Database is not running."은 이 실습의 표시입니다. 문서 예시(관리자 안내서 19c 예시 4-8)에는 실행 중인 경우의 "Database is running."만 있습니다.'); return ok('Database is not running.\n'); }
+  if (verb === 'start') { if (d.state === 'OPEN') return fail(note(`${r}은(는) 이미 실행 중입니다. 실제 오류 문구는 확인하지 못했습니다.`)); d.state = 'OPEN'; d.startTime = new Date(); d.stoppedBySrv = false; ev.c32start = r; return ok(''); }
+  if (verb === 'stop') { if (d.state === 'DOWN') return fail(note(`${r}은(는) 이미 내려가 있습니다.`)); d.state = 'DOWN'; d.stoppedBySrv = true; d.sessions = []; ev.c32stop = r; if (S.db === d && S.sql) { S.sql.sess = null; S.sql.idle = true; } return ok(''); }
+  if (verb === 'remove') { c.reg = c.reg.filter(x => x !== r); return ok(''); }
+  if (verb === 'modify') { if (o.policy) d.c32.policy = String(o.policy).toUpperCase(); if (o.startoption) d.c32.start = String(o.startoption).toLowerCase(); return ok(''); }
+  return ok(note('이 실습의 srvctl에서 쓸 수 있는 명령은 srvctl -h 로 볼 수 있습니다.'));
+}; }
+{ const old = CMDS.crsctl; CMDS.crsctl = function (argv) {
+  const c = C32(); if (!c || S.rac) return old(argv);
+  if (!c.restart) return fail('-bash: crsctl: command not found\n', 127);
+  return ok(note('Oracle Restart 자체는 Grid 홈의 crsctl start has, crsctl stop has, crsctl enable has, crsctl disable has 로 다룹니다(관리자 안내서 19c 4.4, Linux 관리 참조 19c 2.1.2). 이 실습에서는 흉내 내지 않습니다.'));
+}; }
+/* ---------- DBCA 조용한 모드(-silent) ---------- */
+INTERACTIVE.dbca = function (argv, done) {
+  const c = C32(); const ev = S.ev;
+  const end = (t) => { if (t) print(t); done(); };
+  if (!c) { print(note('이 실습에서는 32단계에서만 DBCA를 흉내 냅니다.')); return end(); }
+  const a = argv.slice(1); const o = {}; for (let i = 0; i < a.length; i++) { const m = /^-(\w+)$/.exec(a[i]); if (!m) continue; const k = m[1]; const v = a[i + 1] && !/^-/.test(a[i + 1]) ? a[++i] : true; o[k] = v; }
+  const get = (k) => { const key = Object.keys(o).find(x => x.toLowerCase() === k.toLowerCase()); return key ? o[key] : undefined; };
+  if (get('help') || !a.length) return end(note('형식(조용한 모드): dbca -silent -createDatabase -templateName General_Purpose.dbc -gdbName 이름 [-sid SID] [-characterSet ...] ... (RAC 설치 안내서 Windows 19c 예시 A-1, 옵션 표는 Multitenant 관리 안내서 21c)'));
+  if (!get('silent')) return end(note('이 실습은 그래픽 화면이 없어 -silent(조용한 모드)만 흉내 냅니다. 문서: 조용한 모드에서는 창을 띄우지 않고 명령줄 옵션이나 응답 파일의 값을 씁니다.'));
+  if (get('deleteDatabase')) return end(note('-deleteDatabase는 이 실습에서 흉내 내지 않습니다. 19c 문서에서 정확한 옵션 이름을 이번에 확인하지 못했습니다.'));
+  if (!get('createDatabase')) return end(note('-createDatabase 를 붙여 주세요.'));
+  const gdb = get('gdbName'), tpl = get('templateName');
+  if (!gdb || gdb === true) return end(note('-gdbName 전역DB이름 이 필요합니다(Multitenant 관리 안내서 21c 표 19-5: Required).'));
+  if (!tpl || tpl === true) return end(note('-templateName 이 필요합니다. 예: -templateName General_Purpose.dbc'));
+  if (!lookup(OH + '/assistants/dbca/templates/' + tpl)) return end(note(`템플릿 ${tpl}을(를) 찾지 못했습니다. ls $ORACLE_HOME/assistants/dbca/templates 로 확인하세요. 실제 오류 문구는 확인하지 못했습니다.`));
+  const sid = String(get('sid') && get('sid') !== true ? get('sid') : String(gdb).split('.')[0]);
+  if (c.dbs[sid] && c.dbs[sid].c32 && c.dbs[sid].c32.created || sid === 'ORCL') return end(note(`SID ${sid}인 데이터베이스가 이미 있습니다.`));
+  if (S.user !== 'oracle') return end(note('DBCA는 오라클 홈을 설치한 oracle 사용자로 실행합니다.'));
+  const dest = get('datafileDestination'); const destDir = dest && dest !== true ? normPath(String(dest), S.cwd) : OB + '/oradata';
+  const pw = {}; const finish = () => {
+    if (!c.dbs[sid]) c.dbs[sid] = c32Blank(sid);
+    const d = c.dbs[sid]; const DB = sid.toUpperCase(); const dir = destDir + '/' + DB; const fra = FRA + '/' + DB;
+    for (const p of [dir, fra]) { const r = lookup(dirOf(p)); if (r && r.node) { r.node.c[baseOf(p)] = r.node.c[baseOf(p)] || D('oracle', 'oinstall', 0o750, {}); } }
+    d.params.control_files[1] = `${dir}/control01.ctl, ${fra}/control02.ctl`; d.params.spfile[1] = OH + '/dbs/spfile' + sid + '.ora';
+    putFile(OH + '/dbs/spfile' + sid + '.ora', F('oracle', 'oinstall', 0o640, 3584, { mt: new Date() }));
+    c32Build(d, { sysPass: pw.sys, systemPass: pw.system, logMb: 200, logs: [1, 2, 3].map(i => `${dir}/redo0${i}.log`), ts: [{ name: 'SYSTEM', kind: 'PERM', path: dir + '/system01.dbf', mb: 700 }, { name: 'SYSAUX', kind: 'PERM', path: dir + '/sysaux01.dbf', mb: 550 }, { name: 'UNDOTBS1', kind: 'UNDO', path: dir + '/undotbs01.dbf', mb: 200 }, { name: 'TEMP', kind: 'TEMP', path: dir + '/temp01.dbf', mb: 100 }, { name: 'USERS', kind: 'PERM', path: dir + '/users01.dbf', mb: 500 }] });
+    Object.assign(d.c32, { dict: true, proc: true, utlrp: true, pup: true, how: 'dbca' });
+    if (c.restart && !c32Reg(sid)) c.reg.push(sid);
+    ev.c32dbca = sid;
+    print(note(`DBCA가 ${DB} 데이터베이스를 만들었습니다. 실제로는 몇 분 동안 진행률과 단계 메시지가 표준 출력에 나옵니다(Windows 설치 안내서 19c: "writes progress messages to stdout"). 그 문구는 문서 예시로 확인하지 못해 보여 주지 않습니다. 데이터 파일 위치(${dir})와 컨트롤 파일 두 번째 사본 위치는 이 실습의 값입니다.` + (c.restart ? '\n관리자 안내서 19c 4.1.5: Oracle Restart가 설치된 서버에서 DBCA로 만든 DB는 DBCA가 Oracle Restart 구성에 자동으로 추가합니다.' : '')));
+    done();
+  };
+  const ask = (label, key, next) => { const v = get(key); if (v && v !== true) { pw[label] = String(v); return next(); } mode = { type: 'password', onSubmit(x) { print(''); pw[label] = x; next(); }, cancel() { done(); } }; setPrompt(`Enter ${label.toUpperCase()} user password: `, true); };
+  unverified('c32-dbca', 'DBCA 조용한 모드: -templateName General_Purpose.dbc, -gdbName, -sid, -characterSet, -emConfiguration, -storageType은 19c 예시(RAC 설치 안내서 Windows 19c 예시 A-1)에서, -createAsContainerDatabase, -datafileDestination은 21c 옵션 표에서 확인했습니다. 암호 옵션을 값 없이 두거나 빼면 DBCA가 "Enter SYS user password:"처럼 물어봅니다(같은 예시).');
+  ask('sys', 'sysPassword', () => ask('system', 'systemPassword', finish));
+};
+function makeWorld32(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall';
+  S.c32 = { dbs: { ORCL: S.db }, restart: lid >= 2, reg: lid >= 2 ? ['orcl'] : [] };
+  S.db.uniq = 'orcl';
+  const oh = lookup(OH).node.c;
+  oh.assistants = D(O, OI, 0o755, { dbca: D(O, OI, 0o755, { templates: D(O, OI, 0o755, { 'General_Purpose.dbc': F(O, OI, 0o644, 4 * KB), 'General_Purpose.dfb': F(O, OI, 0o644, 1100 * MB), 'Data_Warehouse.dbc': F(O, OI, 0o644, 4 * KB), 'New_Database.dbt': F(O, OI, 0o644, 9 * KB) }) }) });
+  oh.bin.c.dbca = F(O, OI, 0o755, 7 * KB); oh.bin.c.srvctl = F(O, OI, 0o755, 11 * KB);
+  const sa = oh.sqlplus.c.admin.c; sa['pupbld.sql'] = F(O, OI, 0o644, 4 * KB);
+  const ra = oh.rdbms.c.admin.c; for (const f of ['catalog.sql', 'catproc.sql', 'utlrp.sql', 'catpcat.sql', 'catctl.pl']) ra[f] = F(O, OI, 0o644, 9 * KB);
+  const home = lookup('/home/oracle').node.c; delete home['handover.txt'];
+  const T = T32_ROOT + '/TESTDB', TF = FRA + '/TESTDB';
+  if (lid === 1) {
+    oh.dbs.c['inittestdb.ora'] = F(O, OI, 0o644, `# 개발 테스트 DB (박팀장 작성)\ndb_name='testdb'\ncontrol_files=('${T}/control01.ctl', '${TF}/control02.ctl')\nmemory_target=10G\nundo_tablespace='UNDOTBS1'\ndiagnostic_dest='${OB}'\n`, { mt: ago(0, 9, 10) });
+    home['create_testdb.sql'] = F(O, OI, 0o644, `-- testdb 만들기 (관리자 안내서 19c 2장 Step 9 예시 1을 testdb에 맞게 고침)
+CREATE DATABASE testdb
+   USER SYS IDENTIFIED BY Testdb#2026
+   USER SYSTEM IDENTIFIED BY Testdb#2026
+   LOGFILE GROUP 1 ('${T}/redo01a.log','${TF}/redo01b.log') SIZE 200M BLOCKSIZE 512,
+           GROUP 2 ('${T}/redo02a.log','${TF}/redo02b.log') SIZE 200M BLOCKSIZE 512,
+           GROUP 3 ('${T}/redo03a.log','${TF}/redo03b.log') SIZE 200M BLOCKSIZE 512
+   MAXLOGHISTORY 1
+   MAXLOGFILES 16
+   MAXLOGMEMBERS 3
+   MAXDATAFILES 1024
+   CHARACTER SET AL32UTF8
+   NATIONAL CHARACTER SET AL16UTF16
+   EXTENT MANAGEMENT LOCAL
+   DATAFILE '${T}/system01.dbf'
+     SIZE 700M REUSE AUTOEXTEND ON NEXT 10240K MAXSIZE UNLIMITED
+   SYSAUX DATAFILE '${T}/sysaux01.dbf'
+     SIZE 550M REUSE AUTOEXTEND ON NEXT 10240K MAXSIZE UNLIMITED
+   DEFAULT TABLESPACE users
+      DATAFILE '${T}/users01.dbf'
+      SIZE 500M REUSE AUTOEXTEND ON MAXSIZE UNLIMITED
+   DEFAULT TEMPORARY TABLESPACE temp
+      TEMPFILE '${T}/temp01.dbf'
+      SIZE 100M REUSE AUTOEXTEND ON NEXT 640K MAXSIZE UNLIMITED
+   UNDO TABLESPACE undotbs1
+      DATAFILE '${T}/undotbs01.dbf'
+      SIZE 200M REUSE AUTOEXTEND ON NEXT 5120K MAXSIZE UNLIMITED;
+`, { mt: ago(0, 9, 12) });
+    home['testdb_request.txt'] = F(O, OI, 0o644, `[작업 요청] 10:00 개발팀 → DBA
+- 같은 서버(dbserver02)에 기능 시험용 DB testdb를 하나 만들어 주세요. 운영 DB ORCL은 그대로 둡니다.
+- 박팀장 메모: 사내 표준 절차는 스크립트로 직접 만드는 방식(CREATE DATABASE)입니다.
+    매개변수 파일: $ORACLE_HOME/dbs/inittestdb.ora (준비해 둠)
+    만들기 스크립트: ~/create_testdb.sql (준비해 둠, 실습용 SYS/SYSTEM 암호 Testdb#2026)
+    데이터 파일은 ${T}, 컨트롤 파일과 리두 두 번째 사본은 ${TF} 에 둡니다. 디렉터리는 아직 안 만들었습니다.
+- 다 만들면 /etc/oratab 에 testdb 줄을 넣어 두세요(자동 시작은 N).
+`, { mt: ago(0, 9, 20) });
+  }
+  if (lid >= 2) {
+    const g = lookup('/u01/app').node.c; g['19.0.0'] = g['19.0.0'] || D('root', OI, 0o755, {});
+    g['19.0.0'].c.grid = D('root', OI, 0o755, { bin: D('root', OI, 0o755, { crsctl: F('root', OI, 0o755, 9 * KB), srvctl: F('grid', OI, 0o755, 11 * KB) }) });
+    const t = c32Ready('testdb', { pass: 'Testdb#2026', how: 'create', created: ago(1, 10, 40) });
+    const ot = lookup('/etc/oratab').node; ot.txt += 'testdb:' + OH + ':N\n';
+    if (lid === 2) {
+      home['devdb_request.txt'] = F(O, OI, 0o644, `[작업 요청] 14:00 개발팀 → DBA
+- 성능 시험용 DB devdb가 하나 더 필요합니다. 오늘 안에 부탁드립니다.
+- 박팀장 메모: 지난주 이 서버에 Oracle Restart(독립 서버용 Grid Infrastructure)를 설치했습니다.
+    이번에는 DBCA 조용한 모드로 만들어 보세요. 템플릿은 General_Purpose.dbc, non-CDB, 문자 집합 AL32UTF8,
+    데이터 파일은 ${T32_ROOT} 아래, EM 구성은 하지 않습니다(NONE).
+    실습용 SYS/SYSTEM 암호는 Devdb#2026 입니다. 명령줄에 암호를 적지 말고 DBCA가 물어보게 하세요.
+- 만든 뒤 Oracle Restart에 등록되었는지, 접속되는지 확인해서 ~/devdb_check.txt 에 남겨 주세요.
+`, { mt: ago(0, 1, 30) });
+    }
+    if (lid === 3) {
+      c32Ready('devdb', { pass: 'Devdb#2026', how: 'dbca', created: ago(1, 4, 10) }); C32().reg.push('devdb');
+      t.state = 'DOWN';
+      home['handover.txt'] = F(O, OI, 0o644, `[인수인계] 08:40
+- 새벽 03:00 OS 보안 패치로 dbserver02를 재부팅했습니다.
+- 재부팅 뒤 ORCL과 devdb는 저절로 올라왔는데, testdb는 내려간 채입니다. 개발팀이 09:30부터 testdb를 씁니다.
+  (testdb는 어제 CREATE DATABASE 스크립트로 직접 만든 DB, devdb는 DBCA로 만든 DB입니다.)
+- 오늘 밤 22:00 devdb 스토리지 점검이 있습니다. 점검 전에 devdb를 내려 두고, 점검 중에 저절로 다시 올라오지 않게 해 주세요.
+- 할 일: testdb가 왜 안 올라왔는지 확인하고, 앞으로는 재부팅 뒤에도 자동으로 올라오게 고친 뒤 지금 올려 주세요. 결과는 ~/restart_fix.txt 에 남겨 주세요.
+`, { mt: ago(0, 0, 20) });
+    }
+  }
+}
+Object.assign(SRC, {
+  admcreate: ['Database Administrator\'s Guide 19c · 2 Creating and Configuring an Oracle Database (CREATE DATABASE Step 1~15)', D19 + 'admin/creating-and-configuring-an-oracle-database.html'],
+  admrestart: ['Database Administrator\'s Guide 19c · 4 Configuring Automatic Restart of an Oracle Database (Oracle Restart, SRVCTL)', D19 + 'admin/configuring-automatic-restart-of-an-oracle-database.html'],
+  unxstart: ['Administrator\'s Reference for Linux and UNIX 19c · Stopping and Starting Oracle Software (oratab, crsctl has)', D19 + 'unxar/stopping-and-starting-oracle-software.html'],
+  dbcarac: ['RAC Installation Guide for Microsoft Windows 19c · DBCA 조용한 모드 예시(General_Purpose.dbc, 암호 묻기)', D19 + 'riwin/dbca-commands-for-noninteractive-silent-configuration-of-rac.html'],
+  dbcarsp: ['Database Installation Guide for Microsoft Windows 19c · Running DBCA in Response File Mode (진행 메시지는 표준 출력)', D19 + 'ntdbi/running-database-configuration-assistant-in-response-file-mode.html'],
+  dbca21: ['Multitenant Administrator\'s Guide 21c · DBCA Silent Mode Commands (createDatabase 옵션 표)', 'https://docs.oracle.com/en/database/oracle/oracle-database/21/multi/dbca-command.html'],
+});
+const t32Ts = "col tablespace_name format a12\nselect tablespace_name, contents, status from dba_tablespaces;";
+LESSONS.push(
+  { id: 311, stage: 32, title: 'CREATE DATABASE로 테스트 DB 직접 만들기', short: 'CREATE DATABASE', start: 'oracle',
+    who: '작업 요청 (개발팀)',
+    situation: '운영 DB ORCL이 도는 서버에 기능 시험용 DB testdb를 하나 더 만듭니다. 사내 표준은 매개변수 파일과 CREATE DATABASE 스크립트로 직접 만드는 방식이고, 파일은 준비되어 있습니다. 관리자 안내서 19c 2장의 순서(SID 지정, SPFILE, NOMOUNT, CREATE DATABASE, 딕셔너리 스크립트)를 그대로 따라갑니다. 요청서는 ~/testdb_request.txt에 있습니다.',
+    tasks: [
+      { text: '요청서 읽기', hint: 'cat ~/testdb_request.txt', done: ev => ev.read.has('/home/oracle/testdb_request.txt') },
+      { text: '준비된 매개변수 파일 읽기', hint: 'cat $ORACLE_HOME/dbs/inittestdb.ora', done: ev => ev.read.has(OH + '/dbs/inittestdb.ora'),
+        why: '관리자 안내서 19c Step 4 표 2-2: 꼭 필요한 매개변수는 DB_NAME 하나(CREATE DATABASE 문의 이름과 같아야 하고 8자까지)이고, CONTROL_FILES는 강력히 권장, MEMORY_TARGET은 메모리 전체를 자동 관리하게 합니다. 적지 않은 매개변수는 기본값을 씁니다.' },
+      { text: '만들기 스크립트 읽기', hint: 'cat ~/create_testdb.sql', done: ev => ev.read.has('/home/oracle/create_testdb.sql'),
+        why: '관리자 안내서 Step 9의 예시 1과 같은 모양입니다. 리두 로그 그룹마다 멤버 두 개를 다른 디스크(/u02, /u01)에 두고, SYSTEM·SYSAUX·기본 테이블스페이스·임시 테이블스페이스·UNDO를 한 문장에서 만듭니다.' },
+      { text: '데이터 파일과 두 번째 사본을 둘 디렉터리 만들기', hint: `mkdir -p ${T32_ROOT}/TESTDB ${FRA}/TESTDB\nls -ld ${T32_ROOT}/TESTDB ${FRA}/TESTDB`, done: () => !!(lookup(T32_ROOT + '/TESTDB') && lookup(T32_ROOT + '/TESTDB').node && lookup(FRA + '/TESTDB') && lookup(FRA + '/TESTDB').node),
+        why: '관리자 안내서 Step 9의 팁: "The CREATE DATABASE statement does not create directories." 문장 안의 모든 경로(컨트롤 파일, 리두, 데이터 파일)의 디렉터리가 미리 있어야 합니다.' },
+      { text: 'ORACLE_SID를 testdb로 바꾸고 SYSDBA로 접속하기', hint: 'export ORACLE_SID=testdb\nsqlplus / as sysdba', done: () => !!(S.sql && S.sql.conn && S.db.c32 && S.db.c32.sid === 'testdb'),
+        why: 'Step 1: ORACLE_SID로 이 서버의 다른 인스턴스(ORCL)와 구분합니다. 리눅스에서는 대소문자도 구분합니다. 아직 인스턴스가 없으니 "Connected to an idle instance."가 나옵니다(Step 6).' },
+      { text: 'PFILE로 SPFILE을 만들고 인스턴스만 띄우기', hint: 'create spfile from pfile;\nstartup nomount', done: () => !!(lookup(OH + '/dbs/spfiletestdb.ora') && lookup(OH + '/dbs/spfiletestdb.ora').node && C32().dbs.testdb && C32().dbs.testdb.state !== 'DOWN'),
+        why: 'Step 7: CREATE SPFILE FROM PFILE은 기본 위치의 PFILE(inittestdb.ora)을 읽어 기본 이름의 SPFILE을 만듭니다. Step 8: 데이터베이스는 아직 없으므로 NOMOUNT로 인스턴스(메모리와 백그라운드 프로세스)만 띄웁니다.' },
+      { text: '스크립트로 데이터베이스 만들기', hint: '@/home/oracle/create_testdb.sql', done: () => !!(C32().dbs.testdb && C32().dbs.testdb.c32.created),
+        why: '컨트롤 파일, 리두 로그, 데이터 파일이 만들어지고 데이터베이스가 열립니다. 다시 실행해야 할 만큼 실패했다면, 문서는 인스턴스를 내리고 앞서 만들어진 파일을 지운 뒤 다시 하라고 합니다.' },
+      { text: '딕셔너리 뷰가 아직 없는지 확인하기', hint: 'select name, open_mode from v$database;\n' + t32Ts, done: ev => !!ev.c32nodict || C32().dbs.testdb.c32.dict,
+        why: 'V$DATABASE 같은 동적 성능 뷰는 보이지만 DBA_TABLESPACES는 없다고 나옵니다. 데이터 딕셔너리 뷰는 다음 단계의 catalog.sql이 만듭니다.' },
+      { text: '딕셔너리와 PL/SQL 스크립트 실행하기', hint: '@?/rdbms/admin/catalog.sql\n@?/rdbms/admin/catproc.sql\n@?/rdbms/admin/utlrp.sql', done: () => { const g = C32().dbs.testdb.c32; return g.dict && g.proc && g.utlrp; },
+        why: 'Step 11: SYSDBA로 catalog.sql(딕셔너리 뷰, 동적 성능 뷰, 공용 동의어), catproc.sql(PL/SQL에 필요한 것), utlrp.sql(무효 객체 다시 컴파일)을 실행합니다. ?는 오라클 홈을 뜻합니다. 같은 일을 catctl.pl로 catpcat.sql을 돌려 병렬로 할 수도 있습니다.' },
+      { text: 'SYSTEM으로 바꿔 SQL*Plus용 스크립트 실행하기', hint: 'conn system\n(암호 Testdb#2026)\n@?/sqlplus/admin/pupbld.sql', done: () => C32().dbs.testdb.c32.pup,
+        why: 'Step 11 셋째: pupbld.sql은 SYSTEM 사용자로 실행하며, SQL*Plus에 필요합니다. 문서의 다음 단계는 Datapatch로 패치 수준을 맞추고(Step 13), 전체 백업을 받는 것(Step 14)입니다.' },
+      { text: '테이블스페이스 확인하기', hint: t32Ts, done: ev => qsel(ev, 'DBA_TABLESPACES') && S.db.c32 && S.db.c32.sid === 'testdb' },
+      { text: 'SQL*Plus에서 나와 /etc/oratab에 testdb 넣기', hint: `exit\necho "testdb:${OH}:N" >> /etc/oratab\ngrep testdb /etc/oratab`, done: () => /^testdb:/m.test((lookup('/etc/oratab').node || {}).txt || ''),
+        why: 'Linux 관리 참조 19c: oratab 줄의 형식은 $ORACLE_SID:$ORACLE_HOME:<N|Y>이고, 마지막 Y/N은 dbstart·dbshut이 그 DB를 자동으로 올리고 내릴지입니다. oraenv도 이 파일로 SID에 맞는 홈을 찾습니다.' },
+    ],
+    field: '실무에서는 DBCA를 더 많이 쓰지만, 스크립트로 만드는 방식은 똑같은 DB를 여러 번 만들거나 절차를 문서로 남길 때 쓰입니다. 만든 직후에는 Datapatch로 패치 수준을 맞추고(Step 13), 전체 백업을 받고(Step 14), 암호 파일(orapwd)과 리스너 등록, 자동 시작 설정까지 끝내야 "운영할 수 있는 DB"가 됩니다.',
+    sources: ['admcreate', 'unxstart'] },
+
+  { id: 312, stage: 32, title: 'DBCA 조용한 모드로 DB 만들고 Oracle Restart 확인', short: 'DBCA silent', start: 'oracle',
+    who: '작업 요청 (개발팀)',
+    situation: '같은 서버에 성능 시험용 DB devdb를 하나 더 만듭니다. 이번에는 DBCA를 화면 없이(-silent) 실행합니다. 지난주 이 서버에 Oracle Restart가 설치되어, DBCA로 만든 DB가 어떻게 등록되는지도 확인합니다. 요청서는 ~/devdb_request.txt에 있습니다.',
+    tasks: [
+      { text: '요청서 읽기', hint: 'cat ~/devdb_request.txt', done: ev => ev.read.has('/home/oracle/devdb_request.txt') },
+      { text: 'Oracle Restart에 지금 등록된 DB 보기', hint: 'srvctl config database', done: ev => !!(ev.srv && ev.srv.verb === 'config' && !ev.srv.db),
+        why: '이름을 주지 않으면 등록된 DB 고유 이름을 한 줄에 하나씩 보여 줍니다(관리자 안내서 19c 예시 4-9). orcl만 있고, 어제 CREATE DATABASE로 만든 testdb는 없습니다. 문서 표 4-2: OUI나 DBCA로 만든 DB는 자동으로 추가되지만, CREATE DATABASE 문으로 만든 DB는 자동으로 추가되지 않습니다.' },
+      { text: 'DBCA 템플릿 확인하기', hint: 'ls $ORACLE_HOME/assistants/dbca/templates', done: ev => ev.stages.some(s => s[0] === 'ls' && s.some(x => /templates/.test(x))) || !!C32().dbs.devdb },
+      { text: 'DBCA 조용한 모드로 devdb 만들기', hint: `dbca -silent -createDatabase -templateName General_Purpose.dbc -gdbName devdb -sid devdb -createAsContainerDatabase false -characterSet AL32UTF8 -storageType FS -datafileDestination ${T32_ROOT} -emConfiguration NONE\n(SYS 암호 Devdb#2026)\n(SYSTEM 암호 Devdb#2026)`, done: () => !!(C32().dbs.devdb && C32().dbs.devdb.c32.created),
+        why: '-gdbName과 -templateName은 꼭 필요합니다. 암호를 명령줄에 쓰지 않으면 DBCA가 "Enter SYS user password:"처럼 물어봅니다(RAC 설치 안내서 Windows 19c 예시 A-1). 명령줄 기록(history)이나 ps에 암호가 남지 않게 하는 방법입니다. -createAsContainerDatabase는 true면 CDB입니다. 21c 문서는 20.3부터 false(non-CDB)를 지원하지 않는다고 적고 있어, 앞으로는 CDB로 만드는 것이 기본입니다.' },
+      { text: 'Oracle Restart 등록을 다시 보기', hint: 'srvctl config database\nsrvctl config database -db devdb', done: ev => !!(ev.srv && ev.srv.verb === 'config' && ev.srv.db === 'devdb'),
+        why: '관리자 안내서 19c 4.1.5: Oracle Restart를 설치한 뒤 DBCA로 DB를 만들면 DBCA가 그 DB를 Oracle Restart 구성에 자동으로 추가합니다. Management policy가 automatic이면 서버가 다시 켜질 때 저절로 올라옵니다.' },
+      { text: 'devdb 상태 보기', hint: 'srvctl status database -db devdb', done: ev => !!(ev.srv && ev.srv.verb === 'status' && ev.srv.db === 'devdb') },
+      { text: 'devdb에 접속해 확인하기', hint: 'export ORACLE_SID=devdb\nsqlplus / as sysdba\nselect name, open_mode from v$database;\nexit', done: ev => qsel(ev, 'V$DATABASE') && S.db.c32 && S.db.c32.sid === 'devdb' },
+      { text: '결과 남기기', hint: 'echo "devdb: DBCA silent(General_Purpose.dbc, non-CDB, AL32UTF8)로 생성. Oracle Restart 자동 등록 확인(srvctl config database), 상태 running, 접속 확인. testdb는 Restart 미등록(CREATE DATABASE로 만든 DB)." > ~/devdb_check.txt', done: () => !!lookup('/home/oracle/devdb_check.txt').node },
+    ],
+    field: 'DBCA 조용한 모드는 옵션을 명령줄에 다 쓰거나, dbca.rsp 응답 파일을 복사해 고친 뒤 -responseFile로 넘겨 실행합니다(Windows 설치 안내서 19c). 똑같은 DB를 여러 서버에 만들 때는 응답 파일을 쓰는 편이 실수가 적습니다. 실행 기록과 오류는 DBCA 로그 파일에 남으니, 실패하면 그 로그부터 봅니다(로그 위치는 이번에 문서로 확인하지 못했습니다).',
+    sources: ['dbcarac', 'dbcarsp', 'dbca21', 'admrestart'] },
+
+  { id: 313, stage: 32, title: '졸업 미션: 재부팅 뒤 안 올라온 DB와 Oracle Restart', short: '졸업 미션', start: 'oracle',
+    who: '인수인계 메모 (08:40)',
+    situation: '새벽에 서버를 재부팅한 뒤 ORCL과 devdb는 저절로 올라왔는데 testdb만 내려가 있습니다. 개발팀이 09:30부터 씁니다. 원인을 찾아 앞으로도 자동으로 올라오게 고치고, 오늘 밤 점검할 devdb는 Oracle Restart가 다시 올리지 않도록 내려 둡니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Oracle Restart에 등록된 DB 보기', hint: 'srvctl config database', done: ev => !!(ev.srv && ev.srv.verb === 'config' && !ev.srv.db) },
+      { text: 'testdb의 SPFILE 위치 확인하기', hint: 'ls -l $ORACLE_HOME/dbs', done: ev => ev.stages.some(s => s[0] === 'ls' && s.some(x => /dbs/.test(x))),
+        why: 'testdb는 등록 목록에 없습니다. CREATE DATABASE 문으로 만든 DB는 Oracle Restart에 자동으로 추가되지 않습니다(관리자 안내서 19c 표 4-2). 그래서 재부팅 뒤 아무도 올려 주지 않았습니다. 등록할 때 쓸 spfiletestdb.ora가 $ORACLE_HOME/dbs에 있습니다.' },
+      { text: 'testdb를 Oracle Restart에 등록하기', hint: 'srvctl add database -db testdb -oraclehome $ORACLE_HOME -spfile $ORACLE_HOME/dbs/spfiletestdb.ora', done: () => !!c32Reg('testdb'),
+        why: '관리자 안내서 19c 4.5.1.2: -db와 -oraclehome은 꼭 필요하고, -policy의 기본값 AUTOMATIC은 서버가 켜질 때 저절로 올립니다. 구성을 바꾸는 add 같은 명령은 그 오라클 홈을 설치한 사용자(oracle)로 실행합니다.' },
+      { text: 'testdb 올리고 상태 보기', hint: 'srvctl start database -db testdb\nsrvctl status database -db testdb', done: ev => C32().dbs.testdb.state === 'OPEN' && !!(ev.srv && ev.srv.verb === 'status' && ev.srv.db === 'testdb'),
+        why: 'Oracle Restart를 쓰는 서버에서는 SRVCTL로 올리고 내리라고 문서가 강하게 권합니다. SRVCTL은 늘 그 구성(시작 옵션 등)대로 올립니다.' },
+      { text: '등록 내용 확인하기', hint: 'srvctl config database -db testdb', done: ev => !!(ev.srv && ev.srv.verb === 'config' && ev.srv.db === 'testdb') },
+      { text: '점검 전에 devdb를 SRVCTL로 내리고 상태 보기', hint: 'srvctl stop database -db devdb\nsrvctl status database -db devdb', done: ev => C32().dbs.devdb.state === 'DOWN' && C32().dbs.devdb.stoppedBySrv && !!(ev.srv && ev.srv.verb === 'status' && ev.srv.db === 'devdb'),
+        why: '관리자 안내서 19c 4.1.3: SRVCTL로 내린 구성 요소는 장애가 나도 Oracle Restart가 저절로 다시 올리지 않습니다. SQL*Plus로 내린 DB도 장애로 보지 않아 다시 올리지 않지만, 문서는 Oracle Restart를 쓸 때 SRVCTL로 올리고 내리라고 권합니다. 점검이 끝나면 srvctl start database -db devdb 로 올립니다.' },
+      { text: '결과 남기기', hint: 'echo "원인: testdb는 CREATE DATABASE로 만들어 Oracle Restart 미등록 → 재부팅 뒤 자동 시작 안 됨. 조치: srvctl add database -db testdb -oraclehome $ORACLE_HOME -spfile ..., srvctl start, 상태 running 확인. devdb는 22:00 점검 전 srvctl stop으로 내림(자동 재시작 안 됨), 점검 뒤 srvctl start 필요." > ~/restart_fix.txt', done: () => !!lookup('/home/oracle/restart_fix.txt').node },
+    ],
+    field: 'Oracle Restart는 단일 인스턴스 서버에서 DB, 리스너, ASM, 디스크 그룹, 서비스를 감시하다가 장애가 나면 다시 올리고, 서버가 켜질 때 의존 순서(ASM과 디스크 그룹 다음에 DB)대로 올립니다(관리자 안내서 19c 4.1). DB를 수동으로 만들었거나 다른 서버에서 옮겨 왔다면 srvctl add database로 등록했는지 꼭 확인합니다. Oracle Restart 자체를 패치할 때는 srvctl stop home → crsctl disable has → crsctl stop has 순서로 내리고, 끝나면 거꾸로 올립니다(같은 4.4).',
+    sources: ['admrestart', 'unxstart', 'admcreate'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -11986,8 +12351,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null;
-  if (S.stage === 31) { makeWorld31(L.id - 300); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null;
+  if (S.stage === 32) { makeWorld32(L.id - 310); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 31) { makeWorld31(L.id - 300); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 30) { makeWorld30(L.id - 290); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 29) { makeWorld29(L.id - 280); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 28) { makeWorld28(L.id - 270); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -12056,7 +12422,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' }, 28: { name: '28단계 · 파티셔닝 운영', sub: '28단계 · 파티션 추가, 파티션 프루닝, 파티션 삭제와 전역 인덱스' }, 29: { name: '29단계 · Resource Manager와 자동 유지 관리', sub: '29단계 · 자원 계획, 소비자 그룹, 유지 관리 창과 자동 작업' }, 30: { name: '30단계 · ASM 운영', sub: '30단계 · 디스크 그룹 공간, 디스크 추가와 재배치, OFFLINE 디스크, asmcmd' }, 31: { name: '31단계 · RAC 글로벌 캐시 대기', sub: '31단계 · gc buffer busy, 시퀀스와 역 키 인덱스, gc block lost와 인터커넥트' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' }, 28: { name: '28단계 · 파티셔닝 운영', sub: '28단계 · 파티션 추가, 파티션 프루닝, 파티션 삭제와 전역 인덱스' }, 29: { name: '29단계 · Resource Manager와 자동 유지 관리', sub: '29단계 · 자원 계획, 소비자 그룹, 유지 관리 창과 자동 작업' }, 30: { name: '30단계 · ASM 운영', sub: '30단계 · 디스크 그룹 공간, 디스크 추가와 재배치, OFFLINE 디스크, asmcmd' }, 31: { name: '31단계 · RAC 글로벌 캐시 대기', sub: '31단계 · gc buffer busy, 시퀀스와 역 키 인덱스, gc block lost와 인터커넥트' }, 32: { name: '32단계 · DB 만들기와 Oracle Restart', sub: '32단계 · CREATE DATABASE, DBCA 조용한 모드, srvctl로 자동 시작 등록' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
