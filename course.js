@@ -43,6 +43,7 @@
     { st: 34, part: 'dba', group: 'DBA', name: 'SQL*Loader와 LogMiner', ids: range(331, 333) },
     { st: 35, part: 'dba', group: 'DBA', name: 'PL/SQL 객체 운영', ids: range(341, 343) },
     { st: 36, part: 'dba', group: 'DBA', name: '복구 조언과 아카이브 삭제 정책', ids: range(351, 353) },
+    { st: 37, part: 'dba', group: 'DBA', name: 'RAC 운영 심화', ids: range(361, 363) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };

@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 35) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE name COMPILE [BODY]  SHOW ERRORS [type name]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (stage 36) DEST_ID, APPLIED in V$ARCHIVED_LOG  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 35) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE name COMPILE [BODY]  SHOW ERRORS [type name]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (stage 36) DEST_ID, APPLIED in V$ARCHIVED_LOG  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (stage 37 RAC) GV$PARAMETER  THREAD# in V$ARCHIVED_LOG  ALTER SYSTEM SET LOG_ARCHIVE_DEST_1=\'LOCATION=...\' SID=\'*\'  GRANT KEEP DATE TIME|SYSGUID TO user\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -13815,6 +13815,225 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   37단계. RAC 운영 심화: 아카이브·RMAN, RAC One Node 재배치, Application Continuity (레슨 361~363)
+   근거: RAC Administration and Deployment Guide 19c 7장 Configuring Recovery Manager and Archiving,
+   4장 Administering Oracle RAC One Node, 6장 Ensuring Application Continuity, SRVCTL Command Reference(convert database),
+   High Availability Overview 19c "Configuring Level 3: Mask Unplanned and Planned Failovers from Applications".
+   시퀀스 번호, 파일 이름, srvctl config 출력의 줄 모양은 설명용 예시다.
+   ===================================================================== */
+const R37 = () => S.r37;
+const R37_ARCH2 = '/u01/app/oracle/arch_local';
+{ const o = print; print = function (text, cls, html) {
+  if (S && S.r37 && typeof text === 'string') text = text.replace(/target database: ORCL \(/g, 'target database: PAYDB (').replace(/db_unique_name ORCL\b/g, 'db_unique_name PAYDB');
+  return o(text, cls, html);
+}; }
+VIEWS['GV$PARAMETER'] = { fixed: true, nomount: true, cols: [N('INST_ID'), C('NAME', 80), C('VALUE', 4000), C('ISDEFAULT', 9)],
+  rows: () => { const g = R37(); if (!g || !g.dest) return []; const out = [];
+    for (const n of [1, 2]) for (const [k, v] of Object.entries(S.db.params)) out.push({ INST_ID: n, NAME: k, VALUE: k === 'log_archive_dest_1' ? g.dest[n] : k === 'instance_name' ? 'PAYDB' + n : k === 'instance_number' || k === 'thread' ? String(n) : v[1], ISDEFAULT: 'FALSE' });
+    return out; } };
+{ const v = VIEWS['V$ARCHIVED_LOG']; const o = v.rows;
+  v.rows = () => { const g = R37(); if (!g || !g.arcs) return o(); return g.arcs.map(a => ({ NAME: a.name, 'THREAD#': a.t, 'SEQUENCE#': a.seq, 'FIRST_CHANGE#': 5100000 + a.seq * 900 + a.t, FIRST_TIME: new Date(a.mt.getTime() - 3600000), 'NEXT_CHANGE#': 5100900 + a.seq * 900 + a.t, NEXT_TIME: a.mt, DELETED: 'NO', STATUS: 'A', DEST_ID: 1, APPLIED: 'NO' })); }; }
+function sql37(sql, raw) {
+  const g = R37(); if (!g) return undefined;
+  const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const U = one.toUpperCase(); const ev = S.ev; let m;
+  if (g.dest && (m = /^ALTER SYSTEM SET LOG_ARCHIVE_DEST_1 ?= ?'([^']+)'((?: SCOPE ?= ?(?:BOTH|SPFILE|MEMORY)| SID ?= ?'(?:\w+|\*)')*)$/i.exec(one))) {
+    needOpen(); needDba();
+    const val = m[1].replace(/\s+/g, ''); const sid = (/SID ?= ?'(\w+|\*)'/i.exec(m[2]) || [0, '*'])[1].toUpperCase();
+    if (!/^LOCATION=/i.test(val)) return note("In this lab only the LOCATION= form, such as LOCATION=USE_DB_RECOVERY_FILE_DEST, is accepted.");
+    const v2 = 'LOCATION=' + val.slice(9).replace(/^use_db_recovery_file_dest$/i, 'USE_DB_RECOVERY_FILE_DEST');
+    if (sid === '*' || sid === 'PAYDB1') g.dest[1] = v2; if (sid === '*' || sid === 'PAYDB2') g.dest[2] = v2;
+    if (sid !== '*' && sid !== 'PAYDB1' && sid !== 'PAYDB2') return note("SID is one of '*' (all instances), 'PAYDB1' or 'PAYDB2'.");
+    S.db.params.log_archive_dest_1[1] = g.dest[1]; ev.r37dest = sid;
+    return '\nSystem altered.\n\n';
+  }
+  if (g.ac && (m = /^GRANT KEEP (DATE TIME|SYSGUID) TO (\w+)$/.exec(U))) {
+    needOpen(); needDba(); if (m[2] !== 'PAYAPP') return note('The app account in this lab is PAYAPP.');
+    g.ac.keep[m[1]] = true; ev.r37keep = m[1];
+    unverified('r37-keep', 'GRANT KEEP DATE TIME and GRANT KEEP SYSGUID are example commands from High Availability Overview 19c (Level 3). For a sequence, write GRANT KEEP SEQUENCE ... ON sequence TO user.');
+    return '\nGrant succeeded.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql37(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+
+/* RMAN: 스냅샷 컨트롤 파일 위치 */
+{ const o = rmanCmd; rmanCmd = function (cmd, ctx) {
+  const g = R37(); if (!g || !g.dest || !ctx.conn) return o(cmd, ctx);
+  const U = cmd.toUpperCase().replace(/\s+/g, ' '); let m; const pre = ctx.first ? 'using target database control file instead of recovery catalog\n' : '';
+  const line = () => `CONFIGURE SNAPSHOT CONTROLFILE NAME TO '${g.snap}';${g.snapDef ? ' # default' : ''}`;
+  if (/^SHOW SNAPSHOT CONTROLFILE NAME$/.test(U)) { ctx.first = false; S.ev.r37snap = 'show';
+    unverified('r37-snap', 'The SHOW and CONFIGURE lines follow the SHOW ALL example. That the default location is $ORACLE_HOME/dbs/snapcf_instancename.f is this lab\'s example; the problem is that it is a different local disk on each node.');
+    return pre + `RMAN configuration parameters for database with db_unique_name PAYDB are:\n${line()}\n\n`; }
+  if ((m = /^CONFIGURE SNAPSHOT CONTROLFILE NAME TO '([^']+)'$/i.exec(cmd.trim()))) {
+    ctx.first = false; const old = line(); g.snap = m[1]; g.snapDef = false; S.ev.r37snap = 'cfg';
+    return pre + `old RMAN configuration parameters:\n${old}\nnew RMAN configuration parameters:\n${line()}\nnew RMAN configuration parameters are successfully stored\n\n`;
+  }
+  if (/^SHOW ALL$/.test(U)) return o(cmd, ctx).replace(/CONFIGURE SNAPSHOT CONTROLFILE NAME TO '[^']*'; # default/, line());
+  return o(cmd, ctx);
+}; }
+
+/* srvctl: RAC One Node 재배치와 Application Continuity 서비스 속성 */
+{ const old = CMDS.srvctl; CMDS.srvctl = function (argv) {
+  const g = R37(); if (!g || (!g.one && !g.ac)) return old(argv);
+  const verb = (argv[1] || '').toLowerCase(), obj = (argv[2] || '').toLowerCase(); const o = srvArgs(argv); const ev = S.ev;
+  const dbOk = () => String(o.db || '').toLowerCase() === 'paydb';
+  if (g.one) {
+    const one = g.one;
+    if (['database', 'service', 'instance'].includes(obj) && !dbOk()) return fail(note('Add -db paydb. Example: srvctl status database -db paydb'));
+    if (verb === 'config' && obj === 'database') { ev.srv = { verb, obj };
+      return ok(`Database unique name: paydb\nDatabase name: PAYDB\nOracle home: ${OH}\nOracle user: oracle\nSpfile: ${S.db.params.spfile[1]}\nPassword file: +DATA/PAYDB/PASSWORD/pwdpaydb.256.1180000005\nType: RACOneNode\nOnline relocation timeout: 30\nInstance name prefix: PAYDB\nCandidate servers: racnode1,racnode2\nDatabase is administrator managed\n` + racNote('r37-cfg', 'The "Type: RACOneNode", online relocation timeout, instance name prefix and Candidate servers lines follow the items seen in real 19c but were not verified in documentation examples. Documentation: the default relocation timeout (-timeout) is 30 minutes.')); }
+    if (verb === 'status' && obj === 'database') { ev.srv = { verb, obj, node: one.node };
+      return ok(`Instance ${one.inst} is running on node ${one.node}\nOnline relocation: INACTIVE\n` + racNote('r37-st', 'The "Online relocation: INACTIVE" line was not verified in documentation examples.')); }
+    if (verb === 'status' && obj === 'service') { ev.srv = { verb, obj, node: one.node }; return ok(`Service pay_oltp is running on instance(s) ${one.inst}\n`); }
+    if (verb === 'relocate' && obj === 'database') {
+      const node = String(o.node || '').toLowerCase();
+      if (!node) return fail(note('Give -node target_node. Documentation example: srvctl relocate database -d rac1 -n node7'));
+      if (!['racnode1', 'racnode2'].includes(node)) return fail(note('The candidate servers are racnode1 and racnode2.'));
+      if (node === one.node) return fail(note(`The DB is already running on ${node}. The real error wording was not verified, so it is not shown.`));
+      if (o.timeout != null && !/^\d+$/.test(String(o.timeout))) return fail(note('-timeout is a number in minutes.'));
+      one.node = node; one.inst = one.inst === 'PAYDB_1' ? 'PAYDB_2' : 'PAYDB_1'; one.moved = (one.moved || 0) + 1;
+      ev.srv = { verb, obj, node };
+      return ok(racNote('r37-rel', `Online relocation steps in chapter 4 of RAC 19c: (1) start a new instance on ${node} (${one.inst}) (2) move all services to the new instance (3) wait -timeout minutes for connections to migrate (4) shut down the old instance and move the remaining connections. There are two instances only during relocation, and the names alternate between _1 and _2. On success srvctl may print nothing.`));
+    }
+    if (verb === 'convert' && obj === 'database') return ok(note('Conversion commands in the documentation: RAC One Node to RAC is srvctl convert database -db paydb -dbtype RAC, and the reverse is -dbtype RACONENODE -instance name. This lab does not convert.'));
+    return ok(note('In this lesson srvctl simulates only config database, status database, status service and relocate database.'));
+  }
+  // Application Continuity
+  if (verb === 'relocate' && obj === 'database') return fail(note('Chapter 4 of RAC 19c: online database relocation works only with RAC One Node. It cannot be used with ordinary RAC databases, whatever their management style.'));
+  if ((verb === 'config' || verb === 'modify') && obj === 'service' && String(o.service || '').toLowerCase() === 'pay_oltp' && dbOk()) {
+    const a = g.ac.svc;
+    if (verb === 'modify') {
+      const ft = o.failovertype && String(o.failovertype).toUpperCase(), co = o.commit_outcome && String(o.commit_outcome).toUpperCase(), fr = o.failover_restore && String(o.failover_restore).toUpperCase();
+      const so = o.stopoption && String(o.stopoption).toUpperCase(), nt = o.notification && String(o.notification).toUpperCase();
+      if (ft && !['NONE', 'SESSION', 'SELECT', 'TRANSACTION', 'AUTO'].includes(ft)) return fail(note('-failovertype is TRANSACTION for AC and AUTO for TAC.'));
+      if (co && !['TRUE', 'FALSE'].includes(co)) return fail(note('-commit_outcome is TRUE or FALSE.'));
+      if (fr && !['NONE', 'LEVEL1', 'AUTO'].includes(fr)) return fail(note('-failover_restore is LEVEL1 for AC and AUTO for TAC.'));
+      if (so && !['TRANSACTIONAL', 'IMMEDIATE', 'NONE'].includes(so)) return fail(note('A service\'s -stopoption is TRANSACTIONAL or IMMEDIATE (RAC 19c chapter 6).'));
+      if (o.drain_timeout != null && !/^\d+$/.test(String(o.drain_timeout))) return fail(note('-drain_timeout is a number in seconds.'));
+      if (ft) a.ft = ft; if (co) a.co = co; if (fr) a.fr = fr; if (so) a.so = so; if (nt) a.nt = nt; if (o.drain_timeout != null) a.dt = +o.drain_timeout;
+      ev.srv = { verb, obj, service: 'pay_oltp' };
+      const warn = a.ft === 'TRANSACTION' && a.co !== 'TRUE' ? note('AC (FAILOVER_TYPE=TRANSACTION) needs the commit outcome to be known, so also turn on -commit_outcome TRUE (High Availability Overview 19c example).') : '';
+      return ok(warn + racNote('r37-mod', 'The High Availability Overview 19c example puts the same attributes (-commit_outcome TRUE -failovertype TRANSACTION -failover_restore LEVEL1 -notification TRUE -drain_timeout 300 -stopoption IMMEDIATE) on srvctl add service. An example changing an existing service with modify was not found in the documentation.'));
+    }
+    const r = old(argv); ev.srv = { verb, obj, service: 'pay_oltp' };
+    const add = `Failover type: ${a.ft}\nFailover method: \nFailover retries: \nFailover delay: \nFailover restore: ${a.fr}\nCommit Outcome: ${a.co === 'TRUE' ? 'true' : 'false'}\nNotification: ${a.nt === 'TRUE' ? 'TRUE' : 'FALSE'}\nDrain timeout: ${a.dt == null ? '' : a.dt + ' seconds'}\nStop option: ${a.so ? a.so.toLowerCase() : ''}\n`;
+    return Object.assign({}, r, { out: r.out.replace(/(Available instances: [^\n]*\n)/, '$1' + add) + racNote('r37-cfgsvc', 'The Failover type, Failover restore, Commit Outcome, Notification, Drain timeout and Stop option lines follow the items of the real 19c srvctl config service output but were not verified in documentation examples.') });
+  }
+  return old(argv);
+}; }
+
+function makeWorld37(lid) {
+  makeWorld11(1);
+  const O = 'oracle', OI = 'oinstall';
+  const home = lookup('/home/oracle').node.c; delete home['rac_handover.txt'];
+  if (lid === 1) {
+    const arcs = []; const day = ymd(new Date(), '_');
+    for (let i = 0; i < 12; i++) { const mt = ago(0, 0, (12 - i) * 55); arcs.push({ t: 1, seq: 801 + i, mt, name: `+FRA/PAYDB/ARCHIVELOG/${day}/thread_1_seq_${801 + i}.${310 + i}.1218${String(400000 + i * 3301).padStart(6, '0')}` }); }
+    for (let i = 0; i < 12; i++) { const mt = ago(0, 0, (12 - i) * 55 - 20); arcs.push({ t: 2, seq: 422 + i, mt, name: `${R37_ARCH2}/2_${422 + i}_1180000001.arc` }); }
+    S.r37 = { kind: 'arch', dest: { 1: 'LOCATION=USE_DB_RECOVERY_FILE_DEST', 2: `LOCATION=${R37_ARCH2}` }, arcs, snap: `${OH}/dbs/snapcf_PAYDB1.f`, snapDef: true };
+    Object.assign(S.db.params, { db_recovery_file_dest: ['string', '+FRA'], log_archive_dest_1: ['string', 'LOCATION=USE_DB_RECOVERY_FILE_DEST'], log_archive_format: ['string', '%t_%s_%r.arc'] });
+    S.db.logMode = 'ARCHIVELOG';
+    home['handover.txt'] = F(O, OI, 0o644, `[Backup owner note] 07:50
+- Last night the RMAN archive backup run on racnode1 failed because it could not find thread 2 archived logs.
+- Word is that after last month's disk replacement on racnode2, someone temporarily changed the archive location.
+- Check and fix the RAC backup configuration (archive location, snapshot control file location) and write it in ~/rac_backup_note.txt.
+`, { mt: ago(0, 7, 50) });
+    return;
+  }
+  if (lid === 2) {
+    S.r37 = { kind: 'one', one: { inst: 'PAYDB_1', node: 'racnode1' } };
+    Object.assign(S.db, { inst: 'PAYDB_1' }); S.db.params.instance_name[1] = 'PAYDB_1';
+    home['.bash_profile'].txt = home['.bash_profile'].txt.replace('ORACLE_SID=PAYDB1', 'ORACLE_SID=PAYDB_1');
+    home['handover.txt'] = F(O, OI, 0o644, `[Work request] server team 16:00
+- Tonight at 22:00 racnode1 is rebooted for an OS kernel patch.
+- PAYDB is RAC One Node. Normally the instance runs on one node only, and racnode2 is a candidate server.
+- Move the DB to racnode2 without stopping the service. After moving it, write the status in ~/relocate_note.txt.
+`, { mt: ago(0, 0, 40) });
+    return;
+  }
+  S.r37 = { kind: 'ac', ac: { svc: { ft: 'NONE', fr: 'NONE', co: 'FALSE', nt: 'FALSE', dt: null, so: null }, keep: {} } };
+  home['pay_app_tns.ora'] = F(O, OI, 0o644, `PAYAPP =\n  (DESCRIPTION=\n    (ADDRESS=(PROTOCOL=TCP)(HOST=racnode1.example.com)(PORT=1521))\n    (CONNECT_DATA=(SID=PAYDB1)))\n`, { mt: ago(40, 10, 0) });
+  home['handover.txt'] = F(O, OI, 0o644, `[Request] payments team 10:30
+- During last week's racnode2 patch, the payments app had hundreds of errors. For next month's racnode1 patch, make sure users see no errors.
+- The app team says our app uses the UCP connection pool and the 19c JDBC driver. The connect information the app uses is ~/pay_app_tns.ora (app account PAYAPP).
+- Do what is needed on the DB side and write the notes for the app team in ~/ac_note.txt.
+`, { mt: ago(0, 0, 25) });
+}
+
+Object.assign(SRC, {
+  racrman: ['RAC Administration and Deployment Guide 19c · Configuring Recovery Manager and Archiving', D19 + 'racad/configuring-recovery-manager-and-archiving.html'],
+  racone: ['RAC Administration and Deployment Guide 19c · Administering Oracle RAC One Node', D19 + 'racad/administering-oracle-rac-one-node.html'],
+  srvref19: ['RAC Administration and Deployment Guide 19c · Server Control Utility Reference', D19 + 'racad/server-control-utility-reference.html'],
+  racac: ['RAC Administration and Deployment Guide 19c · Ensuring Application Continuity', D19 + 'racad/ensuring-application-continuity.html'],
+  haol3: ['High Availability Overview 19c · Configuring Level 3: Mask Unplanned and Planned Failovers from Applications', D19 + 'haovw/configuring-level-3-mask-unplanned-and-planned-failovers-applications.html'],
+});
+const r37DestQ = "col value format a45\nselect inst_id, value from gv$parameter where name = 'log_archive_dest_1' order by 1;";
+const r37Note = (f) => () => !S.sql && !mode && /\S/.test((node('/home/oracle/' + f) || {}).txt || '');
+LESSONS.push(
+  { id: 361, stage: 37, title: 'Checking archive locations and RMAN configuration in RAC', short: 'RAC backup configuration', start: 'oracle',
+    who: 'Backup owner note (07:50)',
+    situation: 'In RAC each instance writes its own redo thread and archives it separately. Recovery needs the archived logs of all threads. Last night the archive backup run on racnode1 failed because it could not find thread 2 logs. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and look at the archive location of each instance', hint: 'sqlplus / as sysdba\n' + r37DestQ, done: ev => inSysdba() && qsel(ev, 'GV$PARAMETER') && R37().dest[2] !== R37().dest[1],
+        why: 'PAYDB1 uses USE_DB_RECOVERY_FILE_DEST (ASM disk group +FRA), but PAYDB2 uses the local directory /u01/app/oracle/arch_local on racnode2. GV$ views show every instance\'s values, told apart by INST_ID. RAC 19c chapter 7: in the local archiving scheme each node writes to its own local directory, and the node performing recovery must be able to reach the other nodes remotely, for example with NFS.' },
+      { text: 'Look at the archived logs by thread', hint: "set linesize 120\ncol name format a70\nselect thread#, sequence#, name from v$archived_log where sequence# in (812, 433);", done: ev => qsel(ev, 'V$ARCHIVED_LOG') && rowsHave(ev, 'THREAD#', 2),
+        why: 'Thread 1 logs are in +FRA, but thread 2 logs are on racnode2\'s local disk. RMAN running on racnode1 cannot read files at that path. Chapter 7: whether one node or all nodes back up archived logs, you must make sure all archived logs are backed up, and the node performing recovery must be able to access all archived logs. If a log is missing, you can only do incomplete recovery up to that sequence.' },
+      { text: 'Set the archive location of all instances to the FRA', hint: "alter system set log_archive_dest_1='LOCATION=USE_DB_RECOVERY_FILE_DEST' scope=both sid='*';", done: () => R37().dest[1] === R37().dest[2] && /USE_DB_RECOVERY_FILE_DEST/.test(R37().dest[2]),
+        why: "SID='*' gives all instances the same value. Chapter 7: the preferred configuration for RAC is ASM, and a RAC FRA must be on an ASM disk group, a cluster file system or a shared NFS directory. The thread 2 logs already on the local disk must be backed up separately (in practice, back them up with RMAN on racnode2, or move them to a shared location and CATALOG them)." },
+      { text: 'Check again', hint: r37DestQ.split('\n')[1], done: ev => qsel(ev, 'GV$PARAMETER') && R37().dest[1] === R37().dest[2] },
+      { text: 'Leave SQL*Plus and look at the RMAN snapshot control file location', hint: 'exit\nrman target /\nshow snapshot controlfile name;', done: ev => ev.r37snap === 'show',
+        why: 'The default location is the node\'s local disk ($ORACLE_HOME/dbs). Chapter 7: the snapshot control file is shared by all nodes in the cluster, so it must be accessible from all of them. RMAN creates this file during backups and catalog resynchronization.' },
+      { text: 'Move the snapshot control file to a shared location', hint: "configure snapshot controlfile name to '+DATA/PAYDB/snapcf_paydb.f';", done: () => /^\+DATA/i.test(R37().snap),
+        why: '+DATA is an ASM disk group seen by all nodes. This setting is stored in the control file, so it is the same from RMAN on any node.' },
+      { text: 'Leave RMAN and write a record', hint: "exit\necho \"PAYDB2 archive location was local (/u01/app/oracle/arch_local), so RMAN on racnode1 could not read thread 2 logs -> LOG_ARCHIVE_DEST_1=USE_DB_RECOVERY_FILE_DEST unified with SID='*'. Snapshot control file local -> +DATA/PAYDB/snapcf_paydb.f. Remaining local thread 2 logs need a backup.\" > ~/rac_backup_note.txt", done: r37Note('rac_backup_note.txt') },
+    ],
+    field: 'In RAC, archived log names must include the thread (%t), sequence (%s) and resetlogs ID (%r) (chapter 7, table 7-1). ARCHIVELOG mode is set at the database level, so "either all instances archive or none do". Chapter 7: you can change the archiving mode with ALTER DATABASE when the database is mounted by the local instance but not open in any instance. To spread tape backups over several nodes, configure a channel per instance with CONFIGURE CHANNEL DEVICE TYPE sbt CONNECT \'@instance\'.',
+    sources: ['racrman'] },
+
+  { id: 362, stage: 37, title: 'Relocating RAC One Node online to another node', short: 'RAC One Node', start: 'oracle',
+    who: 'Server team work request (16:00)',
+    situation: 'At this company PAYDB is configured as RAC One Node. With RAC One Node, normally only one instance runs on one node, and the other node waits as a candidate. racnode1 must be rebooted tonight, so move the DB to racnode2 without stopping the service. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Look at the DB configuration', hint: 'srvctl config database -db paydb', done: ev => ev.srv && ev.srv.verb === 'config' && ev.srv.obj === 'database',
+        why: 'The type is RACOneNode and the candidate servers are racnode1 and racnode2. The default online relocation timeout is 30 minutes (SRVCTL 19c).' },
+      { text: 'See which node it is running on now', hint: 'srvctl status database -db paydb', done: ev => ev.srv && ev.srv.verb === 'status' && ev.srv.obj === 'database' && ev.srv.node === 'racnode1',
+        why: 'Instance PAYDB_1 is running on racnode1. Chapter 4: the instance name is prefix_1 by default, becomes prefix_2 during relocation, and returns to _1 on the next relocation.' },
+      { text: 'Relocate online to racnode2 (wait 10 minutes for connections to move)', hint: 'srvctl relocate database -db paydb -node racnode2 -timeout 10', done: () => R37().one.node === 'racnode2',
+        why: 'Chapter 4 steps: start an instance on the new node, move all services, wait for connections to migrate, then shut down the old instance while moving the remaining connections. -timeout is how long (in minutes) to wait for connections to migrate, not an upper bound on the whole operation. Online relocation works only with RAC One Node, not with ordinary RAC.' },
+      { text: 'Look at the status again', hint: 'srvctl status database -db paydb', done: ev => ev.srv && ev.srv.verb === 'status' && ev.srv.node === 'racnode2',
+        why: 'Now PAYDB_2 is running on racnode2. There is no instance on racnode1, so the server team can reboot it.' },
+      { text: 'Check that the service followed', hint: 'srvctl status service -db paydb', done: ev => ev.srv && ev.srv.obj === 'service' && ev.srv.node === 'racnode2' },
+      { text: 'Write a record', hint: 'echo "PAYDB (RAC One Node) relocated online racnode1 -> racnode2 (srvctl relocate database -timeout 10). PAYDB_2@racnode2, pay_oltp running. racnode1 can be rebooted." > ~/relocate_note.txt', done: r37Note('relocate_note.txt') },
+    ],
+    field: 'To use RAC One Node you need at least one dynamic service, and the app must connect through the service so that connections move during relocation. If the password file is not in ASM, each candidate node needs separate password files for both instance names (_1, _2) (chapter 4). If the load grows, you can change to ordinary RAC with srvctl convert database -db paydb -dbtype RAC; the reverse is -dbtype RACONENODE -instance name (there must be only one instance). If relocation fails, stop it with -abort or remove the failed target node from the candidate list with -revert.',
+    sources: ['racone', 'srvref19'] },
+
+  { id: 363, stage: 37, title: 'Graduation mission: Application Continuity to remove user errors during patching', short: 'Graduation mission', start: 'oracle',
+    who: 'Payments team request (10:30)',
+    situation: 'During last week\'s racnode2 patch, the payments app had hundreds of errors. When an instance goes down, its sessions are cut off and in-flight requests return to the app as errors. Application Continuity (AC) replays the interrupted requests on another instance and hides the errors from users. Prepare the DB and the connect information. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note and the app connect information', hint: 'cat ~/handover.txt\ncat ~/pay_app_tns.ora', done: ev => ev.read.has('/home/oracle/pay_app_tns.ora'),
+        why: 'The app connects straight to racnode1 with SID=PAYDB1. RAC 19c chapter 6: to use AC, connect through a database service you created, not a SID, an instance name or the default service named after the DB. Right now, if racnode1 goes down there is nowhere to go.' },
+      { text: 'Look at the current settings of the payments service', hint: 'srvctl config service -db paydb -service pay_oltp', done: ev => ev.srv && ev.srv.verb === 'config' && ev.srv.service === 'pay_oltp' && R37().ac.svc.ft === 'NONE',
+        why: 'Failover type is NONE and Commit Outcome is false. This service does not replay interrupted requests.' },
+      { text: 'Turn on AC attributes for the service', hint: 'srvctl modify service -db paydb -service pay_oltp -failovertype TRANSACTION -commit_outcome TRUE -failover_restore LEVEL1 -notification TRUE -drain_timeout 300 -stopoption IMMEDIATE', done: () => { const a = R37().ac.svc; return a.ft === 'TRANSACTION' && a.co === 'TRUE' && a.fr === 'LEVEL1'; },
+        why: 'These are the AC example values from High Availability Overview 19c. COMMIT_OUTCOME=TRUE makes the outcome of the last COMMIT known even after an outage, FAILOVER_TYPE is TRANSACTION for AC (AUTO for TAC), and FAILOVER_RESTORE restores session state at failover (LEVEL1 for AC). NOTIFICATION TRUE is FAN notification, and DRAIN_TIMEOUT and STOPOPTION are how long sessions are drained during planned work and what happens after.' },
+      { text: 'Check that the settings changed', hint: 'srvctl config service -db paydb -service pay_oltp', done: ev => ev.srv && ev.srv.verb === 'config' && R37().ac.svc.ft === 'TRANSACTION' },
+      { text: 'Connect as SYSDBA and give the app account KEEP privileges', hint: 'sqlplus / as sysdba\ngrant keep date time to payapp;\ngrant keep sysguid to payapp;', done: () => R37().ac.keep['DATE TIME'] && R37().ac.keep.SYSGUID,
+        why: 'SYSDATE, SYSTIMESTAMP, SYS_GUID and sequence NEXTVAL are functions whose values change when run again (mutable). With KEEP privileges, the values from the first run are reused at replay (High Availability Overview 19c). For a sequence, grant it with GRANT KEEP SEQUENCE ... ON sequence TO user.' },
+      { text: 'Leave SQL*Plus and change the connect information to the service and SCAN', hint: "exit\nsed -i 's/SID=PAYDB1/SERVICE_NAME=pay_oltp/' ~/pay_app_tns.ora\nsed -i 's/racnode1.example.com/paycluster-scan.example.com/' ~/pay_app_tns.ora", done: () => { const t = (node('/home/oracle/pay_app_tns.ora') || {}).txt || ''; return /SERVICE_NAME=pay_oltp/.test(t) && /paycluster-scan/.test(t); },
+        why: 'Now the app comes in through the SCAN address and connects with the pay_oltp service. It can reach any instance where the service runs.' },
+      { text: 'Add retry and timeout settings to the connect string', hint: "sed -i 's/DESCRIPTION=/DESCRIPTION=(CONNECT_TIMEOUT=90)(RETRY_COUNT=30)(RETRY_DELAY=3)(TRANSPORT_CONNECT_TIMEOUT=3)/' ~/pay_app_tns.ora\ncat ~/pay_app_tns.ora", done: () => /RETRY_COUNT=30/.test((node('/home/oracle/pay_app_tns.ora') || {}).txt || ''),
+        why: 'These are the values from example 6-2 in RAC 19c chapter 6. During failover, new connections do not fail at once but retry every 3 seconds. Documentation: do not set (RETRY_COUNT+1)*RETRY_DELAY or CONNECT_TIMEOUT larger than the response-time SLA.' },
+      { text: 'Write the notes for the app team', hint: 'echo "pay_oltp: FAILOVER_TYPE=TRANSACTION, COMMIT_OUTCOME=TRUE, FAILOVER_RESTORE=LEVEL1, NOTIFICATION=TRUE, DRAIN_TIMEOUT=300, STOPOPTION=IMMEDIATE. KEEP DATE TIME/SYSGUID granted to PAYAPP. App: SCAN + pay_oltp service instead of SID, RETRY_COUNT=30 RETRY_DELAY=3, confirm UCP (automatic request boundaries) and the replay driver (oracle.jdbc.replay.OracleDataSourceImpl). During patching, drain sessions first with srvctl stop service -node." > ~/ac_note.txt', done: r37Note('ac_note.txt') },
+    ],
+    field: 'For planned patching, do not shut the instance down right away; drain the services first. Example: srvctl stop service -node racnode1 -drain_timeout 60 -stopoption IMMEDIATE (RAC 19c chapter 6). Sessions are given drain_timeout to leave, and AC tries to recover the sessions still left after that on another instance. The documentation recommends setting this wait time. AC needs request boundaries, which UCP and the OCI session pool insert automatically. TAC in 19c (FAILOVER_TYPE=AUTO, FAILOVER_RESTORE=AUTO) tracks session state without changing app code. Check the protection level with the AC statistics collected in AWR and the ACCHK tool.',
+    sources: ['racac', 'haol3', 'srvref19'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -13828,8 +14047,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null;
-  if (S.stage === 36) { makeWorld36(L.id - 350); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null; S.r37 = null;
+  if (S.stage === 37) { makeWorld37(L.id - 360); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 36) { makeWorld36(L.id - 350); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 35) { makeWorld35(L.id - 340); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 34) { makeWorld34(L.id - 330); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 33) { makeWorld33(L.id - 320); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -13908,7 +14128,8 @@ const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stag
   33: { name: 'Stage 33 · Performance comparison and memory', sub: 'Stage 33 · AWR compare periods, real-time SQL monitoring, PGA limit' },
   34: { name: 'Stage 34 · SQL*Loader and LogMiner', sub: 'Stage 34 · File loads and rejected rows, the ERRORS limit, finding who deleted rows from the redo' },
   35: { name: 'Stage 35 · Running PL/SQL objects', sub: 'Stage 35 · INVALID objects and SHOW ERRORS, package state and ORA-04068, checking release impact'  },
-  36: { name: 'Stage 36 · Recovery advice and archive deletion policy', sub: 'Stage 36 · Data Recovery Advisor, the archived log deletion policy on a Data Guard primary, an FRA filled because of the standby' } };
+  36: { name: 'Stage 36 · Recovery advice and archive deletion policy', sub: 'Stage 36 · Data Recovery Advisor, the archived log deletion policy on a Data Guard primary, an FRA filled because of the standby' },
+  37: { name: 'Stage 37 · Advanced RAC operations', sub: 'Stage 37 · RAC archiving and RMAN configuration, RAC One Node online relocation, Application Continuity' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

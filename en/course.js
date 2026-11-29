@@ -43,6 +43,7 @@
     { st: 34, part: 'dba', group: 'DBA', name: 'SQL*Loader and LogMiner', ids: range(331, 333) },
     { st: 35, part: 'dba', group: 'DBA', name: 'Running PL/SQL objects', ids: range(341, 343) },
     { st: 36, part: 'dba', group: 'DBA', name: 'Recovery advice and archive deletion policy', ids: range(351, 353) },
+    { st: 37, part: 'dba', group: 'DBA', name: 'Advanced RAC operations', ids: range(361, 363) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
