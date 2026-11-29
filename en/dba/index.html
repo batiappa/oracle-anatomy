@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -8952,6 +8952,255 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   20단계. ASH와 ADDM으로 성능 진단 (레슨 191~193)
+   근거: Database Reference 19c(V$ACTIVE_SESSION_HISTORY, DBA_ADDM_FINDINGS, CONTROL_MANAGEMENT_PACK_ACCESS),
+   Performance Tuning Guide 19c 7장 Automatic Performance Diagnostics(DBMS_ADDM.ANALYZE_DB 예시, FINDING 형식),
+   SQL*Plus User's Guide 19c(SET LONG 기본값 80), Database Licensing Information 19c(Diagnostics Pack).
+   ===================================================================== */
+VIEWS['V$ACTIVE_SESSION_HISTORY'] = { fixed: true, cols: [N('SAMPLE_ID'), Dt('SAMPLE_TIME'), N('SESSION_ID'), N('SESSION_SERIAL#'), C('SESSION_TYPE', 10), N('USER_ID'), C('SQL_ID', 13), C('TOP_LEVEL_SQL_ID', 13), C('SQL_OPNAME', 64), C('SESSION_STATE', 7), C('EVENT', 64), C('WAIT_CLASS', 64), N('BLOCKING_SESSION'), C('BLOCKING_SESSION_STATUS', 11), N('CURRENT_OBJ#'), C('MODULE', 64), C('PROGRAM', 64), C('MACHINE', 64)],
+  rows: () => { const ids = {}; for (const n of Object.keys(S.db.users)) ids[n] = S.db.users[n].id;
+    return (S.db.ash || []).map(a => ({ SAMPLE_ID: a.id, SAMPLE_TIME: a.t, SESSION_ID: a.sid, 'SESSION_SERIAL#': a.serial, SESSION_TYPE: 'FOREGROUND', USER_ID: ids[a.user] == null ? null : ids[a.user], SQL_ID: a.sql, TOP_LEVEL_SQL_ID: a.sql, SQL_OPNAME: a.op, SESSION_STATE: a.ev ? 'WAITING' : 'ON CPU', EVENT: a.ev, WAIT_CLASS: a.wc, BLOCKING_SESSION: a.blk, BLOCKING_SESSION_STATUS: a.blk ? 'VALID' : a.ev ? 'NO HOLDER' : 'NOT IN WAIT', 'CURRENT_OBJ#': a.obj == null ? -1 : a.obj, MODULE: a.module, PROGRAM: a.program, MACHINE: a.machine })); } };
+VIEWS['DBA_ADDM_FINDINGS'] = { cols: [C('OWNER', 128), N('TASK_ID'), C('TASK_NAME', 128), N('FINDING_ID'), C('FINDING_NAME', 128), C('TYPE', 11), N('IMPACT'), C('MESSAGE', 4000)],
+  rows: () => { const r = []; for (const t of Object.values(S.db.addm || {})) t.findings.forEach((f, i) => r.push({ OWNER: 'SYS', TASK_ID: t.id, TASK_NAME: t.name, FINDING_ID: i + 1, FINDING_NAME: f.name, TYPE: 'PROBLEM', IMPACT: Math.round(f.sec * 1e6), MESSAGE: f.msg })); return r; } };
+/* ASH 표본을 만든다: 1초마다, 그 순간 활성인 세션마다 한 줄 */
+function ashBuild(spans, fromMin) {
+  const db = S.db; const now = new Date(); const end = Math.floor(now.getTime() / 1000) * 1000; const start = end - fromMin * 60e3;
+  const pool = db.sessions.filter(s => s.username === 'APP' && s.machine === 'was01').map(s => s.sid).slice(0, 6);
+  const rows = []; let seed = 7;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const web = (sid) => ({ sid, serial: 1000 + sid * 37, user: 'APP', module: 'JDBC Thin Client', program: 'JDBC Thin Client', machine: 'was01' });
+  for (let t = start; t <= end; t += 1000) {
+    const d = new Date(t);
+    if (rnd() < 0.42) { const r = rnd(); const s = web(pool[Math.floor(rnd() * pool.length)] || 37);
+      if (r < 0.55) rows.push(Object.assign(s, { t: d, sql: '0w2qpuc6u2zsp', op: 'SELECT', ev: null, wc: null }));
+      else if (r < 0.85) rows.push(Object.assign(s, { t: d, sql: '0w2qpuc6u2zsp', op: 'SELECT', ev: 'db file sequential read', wc: 'User I/O', obj: 73418 }));
+      else rows.push(Object.assign(s, { t: d, sql: null, op: null, ev: 'log file sync', wc: 'Commit' })); }
+    for (const sp of spans) if (t >= sp.from.getTime() && t < sp.to.getTime()) for (const x of sp.rows(d, rnd)) rows.push(Object.assign({ t: d }, x));
+  }
+  const base = 41880000; rows.forEach(r => { r.id = base + Math.round((r.t.getTime() - start) / 1000); });
+  db.ash = rows;
+}
+/* SQL*Plus 바인드 변수(VARIABLE, PRINT, EXEC :v := ...)와 DBMS_ADDM */
+const binds = () => (S.sql.binds || (S.sql.binds = {}));
+function addmRun(name, B, E) {
+  needOpen(); needDba();
+  const ids = PERF.snaps.map(s => s.id);
+  if (!ids.includes(B) || !ids.includes(E) || E <= B) { unverified('addm-snap', 'The actual error number and wording when a snapshot ID is not in the list or the order is wrong were not verified.'); throw new SqlErr('ORA-13711: Some snapshots in the range [' + B + ', ' + E + '] are missing key statistics.', 0); }
+  const db = S.db; db.addm = db.addm || {};
+  if (db.addm[name]) print(note(`The lab overwrites an ADDM task with the same name ("${name}"). How a real database behaves when the same name is reused was not verified, so use a new name in practice.`));
+  const sb = PERF.snaps.find(s => s.id === B), se = PERF.snaps.find(s => s.id === E);
+  const t = { id: 1200 + Object.keys(db.addm).length, name, B, E, from: sb.end, to: se.end, findings: (S.addmFind || (() => []))(B, E) };
+  db.addm[name] = t; S.ev.addmRun = t; return t;
+}
+function addmText(t) {
+  const secs = (t.to - t.from) / 1000; const dbt = t.dbTime || t.findings.reduce((a, f) => a + f.sec, 0);
+  const fmt = (d) => `${p2(d.getDate())}-${d.toLocaleString('en-US', { month: 'short' }).toUpperCase()}-${String(d.getFullYear()).slice(2)} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+  let o = `          ADDM Report for Task '${t.name}'\n          ${'-'.repeat(25 + t.name.length)}\n\nAnalysis Period\n---------------\nAWR snapshot range from ${t.B} to ${t.E}.\nTime period starts at ${fmt(t.from)}\nTime period ends at ${fmt(t.to)}\n\nAnalysis Target\n---------------\nDatabase 'ORCL' with DB ID ${DBID}.\nDatabase version 19.0.0.0.0.\n\nActivity During the Analysis Period\n-----------------------------------\nTotal database time was ${Math.round(dbt)} seconds.\nThe average number of active sessions was ${(dbt / secs).toFixed(2)}.\n\n`;
+  if (!t.findings.length) return o + 'There are no findings to report.\n';
+  const wrap = (txt, ind) => { const out = []; let line = ''; for (const w of txt.replace(/\s+/g, ' ').split(' ')) { if ((ind + line + ' ' + w).length > 78 && line) { out.push(ind + line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(ind + line); return out.join('\n') + '\n'; };
+  const pct = (x) => Math.round(x / dbt * 100);
+  t.findings.forEach((f, i) => {
+    const h = `FINDING ${i + 1}: ${pct(f.sec)}% impact (${Math.round(f.sec)} seconds)`;
+    o += `\n${h}\n${'-'.repeat(h.length)}\n` + wrap(f.msg, '');
+    f.recs.forEach((r, j) => { o += `\n   RECOMMENDATION ${j + 1}: ${r.type}, ${pct(r.sec)}% benefit (${Math.round(r.sec)} seconds)\n` + r.actions.map(a => wrap('ACTION: ' + a, '      ')).join('') + (r.why ? wrap('RATIONALE: ' + r.why, '      ') : ''); });
+  });
+  return o;
+}
+function sql20(t) {
+  if (!S.sql) return undefined; const me = S.sql, ev = S.ev; let m;
+  const one = t.replace(/\s+/g, ' ').trim();
+  if ((m = /^VAR(?:I|IA|IAB|IABL|IABLE)?(?: (\w+)(?: (.+?))?)?;?$/i.exec(one))) {
+    if (!m[1]) { const b = Object.entries(binds()); print(b.length ? b.map(([k, v]) => `variable   ${k.toLowerCase()}\ndatatype   ${v.type}\n`).join('\n') + '\n' : 'SP2-0568: No bind variables declared.\n'); return true; }
+    if (!m[2]) { const v = binds()[m[1].toUpperCase()]; print(v ? `variable   ${m[1].toLowerCase()}\ndatatype   ${v.type}\n` : `SP2-0553: Illegal variable name "${m[1]}".\n`); return true; }
+    const ty = m[2].toUpperCase().replace(/\s+/g, '');
+    if (!/^(VARCHAR2\(\d+\)|NUMBER|CLOB)$/.test(ty)) { print(note('The lab accepts only VARIABLE name VARCHAR2(n), NUMBER, CLOB.')); return true; }
+    binds()[m[1].toUpperCase()] = { type: ty, val: null }; ev.bindVar = m[1].toUpperCase(); return true;
+  }
+  if ((m = /^PRI(?:N|NT)? (\w+);?$/i.exec(one))) {
+    const v = binds()[m[1].toUpperCase()]; if (!v) { print(`SP2-0552: Bind variable "${m[1].toUpperCase()}" not declared.\n`); return true; }
+    print(`\n${m[1].toUpperCase()}\n${'-'.repeat(Math.max(m[1].length, 30))}\n${v.val == null ? '' : v.val}\n\n`); return true;
+  }
+  if (/^SET LONG(CHUNKSIZE)? \d+/i.test(one) || /^SET LONG \d+ PAGES(IZE)? \d+;?$/i.test(one)) {
+    const n = /^SET LONG (\d+)/i.exec(one); if (n) { me.set.long = +n[1]; ev.setLong = +n[1]; }
+    const p = /PAGES(?:IZE)? (\d+)/i.exec(one); if (p) me.set.pagesize = +p[1];
+    return true;
+  }
+  // PL/SQL: EXEC 한 줄 또는 BEGIN ... END; 블록 안의 문장들
+  let stmts = null;
+  if ((m = /^EXEC(?:UTE)? (.+?);?$/i.exec(one))) stmts = [m[1]];
+  else if ((m = /^BEGIN (.+?) END;?$/i.exec(one))) stmts = m[1].split(';').map(x => x.trim()).filter(Boolean);
+  if (!stmts || !stmts.some(s => /^:\w+ ?:=|^DBMS_ADDM\./i.test(s))) return undefined;
+  if (!needConn()) return true;
+  try {
+    for (const s of stmts) {
+      if ((m = /^:(\w+) ?:= ?'([^']*)'$/i.exec(s))) { const v = binds()[m[1].toUpperCase()]; if (!v) throw new SqlErr(`SP2-0552: Bind variable "${m[1].toUpperCase()}" not declared.`, null, null, true); v.val = m[2]; continue; }
+      if ((m = /^DBMS_ADDM\.ANALYZE_DB ?\( ?(?:TASK_NAME ?=> ?)?(:\w+|'[^']*') ?, ?(?:BEGIN_SNAPSHOT ?=> ?)?(\d+) ?, ?(?:END_SNAPSHOT ?=> ?)?(\d+) ?\)$/i.exec(s))) {
+        let name; if (m[1][0] === ':') { const v = binds()[m[1].slice(1).toUpperCase()]; if (!v) throw new SqlErr(`SP2-0552: Bind variable "${m[1].slice(1).toUpperCase()}" not declared.`, null, null, true); if (!v.val) { v.val = 'TASK_' + (1200 + Object.keys(S.db.addm || {}).length); } name = v.val; }
+        else name = m[1].slice(1, -1);
+        addmRun(name, +m[2], +m[3]); continue;
+      }
+      print(note('PL/SQL in the lab only simulates :variable := \'value\' and DBMS_ADDM.ANALYZE_DB(task name, begin snapshot, end snapshot).')); return true;
+    }
+    print('\nPL/SQL procedure successfully completed.\n\n');
+  } catch (e) { if (!(e instanceof SqlErr)) throw e; if (/^SP2-/.test(e.msg)) { print(e.msg + '\n'); return true; } ev.sqlErr = e.msg; print(`BEGIN ${stmts.join('; ')}; END;\n\n*\nERROR at line 1:\n${e.msg}\n\n`); }
+  return true;
+}
+{ const old = sql6; sql6 = function (t) { const x = sql20(t); if (x !== undefined) return x; return old(t); }; }
+/* SELECT DBMS_ADDM.GET_REPORT(:v) FROM DUAL */
+{ const old = execSql; execSql = function (sql, raw) {
+  const m = /^SELECT DBMS_ADDM\.GET_REPORT ?\( ?(:\w+|'[^']*') ?\)(?: \w+)? FROM DUAL$/i.exec(sql.replace(/\s+/g, ' ').trim());
+  if (!m) return old(sql, raw);
+  needOpen(); needDba();
+  let name = m[1];
+  if (name[0] === ':') { const v = binds()[name.slice(1).toUpperCase()]; if (!v) { print(`SP2-0552: Bind variable "${name.slice(1).toUpperCase()}" not declared.\n`); return ''; } name = v.val || ''; }
+  else name = name.slice(1, -1);
+  const t = (S.db.addm || {})[name];
+  if (!t) { unverified('addm-notask', 'The actual error wording when GET_REPORT is called with a task name that does not exist was not verified.'); throw new SqlErr(`ORA-13605: The specified task or object ${name} does not exist for the current user.`, 0); }
+  const txt = addmText(t); const lim = S.sql.set.long || 80;
+  const head = ('DBMS_ADDM.GET_REPORT(' + m[1].toUpperCase() + ')').slice(0, 80);
+  S.ev.addmReport = { name, B: t.B, E: t.E, full: txt.length <= lim, t };
+  unverified('addm-report', 'The order VAR, :variable := value, DBMS_ADDM.ANALYZE_DB, SET LONG, GET_REPORT and the impact notation such as "FINDING ... impact" follow the Performance Tuning Guide 19c example. The FINDING, RECOMMENDATION, ACTION, RATIONALE lines match the documented example; the report header (ADDM Report for Task, Analysis Period, etc.) and the wording of findings and recommendations are a format not verified against official documentation.');
+  if (txt.length > lim) S.ev.addmCut = true;
+  return `\n${S.sql.set.heading === false || S.sql.set.pagesize === 0 ? '' : head + '\n' + '-'.repeat(80) + '\n'}${txt.slice(0, lim)}\n\n`;
+}; }
+
+const hm20 = (d) => p2(d.getHours()) + ':' + p2(d.getMinutes());
+function makeWorld20(lid) {
+  makeWorld6(0);
+  const db = S.db; const now = new Date();
+  db.params.control_management_pack_access = ['string', 'DIAGNOSTIC+TUNING'];
+  S.addmFind = null; S.addmDbTime = null; db.addm = {};
+  if (lid === 1) {
+    const from = new Date(Math.floor(now.getTime() / 60e3) * 60e3 - 17 * 60e3), to = new Date(from.getTime() + 6 * 60e3);
+    const lock = new Date(from.getTime() - 40e3);
+    addSession({ sid: 88, serial: 40213, username: 'APP', status: 'INACTIVE', event: 'SQL*Net message from client', waitClass: 'Idle', lastCall: Math.round((now - to) / 1000) + 3, machine: 'dev-pc07', program: 'SQL Developer', osuser: 'song', terminal: 'unknown', remote: true, logon: new Date(from.getTime() - 25 * 60e3) });
+    const waiters = [];
+    for (let i = 0; i < 12; i++) waiters.push(addSession({ sid: 120 + i * 4, serial: 5100 + i * 13, username: 'APP', status: 'INACTIVE', event: 'SQL*Net message from client', waitClass: 'Idle', lastCall: 30 + i, machine: 'was0' + (1 + i % 2), program: 'JDBC Thin Client', osuser: 'tomcat', terminal: 'unknown', remote: true, logon: ago(0, 6, 2) }));
+    PERF.sql.push({ id: '5kq8w2zr1m7xd', text: "UPDATE ORDER_HIST SET STATUS = 'HOLD' WHERE CUST_ID = 10442", exec: 1, ela: 0.9e6, cpu: 0.4e6, disk: 18, gets: 2210, rows: 312, module: 'SQL Developer' });
+    ashBuild([
+      { from: lock, to: new Date(lock.getTime() + 1000), rows: () => [{ sid: 88, serial: 40213, user: 'APP', sql: '5kq8w2zr1m7xd', op: 'UPDATE', ev: null, wc: null, module: 'SQL Developer', program: 'SQL Developer', machine: 'dev-pc07', obj: 73411 }] },
+      { from, to, rows: (d) => waiters.filter((w, i) => d.getTime() >= from.getTime() + i * 8e3).map(w => ({ sid: w.sid, serial: w.serial, user: 'APP', sql: 'b6usrg82hwsa3', op: 'UPDATE', ev: 'enq: TX - row lock contention', wc: 'Application', blk: 88, module: 'JDBC Thin Client', program: 'JDBC Thin Client', machine: w.machine, obj: 73411 })) },
+    ], 60);
+    putFile('/home/oracle/handover.txt', F('oracle', 'oinstall', 0o644, `[Question] Ms. Park, order team (messenger, ${hm20(new Date(to.getTime() + 2 * 60e3))})
+- From about ${hm20(from)}, the order status change screen froze for 5–6 minutes and now works again.
+- Several customers called. Please tell us what caused it.
+- We are worried it will happen again.
+`, { mt: new Date(now.getTime() - 8 * 60e3) }));
+  }
+  if (lid === 2) {
+    S.addmFind = (B, E) => (PERF.batch.begin && B <= PERF.batch.begin.id && E >= PERF.batch.end.id) ? [
+      { name: 'Commits and Rollbacks', sec: 1046.1, msg: 'Waits on event "log file sync" while performing COMMIT and ROLLBACK operations were consuming significant database time.',
+        recs: [{ type: 'Application Analysis', sec: 1046.1, actions: ['Investigate application logic for possible reduction in the number of COMMIT operations by increasing the size of transactions.'], why: 'The application was performing 1000412 transactions per hour which were responsible for most of the "log file sync" waits.' },
+          { type: 'Host Configuration', sec: 812.4, actions: ['Investigate the possibility of improving the performance of I/O to the online redo log files.'], why: 'The average size of writes to the online redo log files was small and the average time per write was 812 microseconds.' }] },
+      { name: 'Top SQL Statements', sec: 431.8, msg: 'SQL statements consuming significant database time were found. These statements offer a good opportunity for performance improvement.',
+        recs: [{ type: 'Application Analysis', sec: 431.8, actions: ['Investigate the UPDATE statement with SQL_ID "b6usrg82hwsa3" for possible application changes. It was executed 1000412 times.'], why: 'UPDATE ORDER_HIST SET STATUS = :B1 WHERE ORDER_ID = :B2' }] },
+    ] : [];
+    S.addmDbTime = 1692.4;
+    putFile('/home/oracle/handover.txt', F('oracle', 'oinstall', 0o644, `[Request] Operations team lead (email)
+- The order status bulk update batch last night took longer than usual (over an hour).
+- It is the same period you looked at with the AWR report in stage 7. This time, let ADDM diagnose it and summarize what ADDM recommends.
+- I will forward it to the batch development team as is.
+`, { mt: new Date(now.getTime() - 40 * 60e3) }));
+  }
+  if (lid === 3) {
+    const n = PERF.snaps.length; const sb = PERF.snaps[n - 2], se = PERF.snaps[n - 1];
+    const from = new Date(Math.floor(sb.end.getTime() / 60e3) * 60e3 + 15 * 60e3), to = new Date(from.getTime() + 30 * 60e3);
+    PERF.sql.push({ id: '8wzq2k1ptm6c4', text: "SELECT O.ORDER_ID, O.ORDER_DATE, O.AMOUNT, C.CUST_NAME FROM ORDER_HIST O, CUSTOMER C WHERE O.CUST_ID = C.CUST_ID AND TO_CHAR(O.ORDER_DATE, 'YYYYMM') = :B1 ORDER BY O.ORDER_DATE DESC", exec: 1284, ela: 10560.2e6, cpu: 1702.4e6, disk: 41820311, gets: 42998214, rows: 192600, module: 'order-web' });
+    const ws = []; for (let i = 0; i < 6; i++) ws.push({ sid: 211 + i * 7, serial: 2200 + i * 31, machine: 'websvr0' + (1 + i % 2) });
+    ashBuild([{ from, to, rows: (d, rnd) => ws.map(w => { const cpu = rnd() < 0.16; return { sid: w.sid, serial: w.serial, user: 'APP', sql: '8wzq2k1ptm6c4', op: 'SELECT', ev: cpu ? null : 'db file scattered read', wc: cpu ? null : 'User I/O', module: 'order-web', program: 'JDBC Thin Client', machine: w.machine, obj: 73418 }; }) }], 120);
+    const inWin = () => S.db.ash.filter(a => a.t >= sb.end && a.t < se.end);
+    S.addmFind = (B, E) => { if (!(B <= sb.id && E >= se.id)) return []; const w = inWin(); const q = w.filter(a => a.sql === '8wzq2k1ptm6c4'); const sc = q.filter(a => a.ev === 'db file scattered read').length; const uio = w.filter(a => a.wc === 'User I/O').length; S.addmDbTime = w.length; return [
+      { name: 'Top SQL Statements', sec: q.length, msg: 'SQL statements consuming significant database time were found. These statements offer a good opportunity for performance improvement.',
+        recs: [{ type: 'SQL Tuning', sec: q.length, actions: ['Run SQL Tuning Advisor on the SELECT statement with SQL_ID "8wzq2k1ptm6c4".'], why: `The SQL spent ${Math.round(sc / q.length * 100)}% of its database time on User I/O waits ("db file scattered read": full table scans of ORDER_HIST).` }] },
+      { name: 'User I/O', sec: uio, msg: 'Wait class "User I/O" was consuming significant database time.',
+        recs: [{ type: 'SQL Tuning', sec: sc, actions: ['See the "Top SQL Statements" finding: the I/O came from full scans by SQL_ID "8wzq2k1ptm6c4".'] }] },
+    ]; };
+    putFile('/home/oracle/handover.txt', F('oracle', 'oinstall', 0o644, `[Incident report request] Service operations team (messenger)
+- From about ${hm20(from)}, the order lookup screen was very slow for nearly 30 minutes and is now normal.
+- Please write up the cause and how to prevent it in ~/incident_report.txt.
+- You will not see anything in the current sessions. It is already over.
+`, { mt: new Date(now.getTime() - 5 * 60e3) }));
+  }
+}
+/* 실제 DB time은 작업마다 정해 둔다 */
+{ const old = addmRun; addmRun = function (name, B, E) { const t = old(name, B, E); if (t.findings.length && S.addmDbTime) t.dbTime = S.addmDbTime; else t.dbTime = 85.6 * (t.to - t.from) / 3600e3; return t; }; }
+Object.assign(SRC, {
+  vash: ['Database Reference 19c · V$ACTIVE_SESSION_HISTORY (samples of active sessions every second)', D19 + 'refrn/V-ACTIVE_SESSION_HISTORY.html'],
+  addm: ['Performance Tuning Guide 19c · 7 Automatic Performance Diagnostics (ADDM, DBMS_ADDM.ANALYZE_DB example)', D19 + 'tgdba/automatic-performance-diagnostics.html'],
+  addmfind: ['Database Reference 19c · DBA_ADDM_FINDINGS', D19 + 'refrn/DBA_ADDM_FINDINGS.html'],
+  cmpa: ['Database Reference 19c · CONTROL_MANAGEMENT_PACK_ACCESS', D19 + 'refrn/CONTROL_MANAGEMENT_PACK_ACCESS.html'],
+  setlong: ['SQL*Plus User\'s Guide 19c · SET System Variable Summary (SET LONG default 80)', D19 + 'sqpug/SET-system-variable-summary.html'],
+  diaglic: ['Database Licensing Information 19c · Diagnostics Pack (includes V$ACTIVE_SESSION_HISTORY, DBMS_ADDM)', D19 + 'dblic/Licensing-Information.html'],
+});
+const ashWin = "where sample_time > sysdate - 1/24";
+LESSONS.push(
+  { id: 191, stage: 20, title: 'It froze 10 minutes ago: retracing a past moment with ASH', short: 'ASH', start: 'oracle',
+    who: 'Ms. Park, order team (messenger)',
+    situation: 'The order screen froze for a few minutes and is fine now. The note is in ~/handover.txt. V$SESSION shows nothing now because everything has already cleared. To retrace the past few minutes, look at ASH (Active Session History).',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'A "it is fine now" question cannot be answered from V$SESSION alone, because V$SESSION shows only this moment.' },
+      { text: 'Connect as SYSDBA and check the diagnostic pack setting', hint: 'sqlplus / as sysdba\nshow parameter control_management_pack_access', done: ev => /control_management/.test(ev.showParam || ''),
+        why: 'ASH (V$ACTIVE_SESSION_HISTORY), AWR and ADDM belong to the Oracle Diagnostics Pack, an extra-cost option of Enterprise Edition (Database Licensing Information 19c). CONTROL_MANAGEMENT_PACK_ACCESS must be DIAGNOSTIC or DIAGNOSTIC+TUNING for these features to be enabled, and the EE default is DIAGNOSTIC+TUNING. An enabled value does not mean you have the license, so first confirm that your company bought the pack.' },
+      { text: 'Count active session samples per minute over the last hour', hint: `set pagesize 100\nselect to_char(sample_time, 'MM-DD HH24:MI') m, count(*) samples from v$active_session_history ${ashWin} group by to_char(sample_time, 'MM-DD HH24:MI') order by 1;`, done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && ev.select.rows.length >= 20,
+        why: 'V$ACTIVE_SESSION_HISTORY records one row per active session (on CPU or in a non-Idle wait) every second (Database Reference 19c). So the number of samples in one minute ÷ 60 = how many sessions were active on average in that minute (average active sessions). Normally there are 20–30 per minute (about 0.4 sessions on average), but for a few minutes it jumped to around 700 (about 12 sessions on average).' },
+      { text: 'See what was waited on during the spike (last 20 minutes)', hint: "select nvl(event, 'ON CPU') event, count(*) samples from v$active_session_history where sample_time > sysdate - 20/1440 group by nvl(event, 'ON CPU') order by 2 desc;", done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && rowsHave(ev, 'EVENT', 'enq: TX - row lock contention'),
+        why: 'Samples on CPU have SESSION_STATE ON CPU and an empty EVENT, so NVL gives them a name. Most are <code>enq: TX - row lock contention</code>, that is, waiting for a row locked by another session (the same wait as the row lock lesson in stage 7).' },
+      { text: 'See which SQL waited, and because of whom', hint: "select sql_id, blocking_session, count(*) samples from v$active_session_history where event = 'enq: TX - row lock contention' group by sql_id, blocking_session;", done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && rowsHave(ev, 'BLOCKING_SESSION', 88),
+        why: 'ASH also records BLOCKING_SESSION (the session that was blocking) for waiting sessions. The order status UPDATE (b6usrg82hwsa3) all waited because of session 88.' },
+      { text: 'See what blocking session 88 left in ASH', hint: "set linesize 160\ncol machine format a10\ncol program format a16\ncol sql_opname format a10\nselect to_char(sample_time, 'HH24:MI:SS') t, session_state, sql_id, sql_opname, machine, program from v$active_session_history where session_id = 88;", done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && rowsHave(ev, 'SQL_ID', '5kq8w2zr1m7xd'),
+        why: 'Session 88 has exactly one sample. It was active only for the one second it ran the UPDATE; after that it sat idle without committing, so no samples were recorded. That is why sorting sessions by sample count does not reveal the culprit. You have to follow BLOCKING_SESSION from the waiting side.' },
+      { text: 'See the SQL session 88 ran and its current state', hint: "col sql_text format a70\ncol module format a15\nselect sql_text, module from v$sql where sql_id = '5kq8w2zr1m7xd';\ncol osuser format a8\ncol username format a10\nselect sid, serial#, username, status, osuser, machine, program from v$session where sid = 88;", done: ev => qsel(ev, 'V$SESSION') && rowsHave(ev, 'SID', 88),
+        why: 'From SQL Developer on a developer PC (dev-pc07), someone changed 312 orders on the production database to HOLD and then neither committed nor rolled back for several minutes. The transaction has since ended, the lock is released, and only an INACTIVE connection remains. In practice, the prevention is to stop people from connecting to production with development tools to fix data directly.' },
+      { text: 'Leave SQL*Plus and write a note for the order team', hint: 'exit\necho "Cause of the freeze: a SQL Developer session (SID 88) on a developer PC (dev-pc07) updated order rows and did not commit for several minutes, so 12 sessions running the order status UPDATE (b6usrg82hwsa3) waited on a row lock (enq: TX - row lock contention). It cleared after that transaction ended. Requesting a ban on direct changes to the production DB." > ~/incident_note.txt', done: () => /dev-pc07/.test((node('/home/oracle/incident_note.txt') || {}).txt || '') },
+    ],
+    field: 'ASH is the fastest tool for answering "it was slow for a moment earlier". The order is always the same: group by time to find the spike → group that period by event → narrow down with columns such as SQL_ID, BLOCKING_SESSION, MACHINE. V$ACTIVE_SESSION_HISTORY is a circular buffer in memory (SGA), so old samples are removed and only some of them remain in AWR (DBA_HIST_ACTIVE_SESS_HISTORY) (IS_AWR_SAMPLE column). For things several days old, look on the AWR side. Both require a Diagnostics Pack license.',
+    sources: ['vash', 'cmpa', 'diaglic'] },
+
+  { id: 192, stage: 20, title: 'Let ADDM diagnose last night\'s batch', short: 'ADDM', start: 'oracle',
+    who: 'Operations team lead (email)',
+    situation: 'In stage 7 you found why last night\'s batch took long by reading the AWR report yourself. This time, have ADDM (Automatic Database Diagnostic Monitor) analyze the same period and get back what the problem is and what it recommends. The request is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the request', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'ADDM analyzes the data between two AWR snapshots and reports causes in order of the DB time they used, with an impact and recommendations (Performance Tuning Guide 19c). It also runs automatically each time an AWR snapshot is taken, and you can run it yourself for a period you choose.' },
+      { text: 'Connect as SYSDBA and find the snapshot IDs for the batch period', hint: "sqlplus / as sysdba\nset pagesize 60\nselect snap_id, to_char(begin_interval_time, 'MM-DD HH24:MI') begin_time, to_char(end_interval_time, 'MM-DD HH24:MI') end_time from dba_hist_snapshot order by snap_id;", done: ev => qsel(ev, 'DBA_HIST_SNAPSHOT'),
+        why: 'The analysis period is between the snapshot taken when the one-hour batch started and the snapshot one hour later (the same IDs as in the stage 7 AWR lesson). The hint shows this lab\'s IDs.' },
+      { text: 'Create a bind variable to hold the task name', hint: 'var tname varchar2(30)', done: () => !!(S.sql && S.sql.binds && Object.keys(S.sql.binds).length),
+        why: 'This matches the Performance Tuning Guide 19c example. <code>VARIABLE</code> creates a variable through which SQL*Plus exchanges values with PL/SQL. The task name (task_name) of ANALYZE_DB is an IN OUT argument, so you pass a variable.' },
+      { text: 'Run an ADDM analysis for the batch period', hint: () => `begin\n:tname := 'BATCH_ADDM';\ndbms_addm.analyze_db(:tname, ${PERF.batch && PERF.batch.begin ? PERF.batch.begin.id : 'begin'}, ${PERF.batch && PERF.batch.end ? PERF.batch.end.id : 'end'});\nend;\n/`, done: ev => !!(S.db.addm && Object.values(S.db.addm).some(t => PERF.batch.begin && t.B <= PERF.batch.begin.id && t.E >= PERF.batch.end.id)),
+        why: '<code>DBMS_ADDM.ANALYZE_DB(task name, begin snapshot, end snapshot)</code> creates and runs an ADDM task that analyzes the whole database for that period (Performance Tuning Guide 19c example: VAR tname, :tname := ..., ANALYZE_DB, END; /).' },
+      { text: 'Print the report as is (it looks cut off)', hint: 'select dbms_addm.get_report(:tname) from dual;', done: ev => !!ev.addmReport,
+        why: 'GET_REPORT returns the report as a CLOB. SQL*Plus shows LONG and CLOB values only up to the SET LONG length, and the default is 80 bytes (SQL*Plus User\'s Guide 19c), so only a little of the first line shows and the rest is cut off.' },
+      { text: 'See the full report', hint: 'set long 1000000 pagesize 0\nselect dbms_addm.get_report(:tname) from dual;', done: ev => !!(ev.addmReport && ev.addmReport.full && ev.addmReport.t.findings.length),
+        why: 'As in the documented example, <code>SET LONG 1000000 PAGESIZE 0</code> removes the length limit and page headings. The impact of the first finding (Commits and Rollbacks) is AWR log file sync 1046.1 s ÷ DB time 1692.4 s = 61.8% (the report rounds it to 62%), the same as what you calculated directly from AWR in stage 7. The recommendation is "increase transaction size to reduce the number of COMMITs". 1,000,412 commits = a commit for every row.' },
+      { text: 'See the findings again as a table', hint: "set pagesize 60\nset linesize 160\ncol finding_name format a25\ncol message format a70\nselect finding_id, finding_name, type, round(impact/1000000) impact_sec, message from dba_addm_findings where task_name = 'BATCH_ADDM';", done: ev => qsel(ev, 'DBA_ADDM_FINDINGS'),
+        why: 'DBA_ADDM_FINDINGS keeps the findings of ADDM tasks with the task name, finding number, name, type (TYPE), impact (IMPACT) and description (MESSAGE) (Database Reference 19c). Use it to compare several tasks with SQL instead of reports. The lab stores IMPACT in microseconds (the unit was not verified).' },
+    ],
+    field: 'ADDM lists "what used the most DB time" in order of impact and even attaches recommendations, so it is a good starting point for someone new to AWR reports. Still, check the evidence (AWR numbers) yourself before carrying out a recommendation as is. When the cause is "a commit for every row", as here, the fix is in the batch program, not in database settings. ADDM is also a Diagnostics Pack feature.',
+    sources: ['addm', 'addmfind', 'setlong', 'diaglic'] },
+
+  { id: 193, stage: 20, title: 'Final mission: report the last 30-minute incident with ASH and ADDM', short: 'Graduation mission', start: 'oracle',
+    who: 'Service operations team (messenger)',
+    situation: 'A little while ago, order lookups were very slow for about 30 minutes and are normal now. The request is in ~/handover.txt. Find the time range and the SQL responsible with ASH, run ADDM over the AWR snapshots for that period to get recommendations, then write the report.',
+    tasks: [
+      { text: 'Read the request', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and count active samples per minute over the last 2 hours', hint: "sqlplus / as sysdba\nset pagesize 200\nselect to_char(sample_time, 'MM-DD HH24:MI') m, count(*) samples from v$active_session_history where sample_time > sysdate - 2/24 group by to_char(sample_time, 'MM-DD HH24:MI') having count(*) > 100 order by 1;", done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && ev.select.rows.length >= 10,
+        why: 'Keeping only minutes with many samples via HAVING shows the start and end of the spike at once. About 360 per minute = an average of 6 sessions active continuously for 30 minutes.' },
+      { text: 'See which SQL and events appeared most in that period', hint: "select sql_id, nvl(event, 'ON CPU') event, count(*) samples from v$active_session_history where sample_time > sysdate - 2/24 group by sql_id, nvl(event, 'ON CPU') having count(*) > 500 order by 3 desc;", done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && rowsHave(ev, 'SQL_ID', '8wzq2k1ptm6c4'),
+        why: 'One SQL (8wzq2k1ptm6c4) is almost everything, mostly <code>db file scattered read</code> (a wait for reading many blocks at once, mainly full scans).' },
+      { text: 'Look at the text of that SQL', hint: "col sql_text format a100\nselect sql_text from v$sql where sql_id = '8wzq2k1ptm6c4';", done: ev => qsel(ev, 'V$SQL'),
+        why: 'Wrapping an indexed column in a function, as in <code>TO_CHAR(O.ORDER_DATE, \'YYYYMM\') = :B1</code>, prevents using the ORDER_DATE index and causes a full scan (stage 9 SQL tuning lesson). Change it to a range condition (ORDER_DATE >= first day of month AND ORDER_DATE < first day of next month).' },
+      { text: 'Find the snapshot IDs that surround the incident', hint: "select snap_id, to_char(begin_interval_time, 'MM-DD HH24:MI') begin_time, to_char(end_interval_time, 'MM-DD HH24:MI') end_time from dba_hist_snapshot where end_interval_time > sysdate - 3/24 order by snap_id;", done: ev => qsel(ev, 'DBA_HIST_SNAPSHOT'),
+        why: 'Snapshots are taken every hour. Pick the last snapshot taken before the incident started and the first one taken after it ended. This time the whole incident lies between the two most recent snapshots.' },
+      { text: 'Run ADDM for that period and see the full report', hint: () => { const n = PERF.snaps.length; return `var tname varchar2(30)\nbegin\n:tname := 'INCIDENT_ADDM';\ndbms_addm.analyze_db(:tname, ${PERF.snaps[n - 2].id}, ${PERF.snaps[n - 1].id});\nend;\n/\nset long 1000000 pagesize 0\nselect dbms_addm.get_report(:tname) from dual;`; }, done: ev => !!(ev.addmReport && ev.addmReport.full && ev.addmReport.t.findings.length),
+        why: 'The first ADDM finding is that very SQL, and the recommendation is to run SQL Tuning Advisor. When what you found in ASH matches ADDM\'s conclusion, you can write the report with confidence.' },
+      { text: 'Leave SQL*Plus and write the incident report', hint: 'exit\necho "Incident: order lookup slowdown for about 30 minutes. Cause: SQL 8wzq2k1ptm6c4 did full scans of ORDER_HIST (db file scattered read) because of a TO_CHAR(ORDER_DATE) condition, with 6 sessions running at once on average. Evidence: ASH samples per minute, ADDM Top SQL Statements (recommendation: SQL Tuning). Prevention: request changing the condition to an ORDER_DATE range." > ~/incident_report.txt', done: () => /8wzq2k1ptm6c4/.test((node('/home/oracle/incident_report.txt') || {}).txt || '') },
+    ],
+    field: 'An incident that is already over can only be explained from "the records of that time". For recent events, narrow down to the minute with ASH (memory), then run ADDM over the AWR snapshots for that period to get impact and recommendations. Check that the two conclusions agree, and write the time range, cause, evidence (numbers) and prevention in the report. For incidents several days old, follow the same steps with the ASH kept in AWR (DBA_HIST_ACTIVE_SESS_HISTORY) and AWR reports.',
+    sources: ['vash', 'addm', 'addmfind', 'diaglic'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -8966,7 +9215,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 19) { makeWorld19(L.id - 180); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 19) { makeWorld19(L.id - 180); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 18) { makeWorld18(L.id - 170); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 17) { makeWorld17(L.id - 160); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; S.lastBatch = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 16) { makeWorld16(L.id - 150); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -9024,7 +9274,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

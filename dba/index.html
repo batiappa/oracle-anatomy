@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -8807,6 +8807,243 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   20단계. ASH와 ADDM으로 성능 진단 (레슨 191~193)
+   근거: Database Reference 19c(V$ACTIVE_SESSION_HISTORY, DBA_ADDM_FINDINGS, CONTROL_MANAGEMENT_PACK_ACCESS),
+   Performance Tuning Guide 19c 7장 Automatic Performance Diagnostics(DBMS_ADDM.ANALYZE_DB 예시, FINDING 형식),
+   SQL*Plus User's Guide 19c(SET LONG 기본값 80), Database Licensing Information 19c(Diagnostics Pack).
+   ===================================================================== */
+VIEWS['V$ACTIVE_SESSION_HISTORY'] = { fixed: true, cols: [N('SAMPLE_ID'), Dt('SAMPLE_TIME'), N('SESSION_ID'), N('SESSION_SERIAL#'), C('SESSION_TYPE', 10), N('USER_ID'), C('SQL_ID', 13), C('TOP_LEVEL_SQL_ID', 13), C('SQL_OPNAME', 64), C('SESSION_STATE', 7), C('EVENT', 64), C('WAIT_CLASS', 64), N('BLOCKING_SESSION'), C('BLOCKING_SESSION_STATUS', 11), N('CURRENT_OBJ#'), C('MODULE', 64), C('PROGRAM', 64), C('MACHINE', 64)],
+  rows: () => { const ids = {}; for (const n of Object.keys(S.db.users)) ids[n] = S.db.users[n].id;
+    return (S.db.ash || []).map(a => ({ SAMPLE_ID: a.id, SAMPLE_TIME: a.t, SESSION_ID: a.sid, 'SESSION_SERIAL#': a.serial, SESSION_TYPE: 'FOREGROUND', USER_ID: ids[a.user] == null ? null : ids[a.user], SQL_ID: a.sql, TOP_LEVEL_SQL_ID: a.sql, SQL_OPNAME: a.op, SESSION_STATE: a.ev ? 'WAITING' : 'ON CPU', EVENT: a.ev, WAIT_CLASS: a.wc, BLOCKING_SESSION: a.blk, BLOCKING_SESSION_STATUS: a.blk ? 'VALID' : a.ev ? 'NO HOLDER' : 'NOT IN WAIT', 'CURRENT_OBJ#': a.obj == null ? -1 : a.obj, MODULE: a.module, PROGRAM: a.program, MACHINE: a.machine })); } };
+VIEWS['DBA_ADDM_FINDINGS'] = { cols: [C('OWNER', 128), N('TASK_ID'), C('TASK_NAME', 128), N('FINDING_ID'), C('FINDING_NAME', 128), C('TYPE', 11), N('IMPACT'), C('MESSAGE', 4000)],
+  rows: () => { const r = []; for (const t of Object.values(S.db.addm || {})) t.findings.forEach((f, i) => r.push({ OWNER: 'SYS', TASK_ID: t.id, TASK_NAME: t.name, FINDING_ID: i + 1, FINDING_NAME: f.name, TYPE: 'PROBLEM', IMPACT: Math.round(f.sec * 1e6), MESSAGE: f.msg })); return r; } };
+/* ASH 표본을 만든다: 1초마다, 그 순간 활성인 세션마다 한 줄 */
+function ashBuild(spans, fromMin) {
+  const db = S.db; const now = new Date(); const end = Math.floor(now.getTime() / 1000) * 1000; const start = end - fromMin * 60e3;
+  const pool = db.sessions.filter(s => s.username === 'APP' && s.machine === 'was01').map(s => s.sid).slice(0, 6);
+  const rows = []; let seed = 7;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const web = (sid) => ({ sid, serial: 1000 + sid * 37, user: 'APP', module: 'JDBC Thin Client', program: 'JDBC Thin Client', machine: 'was01' });
+  for (let t = start; t <= end; t += 1000) {
+    const d = new Date(t);
+    if (rnd() < 0.42) { const r = rnd(); const s = web(pool[Math.floor(rnd() * pool.length)] || 37);
+      if (r < 0.55) rows.push(Object.assign(s, { t: d, sql: '0w2qpuc6u2zsp', op: 'SELECT', ev: null, wc: null }));
+      else if (r < 0.85) rows.push(Object.assign(s, { t: d, sql: '0w2qpuc6u2zsp', op: 'SELECT', ev: 'db file sequential read', wc: 'User I/O', obj: 73418 }));
+      else rows.push(Object.assign(s, { t: d, sql: null, op: null, ev: 'log file sync', wc: 'Commit' })); }
+    for (const sp of spans) if (t >= sp.from.getTime() && t < sp.to.getTime()) for (const x of sp.rows(d, rnd)) rows.push(Object.assign({ t: d }, x));
+  }
+  const base = 41880000; rows.forEach(r => { r.id = base + Math.round((r.t.getTime() - start) / 1000); });
+  db.ash = rows;
+}
+/* SQL*Plus 바인드 변수(VARIABLE, PRINT, EXEC :v := ...)와 DBMS_ADDM */
+const binds = () => (S.sql.binds || (S.sql.binds = {}));
+function addmRun(name, B, E) {
+  needOpen(); needDba();
+  const ids = PERF.snaps.map(s => s.id);
+  if (!ids.includes(B) || !ids.includes(E) || E <= B) { unverified('addm-snap', '스냅샷 번호가 목록에 없거나 순서가 틀렸을 때의 실제 오류 번호와 문구는 확인하지 못했습니다.'); throw new SqlErr('ORA-13711: Some snapshots in the range [' + B + ', ' + E + '] are missing key statistics.', 0); }
+  const db = S.db; db.addm = db.addm || {};
+  if (db.addm[name]) print(note(`실습에서는 같은 이름("${name}")의 ADDM 작업을 덮어씁니다. 실제 DB에서 같은 이름을 다시 쓸 때의 동작은 확인하지 못했으니, 실무에서는 새 이름을 쓰세요.`));
+  const sb = PERF.snaps.find(s => s.id === B), se = PERF.snaps.find(s => s.id === E);
+  const t = { id: 1200 + Object.keys(db.addm).length, name, B, E, from: sb.end, to: se.end, findings: (S.addmFind || (() => []))(B, E) };
+  db.addm[name] = t; S.ev.addmRun = t; return t;
+}
+function addmText(t) {
+  const secs = (t.to - t.from) / 1000; const dbt = t.dbTime || t.findings.reduce((a, f) => a + f.sec, 0);
+  const fmt = (d) => `${p2(d.getDate())}-${d.toLocaleString('en-US', { month: 'short' }).toUpperCase()}-${String(d.getFullYear()).slice(2)} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+  let o = `          ADDM Report for Task '${t.name}'\n          ${'-'.repeat(25 + t.name.length)}\n\nAnalysis Period\n---------------\nAWR snapshot range from ${t.B} to ${t.E}.\nTime period starts at ${fmt(t.from)}\nTime period ends at ${fmt(t.to)}\n\nAnalysis Target\n---------------\nDatabase 'ORCL' with DB ID ${DBID}.\nDatabase version 19.0.0.0.0.\n\nActivity During the Analysis Period\n-----------------------------------\nTotal database time was ${Math.round(dbt)} seconds.\nThe average number of active sessions was ${(dbt / secs).toFixed(2)}.\n\n`;
+  if (!t.findings.length) return o + 'There are no findings to report.\n';
+  const wrap = (txt, ind) => { const out = []; let line = ''; for (const w of txt.replace(/\s+/g, ' ').split(' ')) { if ((ind + line + ' ' + w).length > 78 && line) { out.push(ind + line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(ind + line); return out.join('\n') + '\n'; };
+  const pct = (x) => Math.round(x / dbt * 100);
+  t.findings.forEach((f, i) => {
+    const h = `FINDING ${i + 1}: ${pct(f.sec)}% impact (${Math.round(f.sec)} seconds)`;
+    o += `\n${h}\n${'-'.repeat(h.length)}\n` + wrap(f.msg, '');
+    f.recs.forEach((r, j) => { o += `\n   RECOMMENDATION ${j + 1}: ${r.type}, ${pct(r.sec)}% benefit (${Math.round(r.sec)} seconds)\n` + r.actions.map(a => wrap('ACTION: ' + a, '      ')).join('') + (r.why ? wrap('RATIONALE: ' + r.why, '      ') : ''); });
+  });
+  return o;
+}
+function sql20(t) {
+  if (!S.sql) return undefined; const me = S.sql, ev = S.ev; let m;
+  const one = t.replace(/\s+/g, ' ').trim();
+  if ((m = /^VAR(?:I|IA|IAB|IABL|IABLE)?(?: (\w+)(?: (.+?))?)?;?$/i.exec(one))) {
+    if (!m[1]) { const b = Object.entries(binds()); print(b.length ? b.map(([k, v]) => `variable   ${k.toLowerCase()}\ndatatype   ${v.type}\n`).join('\n') + '\n' : 'SP2-0568: No bind variables declared.\n'); return true; }
+    if (!m[2]) { const v = binds()[m[1].toUpperCase()]; print(v ? `variable   ${m[1].toLowerCase()}\ndatatype   ${v.type}\n` : `SP2-0553: Illegal variable name "${m[1]}".\n`); return true; }
+    const ty = m[2].toUpperCase().replace(/\s+/g, '');
+    if (!/^(VARCHAR2\(\d+\)|NUMBER|CLOB)$/.test(ty)) { print(note('실습에서는 VARIABLE 이름 VARCHAR2(n), NUMBER, CLOB 만 받습니다.')); return true; }
+    binds()[m[1].toUpperCase()] = { type: ty, val: null }; ev.bindVar = m[1].toUpperCase(); return true;
+  }
+  if ((m = /^PRI(?:N|NT)? (\w+);?$/i.exec(one))) {
+    const v = binds()[m[1].toUpperCase()]; if (!v) { print(`SP2-0552: Bind variable "${m[1].toUpperCase()}" not declared.\n`); return true; }
+    print(`\n${m[1].toUpperCase()}\n${'-'.repeat(Math.max(m[1].length, 30))}\n${v.val == null ? '' : v.val}\n\n`); return true;
+  }
+  if (/^SET LONG(CHUNKSIZE)? \d+/i.test(one) || /^SET LONG \d+ PAGES(IZE)? \d+;?$/i.test(one)) {
+    const n = /^SET LONG (\d+)/i.exec(one); if (n) { me.set.long = +n[1]; ev.setLong = +n[1]; }
+    const p = /PAGES(?:IZE)? (\d+)/i.exec(one); if (p) me.set.pagesize = +p[1];
+    return true;
+  }
+  // PL/SQL: EXEC 한 줄 또는 BEGIN ... END; 블록 안의 문장들
+  let stmts = null;
+  if ((m = /^EXEC(?:UTE)? (.+?);?$/i.exec(one))) stmts = [m[1]];
+  else if ((m = /^BEGIN (.+?) END;?$/i.exec(one))) stmts = m[1].split(';').map(x => x.trim()).filter(Boolean);
+  if (!stmts || !stmts.some(s => /^:\w+ ?:=|^DBMS_ADDM\./i.test(s))) return undefined;
+  if (!needConn()) return true;
+  try {
+    for (const s of stmts) {
+      if ((m = /^:(\w+) ?:= ?'([^']*)'$/i.exec(s))) { const v = binds()[m[1].toUpperCase()]; if (!v) throw new SqlErr(`SP2-0552: Bind variable "${m[1].toUpperCase()}" not declared.`, null, null, true); v.val = m[2]; continue; }
+      if ((m = /^DBMS_ADDM\.ANALYZE_DB ?\( ?(?:TASK_NAME ?=> ?)?(:\w+|'[^']*') ?, ?(?:BEGIN_SNAPSHOT ?=> ?)?(\d+) ?, ?(?:END_SNAPSHOT ?=> ?)?(\d+) ?\)$/i.exec(s))) {
+        let name; if (m[1][0] === ':') { const v = binds()[m[1].slice(1).toUpperCase()]; if (!v) throw new SqlErr(`SP2-0552: Bind variable "${m[1].slice(1).toUpperCase()}" not declared.`, null, null, true); if (!v.val) { v.val = 'TASK_' + (1200 + Object.keys(S.db.addm || {}).length); } name = v.val; }
+        else name = m[1].slice(1, -1);
+        addmRun(name, +m[2], +m[3]); continue;
+      }
+      print(note('실습의 PL/SQL에서는 :변수 := \'값\' 과 DBMS_ADDM.ANALYZE_DB(작업이름, 시작 스냅샷, 끝 스냅샷) 만 흉내 냅니다.')); return true;
+    }
+    print('\nPL/SQL procedure successfully completed.\n\n');
+  } catch (e) { if (!(e instanceof SqlErr)) throw e; if (/^SP2-/.test(e.msg)) { print(e.msg + '\n'); return true; } ev.sqlErr = e.msg; print(`BEGIN ${stmts.join('; ')}; END;\n\n*\nERROR at line 1:\n${e.msg}\n\n`); }
+  return true;
+}
+{ const old = sql6; sql6 = function (t) { const x = sql20(t); if (x !== undefined) return x; return old(t); }; }
+/* SELECT DBMS_ADDM.GET_REPORT(:v) FROM DUAL */
+{ const old = execSql; execSql = function (sql, raw) {
+  const m = /^SELECT DBMS_ADDM\.GET_REPORT ?\( ?(:\w+|'[^']*') ?\)(?: \w+)? FROM DUAL$/i.exec(sql.replace(/\s+/g, ' ').trim());
+  if (!m) return old(sql, raw);
+  needOpen(); needDba();
+  let name = m[1];
+  if (name[0] === ':') { const v = binds()[name.slice(1).toUpperCase()]; if (!v) { print(`SP2-0552: Bind variable "${name.slice(1).toUpperCase()}" not declared.\n`); return ''; } name = v.val || ''; }
+  else name = name.slice(1, -1);
+  const t = (S.db.addm || {})[name];
+  if (!t) { unverified('addm-notask', '없는 작업 이름으로 GET_REPORT를 부를 때의 실제 오류 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-13605: The specified task or object ${name} does not exist for the current user.`, 0); }
+  const txt = addmText(t); const lim = S.sql.set.long || 80;
+  const head = ('DBMS_ADDM.GET_REPORT(' + m[1].toUpperCase() + ')').slice(0, 80);
+  S.ev.addmReport = { name, B: t.B, E: t.E, full: txt.length <= lim, t };
+  unverified('addm-report', 'VAR, :변수 := 값, DBMS_ADDM.ANALYZE_DB, SET LONG, GET_REPORT 순서와 "FINDING ... impact" 같은 영향도 표시는 Performance Tuning Guide 19c 예시를 따랐습니다. FINDING·RECOMMENDATION·ACTION·RATIONALE 줄의 모양은 문서 예시와 같고, 보고서 머리글(ADDM Report for Task, Analysis Period 등)과 발견 사항·권고의 문장은 공식 문서에서 원문을 확인하지 못한 형식입니다.');
+  if (txt.length > lim) S.ev.addmCut = true;
+  return `\n${S.sql.set.heading === false || S.sql.set.pagesize === 0 ? '' : head + '\n' + '-'.repeat(80) + '\n'}${txt.slice(0, lim)}\n\n`;
+}; }
+
+const hm20 = (d) => p2(d.getHours()) + ':' + p2(d.getMinutes());
+function makeWorld20(lid) {
+  makeWorld6(0);
+  const db = S.db; const now = new Date();
+  db.params.control_management_pack_access = ['string', 'DIAGNOSTIC+TUNING'];
+  S.addmFind = null; S.addmDbTime = null; db.addm = {};
+  if (lid === 1) {
+    const from = new Date(Math.floor(now.getTime() / 60e3) * 60e3 - 17 * 60e3), to = new Date(from.getTime() + 6 * 60e3);
+    const lock = new Date(from.getTime() - 40e3);
+    addSession({ sid: 88, serial: 40213, username: 'APP', status: 'INACTIVE', event: 'SQL*Net message from client', waitClass: 'Idle', lastCall: Math.round((now - to) / 1000) + 3, machine: 'dev-pc07', program: 'SQL Developer', osuser: 'song', terminal: 'unknown', remote: true, logon: new Date(from.getTime() - 25 * 60e3) });
+    const waiters = [];
+    for (let i = 0; i < 12; i++) waiters.push(addSession({ sid: 120 + i * 4, serial: 5100 + i * 13, username: 'APP', status: 'INACTIVE', event: 'SQL*Net message from client', waitClass: 'Idle', lastCall: 30 + i, machine: 'was0' + (1 + i % 2), program: 'JDBC Thin Client', osuser: 'tomcat', terminal: 'unknown', remote: true, logon: ago(0, 6, 2) }));
+    PERF.sql.push({ id: '5kq8w2zr1m7xd', text: "UPDATE ORDER_HIST SET STATUS = 'HOLD' WHERE CUST_ID = 10442", exec: 1, ela: 0.9e6, cpu: 0.4e6, disk: 18, gets: 2210, rows: 312, module: 'SQL Developer' });
+    ashBuild([
+      { from: lock, to: new Date(lock.getTime() + 1000), rows: () => [{ sid: 88, serial: 40213, user: 'APP', sql: '5kq8w2zr1m7xd', op: 'UPDATE', ev: null, wc: null, module: 'SQL Developer', program: 'SQL Developer', machine: 'dev-pc07', obj: 73411 }] },
+      { from, to, rows: (d) => waiters.filter((w, i) => d.getTime() >= from.getTime() + i * 8e3).map(w => ({ sid: w.sid, serial: w.serial, user: 'APP', sql: 'b6usrg82hwsa3', op: 'UPDATE', ev: 'enq: TX - row lock contention', wc: 'Application', blk: 88, module: 'JDBC Thin Client', program: 'JDBC Thin Client', machine: w.machine, obj: 73411 })) },
+    ], 60);
+    putFile('/home/oracle/handover.txt', F('oracle', 'oinstall', 0o644, `[문의] 주문팀 박대리 (메신저, ${hm20(new Date(to.getTime() + 2 * 60e3))})\n- ${hm20(from)}쯤부터 5~6분 동안 주문 상태 변경 화면이 멈췄다가 지금은 다시 됩니다.\n- 고객 문의가 여러 건 들어왔습니다. 무엇 때문이었는지 알려 주세요.\n- 또 생길까 걱정됩니다.\n`, { mt: new Date(now.getTime() - 8 * 60e3) }));
+  }
+  if (lid === 2) {
+    S.addmFind = (B, E) => (PERF.batch.begin && B <= PERF.batch.begin.id && E >= PERF.batch.end.id) ? [
+      { name: 'Commits and Rollbacks', sec: 1046.1, msg: 'Waits on event "log file sync" while performing COMMIT and ROLLBACK operations were consuming significant database time.',
+        recs: [{ type: 'Application Analysis', sec: 1046.1, actions: ['Investigate application logic for possible reduction in the number of COMMIT operations by increasing the size of transactions.'], why: 'The application was performing 1000412 transactions per hour which were responsible for most of the "log file sync" waits.' },
+          { type: 'Host Configuration', sec: 812.4, actions: ['Investigate the possibility of improving the performance of I/O to the online redo log files.'], why: 'The average size of writes to the online redo log files was small and the average time per write was 812 microseconds.' }] },
+      { name: 'Top SQL Statements', sec: 431.8, msg: 'SQL statements consuming significant database time were found. These statements offer a good opportunity for performance improvement.',
+        recs: [{ type: 'Application Analysis', sec: 431.8, actions: ['Investigate the UPDATE statement with SQL_ID "b6usrg82hwsa3" for possible application changes. It was executed 1000412 times.'], why: 'UPDATE ORDER_HIST SET STATUS = :B1 WHERE ORDER_ID = :B2' }] },
+    ] : [];
+    S.addmDbTime = 1692.4;
+    putFile('/home/oracle/handover.txt', F('oracle', 'oinstall', 0o644, `[요청] 운영팀장 (메일)\n- 지난 새벽 주문 상태 일괄 변경 배치가 평소보다 오래 걸렸습니다(1시간 넘게).\n- 7단계에서 AWR 보고서로 본 그 시간대입니다. 이번에는 ADDM에게 진단을 맡겨 보고, ADDM이 무엇을 권하는지 정리해 주세요.\n- 배치 개발팀에 그대로 전달하겠습니다.\n`, { mt: new Date(now.getTime() - 40 * 60e3) }));
+  }
+  if (lid === 3) {
+    const n = PERF.snaps.length; const sb = PERF.snaps[n - 2], se = PERF.snaps[n - 1];
+    const from = new Date(Math.floor(sb.end.getTime() / 60e3) * 60e3 + 15 * 60e3), to = new Date(from.getTime() + 30 * 60e3);
+    PERF.sql.push({ id: '8wzq2k1ptm6c4', text: "SELECT O.ORDER_ID, O.ORDER_DATE, O.AMOUNT, C.CUST_NAME FROM ORDER_HIST O, CUSTOMER C WHERE O.CUST_ID = C.CUST_ID AND TO_CHAR(O.ORDER_DATE, 'YYYYMM') = :B1 ORDER BY O.ORDER_DATE DESC", exec: 1284, ela: 10560.2e6, cpu: 1702.4e6, disk: 41820311, gets: 42998214, rows: 192600, module: 'order-web' });
+    const ws = []; for (let i = 0; i < 6; i++) ws.push({ sid: 211 + i * 7, serial: 2200 + i * 31, machine: 'websvr0' + (1 + i % 2) });
+    ashBuild([{ from, to, rows: (d, rnd) => ws.map(w => { const cpu = rnd() < 0.16; return { sid: w.sid, serial: w.serial, user: 'APP', sql: '8wzq2k1ptm6c4', op: 'SELECT', ev: cpu ? null : 'db file scattered read', wc: cpu ? null : 'User I/O', module: 'order-web', program: 'JDBC Thin Client', machine: w.machine, obj: 73418 }; }) }], 120);
+    const inWin = () => S.db.ash.filter(a => a.t >= sb.end && a.t < se.end);
+    S.addmFind = (B, E) => { if (!(B <= sb.id && E >= se.id)) return []; const w = inWin(); const q = w.filter(a => a.sql === '8wzq2k1ptm6c4'); const sc = q.filter(a => a.ev === 'db file scattered read').length; const uio = w.filter(a => a.wc === 'User I/O').length; S.addmDbTime = w.length; return [
+      { name: 'Top SQL Statements', sec: q.length, msg: 'SQL statements consuming significant database time were found. These statements offer a good opportunity for performance improvement.',
+        recs: [{ type: 'SQL Tuning', sec: q.length, actions: ['Run SQL Tuning Advisor on the SELECT statement with SQL_ID "8wzq2k1ptm6c4".'], why: `The SQL spent ${Math.round(sc / q.length * 100)}% of its database time on User I/O waits ("db file scattered read": full table scans of ORDER_HIST).` }] },
+      { name: 'User I/O', sec: uio, msg: 'Wait class "User I/O" was consuming significant database time.',
+        recs: [{ type: 'SQL Tuning', sec: sc, actions: ['See the "Top SQL Statements" finding: the I/O came from full scans by SQL_ID "8wzq2k1ptm6c4".'] }] },
+    ]; };
+    putFile('/home/oracle/handover.txt', F('oracle', 'oinstall', 0o644, `[장애 보고 요청] 서비스 운영팀 (메신저)\n- ${hm20(from)}쯤부터 주문 조회 화면이 30분 가까이 매우 느렸다가 지금은 정상입니다.\n- 원인과 재발 방지책을 ~/incident_report.txt 로 정리해 주세요.\n- 지금 세션을 봐서는 아무것도 안 보일 겁니다. 이미 끝났으니까요.\n`, { mt: new Date(now.getTime() - 5 * 60e3) }));
+  }
+}
+/* 실제 DB time은 작업마다 정해 둔다 */
+{ const old = addmRun; addmRun = function (name, B, E) { const t = old(name, B, E); if (t.findings.length && S.addmDbTime) t.dbTime = S.addmDbTime; else t.dbTime = 85.6 * (t.to - t.from) / 3600e3; return t; }; }
+Object.assign(SRC, {
+  vash: ['Database Reference 19c · V$ACTIVE_SESSION_HISTORY (1초마다 활성 세션 표본)', D19 + 'refrn/V-ACTIVE_SESSION_HISTORY.html'],
+  addm: ['Performance Tuning Guide 19c · 7 Automatic Performance Diagnostics (ADDM, DBMS_ADDM.ANALYZE_DB 예시)', D19 + 'tgdba/automatic-performance-diagnostics.html'],
+  addmfind: ['Database Reference 19c · DBA_ADDM_FINDINGS', D19 + 'refrn/DBA_ADDM_FINDINGS.html'],
+  cmpa: ['Database Reference 19c · CONTROL_MANAGEMENT_PACK_ACCESS', D19 + 'refrn/CONTROL_MANAGEMENT_PACK_ACCESS.html'],
+  setlong: ['SQL*Plus User\'s Guide 19c · SET System Variable Summary (SET LONG 기본값 80)', D19 + 'sqpug/SET-system-variable-summary.html'],
+  diaglic: ['Database Licensing Information 19c · Diagnostics Pack (V$ACTIVE_SESSION_HISTORY, DBMS_ADDM 포함)', D19 + 'dblic/Licensing-Information.html'],
+});
+const ashWin = "where sample_time > sysdate - 1/24";
+LESSONS.push(
+  { id: 191, stage: 20, title: '10분 전에 잠깐 멈췄다: ASH로 지난 순간 되짚기', short: 'ASH', start: 'oracle',
+    who: '주문팀 박대리 (메신저)',
+    situation: '몇 분 동안 주문 화면이 멈췄다가 지금은 괜찮다는 연락입니다. 메모는 ~/handover.txt에 있습니다. 지금 V$SESSION을 보면 이미 다 풀려 있어서 아무것도 안 보입니다. 지나간 몇 분을 되짚으려면 ASH(Active Session History)를 봅니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: '"지금은 괜찮다"는 문의는 V$SESSION만으로는 원인을 찾을 수 없습니다. V$SESSION은 지금 이 순간만 보여 주기 때문입니다.' },
+      { text: 'SYSDBA로 접속해 진단 팩 사용 설정 확인하기', hint: 'sqlplus / as sysdba\nshow parameter control_management_pack_access', done: ev => /control_management/.test(ev.showParam || ''),
+        why: 'ASH(V$ACTIVE_SESSION_HISTORY), AWR, ADDM은 Oracle Diagnostics Pack에 속하고, 이 팩은 Enterprise Edition의 별도 유료 옵션입니다(Database Licensing Information 19c). CONTROL_MANAGEMENT_PACK_ACCESS가 DIAGNOSTIC 또는 DIAGNOSTIC+TUNING이어야 이 기능이 켜지고, EE의 기본값은 DIAGNOSTIC+TUNING입니다. 값이 켜져 있다고 라이선스가 있다는 뜻은 아니니, 회사가 팩을 샀는지 먼저 확인합니다.' },
+      { text: '최근 1시간을 분 단위로 나눠 활성 세션 표본 수 보기', hint: `set pagesize 100\nselect to_char(sample_time, 'MM-DD HH24:MI') m, count(*) samples from v$active_session_history ${ashWin} group by to_char(sample_time, 'MM-DD HH24:MI') order by 1;`, done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && ev.select.rows.length >= 20,
+        why: 'V$ACTIVE_SESSION_HISTORY는 1초마다 활성 세션(CPU를 쓰거나 Idle이 아닌 대기 중인 세션)을 한 줄씩 남깁니다(Database Reference 19c). 그래서 1분 동안의 표본 수 ÷ 60 = 그 1분 동안 평균 몇 세션이 활성이었는지(평균 활성 세션)입니다. 평소 1분에 20~30개(평균 0.4세션 안팎)인데 몇 분 동안 700개 안팎(평균 12세션쯤)으로 튀었습니다.' },
+      { text: '튄 시간대(최근 20분)에 무엇을 기다렸는지 보기', hint: "select nvl(event, 'ON CPU') event, count(*) samples from v$active_session_history where sample_time > sysdate - 20/1440 group by nvl(event, 'ON CPU') order by 2 desc;", done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && rowsHave(ev, 'EVENT', 'enq: TX - row lock contention'),
+        why: 'CPU를 쓰는 중인 표본은 SESSION_STATE가 ON CPU이고 EVENT가 비어 있습니다. 그래서 NVL로 이름을 붙입니다. 대부분이 <code>enq: TX - row lock contention</code>, 즉 다른 세션이 잠근 행을 기다린 것입니다(7단계 행 잠금 레슨과 같은 대기).' },
+      { text: '어떤 SQL이 누구 때문에 기다렸는지 보기', hint: "select sql_id, blocking_session, count(*) samples from v$active_session_history where event = 'enq: TX - row lock contention' group by sql_id, blocking_session;", done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && rowsHave(ev, 'BLOCKING_SESSION', 88),
+        why: 'ASH는 기다린 세션의 BLOCKING_SESSION(막고 있던 세션)도 함께 남깁니다. 주문 상태 변경 UPDATE(b6usrg82hwsa3)가 모두 세션 88 때문에 기다렸습니다.' },
+      { text: '막고 있던 세션 88이 ASH에 남긴 기록 보기', hint: "set linesize 160\ncol machine format a10\ncol program format a16\ncol sql_opname format a10\nselect to_char(sample_time, 'HH24:MI:SS') t, session_state, sql_id, sql_opname, machine, program from v$active_session_history where session_id = 88;", done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && rowsHave(ev, 'SQL_ID', '5kq8w2zr1m7xd'),
+        why: '세션 88의 표본은 딱 한 줄입니다. UPDATE를 실행한 1초만 활성이었고, 그 뒤에는 커밋하지 않은 채 가만히 있었기(Idle) 때문에 표본이 남지 않았습니다. 그래서 "표본이 많은 세션" 순으로만 보면 범인이 안 보입니다. 기다린 쪽의 BLOCKING_SESSION을 따라가야 합니다.' },
+      { text: '세션 88이 실행한 SQL과 지금 상태 보기', hint: "col sql_text format a70\ncol module format a15\nselect sql_text, module from v$sql where sql_id = '5kq8w2zr1m7xd';\ncol osuser format a8\ncol username format a10\nselect sid, serial#, username, status, osuser, machine, program from v$session where sid = 88;", done: ev => qsel(ev, 'V$SESSION') && rowsHave(ev, 'SID', 88),
+        why: '개발 PC(dev-pc07)의 SQL Developer에서 운영 DB의 주문 312건을 HOLD로 바꾼 뒤 몇 분 동안 커밋도 롤백도 하지 않았습니다. 지금은 트랜잭션이 끝나 잠금이 풀렸고 INACTIVE로 접속만 남아 있습니다. 실무에서는 운영 DB에 개발 도구로 직접 접속해 데이터를 고치는 일을 막는 것이 재발 방지책입니다.' },
+      { text: 'SQL*Plus에서 나와 주문팀에 보낼 메모 남기기', hint: 'exit\necho "멈춤 원인: 개발 PC(dev-pc07)의 SQL Developer 세션(SID 88)이 주문 행을 UPDATE한 뒤 몇 분간 커밋하지 않아, 주문 상태 변경 UPDATE(b6usrg82hwsa3) 12개 세션이 행 잠금(enq: TX - row lock contention)으로 기다렸습니다. 그 트랜잭션이 끝난 뒤 풀렸습니다. 운영 DB 직접 수정 금지를 요청합니다." > ~/incident_note.txt', done: () => /dev-pc07/.test((node('/home/oracle/incident_note.txt') || {}).txt || '') },
+    ],
+    field: 'ASH는 "아까 잠깐 느렸다"는 문의에 답하는 가장 빠른 도구입니다. 순서는 늘 같습니다: 시간으로 묶어 튄 구간을 찾고 → 그 구간을 이벤트로 묶고 → SQL_ID, BLOCKING_SESSION, MACHINE 같은 열로 좁힙니다. V$ACTIVE_SESSION_HISTORY는 메모리(SGA)의 순환 버퍼라 오래된 표본은 지워지고, 그중 일부만 AWR(DBA_HIST_ACTIVE_SESS_HISTORY)에 남습니다(IS_AWR_SAMPLE 열). 며칠 지난 일은 AWR 쪽을 봅니다. 둘 다 Diagnostics Pack 라이선스가 필요합니다.',
+    sources: ['vash', 'cmpa', 'diaglic'] },
+
+  { id: 192, stage: 20, title: 'ADDM에게 지난 새벽 배치 진단 맡기기', short: 'ADDM', start: 'oracle',
+    who: '운영팀장 (메일)',
+    situation: '지난 새벽 배치가 오래 걸린 이유를 7단계에서는 AWR 보고서를 직접 읽어 찾았습니다. 이번에는 같은 구간을 ADDM(Automatic Database Diagnostic Monitor)에게 분석시켜, 무엇이 문제이고 무엇을 하라고 권하는지 받아 봅니다. 요청은 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '요청 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'ADDM은 AWR 스냅샷 두 개 사이의 데이터를 분석해, DB time을 가장 많이 쓴 원인부터 영향도(impact)와 권고(recommendation)를 붙여 알려 줍니다(Performance Tuning Guide 19c). AWR 스냅샷이 찍힐 때마다 자동으로도 돌고, 원하는 구간을 골라 직접 돌릴 수도 있습니다.' },
+      { text: 'SYSDBA로 접속해 배치 시간대의 스냅샷 번호 찾기', hint: "sqlplus / as sysdba\nset pagesize 60\nselect snap_id, to_char(begin_interval_time, 'MM-DD HH24:MI') begin_time, to_char(end_interval_time, 'MM-DD HH24:MI') end_time from dba_hist_snapshot order by snap_id;", done: ev => qsel(ev, 'DBA_HIST_SNAPSHOT'),
+        why: '배치가 돈 1시간의 시작 시각에 찍힌 스냅샷과 1시간 뒤 스냅샷 사이가 분석 구간입니다(7단계 AWR 레슨과 같은 번호). 힌트에 이 실습의 번호가 나옵니다.' },
+      { text: '작업 이름을 담을 바인드 변수 만들기', hint: 'var tname varchar2(30)', done: () => !!(S.sql && S.sql.binds && Object.keys(S.sql.binds).length),
+        why: 'Performance Tuning Guide 19c 예시와 같습니다. <code>VARIABLE</code>은 SQL*Plus가 PL/SQL과 값을 주고받을 변수를 만듭니다. ANALYZE_DB의 작업 이름(task_name)은 IN OUT 인자라 변수를 넘깁니다.' },
+      { text: '배치 구간으로 ADDM 분석 실행하기', hint: () => `begin\n:tname := 'BATCH_ADDM';\ndbms_addm.analyze_db(:tname, ${PERF.batch && PERF.batch.begin ? PERF.batch.begin.id : '시작'}, ${PERF.batch && PERF.batch.end ? PERF.batch.end.id : '끝'});\nend;\n/`, done: ev => !!(S.db.addm && Object.values(S.db.addm).some(t => PERF.batch.begin && t.B <= PERF.batch.begin.id && t.E >= PERF.batch.end.id)),
+        why: '<code>DBMS_ADDM.ANALYZE_DB(작업 이름, 시작 스냅샷, 끝 스냅샷)</code>는 데이터베이스 전체를 그 구간으로 분석하는 ADDM 작업을 만들고 실행합니다(Performance Tuning Guide 19c 예시: VAR tname, :tname := ..., ANALYZE_DB, END; /).' },
+      { text: '보고서를 그냥 출력해 보기(잘려 보입니다)', hint: 'select dbms_addm.get_report(:tname) from dual;', done: ev => !!ev.addmReport,
+        why: 'GET_REPORT는 보고서를 CLOB로 돌려줍니다. SQL*Plus는 LONG·CLOB 값을 SET LONG 길이까지만 보여 주고 기본값은 80바이트라(SQL*Plus User\'s Guide 19c), 첫 줄 조금만 보이고 잘립니다.' },
+      { text: '보고서 전체 보기', hint: 'set long 1000000 pagesize 0\nselect dbms_addm.get_report(:tname) from dual;', done: ev => !!(ev.addmReport && ev.addmReport.full && ev.addmReport.t.findings.length),
+        why: '문서 예시처럼 <code>SET LONG 1000000 PAGESIZE 0</code>으로 길이 제한과 쪽 머리글을 없앱니다. 첫 발견 사항(Commits and Rollbacks)의 영향도는 AWR의 log file sync 1046.1초 ÷ DB time 1692.4초 = 61.8%(보고서는 반올림해 62%)로, 7단계에서 AWR로 직접 계산한 것과 같습니다. 권고는 "트랜잭션을 키워 COMMIT 횟수를 줄여라"입니다. 1,000,412번 커밋 = 1행마다 커밋.' },
+      { text: '발견 사항을 표로 다시 보기', hint: "set pagesize 60\nset linesize 160\ncol finding_name format a25\ncol message format a70\nselect finding_id, finding_name, type, round(impact/1000000) impact_sec, message from dba_addm_findings where task_name = 'BATCH_ADDM';", done: ev => qsel(ev, 'DBA_ADDM_FINDINGS'),
+        why: 'DBA_ADDM_FINDINGS에는 ADDM 작업의 발견 사항이 작업 이름, 발견 번호, 이름, 종류(TYPE), 영향도(IMPACT), 설명(MESSAGE)과 함께 남습니다(Database Reference 19c). 보고서 대신 SQL로 여러 작업을 비교할 때 씁니다. 실습에서는 IMPACT를 마이크로초로 두었습니다(단위는 확인하지 못함).' },
+    ],
+    field: 'ADDM은 "무엇이 DB time을 가장 많이 썼는지"를 영향도 순으로 정리하고 권고까지 붙여 주기 때문에, AWR 보고서를 처음 읽는 사람에게 좋은 출발점입니다. 다만 권고를 그대로 실행하기 전에 근거(AWR의 숫자)를 직접 확인합니다. 이번처럼 "1행마다 커밋"이 원인이면 DB 설정이 아니라 배치 프로그램을 고쳐야 합니다. ADDM도 Diagnostics Pack 기능입니다.',
+    sources: ['addm', 'addmfind', 'setlong', 'diaglic'] },
+
+  { id: 193, stage: 20, title: '졸업 미션: 지난 30분의 장애를 ASH와 ADDM으로 보고하기', short: '졸업 미션', start: 'oracle',
+    who: '서비스 운영팀 (메신저)',
+    situation: '조금 전 30분쯤 주문 조회가 매우 느렸다가 지금은 정상입니다. 요청은 ~/handover.txt에 있습니다. ASH로 시간대와 원인 SQL을 찾고, 그 구간의 AWR 스냅샷으로 ADDM을 돌려 권고를 받은 뒤, 보고서를 씁니다.',
+    tasks: [
+      { text: '요청 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 최근 2시간의 분별 활성 표본 수 보기', hint: "sqlplus / as sysdba\nset pagesize 200\nselect to_char(sample_time, 'MM-DD HH24:MI') m, count(*) samples from v$active_session_history where sample_time > sysdate - 2/24 group by to_char(sample_time, 'MM-DD HH24:MI') having count(*) > 100 order by 1;", done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && ev.select.rows.length >= 10,
+        why: 'HAVING으로 표본이 많은 분만 남기면 튄 구간의 시작과 끝이 바로 보입니다. 1분에 360개 안팎 = 평균 6세션이 30분 동안 계속 활성이었습니다.' },
+      { text: '그 구간에 많이 나온 SQL과 이벤트 보기', hint: "select sql_id, nvl(event, 'ON CPU') event, count(*) samples from v$active_session_history where sample_time > sysdate - 2/24 group by sql_id, nvl(event, 'ON CPU') having count(*) > 500 order by 3 desc;", done: ev => qsel(ev, 'V$ACTIVE_SESSION_HISTORY') && rowsHave(ev, 'SQL_ID', '8wzq2k1ptm6c4'),
+        why: '한 SQL(8wzq2k1ptm6c4)이 거의 전부이고, 대부분 <code>db file scattered read</code>(여러 블록을 한 번에 읽는 대기, 주로 전체 스캔)입니다.' },
+      { text: '그 SQL의 문장 보기', hint: "col sql_text format a100\nselect sql_text from v$sql where sql_id = '8wzq2k1ptm6c4';", done: ev => qsel(ev, 'V$SQL'),
+        why: '<code>TO_CHAR(O.ORDER_DATE, \'YYYYMM\') = :B1</code>처럼 인덱스 열을 함수로 감싸면 ORDER_DATE 인덱스를 쓸 수 없어 전체 스캔이 됩니다(9단계 SQL 튜닝 레슨). 범위 조건(ORDER_DATE >= 월초 AND ORDER_DATE < 다음 달 월초)으로 바꾸면 됩니다.' },
+      { text: '장애 시간대를 감싸는 스냅샷 번호 찾기', hint: "select snap_id, to_char(begin_interval_time, 'MM-DD HH24:MI') begin_time, to_char(end_interval_time, 'MM-DD HH24:MI') end_time from dba_hist_snapshot where end_interval_time > sysdate - 3/24 order by snap_id;", done: ev => qsel(ev, 'DBA_HIST_SNAPSHOT'),
+        why: '스냅샷은 1시간마다 찍힙니다. 장애가 시작되기 전에 찍힌 마지막 스냅샷과 장애가 끝난 뒤 처음 찍힌 스냅샷을 고릅니다. 이번에는 가장 최근 두 스냅샷 사이에 장애 구간이 통째로 들어 있습니다.' },
+      { text: '그 구간으로 ADDM 분석하고 보고서 전체 보기', hint: () => { const n = PERF.snaps.length; return `var tname varchar2(30)\nbegin\n:tname := 'INCIDENT_ADDM';\ndbms_addm.analyze_db(:tname, ${PERF.snaps[n - 2].id}, ${PERF.snaps[n - 1].id});\nend;\n/\nset long 1000000 pagesize 0\nselect dbms_addm.get_report(:tname) from dual;`; }, done: ev => !!(ev.addmReport && ev.addmReport.full && ev.addmReport.t.findings.length),
+        why: 'ADDM의 첫 발견 사항이 바로 그 SQL이고, 권고는 SQL Tuning Advisor를 돌려 보라는 것입니다. ASH에서 찾은 것과 ADDM의 결론이 같으면 보고서에 자신 있게 쓸 수 있습니다.' },
+      { text: 'SQL*Plus에서 나와 장애 보고서 쓰기', hint: 'exit\necho "장애: 주문 조회 지연 약 30분. 원인: SQL 8wzq2k1ptm6c4가 TO_CHAR(ORDER_DATE) 조건 때문에 ORDER_HIST 전체 스캔(db file scattered read), 평균 6세션 동시 실행. 근거: ASH 분별 표본, ADDM Top SQL Statements(권고: SQL Tuning). 재발 방지: 조건을 ORDER_DATE 범위 조건으로 수정 요청." > ~/incident_report.txt', done: () => /8wzq2k1ptm6c4/.test((node('/home/oracle/incident_report.txt') || {}).txt || '') },
+    ],
+    field: '이미 끝난 장애는 "그때의 기록"으로만 설명할 수 있습니다. 최근 일은 ASH(메모리)로 분 단위까지 좁히고, 그 시간대의 AWR 스냅샷으로 ADDM을 돌려 영향도와 권고를 받습니다. 둘의 결론이 일치하는지 확인하고, 보고서에는 시간대, 원인, 근거(숫자), 재발 방지책을 적습니다. 며칠 지난 장애는 AWR에 남은 ASH(DBA_HIST_ACTIVE_SESS_HISTORY)와 AWR 보고서로 같은 순서를 밟습니다.',
+    sources: ['vash', 'addm', 'addmfind', 'diaglic'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -8821,7 +9058,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 19) { makeWorld19(L.id - 180); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 19) { makeWorld19(L.id - 180); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 18) { makeWorld18(L.id - 170); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 17) { makeWorld17(L.id - 160); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; S.lastBatch = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 16) { makeWorld16(L.id - 150); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -8878,7 +9116,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
