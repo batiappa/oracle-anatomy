@@ -32,6 +32,7 @@
     { st: 23, part: 'dba', group: 'DBA', name: 'Redo logs and ADRCI', ids: range(221, 223) },
     { st: 24, part: 'dba', group: 'DBA', name: 'Reclaiming space', ids: range(231, 233) },
     { st: 25, part: 'dba', group: 'DBA', name: 'Incremental backups and the recovery catalog', ids: range(241, 243) },
+    { st: 26, part: 'dba', group: 'DBA', name: 'Data Guard protection modes and Active DG', ids: range(251, 253) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
