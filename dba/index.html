@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (31단계 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE 이름 CACHE n NOORDER  ALTER INDEX 이름 REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'인스턴스\'\n  (32단계) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (33단계) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (31단계 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE 이름 CACHE n NOORDER  ALTER INDEX 이름 REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'인스턴스\'\n  (32단계) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (33단계) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (34단계) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr는 셸에서)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -12584,6 +12584,317 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   34단계. SQL*Loader와 LogMiner (레슨 331~333)
+   근거: Utilities 19c 8장 SQL*Loader Command-Line Reference(기본값, ERRORS, 종료 코드), 9장 Control File Reference,
+   Utilities 19c 23장 Using LogMiner to Analyze Redo Log Files(보조 로깅, 단계, SQL_REDO/SQL_UNDO 예시),
+   PL/SQL Packages 19c DBMS_LOGMNR, Database Reference 18c V$LOGMNR_CONTENTS(열 설명).
+   SQL*Loader 화면과 로그 파일의 줄 모양은 문서에 예시가 없어 실습 예시다(ⓘ로 알림). 파일 내용·숫자는 설명용 예시다.
+   ===================================================================== */
+const L34 = () => S.l34;
+APP_TABLES['APP.CUST_STAGE'] = [N('CUST_ID'), C('CUST_NAME', 100), C('GRADE', 10), Dt('JOIN_DATE')];
+APP_TABLES['APP.ORD_STAGE'] = [N('ORDER_ID'), N('CUST_ID'), C('SHIP_TO', 200), N('AMOUNT'), Dt('ORDER_DATE')];
+TABLE_SAMPLES['APP.CUST_STAGE'] = () => (L34() && L34().samp['APP.CUST_STAGE']) || [];
+TABLE_SAMPLES['APP.ORD_STAGE'] = () => (L34() && L34().samp['APP.ORD_STAGE']) || [];
+/* sed: 이 단계에서 쓰는 N d(그 줄 지우기)를 더한다 */
+{ const o = CMDS.sed; CMDS.sed = function (argv, io) {
+  const a = argv.slice(1); const inplace = a.includes('-i'); const rest = a.filter(x => x !== '-i' && x !== '-e'); const m = /^(\d+)d$/.exec(rest[0] || '');
+  if (!m) return o(argv, io); const n = +m[1]; const del = (t) => t.split('\n').filter((l, i) => i !== n - 1).join('\n');
+  if (!rest[1]) return ok(del(io.stdin || '')); let out = '';
+  for (const f of rest.slice(1)) { const rf = readFile(f, 'sed'); if (rf.e) return fail(rf.e + '\n', 2); const nt = del(rf.txt); if (inplace) { const r = lookup(rf.abs); r.node.txt = nt; delete r.node.size; r.node.mt = new Date(); S.ev.sedEdit = rf.abs; } else out += nt; }
+  return ok(out);
+}; }
+function l34Ctl(txt) {
+  const t = txt.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'); const c = {};
+  let m; if ((m = /INFILE\s+'([^']+)'/i.exec(t))) c.infile = m[1]; if ((m = /BADFILE\s+'([^']+)'/i.exec(t))) c.badfile = m[1];
+  if ((m = /OPTIONS\s*\(([^)]*)\)/i.exec(t))) { const s = /SKIP\s*=\s*(\d+)/i.exec(m[1]); if (s) c.skip = +s[1]; const e = /ERRORS\s*=\s*(\d+)/i.exec(m[1]); if (e) c.errors = +e[1]; }
+  c.mode = ((m = /\b(INSERT|APPEND|REPLACE|TRUNCATE)\b\s+INTO\s+TABLE/i.exec(t)) ? m[1] : 'INSERT').toUpperCase();
+  if ((m = /INTO\s+TABLE\s+([\w.$]+)/i.exec(t))) c.table = m[1].toUpperCase();
+  c.csv = /FIELDS\s+CSV/i.test(t); c.enc = /OPTIONALLY\s+ENCLOSED\s+BY\s+'"'/i.test(t);
+  if (!c.csv && !/FIELDS\s+TERMINATED\s+BY\s+','/i.test(t)) c.bad = true;
+  if ((m = /\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/.exec(t.trim()))) c.cols = m[1].split(',').map(x => x.trim()).filter(Boolean).map(x => { const p = /^(\w+)(?:\s+DATE\s+"([^"]+)")?/i.exec(x); return { name: p[1].toUpperCase(), mask: p[2] || null }; });
+  return c;
+}
+function l34Split(line, quote) {
+  if (!quote) return line.split(',');
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) { const ch = line[i]; if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; } else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; }
+  out.push(cur); return out;
+}
+function l34Date(v, mask) {
+  if (String(mask).toUpperCase() !== 'YYYY-MM-DD') return { err: null, v: null, unk: true };
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.trim()); if (!m) return { err: 'ORA-01861: literal does not match format string' };
+  const y = +m[1], mo = +m[2], d = +m[3]; if (mo < 1 || mo > 12) return { err: 'ORA-01843: not a valid month' };
+  const dim = new Date(y, mo, 0).getDate(); if (d < 1 || d > dim) return { err: 'ORA-01839: date not valid for month specified' };
+  return { v: new Date(y, mo - 1, d) };
+}
+function l34Load(o) { // o: {userid, ctl, data, bad, log, skip, errors}
+  const g = L34(); const ev = S.ev; const rf = readFile(o.ctl, 'sqlldr'); if (rf.e) return { code: 1, out: note(`컨트롤 파일 ${o.ctl}을(를) 찾지 못했습니다. ls로 이름을 확인하세요. 실제 오류 문구는 확인하지 못해 보여 주지 않습니다.`) };
+  const c = l34Ctl(rf.txt); const dir = dirOf(rf.abs);
+  const dataName = o.data || c.infile; const df = readFile(normPath(dataName, S.cwd), 'sqlldr');
+  if (df.e) return { code: 1, out: note(`데이터 파일 ${dataName}을(를) 찾지 못했습니다.`) };
+  const full = c.table && c.table.includes('.') ? c.table : 'APP.' + c.table;
+  if (!APP_TABLES[full] || !S.db.tables[full]) return { code: 1, out: note(`테이블 ${c.table}이(가) 없습니다.`) };
+  if (c.bad) return { code: 1, out: note('이 실습은 FIELDS TERMINATED BY \',\' 와 FIELDS CSV 형식만 흉내 냅니다.') };
+  const tdef = APP_TABLES[full]; const skip = o.skip != null ? o.skip : c.skip || 0; const maxErr = o.errors != null ? o.errors : c.errors != null ? c.errors : 50;
+  const tb = S.db.tables[full];
+  if (c.mode === 'INSERT' && tb.count > 0) { unverified('l34-ins', 'Control File Reference 19c: INSERT는 빈 테이블에 적재할 때 쓰고, 비어 있지 않은 테이블에는 APPEND 같은 옵션을 씁니다. 비어 있지 않은 테이블에 INSERT로 적재할 때의 실제 오류 번호와 문구는 이번에 확인하지 못해 보여 주지 않습니다.'); return { code: 1, out: '' }; }
+  if (c.mode === 'TRUNCATE' || c.mode === 'REPLACE') tb.count = 0;
+  const lines = df.txt.split('\n'); if (lines.length && lines[lines.length - 1] === '') lines.pop();
+  const quote = c.csv || c.enc; let loaded = 0, rej = [], read = 0, stopped = false; const okRows = [];
+  for (let i = skip; i < lines.length; i++) {
+    read++; const rec = i + 1; const f = l34Split(lines[i], quote); let err = null; const row = [];
+    for (let j = 0; j < tdef.length && !err; j++) {
+      const col = tdef[j]; const spec = (c.cols || [])[j] || { name: col[0] }; let v = f[j] == null ? '' : f[j].trim();
+      if (v === '') { row.push(null); continue; }
+      if (col[1] === 'n') { if (!/^-?\d+(\.\d+)?$/.test(v)) err = [col[0], 'ORA-01722: invalid number']; else row.push(+v); }
+      else if (col[1] === 'd') { const d = l34Date(v, spec.mask || 'YYYY-MM-DD'); if (d.err) err = [col[0], d.err]; else row.push(d.v); }
+      else { if (v.length > col[2]) err = [col[0], `ORA-12899: value too large for column "APP"."${full.split('.')[1]}"."${col[0]}" (actual: ${v.length}, maximum: ${col[2]})`]; else row.push(v); }
+    }
+    if (err) { rej.push({ rec, line: lines[i], col: err[0], msg: err[1] }); if (rej.length > maxErr) { stopped = true; break; } }
+    else { loaded++; if (okRows.length < 5) okRows.push(row); }
+  }
+  tb.count += loaded; if (okRows.length) g.samp[full] = (g.samp[full] || []).concat(okRows).slice(0, 5);
+  const badPath = normPath(o.bad || c.badfile || (baseOf(dataName).replace(/\.[^.]*$/, '') + '.bad'), dir);
+  if (rej.length) putFile(badPath, F(S.user, USERS[S.user].group, 0o644, rej.map(r => r.line).join('\n') + '\n', { mt: new Date() }));
+  const logPath = normPath(o.log || (baseOf(o.ctl).replace(/\.[^.]*$/, '') + '.log'), S.cwd);
+  const now = new Date(); const stamp = now.toString().slice(0, 24);
+  let log = `(이 로그의 줄 모양은 실습 예시입니다. Utilities 19c 문서에는 SQL*Loader 로그 예시가 없습니다.)\n\nSQL*Loader: Release 19.0.0.0.0 - Production on ${stamp}\nVersion 19.3.0.0.0\n\nControl File:   ${baseOf(o.ctl)}\nData File:      ${baseOf(dataName)}\n  Bad File:     ${baseOf(badPath)}\n  Discard File:  none specified\n\nNumber to load: ALL\nNumber to skip: ${skip}\nErrors allowed: ${maxErr}\nContinuation:    none specified\nPath used:      Conventional\n\nTable ${full}, loaded from every logical record.\nInsert option in effect for this table: ${c.mode}\n\n`;
+  for (const r of rej) log += `Record ${r.rec}: Rejected - Error on table ${full}, column ${r.col}.\n${r.msg}\n\n`;
+  if (stopped) log += `(실습 메모) 거부된 행이 ERRORS=${maxErr}를 넘어 적재를 멈췄습니다. 실제 로그의 중단 안내 문구는 확인하지 못했습니다.\n\n`;
+  log += `Table ${full}:\n  ${loaded} Rows successfully loaded.\n  ${rej.length} Rows not loaded due to data errors.\n  0 Rows not loaded because all WHEN clauses were failed.\n  0 Rows not loaded because all fields were null.\n\nTotal logical records skipped:  ${String(skip).padStart(10)}\nTotal logical records read:     ${String(read).padStart(10)}\nTotal logical records rejected: ${String(rej.length).padStart(10)}\nTotal logical records discarded:${String(0).padStart(10)}\n\nRun began on ${stamp}\nRun ended on ${stamp}\n`;
+  putFile(logPath, F(S.user, USERS[S.user].group, 0o644, log, { mt: now }));
+  const code = rej.length ? 2 : 0;
+  let out = `\nSQL*Loader: Release 19.0.0.0.0 - Production on ${stamp}\nVersion 19.3.0.0.0\n\nCopyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.\n\nPath used:      Conventional\nCommit point reached - logical record count ${read}\n\nTable ${full}:\n  ${loaded} Rows successfully loaded.\n\nCheck the log file:\n  ${baseOf(logPath)}\nfor more information about the load.\n`;
+  unverified('l34-out', 'SQL*Loader 화면 출력과 로그 파일의 줄 모양은 Utilities 19c 문서에 예시가 없어 실습 예시입니다. 문서로 확인한 것: 기본 ERRORS=50, 넘으면 적재를 멈추고 그때까지 넣은 데이터는 커밋됨, 거부된 레코드는 bad 파일에 씀, 종료 코드(리눅스) 0=EX_SUCC, 1=EX_FAIL, 2=EX_WARN, 3=EX_FTL.');
+  g.runs.push({ table: full, loaded, rej: rej.length, stopped, code, data: baseOf(dataName) }); ev.l34run = g.runs[g.runs.length - 1];
+  return { code, out };
+}
+INTERACTIVE.sqlldr = function (argv, done) {
+  const g = L34(); const end = (t, code) => { if (t) print(t); S.lastCode = code == null ? 1 : code; done(); };
+  if (!g) return end(note('이 실습에서는 34단계에서만 SQL*Loader를 흉내 냅니다.'), 1);
+  const o = {}; let pos = 0;
+  for (const a of argv.slice(1)) { const m = /^(\w+)=(.*)$/.exec(a); if (m) o[m[1].toLowerCase()] = m[2]; else if (pos++ === 0) o.userid = a; }
+  if (!o.control) return end(note('control=컨트롤파일 을 붙여 주세요. (문서: 생략하면 SQL*Loader가 묻습니다. 이 실습은 묻지 않습니다.)'), 1);
+  if (!/\.\w+$/.test(o.control)) o.control += '.ctl';
+  if (!o.userid) return end(note('사용자 이름을 붙여 주세요. 예: sqlldr app control=cust.ctl (문서: 생략하면 묻습니다. 암호는 명령줄에 쓰지 말고 이름만 주는 것을 권장)'), 1);
+  const [u, pw] = o.userid.split('/'); const U = u.toUpperCase(); const du = S.db.users[U];
+  const go = (p) => {
+    if (!du || du.pass !== p) return end('SQL*Loader-128: Unable to begin a session\nORA-01017: invalid username/password; logon denied\n' + note('SQL*Loader-128 줄의 문구는 확인하지 못했습니다(ORA-01017은 확인한 문구).'), 1);
+    const r = l34Load({ ctl: o.control, data: o.data, bad: o.bad, log: o.log, skip: o.skip != null ? +o.skip : null, errors: o.errors != null ? +o.errors : null });
+    S.ev = S.ev || {}; checkLesson(S.ev); end(r.out, r.code);
+  };
+  if (pw != null) return go(pw);
+  mode = { type: 'password', onSubmit(x) { print(''); go(x); }, cancel() { S.lastCode = 1; done(); } }; setPrompt('Password: ');
+};
+/* ---------------- LogMiner ---------------- */
+const L34_DEL = [[10233, '김하늘', 'GOLD', 'AAAR3sAAEAAAACXAAA'], [77102, '박서준', 'GOLD', 'AAAR3sAAEAAAACXAAC'], [31877, '최유나', 'GOLD', 'AAAR3sAAEAAAACYAAF']];
+function l34Arcs() { const g = L34(); return g && g.arcs || []; }
+VIEWS['V$ARCHIVED_LOG'] = VIEWS['V$ARCHIVED_LOG'] || { fixed: true, cf: true, cols: [C('NAME', 513), N('THREAD#'), N('SEQUENCE#'), N('FIRST_CHANGE#'), Dt('FIRST_TIME'), N('NEXT_CHANGE#'), Dt('NEXT_TIME'), C('DELETED', 3), C('STATUS', 1)],
+  rows: () => l34Arcs().map(a => ({ NAME: a.name, 'THREAD#': 1, 'SEQUENCE#': a.seq, 'FIRST_CHANGE#': a.fscn, FIRST_TIME: a.first, 'NEXT_CHANGE#': a.nscn, NEXT_TIME: a.next, DELETED: 'NO', STATUS: 'A' })) };
+{ const v = VIEWS['V$DATABASE']; v.cols.push(C('SUPPLEMENTAL_LOG_DATA_MIN', 8)); const o = v.rows; v.rows = () => o().map(r => Object.assign(r, { SUPPLEMENTAL_LOG_DATA_MIN: L34() && L34().supp ? 'YES' : 'NO' })); }
+function l34Contents(a) {
+  const g = L34(); const out = []; const t0 = a.first.getTime(); let scn = a.fscn; let k = 0; const step = (a.next - a.first) / 60;
+  const ins = (i) => { const at = new Date(t0 + i * step); const oid = 90170000 + a.seq * 100 + i; const x = { XIDUSN: 7, XIDSLT: 11 + (i % 20), XIDSQN: 88000 + a.seq * 10 + i };
+    out.push(Object.assign({ SCN: scn += 37, TIMESTAMP: at, OPERATION: 'START', SEG_OWNER: null, SEG_NAME: null, TABLE_NAME: null, USERNAME: 'APP', OS_USERNAME: 'batch', MACHINE_NAME: 'batch01', SQL_REDO: 'set transaction read write;', SQL_UNDO: null, ROW_ID: 'AAAAAAAAAAAAAAAAAA' }, x));
+    out.push(Object.assign({ SCN: scn += 3, TIMESTAMP: at, OPERATION: 'INSERT', SEG_OWNER: 'APP', SEG_NAME: 'ORDER_HIST', TABLE_NAME: 'ORDER_HIST', USERNAME: 'APP', OS_USERNAME: 'batch', MACHINE_NAME: 'batch01', SQL_REDO: `insert into "APP"."ORDER_HIST"("ORDER_ID","CUST_ID","ORDER_DATE","AMOUNT","STATUS") values ('${oid}','${5120 + i * 7}',TO_DATE('${ymd(at, '-')} ${hms(at)}', 'YYYY-MM-DD HH24:MI:SS'),'${(i % 9 + 1) * 4300}','PAID');`, SQL_UNDO: `delete from "APP"."ORDER_HIST" where "ORDER_ID" = '${oid}' and ROWID = 'AAAR3qAAEAAAAJ${String(i).padStart(2, '0')}AAA';`, ROW_ID: `AAAR3qAAEAAAAJ${String(i).padStart(2, '0')}AAA` }, x));
+    out.push(Object.assign({ SCN: scn += 2, TIMESTAMP: at, OPERATION: 'COMMIT', SEG_OWNER: null, SEG_NAME: null, TABLE_NAME: null, USERNAME: 'APP', OS_USERNAME: 'batch', MACHINE_NAME: 'batch01', SQL_REDO: 'commit;', SQL_UNDO: null, ROW_ID: 'AAAAAAAAAAAAAAAAAA' }, x)); };
+  for (let i = 0; i < 6; i++) ins(i * 10);
+  if (a.del) {
+    const at = g.delAt; const x = { XIDUSN: 9, XIDSLT: 4, XIDSQN: 102774 }; const who = { USERNAME: 'APPDEV01', OS_USERNAME: 'devuser', MACHINE_NAME: 'dev-pc07' };
+    const pos = out.findIndex(r => r.TIMESTAMP > at); const blk = [];
+    blk.push(Object.assign({ SCN: a.fscn + 52101, TIMESTAMP: at, OPERATION: 'START', SEG_OWNER: null, SEG_NAME: null, TABLE_NAME: null, SQL_REDO: 'set transaction read write;', SQL_UNDO: null, ROW_ID: 'AAAAAAAAAAAAAAAAAA' }, x, who));
+    L34_DEL.forEach((d, i) => blk.push(Object.assign({ SCN: a.fscn + 52102 + i, TIMESTAMP: at, OPERATION: 'DELETE', SEG_OWNER: 'APP', SEG_NAME: 'CUSTOMER', TABLE_NAME: 'CUSTOMER', SQL_REDO: `delete from "APP"."CUSTOMER" where "CUST_ID" = '${d[0]}' and "CUST_NAME" = '${d[1]}' and "GRADE" = '${d[2]}' and ROWID = '${d[3]}';`, SQL_UNDO: `insert into "APP"."CUSTOMER"("CUST_ID","CUST_NAME","GRADE") values ('${d[0]}','${d[1]}','${d[2]}');`, ROW_ID: d[3] }, x, who)));
+    blk.push(Object.assign({ SCN: a.fscn + 52119, TIMESTAMP: new Date(at.getTime() + 15000), OPERATION: 'COMMIT', SEG_OWNER: null, SEG_NAME: null, TABLE_NAME: null, SQL_REDO: 'commit;', SQL_UNDO: null, ROW_ID: 'AAAAAAAAAAAAAAAAAA' }, x, who));
+    out.splice(pos < 0 ? out.length : pos, 0, ...blk);
+  }
+  return out;
+}
+VIEWS['V$LOGMNR_CONTENTS'] = { fixed: true, cols: [N('SCN'), Dt('TIMESTAMP'), N('XIDUSN'), N('XIDSLT'), N('XIDSQN'), C('OPERATION', 32), C('SEG_OWNER', 386), C('SEG_NAME', 256), C('TABLE_NAME', 386), C('USERNAME', 384), C('OS_USERNAME', 4000), C('MACHINE_NAME', 4000), C('SQL_REDO', 4000), C('SQL_UNDO', 4000), C('ROW_ID', 18)],
+  rows: () => { const g = L34(); if (!g || !g.lm || !g.lm.started) { print(note('LogMiner를 먼저 시작해야 이 뷰를 조회할 수 있습니다(Utilities 19c: You must successfully start LogMiner before you can query). 이때의 실제 오류 문구는 확인하지 못해 보여 주지 않고 빈 결과로 둡니다.')); return []; }
+    let out = []; for (const f of g.lm.files) { const a = l34Arcs().find(x => x.name === f); if (a) out = out.concat(l34Contents(a)); } return out; } };
+VIEWS['V$LOGMNR_LOGS'] = { fixed: true, cols: [C('FILENAME', 512), Dt('LOW_TIME'), Dt('HIGH_TIME'), N('LOW_SCN'), N('NEXT_SCN')],
+  rows: () => { const g = L34(); if (!g || !g.lm) return []; return g.lm.files.map(f => l34Arcs().find(x => x.name === f)).filter(Boolean).map(a => ({ FILENAME: a.name, LOW_TIME: a.first, HIGH_TIME: a.next, LOW_SCN: a.fscn, NEXT_SCN: a.nscn })); } };
+{ const o = sql6; sql6 = function (t) {
+  const g = L34(); if (!g || !g.arcs) return o(t);
+  const one = t.replace(/\s+/g, ' ').trim(); let m;
+  const ex = /^(?:EXEC(?:UTE)? |BEGIN )(?:SYS\.)?DBMS_LOGMNR\.(\w+) ?(?:\((.*)\))? ?;?(?: END;?)?$/i.exec(one);
+  if (!ex) return o(t);
+  if (/^BEGIN/i.test(one)) { const lt = S.sql && S.sql.last ? S.sql.last.text.replace(/\s+/g, ' ').trim() : ''; if (lt !== one) return false; }
+  if (!needConn()) return true; const ev = S.ev; const fn = ex[1].toUpperCase(); const args = (ex[2] || '').trim();
+  const me = S.sql; const okPriv = me.priv === 'SYSDBA' || userHas(me.user, 'EXECUTE_CATALOG_ROLE') && userHas(me.user, 'LOGMINING');
+  const errOut = (msg) => { print(`BEGIN DBMS_LOGMNR.${fn}(${args}); END;\n\n*\nERROR at line 1:\n${msg}\nORA-06512: at "SYS.DBMS_LOGMNR", line 82\nORA-06512: at line 1\n\n`); ev.sqlErr = msg; return true; };
+  try { needOpen(); } catch (e) { print(e.msg + '\n'); return true; }
+  if (!okPriv) { print(note('Utilities 19c: LogMiner 패키지를 쓰려면 EXECUTE_CATALOG_ROLE 역할과 LOGMINING 권한이 필요합니다. 실습에서는 SYSDBA로 접속해 주세요.')); return true; }
+  const done = () => { print('\nPL/SQL procedure successfully completed.\n\n'); checkLesson(ev); return true; };
+  if (fn === 'ADD_LOGFILE') {
+    if ((m = /^(?:LOGFILENAME ?=> ?)?'([^']+)'(?: ?, ?(?:OPTIONS ?=> ?)?(?:(?:SYS\.)?DBMS_LOGMNR\.)?(NEW|ADDFILE))?$/i.exec(args)) == null) { print(note("형식: EXEC DBMS_LOGMNR.ADD_LOGFILE(LOGFILENAME => '파일', OPTIONS => DBMS_LOGMNR.NEW) 또는 OPTIONS => DBMS_LOGMNR.ADDFILE")); return true; }
+    const f = m[1]; const op = (m[2] || 'ADDFILE').toUpperCase();
+    if (!lookup(f).node) { print(note(`파일 ${f}이(가) 없습니다. V$ARCHIVED_LOG의 NAME을 그대로 복사해 주세요. 실제 오류 번호와 문구는 확인하지 못해 보여 주지 않습니다.`)); return true; }
+    if (op === 'NEW' || !g.lm) g.lm = { files: [], started: false };
+    else if (g.lm.files.includes(f)) return errOut('ORA-01289: cannot add duplicate logfile ' + f);
+    g.lm.files.push(f); ev.l34add = f; return done();
+  }
+  if (fn === 'START_LOGMNR') {
+    if (!g.lm || !g.lm.files.length) { print(note('먼저 ADD_LOGFILE로 분석할 로그 파일을 더해 주세요. (문서: 시간이나 SCN 범위를 주면 START_LOGMNR가 로그를 자동으로 찾는 방법도 있지만, 이 실습은 파일을 직접 더하는 방법만 흉내 냅니다.) 이때의 실제 오류 문구는 확인하지 못했습니다.')); return true; }
+    if (!/^(?:OPTIONS ?=> ?)?(?:SYS\.)?DBMS_LOGMNR\.DICT_FROM_ONLINE_CATALOG(?: ?\+ ?(?:SYS\.)?DBMS_LOGMNR\.(?:COMMITTED_DATA_ONLY|PRINT_PRETTY_SQL))*$/i.test(args)) { print(note('실습에서는 OPTIONS => DBMS_LOGMNR.DICT_FROM_ONLINE_CATALOG (필요하면 + DBMS_LOGMNR.COMMITTED_DATA_ONLY)만 받습니다. 온라인 카탈로그를 사전으로 쓰는 것이 가장 쉬운 방법입니다(Utilities 19c).')); return true; }
+    g.lm.started = true; g.lm.committed = /COMMITTED_DATA_ONLY/i.test(args); ev.l34start = true; return done();
+  }
+  if (fn === 'END_LOGMNR') { if (!g.lm) return errOut('ORA-01307: no LogMiner session is currently active'); g.lm = null; g.ended = true; ev.l34end = true; return done(); }
+  print(note('실습에서는 DBMS_LOGMNR.ADD_LOGFILE, START_LOGMNR, END_LOGMNR만 흉내 냅니다.')); return true;
+}; }
+function sql34(sql, raw) {
+  const g = L34(); if (!g) return undefined; const one = String(raw || sql).replace(/\s+/g, ' ').trim().replace(/;$/, ''); let m;
+  if ((m = /^TRUNCATE TABLE (?:APP\.)?(CUST_STAGE|ORD_STAGE)$/i.exec(one))) {
+    needOpen(); const full = 'APP.' + m[1].toUpperCase(); const me = S.sql; if (me.schema !== 'APP' && me.priv !== 'SYSDBA' && !userHas(me.user, 'DBA')) throw new SqlErr('ORA-00942: table or view does not exist', 15);
+    if (!/^APP\./i.test(m[0].split(' ')[2]) && me.schema !== 'APP') throw new SqlErr('ORA-00942: table or view does not exist', 15);
+    S.db.tables[full].count = 0; g.samp[full] = []; S.ev.l34trunc = full; if (full === 'APP.ORD_STAGE' && g.runs.some(r => r.stopped)) g.truncd = true; return '\nTable truncated.\n\n';
+  }
+  if ((m = /^INSERT INTO "?APP"?\."?CUSTOMER"? ?\( ?"?CUST_ID"? ?, ?"?CUST_NAME"? ?, ?"?GRADE"? ?\) ?VALUES ?\( ?'?(\d+)'? ?, ?'([^']*)' ?, ?'([^']*)' ?\)$/i.exec(one))) {
+    needOpen(); const id = +m[1]; const tb = S.db.tables['APP.CUSTOMER'];
+    if (g.restored.has(id) || !L34_DEL.some(d => d[0] === id)) throw new SqlErr('ORA-00001: unique constraint (APP.PK_CUSTOMER) violated', 0);
+    g.restored.add(id); g.pend.push(id); tb.count++; S.ev.l34ins = id; return '\n1 row created.\n\n';
+  }
+  if (/^COMMIT( WORK)?$/i.test(one) && g.pend.length) { g.committed = g.committed.concat(g.pend); g.pend = []; return '\nCommit complete.\n\n'; }
+  if (/^ROLLBACK( WORK)?$/i.test(one) && g.pend.length) { for (const id of g.pend) { g.restored.delete(id); S.db.tables['APP.CUSTOMER'].count--; } g.pend = []; return '\nRollback complete.\n\n'; }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql34(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+function makeWorld34(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall'; const home = lookup('/home/oracle').node.c; delete home['handover.txt'];
+  S.l34 = { samp: {}, runs: [], restored: new Set(), pend: [], committed: [] };
+  const g = S.l34;
+  lookup(OH + '/bin').node.c.sqlldr = F(O, OI, 0o755, 1.6 * MB);
+  if (lid === 1 || lid === 2) {
+    S.db.tables['APP.CUST_STAGE'] = { count: 0, cols: [['CUST_ID', 'NUMBER'], ['CUST_NAME', 'VARCHAR2(100)'], ['GRADE', 'VARCHAR2(10)'], ['JOIN_DATE', 'DATE']] };
+    S.db.tables['APP.ORD_STAGE'] = { count: 0, cols: [['ORDER_ID', 'NUMBER'], ['CUST_ID', 'NUMBER'], ['SHIP_TO', 'VARCHAR2(200)'], ['AMOUNT', 'NUMBER'], ['ORDER_DATE', 'DATE']] };
+    home.load = D(O, OI, 0o755, {});
+  }
+  if (lid === 1) {
+    const names = ['한결상회', '다온마트', '새봄유통', '푸른식품', '가람상사', '누리몰', '하람스토어', '도담상점', '라온유통', '미르식품', '바다상회', '소담마트', '아라상사', '여울몰', '자람유통', '차오름식품', '타래상점', '파랑마트', '해솔상사', '온새미몰'];
+    let csv = 'CUST_ID,CUST_NAME,GRADE,JOIN_DATE\n';
+    names.forEach((n, i) => { const id = 60001 + i; const date = i === 12 ? '2026-02-30' : `2026-${p2(1 + (i % 10))}-${p2(3 + i)}`; csv += `${id},${n},${['GOLD', 'SILVER', 'BASIC'][i % 3]},${date}\n`; });
+    const ld = home.load.c;
+    ld['cust_20261129.csv'] = F(O, OI, 0o644, csv, { mt: ago(0, 7, 55) });
+    ld['cust.ctl'] = F(O, OI, 0o644, `-- 파트너사 고객 파일 적재 (개발팀 작성)\nLOAD DATA\nINFILE 'cust_20261129.csv'\nBADFILE 'cust_20261129.bad'\nAPPEND\nINTO TABLE app.cust_stage\nFIELDS TERMINATED BY ','\nTRAILING NULLCOLS\n(cust_id, cust_name, grade, join_date DATE "YYYY-MM-DD")\n`, { mt: ago(1, 17, 20) });
+    home['handover.txt'] = F(O, OI, 0o644, `[요청] 09:10 개발팀
+- 파트너사가 보낸 고객 파일 ~/load/cust_20261129.csv(20명)를 APP.CUST_STAGE 테이블에 넣어 주세요. 테이블은 비어 있습니다.
+- 컨트롤 파일 ~/load/cust.ctl 은 개발팀이 만들었습니다. 접속 계정은 app (암호 App#2026)입니다.
+- 넣은 뒤 몇 건이 들어갔고 몇 건이 빠졌는지, 빠진 건은 고쳐서 마저 넣어 주세요.
+- 파트너사 확인: 파일 안의 2026-02-30은 2026-02-28을 잘못 적은 것입니다.
+`, { mt: ago(0, 0, 25) });
+  }
+  if (lid === 2) {
+    const towns = ['서울시 강남구', '부산시 해운대구', '대구시 수성구', '인천시 연수구', '광주시 서구'];
+    let csv = ''; const base = new Date(NOW); base.setDate(1);
+    for (let i = 1; i <= 3000; i++) { const d = new Date(base.getTime() - (i % 28) * 86400000); const t = towns[i % 5]; const ship = i > 1200 && i % 10 === 1 ? `"${t}, ${100 + (i % 9)}동"` : t; csv += `${70000000 + i},${10000 + (i * 37) % 60000},${ship},${(i % 50 + 1) * 1100},${ymd(d, '-')}\n`; }
+    const ld = home.load.c;
+    ld['ord_202611.csv'] = F(O, OI, 0o644, csv, { mt: ago(0, 6, 40) });
+    ld['ord.ctl'] = F(O, OI, 0o644, `-- 11월 주문 이관 (개발팀 작성)\nLOAD DATA\nINFILE 'ord_202611.csv'\nBADFILE 'ord_202611.bad'\nAPPEND\nINTO TABLE app.ord_stage\nFIELDS TERMINATED BY ','\nTRAILING NULLCOLS\n(order_id, cust_id, ship_to, amount, order_date DATE "YYYY-MM-DD")\n`, { mt: ago(1, 18, 5) });
+    home['handover.txt'] = F(O, OI, 0o644, `[요청] 10:00 개발팀
+- 옛 주문 시스템에서 뽑은 11월 주문 ~/load/ord_202611.csv(3,000건)를 APP.ORD_STAGE에 넣어 주세요. 컨트롤 파일은 ~/load/ord.ctl, 계정은 app (암호 App#2026)입니다.
+- 참고: 옛 시스템이 이번 달 중순부터 배송지에 "동"을 붙이면서, 쉼표가 들어간 배송지는 큰따옴표로 감싸서 내보낸다고 합니다.
+- 3,000건이 모두 들어가야 합니다. 일부만 들어간 상태로 두면 안 됩니다.
+`, { mt: ago(0, 0, 15) });
+  }
+  if (lid === 3) {
+    S.db.logMode = 'ARCHIVELOG'; g.supp = true;
+    const base = ago(1, 0, 0); const arcs = []; let scn = 48210000;
+    for (let i = 0; ; i++) { const first = new Date(base.getTime() + i * 100 * 60000), next = new Date(first.getTime() + 100 * 60000); if (next > Date.now() - 3600000) break;
+      const dir = fraDir('archivelog', next); const seq = 4800 + i; const name = `${dir}/o1_mf_1_${seq}_kq7d${String(seq % 10000).padStart(4, '0')}_.arc`;
+      putFile(name, F(O, OI, 0o640, 410 * MB + i * 7 * MB, { mt: next })); arcs.push({ name, seq, first, next, fscn: scn, nscn: scn + 61234 }); scn += 61234; }
+    g.arcs = arcs; g.delAt = ago(1, 14, 21); g.delAt.setSeconds(37);
+    const hit = arcs.find(a => a.first <= g.delAt && a.next > g.delAt); hit.del = true; g.hit = hit;
+    S.db.tables['APP.CUSTOMER'].count -= 3;
+    home['handover.txt'] = F(O, OI, 0o644, `[장애 접수] 09:20 영업팀
+- 어제 오후부터 GOLD 고객 세 명(고객번호 10233, 77102, 31877)이 조회되지 않는다는 문의가 들어왔습니다. 어제 오전에는 분명히 있었습니다.
+- APP.CUSTOMER는 지금도 계속 쓰이고 있어 데이터베이스나 테이블을 과거로 되돌릴 수는 없습니다.
+- 지난달 감사 대응으로 최소 보조 로깅(supplemental logging)을 켜 두었습니다. 아카이브 로그는 FRA에 이틀 치가 있습니다.
+- 할 일: 누가, 언제, 어떤 문장으로 지웠는지 찾고, 지워진 세 행을 되살린 뒤 결과를 ~/logminer_note.txt 에 남겨 주세요.
+`, { mt: ago(0, 0, 10) });
+  }
+}
+Object.assign(SRC, {
+  ldrcmd: ['Utilities 19c · SQL*Loader Command-Line Reference (ERRORS 기본 50, 종료 코드)', D19 + 'sutil/oracle-sql-loader-commands.html'],
+  ldrctl: ['Utilities 19c · SQL*Loader Control File Reference (INSERT·APPEND, FIELDS CSV)', D19 + 'sutil/oracle-sql-loader-control-file-contents.html'],
+  lmnr: ['Utilities 19c · Using LogMiner to Analyze Redo Log Files (보조 로깅, SQL_REDO·SQL_UNDO)', D19 + 'sutil/oracle-logminer-utility.html'],
+  lmnrsteps: ['Utilities 19c · Steps in a Typical LogMiner Session', D19 + 'sutil/steps-in-a-typical-logminer-session.html'],
+  lmnrpkg: ['PL/SQL Packages and Types Reference 19c · DBMS_LOGMNR', D19 + 'arpls/DBMS_LOGMNR.html'],
+  lmnrview: ['Database Reference 18c · V$LOGMNR_CONTENTS (열 설명, 19c판은 이번에 열지 못함)', 'https://docs.oracle.com/en/database/oracle/oracle-database/18/refrn/V-LOGMNR_CONTENTS.html'],
+});
+LESSONS.push(
+  { id: 331, stage: 34, title: '파트너사 파일 넣기: SQL*Loader와 거부된 행', short: 'SQL*Loader 기초', start: 'oracle',
+    who: '개발팀 요청 (09:10)',
+    situation: '파트너사가 보낸 고객 CSV 파일을 테이블에 넣어야 합니다. 개발팀이 만든 컨트롤 파일로 SQL*Loader를 돌리고, 로그와 bad 파일로 빠진 행을 찾아 고친 뒤 마저 넣습니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: '컨트롤 파일 읽기', hint: 'cd ~/load\ncat cust.ctl', done: ev => ev.read.has('/home/oracle/load/cust.ctl'),
+        why: 'Control File Reference 19c: LOAD DATA로 시작해 INFILE(데이터 파일), BADFILE(거부된 레코드를 쓸 파일), 적재 방식, INTO TABLE, 필드 구분, 열 목록을 적습니다. INSERT는 빈 테이블에, APPEND는 비어 있지 않은 테이블에도 쓸 수 있는 방식입니다. TRAILING NULLCOLS는 레코드 끝에 없는 열을 NULL로 넣으라는 뜻이고, -- 뒤는 주석입니다.' },
+      { text: '데이터 파일 앞부분 보기', hint: 'head -3 cust_20261129.csv', done: ev => ev.stages.some(s => s[0] === 'head' && s.some(x => /cust_20261129/.test(x))),
+        why: '첫 줄이 열 이름(머리글)입니다. 컨트롤 파일에는 첫 줄을 건너뛰라는 설정(SKIP)이 없습니다.' },
+      { text: 'SQL*Loader로 적재하고 종료 코드 보기', hint: 'sqlldr app control=cust.ctl log=cust.log\n(암호 App#2026)\necho $?', done: ev => L34().runs.length >= 1 && ev.stages.some(s => s[0] === 'echo'),
+        why: '문서는 USERID에 사용자 이름만 주고 암호는 물어볼 때 입력하라고 권합니다. 종료 코드 2는 EX_WARN입니다(Command-Line Reference 19c, 리눅스 값: 0 EX_SUCC, 1 EX_FAIL, 2 EX_WARN, 3 EX_FTL). 일부 행이 거부되거나 버려지거나 적재가 중단되면 EX_WARN입니다. 셸 스크립트로 돌릴 때는 이 값을 꼭 확인합니다.' },
+      { text: '로그 파일에서 거부된 행 보기', hint: 'cat cust.log', done: ev => ev.read.has('/home/oracle/load/cust.log'),
+        why: '거부된 레코드마다 번호와 오류가 남습니다. 1번 레코드는 머리글이라 CUST_ID에 숫자가 아닌 글자가 와서 ORA-01722(invalid number), 14번은 2월 30일이라 ORA-01839(date not valid for month specified)입니다. 20명 중 19명이 들어갔습니다.' },
+      { text: 'bad 파일 보기', hint: 'cat cust_20261129.bad', done: ev => ev.read.has('/home/oracle/load/cust_20261129.bad'),
+        why: '문서: SQL*Loader는 거부된 레코드를 원래 모양 그대로 bad 파일에 씁니다. 그래서 bad 파일을 고쳐 다시 넣을 수 있습니다.' },
+      { text: 'bad 파일 고치기(머리글 줄 지우고 날짜 고치기)', hint: 'sed -i 1d cust_20261129.bad\nsed -i s/2026-02-30/2026-02-28/ cust_20261129.bad\ncat cust_20261129.bad', done: () => { const n = lookup('/home/oracle/load/cust_20261129.bad').node; return !!n && !/CUST_ID|2026-02-30/.test(n.txt || '') && /2026-02-28/.test(n.txt || ''); } },
+      { text: '고친 파일만 다시 넣기', hint: 'sqlldr app control=cust.ctl data=cust_20261129.bad bad=cust_retry.bad log=cust_retry.log\n(암호 App#2026)\necho $?', done: () => L34().runs.some(r => r.data === 'cust_20261129.bad' && r.loaded === 1 && r.code === 0),
+        why: '명령줄의 DATA, BAD, LOG 값은 컨트롤 파일의 INFILE·BADFILE보다 우선합니다(Command-Line Reference 19c: 명령줄 값이 파라미터 파일과 OPTIONS 절보다 우선). 컨트롤 파일이 APPEND라서 이미 19건이 있는 테이블에 이어서 넣을 수 있습니다. 종료 코드 0(EX_SUCC)은 모든 행이 들어갔다는 뜻입니다.' },
+      { text: '테이블 건수 확인하기', hint: 'sqlplus app/App#2026\nselect count(*) from cust_stage;', done: ev => okSql(ev) && ev.select && ev.select.views.some(v => /CUST_STAGE/.test(v)) && S.db.tables['APP.CUST_STAGE'].count === 20 },
+    ],
+    field: '머리글 줄이 있는 파일은 sqlldr ... skip=1 이나 컨트롤 파일 맨 앞의 OPTIONS (SKIP=1)로 건너뜁니다. 적재 뒤에는 화면만 보지 말고 종료 코드, 로그의 거부 건수, bad 파일을 함께 확인합니다. bad 파일은 고쳐서 같은 컨트롤 파일과 DATA=로 다시 넣을 수 있습니다.',
+    sources: ['ldrcmd', 'ldrctl'] },
+
+  { id: 332, stage: 34, title: '절반만 들어간 이관: ERRORS 한도와 따옴표', short: 'ERRORS와 CSV', start: 'oracle',
+    who: '개발팀 요청 (10:00)',
+    situation: '주문 3,000건을 넣었는데 SQL*Loader가 중간에 멈췄습니다. 멈추기 전까지 들어간 행은 이미 커밋되어 테이블에 남아 있습니다. 원인을 찾아 컨트롤 파일을 고치고, 일부만 들어간 상태를 정리한 뒤 다시 넣습니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모와 컨트롤 파일 읽기', hint: 'cat ~/handover.txt\ncd ~/load\ncat ord.ctl', done: ev => ev.read.has('/home/oracle/load/ord.ctl') },
+      { text: '적재하고 종료 코드 보기', hint: 'sqlldr app control=ord.ctl log=ord.log\n(암호 App#2026)\necho $?', done: ev => L34().runs.some(r => r.stopped) && ev.stages.some(s => s[0] === 'echo'),
+        why: '3,000건 중 1,650건만 들어갔습니다. 종료 코드 2(EX_WARN)는 행이 거부됐을 때뿐 아니라 적재가 중단됐을 때도 나옵니다(Command-Line Reference 19c 표 8-1). 그래서 종료 코드만으로는 "모두 들어갔다"를 알 수 없습니다.' },
+      { text: '로그 끝부분 보기', hint: 'tail -14 ord.log', done: ev => ev.stages.some(s => s[0] === 'tail' && s.some(x => /ord\.log/.test(x))),
+        why: 'Command-Line Reference 19c: ERRORS의 기본값은 50입니다. 거부된 행이 이 값을 넘으면 SQL*Loader는 적재를 멈추고, 그때까지 넣은 데이터는 커밋됩니다. 51번째 거부에서 멈췄습니다.' },
+      { text: '거부된 행 모양 보기', hint: 'head -3 ord_202611.bad', done: ev => ev.stages.some(s => s[0] === 'head' && s.some(x => /ord_202611\.bad/.test(x))),
+        why: '배송지가 "서울시 강남구, 101동"처럼 큰따옴표 안에 쉼표가 있습니다. FIELDS TERMINATED BY \',\'만 있으면 따옴표 안의 쉼표에서도 필드를 나눕니다. 그래서 AMOUNT 자리에 " 101동""이 와서 ORA-01722가 났습니다.' },
+      { text: '따옴표가 든 줄이 모두 몇 줄인지 세기', hint: 'grep -c \'"\' ord_202611.csv', done: ev => ev.stages.some(s => s[0] === 'grep' && s.includes('-c')),
+        why: '180줄입니다. ERRORS를 크게 올려도 이 180줄은 모두 거부됩니다. 한도를 올리는 것이 아니라 형식을 고쳐야 합니다.' },
+      { text: '일부만 들어간 테이블 확인하고 비우기', hint: 'sqlplus app/App#2026\nselect count(*) from ord_stage;\ntruncate table ord_stage;\nexit', done: () => !!L34().truncd,
+        why: '중단 전까지 들어간 1,650건이 커밋되어 남아 있습니다. 이 상태에서 고친 파일을 APPEND로 다시 넣으면 1,650건이 두 번 들어갑니다. 비어 있던 이관용 테이블이므로 TRUNCATE로 비웁니다.' },
+      { text: '컨트롤 파일을 CSV 형식으로 고치기', hint: 'sed -i "s/FIELDS TERMINATED BY \',\'/FIELDS CSV WITHOUT EMBEDDED/" ord.ctl\ncat ord.ctl', done: () => /FIELDS\s+CSV/i.test((lookup('/home/oracle/load/ord.ctl').node || {}).txt || ''),
+        why: 'Control File Reference 19c: FIELDS CSV는 쉼표로 나누고 큰따옴표로 감싼 필드를 하나로 읽는 형식이며, 구분자 \',\'와 감싸는 문자 \'"\'가 기본값입니다. WITHOUT EMBEDDED는 필드 안에 줄바꿈이 없다는 뜻입니다. FIELDS TERMINATED BY \',\' OPTIONALLY ENCLOSED BY \'"\'로 적어도 됩니다.' },
+      { text: '다시 넣고 종료 코드와 건수 확인하기', hint: 'sqlldr app control=ord.ctl log=ord2.log\n(암호 App#2026)\necho $?\nsqlplus app/App#2026\nselect count(*) from ord_stage;', done: ev => okSql(ev) && ev.select && ev.select.views.some(v => /ORD_STAGE/.test(v)) && S.db.tables['APP.ORD_STAGE'].count === 3000 && L34().runs.some(r => r.loaded === 3000 && r.code === 0),
+        why: '3,000건이 모두 들어갔고 종료 코드는 0(EX_SUCC)입니다.' },
+    ],
+    field: '이관용 적재는 "끝까지 들어갔는지"를 종료 코드, 로그의 Rows successfully loaded, 대상 테이블의 COUNT 세 가지로 맞춰 봅니다. ERRORS를 아주 크게 주면 멈추지는 않지만 잘못된 행이 조용히 bad 파일로만 빠집니다. 한 건도 빠지면 안 되는 이관이라면 오히려 ERRORS=0으로 첫 오류에서 멈추게 하는 편이 안전합니다(문서: ERRORS=0은 오류를 하나도 허용하지 않음).',
+    sources: ['ldrcmd', 'ldrctl'] },
+
+  { id: 333, stage: 34, title: '졸업 미션: 누가 고객을 지웠나, LogMiner', short: '졸업 미션', start: 'oracle',
+    who: '장애 접수 (영업팀)',
+    situation: '어제 오후 GOLD 고객 세 명이 사라졌습니다. 테이블은 계속 쓰이고 있어 과거로 되돌릴 수 없습니다. 아카이브 로그를 LogMiner로 분석해 누가 언제 어떤 문장으로 지웠는지 찾고, LogMiner가 만들어 주는 되돌리기 문장(SQL_UNDO)으로 세 행만 되살립니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 최소 보조 로깅 확인하기', hint: 'sqlplus / as sysdba\nselect supplemental_log_data_min from v$database;', done: ev => qsel(ev, 'V$DATABASE') && rowsHave(ev, 'SUPPLEMENTAL_LOG_DATA_MIN', 'YES'),
+        why: 'Utilities 19c: LogMiner를 쓰려면 적어도 최소 보조 로깅(ALTER DATABASE ADD SUPPLEMENTAL LOG DATA)을 켜야 합니다. 값이 YES나 IMPLICIT이면 켜져 있습니다. 켜기 전에 생긴 로그에는 필요한 정보가 부족할 수 있으니, 사고가 나기 전에 미리 켜 두는 설정입니다.' },
+      { text: '어제 오후의 아카이브 로그 찾기', hint: "select sequence#, to_char(first_time, 'MM-DD HH24:MI') first_t, to_char(next_time, 'MM-DD HH24:MI') next_t from v$archived_log where first_time > sysdate - 2 order by sequence#;\ncol name format a90\nselect name from v$archived_log where sequence# = 4808;", done: ev => qsel(ev, 'V$ARCHIVED_LOG') && ev.select.cols.includes('NAME'),
+        why: `FIRST_TIME과 NEXT_TIME 사이에 어제 오후가 들어가는 로그를 고릅니다. 정확한 시각을 모르니 오후를 덮는 로그부터 하나씩 분석합니다. 이 실습에서는 SEQUENCE# 4808이 어제 13:20~15:00을 덮습니다.` },
+      { text: '그 로그를 LogMiner에 더하고 시작하기', hint: `exec dbms_logmnr.add_logfile(logfilename => '${FRAD}/archivelog/${ymd(ago(1), '_')}/o1_mf_1_4808_kq7d4808_.arc', options => dbms_logmnr.new)\nexec dbms_logmnr.start_logmnr(options => dbms_logmnr.dict_from_online_catalog)\n(NAME은 위 조회 결과에서 복사)`, done: () => !!(L34().lm && L34().lm.started && L34().lm.files.includes(L34().hit.name)),
+        why: 'DBMS_LOGMNR 19c: ADD_LOGFILE의 OPTIONS => DBMS_LOGMNR.NEW는 지금 LogMiner 세션을 끝내고 새 목록을 시작하며, 파일을 더 붙일 때는 ADDFILE(기본값)을 씁니다. START_LOGMNR의 DICT_FROM_ONLINE_CATALOG는 지금 데이터베이스의 사전으로 객체 번호를 테이블·열 이름으로 바꿔 보여 줍니다. 권한은 EXECUTE_CATALOG_ROLE과 LOGMINING(또는 SYSDBA)이 필요합니다.' },
+      { text: 'APP.CUSTOMER를 지운 기록 찾기', hint: "col username format a10\ncol os_username format a8\ncol machine_name format a9\ncol sql_redo format a60\nset linesize 220\nselect to_char(timestamp, 'YYYY-MM-DD HH24:MI:SS') at_time, username, os_username, machine_name, sql_redo from v$logmnr_contents where seg_owner = 'APP' and table_name = 'CUSTOMER' and operation = 'DELETE';", done: ev => qsel(ev, 'V$LOGMNR_CONTENTS') && rowsHave(ev, 'USERNAME', 'APPDEV01'),
+        why: '어제 14:21:37 APPDEV01 계정이 dev-pc07에서 세 행을 지웠습니다. Utilities 19c: 원래 문장의 WHERE 절은 리두에 남지 않습니다. 그래서 SQL_REDO는 지워진 행마다 열 값과 ROWID로 한 문장씩 다시 만든 것입니다. 원래 한 문장으로 세 행을 지웠어도 세 줄로 보입니다.' },
+      { text: '되살릴 문장(SQL_UNDO) 보기', hint: "col sql_undo format a100\nselect sql_undo from v$logmnr_contents where seg_owner = 'APP' and table_name = 'CUSTOMER' and operation = 'DELETE';", done: ev => qsel(ev, 'V$LOGMNR_CONTENTS') && ev.select && ev.select.cols.includes('SQL_UNDO') && ev.select.rows.length === 3,
+        why: 'V$LOGMNR_CONTENTS의 SQL_UNDO는 원래 변경의 효과를 되돌리는 데 쓸 수 있는 문장입니다(Database Reference). DELETE의 SQL_UNDO는 지운 값을 그대로 넣는 INSERT입니다. 문서는 같은 결과가 필요하면 다시 조회하지 말고 테이블에 저장해 두라고 합니다. 조회할 때마다 로그를 다시 읽기 때문입니다.' },
+      { text: 'SQL_UNDO로 세 행 되살리고 커밋하기', hint: `insert into "APP"."CUSTOMER"("CUST_ID","CUST_NAME","GRADE") values ('10233','김하늘','GOLD');\ninsert into "APP"."CUSTOMER"("CUST_ID","CUST_NAME","GRADE") values ('77102','박서준','GOLD');\ninsert into "APP"."CUSTOMER"("CUST_ID","CUST_NAME","GRADE") values ('31877','최유나','GOLD');\ncommit;`, done: () => L34().committed.length === 3,
+        why: '지워진 세 행만 되살렸고, 그 뒤에 다른 사용자가 바꾼 데이터는 그대로입니다. 테이블 전체를 과거로 돌리는 방법과 다른 점입니다. 실제로는 그사이 같은 키로 새 행이 들어왔는지 먼저 확인합니다.' },
+      { text: 'LogMiner 끝내기', hint: 'exec dbms_logmnr.end_logmnr', done: () => !!L34().ended,
+        why: 'DBMS_LOGMNR 19c: END_LOGMNR는 열어 둔 로그 파일을 닫고 LogMiner가 잡은 자원을 풀어 줍니다. 부르지 않으면 세션이 끝날 때까지 자원을 잡고 있습니다.' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "APP.CUSTOMER 3행(10233, 77102, 31877) 삭제: 어제 14:21:37, DB 계정 APPDEV01, OS devuser, 장비 dev-pc07 (LogMiner, 아카이브 로그 1개 분석). SQL_UNDO 3개 실행 후 커밋으로 복구. 다음: 개발 계정의 운영 DB 쓰기 권한 회수 검토." > ~/logminer_note.txt', done: () => !!lookup('/home/oracle/logminer_note.txt').node },
+    ],
+    field: 'LogMiner는 "누가 무엇을 바꿨는가"를 리두에서 찾는 도구입니다. 미리 최소 보조 로깅을 켜 두어야 쓸모가 있습니다. CONTINUOUS_MINE 옵션은 19c에서 없어졌으므로(Utilities 19c) 분석할 로그를 직접 더하거나 시간·SCN 범위를 줍니다. 결과는 보통 CREATE TABLE ... AS SELECT ... FROM V$LOGMNR_CONTENTS로 저장해 두고 천천히 봅니다. 감사가 목적이라면 18단계의 통합 감사가 더 알맞습니다.',
+    sources: ['lmnr', 'lmnrsteps', 'lmnrpkg', 'lmnrview'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -12597,8 +12908,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null;
-  if (S.stage === 33) { makeWorld33(L.id - 320); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null;
+  if (S.stage === 34) { makeWorld34(L.id - 330); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 33) { makeWorld33(L.id - 320); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 32) { makeWorld32(L.id - 310); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 31) { makeWorld31(L.id - 300); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 30) { makeWorld30(L.id - 290); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -12670,7 +12982,8 @@ function checkLesson(ev) {
   if (moved) renderMission();
 }
 const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' }, 28: { name: '28단계 · 파티셔닝 운영', sub: '28단계 · 파티션 추가, 파티션 프루닝, 파티션 삭제와 전역 인덱스' }, 29: { name: '29단계 · Resource Manager와 자동 유지 관리', sub: '29단계 · 자원 계획, 소비자 그룹, 유지 관리 창과 자동 작업' }, 30: { name: '30단계 · ASM 운영', sub: '30단계 · 디스크 그룹 공간, 디스크 추가와 재배치, OFFLINE 디스크, asmcmd' }, 31: { name: '31단계 · RAC 글로벌 캐시 대기', sub: '31단계 · gc buffer busy, 시퀀스와 역 키 인덱스, gc block lost와 인터커넥트' }, 32: { name: '32단계 · DB 만들기와 Oracle Restart', sub: '32단계 · CREATE DATABASE, DBCA 조용한 모드, srvctl로 자동 시작 등록' },
-  33: { name: '33단계 · 성능 비교와 메모리', sub: '33단계 · AWR 기간 비교, 실시간 SQL 모니터링, PGA 한도' } };
+  33: { name: '33단계 · 성능 비교와 메모리', sub: '33단계 · AWR 기간 비교, 실시간 SQL 모니터링, PGA 한도' },
+  34: { name: '34단계 · SQL*Loader와 LogMiner', sub: '34단계 · 파일 적재와 거부된 행, ERRORS 한도, 리두로 누가 지웠는지 찾기' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

@@ -150,5 +150,6 @@
 "ASM 운영": "ASM operations",
 "RAC 글로벌 캐시 대기": "RAC global cache waits",
 "DB 만들기와 Oracle Restart": "Creating databases and Oracle Restart",
-"성능 비교와 메모리": "Performance comparison and memory"
+"성능 비교와 메모리": "Performance comparison and memory",
+"SQL*Loader와 LogMiner": "SQL*Loader and LogMiner"
 }
