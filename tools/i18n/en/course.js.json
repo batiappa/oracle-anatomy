@@ -137,5 +137,6 @@
 "셸 자동화와 스케줄러": "Shell automation and scheduler",
 "계정 보안과 감사": "Account security and auditing",
 "Undo·Temp 공간 오류": "Undo and Temp space errors",
-"ASH·ADDM 성능 진단": "ASH and ADDM performance diagnosis"
+"ASH·ADDM 성능 진단": "ASH and ADDM performance diagnosis",
+"AutoUpgrade 업그레이드": "Upgrading with AutoUpgrade"
 }

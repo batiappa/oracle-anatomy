@@ -9201,6 +9201,263 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   21단계. AutoUpgrade로 19c 업그레이드 리허설 (레슨 201~203)
+   근거: Upgrade Guide 19c(Using AutoUpgrade: 처리 모드 analyze/fixups/deploy, 명령행 -config -mode -create_sample_file -noconsole,
+   설정 파일 공통 매개변수 global.autoupg_log_dir, sid, source_home, target_home, log_dir, restoration,
+   작업 단계 SETUP~SYSUPDATES, 로그 파일 구조, 직접 업그레이드 가능한 릴리스 11.2.0.4·12.1.0.2·12.2.0.1·18).
+   콘솔 화면 문구, 사전 점검 항목의 이름과 문장, 작업 번호(100부터)는 문서에서 원문을 확인하지 못했다.
+   ===================================================================== */
+PATHBIN.add('java');
+const OH12 = OB + '/product/12.2.0/dbhome_1';
+const AUJAR = '/u01/stage/autoupgrade.jar';
+function mkp(path) { let cur = ''; for (const part of path.split('/').filter(Boolean)) { const parent = cur || '/'; cur += '/' + part; const r = lookup(cur); if (!r || !r.node) { const d = lookup(parent).node; d.c[part] = D('oracle', 'oinstall', 0o755, {}); } } return lookup(cur).node; }
+const auTs = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
+function auConf(txt) { const c = { global: {}, dbs: {} }; for (const l of txt.split('\n')) { const t = l.trim(); if (!t || t.startsWith('#')) continue; const m = /^([\w]+)\.([\w]+)\s*=\s*(.*)$/.exec(t); if (!m) continue; const v = m[3].trim(); if (m[1] === 'global') c.global[m[2]] = v; else (c.dbs[m[1]] = c.dbs[m[1]] || {})[m[2]] = v; } return c; }
+const AU_SAMPLE = () => `#
+# Lab sample_config.cfg (much shorter than the file -create_sample_file config actually creates)
+#
+# Global log location
+global.autoupg_log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade
+#
+# Each database gets a prefix (upg1, upg2 ...)
+upg1.sid=DB_SID
+upg1.source_home=/u01/app/oracle/product/12.2.0/dbhome_1
+upg1.target_home=/u01/app/oracle/product/19.0.0/dbhome_1
+upg1.log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade/DB_SID
+upg1.start_time=NOW
+#upg1.restoration=yes
+`;
+function auCheck(db) {
+  // 실습 DB의 상태로 사전 점검 결과를 만든다. 항목 이름과 문장은 실습용이다(문서에서 확인하지 못함).
+  const f = [];
+  if (db.restoration !== 'no' && !(db.arch && db.fra)) f.push({ sev: 'ERROR', fix: 'NO', name: 'GRP_PREREQUISITES', msg: `restoration=yes needs a guaranteed restore point, but database ${db.sid} is ${db.arch ? 'not using a fast recovery area' : 'in NOARCHIVELOG mode'}.`, act: 'Enable ARCHIVELOG mode and a fast recovery area, or set restoration=no and take a full backup before the upgrade.' });
+  if (!db.dictStats) f.push({ sev: 'RECOMMEND', fix: 'YES', name: 'DICTIONARY_STATS', msg: 'Dictionary statistics are stale.', act: 'Gather dictionary statistics before the upgrade (done by the fixups stage).' });
+  if (db.recyc) f.push({ sev: 'RECOMMEND', fix: 'YES', name: 'PURGE_RECYCLEBIN', msg: `The recycle bin contains ${db.recyc} objects.`, act: 'Purge the recycle bin before the upgrade (done by the fixups stage).' });
+  return f;
+}
+CMDS.java = function (argv) {
+  const a = argv.slice(1); const AU = S.au; const now = new Date();
+  if (!a.length || a[0] === '-version') return fail(note('java in the lab only simulates java -jar autoupgrade.jar ...'), 1);
+  if (a[0] !== '-jar' || !a[1]) return fail(note('The lab accepts only the form java -jar path/autoupgrade.jar options ...'), 1);
+  const jar = normPath(a[1], S.cwd); const jr = lookup(jar);
+  if (!jr || !jr.node) return fail(`Error: Unable to access jarfile ${a[1]}\n`, 1);
+  if (jar !== AUJAR) return fail(note('The only jar you can run in this lab is /u01/stage/autoupgrade.jar.'), 1);
+  unverified('au-out', 'How to run AutoUpgrade (java -jar autoupgrade.jar -config file -mode analyze|fixups|deploy, -create_sample_file config, -noconsole), the stages of each processing mode, and the log directory layout (job number directory, preupgrade, dbupgrade, status) follow the Upgrade Guide 19c. The on-screen messages, the job numbers (starting at 100), and the names and wording of the pre-upgrade checks are a lab format not verified against official documentation.');
+  const opt = (k) => { const i = a.indexOf(k); return i < 0 ? null : (a[i + 1] || ''); };
+  if (a.includes('-create_sample_file')) {
+    if (opt('-create_sample_file') !== 'config') return fail(note('The lab accepts only -create_sample_file config.'), 1);
+    const p = normPath('sample_config.cfg', S.cwd); putFile(p, F(S.user, 'oinstall', 0o644, AU_SAMPLE(), { mt: now })); S.ev.auSample = p;
+    return ok(`Created sample configuration file ${p}\n`);
+  }
+  const cfg = opt('-config'), mode = (opt('-mode') || '').toLowerCase();
+  if (!cfg) return fail(note('Give the config file with -config file.'), 1);
+  if (!['analyze', 'fixups', 'deploy'].includes(mode)) return fail(note('The lab supports -mode analyze, fixups, deploy. (The documentation also has upgrade and postfixups modes.)'), 1);
+  if (!a.includes('-noconsole')) print(note('Instead of the console (upg> prompt), the lab waits until the jobs finish and then returns, like -noconsole. In the real console, leaving before the jobs finish stops the running jobs (Upgrade Guide 19c).'));
+  const rf = readFile(cfg, 'autoupgrade'); if (rf.e) return fail(`The config file ${cfg} does not exist or cannot be read\n`, 1);
+  const c = auConf(rf.txt); S.ev.auRun = { mode, ok: false };
+  const gdir = c.global.autoupg_log_dir; const keys = Object.keys(c.dbs);
+  const errs = [];
+  if (!gdir) errs.push('global.autoupg_log_dir is not set');
+  if (!keys.length) errs.push('no database entries (prefix.sid=...) found');
+  for (const k of keys) {
+    const d = c.dbs[k];
+    for (const need of ['sid', 'source_home', 'target_home']) if (!d[need]) errs.push(`${k}.${need} is required`);
+    if (d.source_home && !(lookup(d.source_home) || {}).node) errs.push(`${k}.source_home ${d.source_home} does not exist`);
+    if (d.target_home && !(lookup(d.target_home) || {}).node) errs.push(`${k}.target_home ${d.target_home} does not exist`);
+    if (d.sid && !AU.dbs[d.sid]) errs.push(`${k}.sid ${d.sid} was not found in /etc/oratab (the value is case-sensitive)`);
+  }
+  if (errs.length) { S.ev.auErr = errs; return fail(`AutoUpgrade could not start. Check the config file ${cfg}:\n` + errs.map(e => '  - ' + e).join('\n') + '\n', 1); }
+  mkp(gdir + '/cfgtoollogs/upgrade/auto'); mkp(gdir + '/cfgtoollogs/upgrade/auto/status');
+  let out = `AutoUpgrade launched with mode ${mode}\nProcessing config file ...\n`; const results = [];
+  for (const k of keys) {
+    const d = c.dbs[k]; const db = AU.dbs[d.sid]; db.restoration = (d.restoration || 'yes').toLowerCase();
+    const job = AU.job++; const ldir = d.log_dir || (gdir + '/' + d.sid); const jdir = ldir + '/' + job;
+    mkp(jdir + '/preupgrade'); mkp(jdir + '/temp');
+    const fnd = auCheck(db); const blocking = fnd.filter(x => x.sev === 'ERROR');
+    const lname = d.sid.toLowerCase();
+    let log = `==========================================
+          Autoupgrade Summary Report (lab)
+==========================================
+[Date]           ${now.toString().slice(0, 24)}
+[Number of Jobs] 1
+==========================================
+[Job ID] ${job}
+==========================================
+[DB Name]                ${d.sid}
+[Version Before Upgrade] ${db.ver}
+[Version After Upgrade]  19.0.0.0.0
+------------------------------------------
+[Stage Name]    PRECHECKS
+[Status]        ${blocking.length ? 'FAILURE' : 'SUCCESS'}
+------------------------------------------
+`;
+    for (const x of fnd) log += `\nCheck: ${x.name}\n  Severity : ${x.sev}\n  Fixup available: ${x.fix}\n  ${x.msg}\n  Action: ${x.act}\n`;
+    if (!fnd.length) log += '\nNo issues were found.\n';
+    putFile(jdir + `/preupgrade/${lname}_preupgrade.log`, F('oracle', 'oinstall', 0o644, log, { mt: now }));
+    putFile(jdir + `/preupgrade/${lname}_preupgrade.html`, F('oracle', 'oinstall', 0o644, `<html><body><h1>${d.sid} preupgrade report (lab)</h1><pre>${log}</pre></body></html>
+`, { mt: now }));
+    putFile(jdir + `/preupgrade/prechecks_${lname}.log`, F('oracle', 'oinstall', 0o644, fnd.map(x => `${x.name} ${x.sev}`).join('\n') + '\n', { mt: now }));
+    let stages = ['SETUP', 'PRECHECKS']; let status = blocking.length ? 'ERROR' : 'FINISHED'; let jlog = `${now.toISOString()} SETUP started\n${now.toISOString()} PRECHECKS ${blocking.length ? 'found ' + blocking.length + ' error(s)' : 'completed'}\n`;
+    if (mode !== 'analyze' && !blocking.length) {
+      stages.push('PREFIXUPS'); db.dictStats = true; db.recyc = 0; jlog += `${now.toISOString()} PREFIXUPS completed (dictionary statistics gathered${fnd.some(x => x.name === 'PURGE_RECYCLEBIN') ? ', recycle bin purged' : ''})\n`;
+    }
+    if (mode === 'deploy' && !blocking.length) {
+      if (db.restoration === 'yes') { stages.splice(1, 0, 'GRP'); db.grp = `AUTOUPGRADE_9212_${d.sid}${db.ver.replace(/\./g, '').slice(0, 5)}`; jlog += `${now.toISOString()} GRP created guaranteed restore point ${db.grp}\n`; }
+      stages.splice(stages.indexOf('PRECHECKS'), 0, 'PREUPGRADE'); stages.push('DRAIN', 'DBUPGRADE', 'POSTCHECKS', 'POSTFIXUPS', 'POSTUPGRADE', 'SYSUPDATES');
+      mkp(jdir + '/dbupgrade');
+      putFile(jdir + `/dbupgrade/autoupgrade${auTs(now)}${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}${lname}.log`, F('oracle', 'oinstall', 0o644, `(lab summary)
+Upgrade of ${d.sid} from ${db.ver} to 19.0.0.0.0
+Catalog upgrade phases completed.
+Errors: 0
+`, { mt: now }));
+      db.ver = '19.0.0.0.0'; db.home = d.target_home; AU.oratab();
+      jlog += `${now.toISOString()} DBUPGRADE completed\n${now.toISOString()} SYSUPDATES completed\n`;
+      putFile(gdir + `/cfgtoollogs/upgrade/auto/status/${lname}_dbupgrade.success`, F('oracle', 'oinstall', 0o644, '', { mt: now }));
+    }
+    { const sd = lookup(gdir + '/cfgtoollogs/upgrade/auto/status').node; delete sd.c[`${lname}_prechecks.${blocking.length ? 'success' : 'failure'}`]; }
+    putFile(gdir + `/cfgtoollogs/upgrade/auto/status/${lname}_prechecks.${blocking.length ? 'failure' : 'success'}`, F('oracle', 'oinstall', 0o644, '', { mt: now }));
+    putFile(jdir + `/autoupgrade_${auTs(now)}.log`, F('oracle', 'oinstall', 0o644, jlog, { mt: now }));
+    putFile(jdir + '/autoupgrade_err.log', F('oracle', 'oinstall', 0o644, blocking.map(x => `${x.name}: ${x.msg}`).join('\n') + (blocking.length ? '\n' : ''), { mt: now }));
+    results.push({ job, sid: d.sid, stages, status, fnd, jdir, mode });
+    out += `Job ${job} for ${d.sid}: stages ${stages.join(' > ')} ... ${status}\n` + (blocking.length ? `  ${blocking.length} error(s) found. See ${jdir}/preupgrade/${lname}_preupgrade.log\n` : mode === 'analyze' ? `  Report: ${jdir}/preupgrade/${lname}_preupgrade.html\n` : '');
+  }
+  putFile(gdir + '/cfgtoollogs/upgrade/auto/status/status.json', F('oracle', 'oinstall', 0o644, JSON.stringify({ jobs: results.map(r => ({ jobNo: r.job, dbName: r.sid, lastStage: r.stages[r.stages.length - 1], status: r.status })) }, null, 1) + '\n', { mt: now }));
+  putFile(gdir + '/cfgtoollogs/upgrade/auto/status/progress.json', F('oracle', 'oinstall', 0o644, JSON.stringify({ jobs: results.map(r => ({ jobNo: r.job, stages: r.stages })) }, null, 1) + '\n', { mt: now }));
+  putFile(gdir + '/cfgtoollogs/upgrade/auto/autoupgrade.log', F('oracle', 'oinstall', 0o644, out, { mt: now }));
+  const fin = results.filter(r => r.status === 'FINISHED').length;
+  out += `Jobs finished: ${fin}, jobs failed: ${results.length - fin}\n`;
+  S.ev.auRun = { mode, ok: fin === results.length, results }; S.au.last = S.ev.auRun;
+  if (fin === results.length && mode === 'deploy') S.au.deployed = true;
+  return fin === results.length ? ok(out) : fail(out, 1);
+};
+
+function makeWorld21(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall'; const now = new Date();
+  mkp(OH12 + '/bin'); putFile(OH12 + '/bin/oracle', F(O, OI, 0o6751, 400 * MB));
+  mkp(OH + '/jdk/bin'); putFile(OH + '/jdk/bin/java', F(O, OI, 0o755, 8 * KB, { bin: 'java' }));
+  { const ub = lookup('/usr/bin'); if (ub && ub.node) delete ub.node.c.java; }
+  mkp('/u01/stage'); putFile(AUJAR, F(O, OI, 0o644, 6 * MB));
+  mkp('/backup/SALES');
+  const sidList = lid === 3 ? ['HRDB'] : ['SALES'];
+  S.au = { job: 100, dbs: {}, deployed: false, last: null };
+  for (const sid of sidList) S.au.dbs[sid] = { sid, ver: '12.2.0.1.0', home: OH12, arch: lid === 3, fra: lid === 3, dictStats: false, recyc: lid === 3 ? 0 : 37, restoration: 'yes' };
+  S.au.oratab = () => putFile('/etc/oratab', F(O, OI, 0o664, '#\n# Entries are of the form:\n#   $ORACLE_SID:$ORACLE_HOME:<N|Y>:\n#\nORCL:' + OH + ':N\n' + Object.values(S.au.dbs).map(d => `${d.sid}:${d.home}:N\n`).join('')));
+  S.au.oratab();
+  if (lid === 1) {
+    putFile('/home/oracle/sales_upg.cfg', F(O, OI, 0o644, `global.autoupg_log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade\nupg1.sid=sales\nupg1.source_home=${OH12}\nupg1.target_home=/u01/app/oracle/product/19.0.0/dbhome1\nupg1.log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade/SALES\nupg1.start_time=NOW\n`, { mt: ago(1, 17, 40) }));
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Task] Team lead (email)
+- Next month we will move the 12.2 SALES database to the 19c home on this server. Today, do only the pre-upgrade check (analyze), not the actual upgrade.
+- A config file a senior colleague started yesterday is in ~/sales_upg.cfg. It may not work as is.
+- autoupgrade.jar has been downloaded to /u01/stage.
+`, { mt: new Date(now.getTime() - 30 * 60e3) }));
+  }
+  if (lid === 2) {
+    putFile('/home/oracle/sales_upg.cfg', F(O, OI, 0o644, `global.autoupg_log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade\nupg1.sid=SALES\nupg1.source_home=${OH12}\nupg1.target_home=${OH}\nupg1.log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade/SALES\nupg1.start_time=NOW\n`, { mt: ago(0, 9, 0) }));
+    for (let i = 0; i < 6; i++) putFile(`/backup/SALES/SALES_full_${auTs(now)}_${i + 1}.bkp`, F(O, OI, 0o640, 2 * GB, { mt: new Date(now.getTime() - 3 * 3600e3) }));
+    putFile('/backup/SALES/backup_SALES.log', F(O, OI, 0o644, `RMAN full backup of SALES (cold, database mounted)\nStarted : ${new Date(now.getTime() - 4 * 3600e3).toString().slice(0, 24)}\nFinished: ${new Date(now.getTime() - 3 * 3600e3).toString().slice(0, 24)}\nStatus  : COMPLETED\n`, { mt: new Date(now.getTime() - 3 * 3600e3) }));
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Task] Team lead (email)
+- Run the SALES pre-upgrade check again, read the results, and sort out the blocking items.
+- SALES is a development database and has always run in NOARCHIVELOG. Do not change the mode; instead there is a full backup taken early this morning (/backup/SALES).
+- Once the check is clean, apply the fixable items in advance with fixups mode. Do not upgrade (deploy) yet.
+`, { mt: new Date(now.getTime() - 20 * 60e3) }));
+    S.au.job = 101; S.au.dbs.SALES.recyc = 37;
+  }
+  if (lid === 3) {
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Work order] Team lead (email)
+- Tonight in the maintenance window we upgrade the 12.2 HRDB to 19c (ARCHIVELOG and fast recovery area configured).
+- Create a new config file (~/hrdb_upg.cfg), run the pre-upgrade check → upgrade, and leave the results in ~/upgrade_report.txt.
+- Make sure we can go back to the pre-upgrade state if something goes wrong.
+`, { mt: new Date(now.getTime() - 10 * 60e3) }));
+  }
+}
+const auLog = (sid) => { const j = S.au.last && S.au.last.results && S.au.last.results.find(r => r.sid === sid); return j ? j.jdir + `/preupgrade/${sid.toLowerCase()}_preupgrade.log` : null; };
+const cfgHas = (p, re) => re.test((node(p) || {}).txt || '');
+Object.assign(SRC, {
+  auuse: ['Upgrade Guide 19c · Using AutoUpgrade for Oracle Database Upgrades', D19 + 'upgrd/using-autoupgrade-oracle-database-upgrades.html'],
+  aumodes: ['Upgrade Guide 19c · About AutoUpgrade Processing Modes (analyze, fixups, deploy, upgrade)', D19 + 'upgrd/about-autoupgrade-processing-modes.html'],
+  aucfg: ['Upgrade Guide 19c · Common Parameters for the AutoUpgrade Configuration File (sid, source_home, target_home, restoration ...)', D19 + 'upgrd/common-parameters-autoupgrade-config-file.html'],
+  aucli: ['Upgrade Guide 19c · AutoUpgrade Command-Line Parameters', D19 + 'upgrd/autoupgrade-command-line-parameters.html'],
+  aulog: ['Upgrade Guide 19c · AutoUpgrade Log File Structure', D19 + 'upgrd/autoupgrade-log-file-structure.html'],
+  austage: ['Upgrade Guide 19c · AutoUpgrade Messages and Process Description Terms (stages SETUP to SYSUPDATES)', D19 + 'upgrd/autoupgrade-messages-process-description-terms.html'],
+  audirect: ['Upgrade Guide 19c · Oracle Database Releases That Support Direct Upgrade (11.2.0.4, 12.1.0.2, 12.2.0.1, 18)', D19 + 'upgrd/oracle-database-releases-that-support-direct-upgrade.html'],
+  auconsole: ['Upgrade Guide 19c · How to Use the AutoUpgrade Console', D19 + 'upgrd/how-to-use-autoupgrade-console.html'],
+  aufull: ['Upgrade Guide 19c · Enabling Full Deployments for AutoUpgrade (restoration, guaranteed restore point)', D19 + 'upgrd/enabling-full-deployments-autoupgrade.html'],
+});
+const AUJ = '$ORACLE_HOME/jdk/bin/java -jar /u01/stage/autoupgrade.jar';
+LESSONS.push(
+  { id: 201, stage: 21, title: 'AutoUpgrade preparation: config file and pre-upgrade check (analyze)', short: 'analyze', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'Next month the 12.2 database SALES moves to 19c. Today you only run the pre-upgrade check with AutoUpgrade analyze mode. The request is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the request', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'AutoUpgrade handles pre-upgrade checks, automatic fixes (fixups), the upgrade and post-upgrade tasks in one tool (Upgrade Guide 19c). Releases that can be upgraded directly to 19c are 11.2.0.4, 12.1.0.2, 12.2.0.1 and 18. Older releases must go through an intermediate release.' },
+      { text: 'See the Oracle homes and databases on this server', hint: 'cat /etc/oratab', done: ev => ev.read.has('/etc/oratab'),
+        why: 'SALES runs from the 12.2 home (<code>/u01/app/oracle/product/12.2.0/dbhome_1</code>), and the 19c home is already installed. These two paths go into source_home and target_home in the config file.' },
+      { text: 'Try running it with plain java', hint: 'java -jar /u01/stage/autoupgrade.jar -create_sample_file config', done: ev => has(ev, 'java'),
+        why: 'This server\'s PATH has no java. As in the documented examples, use the JDK inside the 19c home (<code>$ORACLE_HOME/jdk/bin/java</code>) with its full path. The documentation says to use JDK 8 to 11 for AutoUpgrade, and its examples use this path.' },
+      { text: 'Create a sample config file with the 19c home java', hint: `${AUJ} -create_sample_file config\ncat sample_config.cfg`, done: ev => !!(lookup('/home/oracle/sample_config.cfg') || {}).node,
+        why: '<code>-create_sample_file config</code> creates an example config file (Upgrade Guide 19c). The real example file has long explanatory comments; the lab file keeps only the necessary lines.' },
+      { text: 'Try analyze with the senior colleague\'s config file', hint: `cat ~/sales_upg.cfg\n${AUJ} -config ~/sales_upg.cfg -mode analyze -noconsole`, done: ev => !!(ev.auErr || (ev.auRun && ev.auRun.mode === 'analyze')),
+        why: 'If the config file is wrong, the check cannot even start. Two things are wrong: sid is case-sensitive but was written as <code>sales</code> (oratab has SALES), and target_home has a typo, <code>dbhome1</code>.' },
+      { text: 'Fix the two lines with sed and check again', hint: "sed -i 's/^upg1.sid=sales$/upg1.sid=SALES/' ~/sales_upg.cfg\nsed -i 's#19.0.0/dbhome1$#19.0.0/dbhome_1#' ~/sales_upg.cfg\ncat ~/sales_upg.cfg", done: () => cfgHas('/home/oracle/sales_upg.cfg', /^upg1\.sid=SALES$/m) && cfgHas('/home/oracle/sales_upg.cfg', /19\.0\.0\/dbhome_1$/m),
+        why: 'Fix the file in place with <code>sed -i</code>, used in stage 17. When the path contains /, using another delimiter such as # is easier.' },
+      { text: 'Run the pre-upgrade check in analyze mode', hint: `${AUJ} -config ~/sales_upg.cfg -mode analyze -noconsole`, done: ev => !!(ev.auRun && ev.auRun.mode === 'analyze' && ev.auRun.results),
+        why: 'Analyze mode only reads the source database and changes nothing (Upgrade Guide 19c: read-only checks). So you can run it as often as you like even in production. The results are kept as HTML and log files in the preupgrade directory under the job number directory.' },
+      { text: 'Find and read the check result file', hint: 'ls /u01/app/oracle/cfgtoollogs/autoupgrade/SALES/100/preupgrade\ncat /u01/app/oracle/cfgtoollogs/autoupgrade/SALES/100/preupgrade/sales_preupgrade.log', done: ev => [...ev.read].some(p => /sales_preupgrade\.log$/.test(p)),
+        why: 'There is one ERROR. The default for restoration is yes, so a guaranteed restore point (GRP) is created before the upgrade, and a GRP needs ARCHIVELOG mode and a fast recovery area (Upgrade Guide 19c). SALES is in NOARCHIVELOG. The next lesson deals with this. RECOMMEND items are ones the fixups stage can handle automatically.' },
+    ],
+    field: 'The basic way to use AutoUpgrade is to run analyze several times starting weeks before the upgrade and remove problems in advance. Analyze does not change the source, so it costs nothing. A config file can list several databases with prefixes (upg1, upg2 ...), and it is common to download the latest autoupgrade.jar from My Oracle Support right before the upgrade.',
+    sources: ['auuse', 'aumodes', 'aucli', 'aucfg', 'audirect', 'aulog'] },
+
+  { id: 202, stage: 21, title: 'Handling check results: restoration and fixups', short: 'fixups', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'The SALES pre-upgrade check found a blocking item. As a development database it stays in NOARCHIVELOG, but there is a full backup instead. The request is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the request', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Run the pre-upgrade check again', hint: `${AUJ} -config ~/sales_upg.cfg -mode analyze -noconsole`, done: ev => !!(ev.auRun && ev.auRun.results),
+        why: 'The config file is as you fixed it yesterday. The result is the same too (only the job number goes up by one).' },
+      { text: 'Pick out only the ERROR items', hint: 'grep -B1 -A4 "Severity : ERROR" /u01/app/oracle/cfgtoollogs/autoupgrade/SALES/101/preupgrade/sales_preupgrade.log', done: ev => has(ev, 'grep') && [...ev.read].some(p => /sales_preupgrade\.log$/.test(p)),
+        why: 'It says the GRP requirements (ARCHIVELOG and fast recovery area) are not met. There are two ways: turn on ARCHIVELOG and a fast recovery area, or set restoration=no so no GRP is used and take a full backup before the upgrade. The documentation also says to use restoration=no for NOARCHIVELOG or Standard Edition.' },
+      { text: 'Check that the full backup, your way back, exists', hint: 'ls -l /backup/SALES\ncat /backup/SALES/backup_SALES.log', done: ev => ev.read.has('/backup/SALES/backup_SALES.log'),
+        why: 'With restoration=no, AutoUpgrade cannot restore the database if the upgrade fails. So check yourself that the backup really exists and finished successfully (Status: COMPLETED).' },
+      { text: 'Add restoration=no to the config file', hint: 'echo "upg1.restoration=no" >> ~/sales_upg.cfg\ncat ~/sales_upg.cfg', done: () => cfgHas('/home/oracle/sales_upg.cfg', /^upg1\.restoration=no$/m),
+        why: 'prefix.restoration=yes|no. The default is yes (Upgrade Guide 19c common parameters).' },
+      { text: 'Run analyze again and confirm the ERROR is gone', hint: `${AUJ} -config ~/sales_upg.cfg -mode analyze -noconsole`, done: ev => !!(ev.auRun && ev.auRun.mode === 'analyze' && ev.auRun.ok),
+        why: 'Only RECOMMEND items remain, and the job status is FINISHED.' },
+      { text: 'Apply fixable items in advance with fixups mode', hint: `${AUJ} -config ~/sales_upg.cfg -mode fixups -noconsole`, done: ev => !!(ev.auRun && ev.auRun.mode === 'fixups' && ev.auRun.ok),
+        why: 'Fixups mode runs the checks once more and actually applies the automatic fixes (PREFIXUPS: gathering dictionary statistics, etc.) to the source database. It does not create a GRP (Upgrade Guide 19c). That shortens the work on upgrade day. It changes the source, so run it in a planned window.' },
+      { text: 'Check the results in the status directory', hint: 'ls /u01/app/oracle/cfgtoollogs/autoupgrade/cfgtoollogs/upgrade/auto/status\ncat /u01/app/oracle/cfgtoollogs/autoupgrade/cfgtoollogs/upgrade/auto/status/status.json', done: ev => [...ev.read].some(p => /status\.json$/.test(p)),
+        why: 'Under the global log directory, cfgtoollogs/upgrade/auto/status holds status.json, progress.json and <code>dbname_stage.success</code> or <code>.failure</code> files (Upgrade Guide 19c log file structure). Monitoring scripts look at these files.' },
+    ],
+    field: 'ERRORs from the pre-upgrade check must be removed before the upgrade starts; RECOMMEND or INFO-type items are handled by fixups or judged and passed (the item names and severity labels in this lab are for illustration). restoration=no means "I prepared my own way back", so first confirm that the backup exists and succeeded. For a production database, ARCHIVELOG and a fast recovery area will already be in place, so the default (yes) is the safer choice.',
+    sources: ['aumodes', 'aucfg', 'aufull', 'aulog'] },
+
+  { id: 203, stage: 21, title: 'Final mission: upgrade HRDB to 19c', short: 'Graduation mission', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'Tonight in the maintenance window, upgrade the 12.2 HRDB to 19c. Create the config file yourself, then go through the pre-upgrade check → upgrade → result check → report. The work order is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the work order', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Check the HRDB home in the database list', hint: 'cat /etc/oratab', done: ev => ev.read.has('/etc/oratab') },
+      { text: 'Create the config file ~/hrdb_upg.cfg', hint: `echo "global.autoupg_log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade" > ~/hrdb_upg.cfg\necho "upg1.sid=HRDB" >> ~/hrdb_upg.cfg\necho "upg1.source_home=${OH12}" >> ~/hrdb_upg.cfg\necho "upg1.target_home=${OH}" >> ~/hrdb_upg.cfg\necho "upg1.log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade/HRDB" >> ~/hrdb_upg.cfg\ncat ~/hrdb_upg.cfg`, done: () => cfgHas('/home/oracle/hrdb_upg.cfg', /^upg1\.sid=HRDB$/m) && cfgHas('/home/oracle/hrdb_upg.cfg', /^upg1\.target_home=\/u01\/app\/oracle\/product\/19\.0\.0\/dbhome_1$/m),
+        why: 'sid, source_home and target_home are required. HRDB has ARCHIVELOG and a fast recovery area, so leave restoration at its default (yes). Then deploy creates a guaranteed restore point before the upgrade.' },
+      { text: 'Run the pre-upgrade check (analyze)', hint: `${AUJ} -config ~/hrdb_upg.cfg -mode analyze -noconsole`, done: ev => !!(ev.auRun && ev.auRun.mode === 'analyze' && ev.auRun.ok) },
+      { text: 'Read the check results', hint: 'cat /u01/app/oracle/cfgtoollogs/autoupgrade/HRDB/100/preupgrade/hrdb_preupgrade.log', done: ev => [...ev.read].some(p => /hrdb_preupgrade\.log$/.test(p)),
+        why: 'There is no ERROR, only a fixable RECOMMEND item. Deploy mode includes fixups, so you do not need to run it separately.' },
+      { text: 'Upgrade with deploy mode', hint: `${AUJ} -config ~/hrdb_upg.cfg -mode deploy -noconsole`, done: () => !!(S.au && S.au.deployed),
+        why: 'Deploy runs the full documented flow in order: SETUP → GRP → PREUPGRADE → PRECHECKS → PREFIXUPS → DRAIN → DBUPGRADE → POSTCHECKS → POSTFIXUPS → POSTUPGRADE → SYSUPDATES (Upgrade Guide 19c). In reality it takes tens of minutes or more depending on database size.' },
+      { text: 'Check the results: status files and upgrade log', hint: 'ls /u01/app/oracle/cfgtoollogs/autoupgrade/cfgtoollogs/upgrade/auto/status\ncat /u01/app/oracle/cfgtoollogs/autoupgrade/HRDB/101/dbupgrade/*.log', done: ev => [...ev.read].some(p => /\/dbupgrade\/.*\.log$/.test(p)),
+        why: 'The status directory has .success files per stage, and the log in the dbupgrade directory shows no errors.' },
+      { text: 'Check that oratab points to the 19c home', hint: 'cat /etc/oratab', done: ev => ev.read.has('/etc/oratab') && S.au.deployed,
+        why: 'The HRDB line in oratab points to the 19c home. The lab changed this line at the end of deploy (when and how the real AutoUpgrade changes oratab was not verified). If other scripts (backup, monitoring) use the home path from oratab, check them too.' },
+      { text: 'Leave a result report', hint: 'echo "HRDB 12.2.0.1 -> 19c upgrade complete (AutoUpgrade deploy, job 101). No ERROR in pre-upgrade check, 0 errors in dbupgrade log. Guaranteed restore point to be dropped after application checks." > ~/upgrade_report.txt', done: () => /HRDB/.test((node('/home/oracle/upgrade_report.txt') || {}).txt || '') && /19c/.test((node('/home/oracle/upgrade_report.txt') || {}).txt || ''),
+        why: 'If application checks after the upgrade find a problem, <code>-restore -jobs job_number</code> takes the database back to its pre-upgrade state (the guaranteed restore point) (Upgrade Guide 19c command-line parameters). When the checks are done, drop the guaranteed restore point to free the fast recovery area. If you do not, archived logs keep piling up.' },
+    ],
+    field: 'An upgrade succeeds or fails on "how many rehearsals you did". Run analyze → fixups → deploy in advance on a copy identical to production to learn how long it takes and what goes wrong, and on the day follow the same steps with the same config file. Always confirm before starting that a way back (guaranteed restore point or backup) is ready. Do not raise COMPATIBLE right after the upgrade, because once raised you cannot go back to the previous release.',
+    sources: ['aumodes', 'aucfg', 'austage', 'aufull', 'aulog', 'aucli'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -9215,7 +9472,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 19) { makeWorld19(L.id - 180); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 18) { makeWorld18(L.id - 170); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 17) { makeWorld17(L.id - 160); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; S.lastBatch = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -9274,7 +9532,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
