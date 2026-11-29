@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -3424,7 +3424,7 @@ INTERACTIVE.rman = function (argv, done) {
     const t = v.trim();
     if (!ctx.buf.length && /^(exit|quit);?$/i.test(t)) { print('\n\nRecovery Manager complete.\n'); S.ev.type = 'rman-exit'; checkLesson(S.ev); mode = null; done(); return; }
     if (t) ctx.buf.push(t);
-    { const j = ctx.buf.join(' '); if (/^RUN\b/i.test(j)) { const o1 = (j.match(/{/g) || []).length, c1 = (j.match(/}/g) || []).length; if (!o1 || o1 > c1) { next(); return; } ctx.buf = []; S.ev.rman = 'RUN'; const pre = ctx.first ? 'using target database control file instead of recovery catalog\n' : ''; ctx.first = false; print('\n' + pre + rmanRun(j, ctx)); checkLesson(S.ev); next(); return; } }
+    { const j = ctx.buf.join(' '); if (/^(RUN|(CREATE|REPLACE)( GLOBAL)? SCRIPT)\b/i.test(j)) { const o1 = (j.match(/{/g) || []).length, c1 = (j.match(/}/g) || []).length; if (!o1 || o1 > c1) { next(); return; } ctx.buf = []; S.ev.rman = 'RUN'; const pre = ctx.first ? 'using target database control file instead of recovery catalog\n' : ''; ctx.first = false; print('\n' + pre + (/^RUN\b/i.test(j) ? rmanRun(j, ctx) : rmanScript(j, ctx))); checkLesson(S.ev); next(); return; } }
     if (!/;\s*$/.test(t)) { next(); return; }
     const cmd = ctx.buf.join(' ').replace(/;\s*$/, '').replace(/\s+/g, ' ').trim(); ctx.buf = [];
     S.ev.rman = cmd.toUpperCase();
@@ -3484,7 +3484,7 @@ function rmanCmd(cmd, ctx) {
     if (!rows.length) return pre + 'specification does not match any backup in the repository\n\n';
     let o = pre + '\nList of Backups\n===============\nKey     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag\n------- -- -- - ----------- --------------- ------- ------- ---------- ---\n';
     for (const b of rows) o += `${String(b.key).padEnd(7)} B  ${b.lv}  ${b.status === 'AVAILABLE' ? 'A' : 'X'} DISK        ${rmanTime(b.done).padEnd(15)} 1       1       NO         ${b.tag}\n`;
-    return o + '\n' + (/SUMMARY/.test(U) ? '' : note('In the lab, LIST BACKUP is also shown in SUMMARY format. ')) + note('In the LV column, F is a full backup and A is an archived log backup. The heading lines of the table match the LIST BACKUP SUMMARY example in the Oracle 19c backup management tutorial.');
+    return o + '\n' + (/SUMMARY/.test(U) ? '' : note('In the lab, LIST BACKUP is also shown in SUMMARY format. ')) + note('In the LV column, F is a full backup, A is an archived log backup, and 0 and 1 are incremental backup levels. The heading line of the table matches the LIST BACKUP SUMMARY example in the Oracle 19c backup management tutorial.');
   }
   if (/^REPORT NEED BACKUP$/.test(U)) {
     ev.rmanReport = 'need';
@@ -10394,6 +10394,276 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   25단계. 증분 백업, 블록 변경 추적, 복구 카탈로그 (레슨 241~243)
+   근거: Backup and Recovery User's Guide 19c(증분 백업 개념: 차등·누적, level 0이 기준, 전체 백업은 기준이 될 수 없음,
+   블록 변경 추적 파일, 복구 카탈로그 만들기·등록·저장 스크립트·대상 DB와 분리), Database Reference 19c(V$BACKUP_DATAFILE,
+   V$BLOCK_CHANGE_TRACKING, CONTROL_FILE_RECORD_KEEP_TIME, CTWR 백그라운드 프로세스).
+   ===================================================================== */
+const CHG25 = 0.03; // 실습: 백업과 백업 사이에 하루치(데이터 블록의 약 3%)가 바뀐 것으로 친다
+const fBlocks = (f) => Math.floor(f.bytes / 8192);
+const fUsed = (f) => Math.floor(fBlocks(f) * (f.id === 7 ? 0.55 : f.id === 2 ? 0.4 : 0.8));
+VIEWS['V$BACKUP_DATAFILE'] = { fixed: true, cf: true, cols: [N('RECID'), N('FILE#'), N('INCREMENTAL_LEVEL'), N('BLOCKS'), N('DATAFILE_BLOCKS'), N('BLOCKS_READ'), C('USED_CHANGE_TRACKING', 3), Dt('COMPLETION_TIME')],
+  rows: () => { const r = []; let id = 0;
+    for (const b of S.db.backups.filter(x => x.kind === 'B' && x.files && x.files.length).sort((x, y) => x.done - y.done))
+      for (const fid of b.files) { const f = S.db.files.find(x => x.id === fid); if (!f) continue; const d = (b.fd || {})[fid] || { blocks: fUsed(f), read: fBlocks(f), bct: false };
+        r.push({ RECID: ++id, 'FILE#': fid, INCREMENTAL_LEVEL: /^[01]$/.test(b.lv) ? +b.lv : null, BLOCKS: d.blocks, DATAFILE_BLOCKS: fBlocks(f), BLOCKS_READ: d.read, USED_CHANGE_TRACKING: d.bct ? 'YES' : 'NO', COMPLETION_TIME: b.done }); }
+    return r; } };
+VIEWS['V$BLOCK_CHANGE_TRACKING'] = { fixed: true, cf: true, cols: [C('STATUS', 10), C('FILENAME', 513), N('BYTES'), N('CON_ID')],
+  rows: () => { const b = S.db.bct; return [{ STATUS: b && b.on ? 'ENABLED' : 'DISABLED', FILENAME: b && b.on ? b.file : null, BYTES: b && b.on ? 11599872 : null, CON_ID: 0 }]; } };
+function sql25(sql, raw) {
+  const db = S.db, ev = S.ev; if (!db.bct) return undefined; let m;
+  if ((m = /^ALTER DATABASE ENABLE BLOCK CHANGE TRACKING(?: USING FILE '([^']+)'( REUSE)?)?$/i.exec(sql))) {
+    needDba(); if (db.state === 'DOWN' || db.state === 'STARTED') throw new SqlErr('ORA-01507: database not mounted', 0);
+    unverified('bct-syntax', 'The clause names ENABLE BLOCK CHANGE TRACKING and DISABLE BLOCK CHANGE TRACKING are in SQL Language Reference 19c ALTER DATABASE. The description of the USING FILE \'file\' [REUSE] part and what happens when no file is given were not verified in the documentation this time. In this lab you give the file name with USING FILE.');
+    if (!m[1]) return note('In this lab, give the file name like USING FILE \'/u02/app/oracle/oradata/ORCL/bct_orcl.chg\'.');
+    if (db.bct.on) { unverified('bct-dup', 'The error wording when it is already enabled was not verified.'); throw new SqlErr('ORA-19752: block change tracking is already enabled', 0); }
+    const d = lookup(dirOf(m[1])); if (!d || !d.node || d.node.t !== 'd') { unverified('bct-dir', 'The error wording when the directory does not exist was not verified.'); throw new SqlErr(`ORA-19751: could not create the change tracking file`, 0, `ORA-19750: change tracking file: '${m[1]}'`); }
+    putFile(m[1], F('oracle', 'oinstall', 0o640, 11599872, { mt: new Date() }));
+    db.bct.on = true; db.bct.file = m[1]; db.bct.base = false;
+    const pm = S.procs.find(p => p.bg === 'pmon'); if (pm && !S.procs.some(p => p.bg === 'ctwr')) S.procs.push({ user: 'oracle', pid: pm.pid + 97, ppid: 1, stime: hm5(new Date()), tty: '?', time: '00:00:00', cmd: 'ora_ctwr_ORCL', cpu: 0, mem: 0.2, bg: 'ctwr' });
+    alertAdd('Block change tracking file is current.', `Starting background process CTWR`, `CTWR started with pid=${(pm ? pm.pid : 4000) + 97}, OS id=${(pm ? pm.pid : 4000) + 97}`, 'Block change tracking service is active.', `Completed: ${raw.replace(/;\s*$/, '')}`);
+    ev.bct = 'on'; return '\nDatabase altered.\n\n';
+  }
+  if (/^ALTER DATABASE DISABLE BLOCK CHANGE TRACKING$/i.test(sql)) {
+    needDba(); db.bct.on = false; S.procs = S.procs.filter(p => p.bg !== 'ctwr'); ev.bct = 'off'; return '\nDatabase altered.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql25(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+const hm5 = (d) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+
+/* RMAN: 증분 백업, 복구 카탈로그, 저장 스크립트 */
+function rmanIncr(lv, cum, plus) {
+  const db = S.db, ev = S.ev; const t0 = new Date(Math.max(Date.now(), (db.rmanClock || 0) + 5000)); const dir = fraDir('backupset', t0);
+  const hasL0 = db.backups.some(b => b.lv === '0' && b.status === 'AVAILABLE');
+  const eff = lv === 1 && !hasL0 ? 'all' : lv; // 문서: level 0이 없으면(호환성 10.0.0 이상) level 1이 모든 블록을 복사
+  const fd = {}; let o = ''; let tot = 0; let first = true;
+  const ch = `channel ORA_DISK_1: SID=${SID_SEQ + 3} device type=DISK\n`;
+  const arch = (t) => { logSwitch(); const key = ++db.bsKey; const tag = omfTag(t); const fn = `o1_mf_annnn_${tag}_${omfId()}_.bkp`; putFile(dir + '/' + fn, F('oracle', 'oinstall', 0o640, 120 * MB, { mt: t })); db.backups.push({ key, lv: 'A', kind: 'B', bytes: 120 * MB, done: t, tag, piece: dir + '/' + fn, status: 'AVAILABLE', files: [], stamp: stampOf(t) });
+    const r = `\nStarting backup at ${rmanTime(t)}\ncurrent log archived\n${first ? 'allocated channel: ORA_DISK_1\n' + ch : 'using channel ORA_DISK_1\n'}channel ORA_DISK_1: starting archived log backup set\nchannel ORA_DISK_1: specifying archived redo log(s) in backup set\npiece handle=${dir}/${fn} tag=${tag} comment=NONE\nchannel ORA_DISK_1: backup set complete, elapsed time: 00:00:03\nFinished backup at ${rmanTime(t)}\n`; first = false; return r; };
+  if (plus) o += arch(t0);
+  const lvl1s = db.backups.filter(b => b.lv === '1' && b.status === 'AVAILABLE' && b.after0);
+  for (const f of db.files) {
+    const used = fUsed(f), all = fBlocks(f);
+    let blocks = used, read = all, bct = false;
+    if (eff === 1) { const k = cum ? lvl1s.length + 1 : 1; blocks = Math.min(used, Math.ceil(used * CHG25 * k)); if (db.bct && db.bct.on && db.bct.base) { bct = true; read = Math.min(all, Math.ceil(blocks * 1.25)); } }
+    fd[f.id] = { blocks, read, bct }; tot += read;
+  }
+  const secs = Math.max(2, Math.round(tot * 8192 / (180 * MB)));
+  const t1 = new Date(t0.getTime() + secs * 1000);
+  const key = ++db.bsKey; const tag = omfTag(t1); const fn = `o1_mf_nnnd${eff === 'all' ? 1 : lv}_${tag}_${omfId()}_.bkp`;
+  const bytes = Object.values(fd).reduce((a, d) => a + d.blocks, 0) * 8192;
+  putFile(dir + '/' + fn, F('oracle', 'oinstall', 0o640, bytes, { mt: t1 }));
+  const b = { key, lv: String(lv), kind: 'B', bytes, done: t1, tag, piece: dir + '/' + fn, status: 'AVAILABLE', files: db.files.map(f => f.id), stamp: stampOf(t1), fd, cum, after0: lv === 1 };
+  db.backups.push(b); db.rmanClock = t1.getTime() + 6000;
+  if (lv === 0) { for (const x of db.backups) if (x.lv === '1') x.after0 = false; if (db.bct && db.bct.on) db.bct.base = true; }
+  o += `\nStarting backup at ${rmanTime(t0)}\n${first ? 'allocated channel: ORA_DISK_1\n' + ch : 'using channel ORA_DISK_1\n'}`;
+  if (eff === 'all') o += note('Documentation: if there is no level 0 backup (compatibility 10.0.0 or higher), RMAN copies all blocks even for level 1. What you just took is level 1 only in name; its content is the same as a base backup.');
+  o += `channel ORA_DISK_1: starting incremental level ${lv} datafile backup set\nchannel ORA_DISK_1: specifying datafile(s) in backup set\n`;
+  for (const f of db.files.slice().sort((x, y) => y.bytes - x.bytes)) o += `input datafile file number=${String(f.id).padStart(5, '0')} name=${f.name}\n`;
+  o += `channel ORA_DISK_1: starting piece 1 at ${rmanTime(t0)}\nchannel ORA_DISK_1: finished piece 1 at ${rmanTime(t1)}\npiece handle=${b.piece} tag=${tag} comment=NONE\nchannel ORA_DISK_1: backup set complete, elapsed time: 00:${p2(Math.floor(secs / 60))}:${p2(secs % 60)}\nFinished backup at ${rmanTime(t1)}\n`;
+  if (plus) o += arch(new Date(t1.getTime() + 2000));
+  if (db.autobackup) { const a = addAuto(new Date(t1.getTime() + 4000)); o += `\nStarting Control File and SPFILE Autobackup at ${rmanTime(a.done)}\npiece handle=${a.piece} comment=NONE\nFinished Control File and SPFILE Autobackup at ${rmanTime(a.done)}\n`; }
+  if (S.cat && S.cat.conn && S.cat.reg) o += '\nstarting full resync of recovery catalog\nfull resync complete\n';
+  unverified('incr-out', 'The BACKUP progress lines, including "starting incremental level n datafile backup set", are not in the 19c documentation examples checked this time, so they follow the real RMAN output format. File names, times and block counts are examples.');
+  ev.rmanIncr = { lv, cum, eff, bct: Object.values(fd).some(d => d.bct) };
+  return o + '\n';
+}
+function addAuto(t) { const db = S.db; const key = ++db.bsKey; const dir = fraDir('autobackup', t); const fn = `o1_mf_s_${stampOf(t)}_${omfId()}_.bkp`; putFile(dir + '/' + fn, F('oracle', 'oinstall', 0o640, 18 * MB + 400 * KB, { mt: t })); const b = { key, lv: 'F', kind: 'S', bytes: 18 * MB + 400 * KB, done: t, tag: omfTag(t), piece: dir + '/' + fn, status: 'AVAILABLE', files: [], stamp: stampOf(t) }; db.backups.push(b); return b; }
+function rmanScript(text, ctx) {
+  const c = S.cat; const ev = S.ev;
+  const m = /^(CREATE|REPLACE)( GLOBAL)? SCRIPT\s+'?(\w+)'?\s*(?:COMMENT\s+'[^']*'\s*)?\{(.*)\}\s*;?$/is.exec(text.trim());
+  if (!m) return note('In this lab only the form CREATE SCRIPT name { command; command; } works.');
+  if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n' + note('Stored scripts are stored in the recovery catalog, so you must be connected to a catalog. This error wording was not verified in the documentation.');
+  const name = m[3]; const cmds = m[4].split(';').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const bad = cmds.find(x => /^(RUN|@)/i.test(x)); if (bad) return note('Documentation: RUN, @ and @@ cannot be used inside a stored script.');
+  c.scripts[name.toLowerCase()] = { name, cmds }; ev.rmanScriptMade = name.toLowerCase();
+  unverified('script-made', 'The CREATE SCRIPT syntax and "inside { } you can use the same commands as inside a RUN block, but not RUN, @ or @@" are in the Backup and Recovery User\'s Guide 19c. The "created script ..." message shown afterward was not verified.');
+  return `${m[1].toUpperCase() === 'CREATE' ? 'created' : 'replaced'} script ${name}\n\n`;
+}
+function rman25(cmd, U, ctx) {
+  const db = S.db, ev = S.ev, c = S.cat; if (!db.bct) return undefined; let m;
+  if (c && c.conn) ctx.first = false;
+  if ((m = /^CONNECT CATALOG (\S+)$/.exec(U))) return catConnect(cmd.split(/\s+/)[2]) + '\n';
+  if (/^CREATE CATALOG$/.test(U)) {
+    if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n';
+    if (c.created) { unverified('cat-dup', 'The message when a catalog already exists was not verified.'); return 'recovery catalog already exists\n\n'; }
+    c.created = true; ev.catCreated = true;
+    unverified('cat-created', 'The CREATE CATALOG command matches the documentation example. The message "recovery catalog created" afterward was not found in the documentation checked this time.');
+    return 'recovery catalog created\n\n';
+  }
+  if (c && c.conn && !c.created && /^(REGISTER|REPORT|LIST|BACKUP|RESYNC)/.test(U)) { unverified('cat-none', 'The error wording when the catalog has not been created yet was not verified.'); return rmanErr('RMAN-06428: recovery catalog is not installed') + '\n'; }
+  if (/^REGISTER DATABASE$/.test(U)) {
+    if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n';
+    if (c.reg) { unverified('cat-reg2', 'The message when registering a database that is already registered was not verified.'); return rmanErr(`RMAN-03009: failure of register command on default channel at ${rmanWhen()}`, 'RMAN-20002: target database already registered in recovery catalog') + '\n'; }
+    c.reg = true; ev.catReg = true;
+    return 'database registered in recovery catalog\nstarting full resync of recovery catalog\nfull resync complete\n\n';
+  }
+  if (c && c.conn && !c.reg && /^(REPORT SCHEMA|LIST|BACKUP|RESYNC)/.test(U)) { unverified('cat-noreg', 'The error wording when using catalog commands with an unregistered database was not verified.'); return rmanErr(`RMAN-03002: failure of ${U.split(' ')[0].toLowerCase()} command at ${rmanWhen()}`, 'RMAN-06004: ORACLE error from recovery catalog database: RMAN-20001: target database not found in recovery catalog') + '\n'; }
+  if (/^RESYNC CATALOG$/.test(U)) { if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n'; ev.catResync = true; return 'starting full resync of recovery catalog\nfull resync complete\n\n'; }
+  if (/^REPORT SCHEMA$/.test(U)) {
+    ev.reportSchema = true; let o = 'Report of database schema for database with db_unique_name ORCL\n\nList of Permanent Datafiles\n===========================\nFile Size(MB) Tablespace           RB segs Datafile Name\n---- -------- -------------------- ------- ------------------------\n';
+    for (const f of db.files.slice().sort((a, b) => a.id - b.id)) o += `${String(f.id).padEnd(5)}${String(Math.round(f.bytes / MB)).padStart(8)} ${f.ts.padEnd(21)}${(f.ts === 'SYSTEM' || /UNDO/.test(f.ts) ? 'YES' : 'NO').padEnd(8)}${f.name}\n`;
+    o += '\nList of Temporary Files\n=======================\nFile Size(MB) Tablespace           Maxsize(MB) Tempfile Name\n---- -------- -------------------- ----------- --------------------\n';
+    for (const f of (db.temps || [])) o += `${String(f.id || 1).padEnd(5)}${String(Math.round(f.bytes / MB)).padStart(8)} ${(f.ts || 'TEMP').padEnd(21)}${String(32767).padStart(11)} ${f.name}\n`;
+    unverified('rep-schema', 'The first line "Report of database schema for database with db_unique_name ..." matches the Backup and Recovery User\'s Guide 19c example. The column layout of the table below it was not verified against a documentation example.');
+    return o + '\n';
+  }
+  if (/^LIST SCRIPT NAMES$/.test(U)) {
+    if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n';
+    ev.listScripts = true; let o = '\nList of Stored Scripts in Recovery Catalog\n\n\n    Scripts of Target Database ORCL\n\n       Script Name\n       Description\n       -----------------------------------------------------------------------\n';
+    for (const s of Object.values(c.scripts)) o += `       ${s.name}\n\n`;
+    unverified('list-scripts', 'The LIST SCRIPT NAMES command is in the documentation. The layout of the output table was not verified.');
+    return o;
+  }
+  if ((m = /^EXECUTE SCRIPT '?(\w+)'?$/.exec(U))) {
+    if (!c || !c.conn) return rmanErr('RMAN-06002: command not allowed when not connected to a recovery catalog') + '\n';
+    const s = c.scripts[m[1].toLowerCase()]; if (!s) { unverified('exec-noscript', 'The error wording when running a script that does not exist was not verified.'); return rmanErr(`RMAN-03002: failure of execute script command at ${rmanWhen()}`, `RMAN-06004: ORACLE error from recovery catalog database: RMAN-20400: stored script not found`, `RMAN-06083: error when loading stored script ${m[1].toLowerCase()}`) + '\n'; }
+    ev.execScript = s.name.toLowerCase(); UNV_TOLD.add('rman-run'); let o = `executing script: ${s.name}\n`;
+    for (const x of s.cmds) { const r = rmanCmd(x, ctx); o += '\n' + r; if (/RMAN-00571/.test(r)) break; }
+    return o;
+  }
+  if ((m = /^BACKUP INCREMENTAL LEVEL ([01])( CUMULATIVE)? DATABASE( PLUS ARCHIVELOG)?$/.exec(U))) {
+    if (db.logMode !== 'ARCHIVELOG') return undefined;
+    return rmanIncr(+m[1], !!m[2], !!m[3]);
+  }
+  if (/^BACKUP INCREMENTAL\b/.test(U)) return note('This lab simulates only BACKUP INCREMENTAL LEVEL 0|1 [CUMULATIVE] DATABASE [PLUS ARCHIVELOG].');
+  if (/^LIST BACKUP( OF DATABASE)? SUMMARY$|^LIST BACKUP$/.test(U) && c && c.conn && c.reg) ctx.first = false;
+  return undefined;
+}
+{ const old = rman5; rman5 = function (cmd, U, ctx) { const x = rman25(cmd, U, ctx); if (x !== undefined) return x; return old(cmd, U, ctx); }; }
+function catConnect(spec) {
+  const m = /^([\w$#]+)\/([^@]+)@(\w+)$/.exec(spec || '');
+  if (!m || m[3].toUpperCase() !== 'CATDB') { unverified('cat-conn', 'The catalog connection failure wording was not verified.'); return 'RMAN-04004: error from recovery catalog database: ORA-12154: TNS:could not resolve the connect identifier specified\n' + note('In this lab the catalog connection is catalog rco/Rco#2026@catdb.'); }
+  if (m[1].toUpperCase() !== 'RCO' || m[2] !== 'Rco#2026') { unverified('cat-pw', 'The catalog connection failure wording was not verified.'); return 'RMAN-04004: error from recovery catalog database: ORA-01017: invalid username/password; logon denied\n'; }
+  S.cat.conn = true; S.ev.catConn = true; return 'connected to recovery catalog database\n';
+}
+{ const old = INTERACTIVE.rman; INTERACTIVE.rman = function (argv, done) {
+  if (S.cat) S.cat.conn = false;
+  const i = argv.findIndex(a => /^catalog$/i.test(a));
+  if (i < 0 || !S.cat) return old(argv, done);
+  const spec = argv[i + 1]; const rest = argv.slice(0, i).concat(argv.slice(i + 2));
+  const r = catConnect(spec); const okc = S.cat.conn; S.cat.conn = false;
+  old(rest, done); if (okc) S.cat.conn = true; print(r);
+}; }
+
+function makeWorld25(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall'; const now = Date.now();
+  db.bct = { on: false, file: null, base: false };
+  S.cat = { conn: false, created: false, reg: false, scripts: {} };
+  db.params.control_file_record_keep_time = db.params.control_file_record_keep_time || ['integer', '7'];
+  if (lid === 1) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] Team lead (email)
+- We take BACKUP DATABASE (a full backup) every night, but as the database grows, backup time and backup space keep increasing.
+- From this week we want to switch to "level 0 on Sunday + level 1 incremental on weekdays". Take them yourself today and check the difference.
+- What to check: the kinds of backups we have now, the size of level 0 and level 1, and how many blocks level 1 actually read.
+`, { mt: new Date(now - 10 * 60e3) }));
+  if (lid === 2) {
+    rmanIncrSeed(db);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] Team lead (email)
+- After switching to incrementals the backup size dropped a lot, but level 1 still did not get as much faster as expected.
+- Turn on block change tracking so only changed blocks are read. Use /u02/app/oracle/oradata/ORCL/bct_orcl.chg as the tracking file.
+- After turning it on, take a new level 0 as scheduled tonight, then check with V$BACKUP_DATAFILE how much less a level 1 reads.
+`, { mt: new Date(now - 10 * 60e3) }));
+  }
+  if (lid === 3) {
+    rmanIncrSeed(db);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Work order] Team lead (email)
+- If backup records live only in the control file, old records get overwritten, and if we lose the server we lose the records with it. We have decided to use a recovery catalog.
+- The catalog database is CATDB on a separate server (connect name catdb). The DBA team already created the user following the documented steps:
+    CREATE USER rco IDENTIFIED BY "Rco#2026" TEMPORARY TABLESPACE temp DEFAULT TABLESPACE tools QUOTA UNLIMITED ON tools;
+    GRANT RECOVERY_CATALOG_OWNER TO rco;
+    (and ran @$ORACLE_HOME/rdbms/admin/dbmsrmansys.sql as SYS)
+1) Create the catalog in the rco schema, register ORCL, and confirm the registration with REPORT SCHEMA.
+2) Put the weekday backup commands into the catalog as the stored script daily_incr:
+    BACKUP INCREMENTAL LEVEL 1 CUMULATIVE DATABASE PLUS ARCHIVELOG; DELETE NOPROMPT OBSOLETE;
+3) Run the script once and leave the result in ~/catalog_setup.txt.
+`, { mt: new Date(now - 10 * 60e3) }));
+  }
+}
+function rmanIncrSeed(db) { // 지난 일요일 level 0과 평일 level 1이 있는 상태 (그 전 전체 백업 기록은 없앤다)
+  db.backups = db.backups.filter(b => !(b.lv === 'F' && b.kind === 'B'));
+  const mk = (lv, daysAgo, frac) => { const t = new Date(Date.now() - daysAgo * 86400e3); t.setHours(1, 10, 0, 0); const key = ++db.bsKey; const tag = omfTag(t); const dir = fraDir('backupset', t); const fn = `o1_mf_nnnd${lv}_${tag}_${omfId()}_.bkp`;
+    const fd = {}; for (const f of db.files) { const used = fUsed(f); fd[f.id] = { blocks: lv === 0 ? used : Math.ceil(used * frac), read: fBlocks(f), bct: false }; }
+    const bytes = Object.values(fd).reduce((a, d) => a + d.blocks, 0) * 8192; putFile(dir + '/' + fn, F('oracle', 'oinstall', 0o640, bytes, { mt: t }));
+    db.backups.push({ key, lv: String(lv), kind: 'B', bytes, done: t, tag, piece: dir + '/' + fn, status: 'AVAILABLE', files: db.files.map(f => f.id), stamp: stampOf(t), fd, cum: false, after0: lv === 1 }); };
+  mk(0, 3, 1); mk(1, 2, CHG25); mk(1, 1, CHG25);
+}
+Object.assign(SRC, {
+  rmconc: ['Backup and Recovery User\'s Guide 19c · RMAN Backup Concepts (incremental backups: differential and cumulative, level 0 base, block change tracking file)', D19 + 'bradv/rman-backup-concepts.html'],
+  rmbak: ['Backup and Recovery User\'s Guide 19c · Backing Up the Database (making incremental backups, a full backup cannot be the base of an incremental strategy)', D19 + 'bradv/backing-up-database.html'],
+  vbdf: ['Database Reference 19c · V$BACKUP_DATAFILE (INCREMENTAL_LEVEL, BLOCKS, BLOCKS_READ, USED_CHANGE_TRACKING)', D19 + 'refrn/V-BACKUP_DATAFILE.html'],
+  vbct: ['Database Reference 19c · V$BLOCK_CHANGE_TRACKING (STATUS: DISABLED, ENABLED, TRANSITION)', D19 + 'refrn/V-BLOCK_CHANGE_TRACKING.html'],
+  bgproc: ['Database Reference 19c · Background Processes (CTWR: Change Tracking Writer Process)', D19 + 'refrn/background-processes.html'],
+  rmcat: ['Backup and Recovery User\'s Guide 19c · Managing a Recovery Catalog (creating, registering, RESYNC, stored scripts, separation from the target database)', D19 + 'bradv/managing-recovery-catalog.html'],
+  cfkeep: ['Database Reference 19c · CONTROL_FILE_RECORD_KEEP_TIME (default 7 days, 0 to 365)', D19 + 'refrn/CONTROL_FILE_RECORD_KEEP_TIME.html'],
+});
+const bdfQ = "set linesize 160\nselect file#, incremental_level lv, blocks, datafile_blocks, blocks_read, used_change_tracking bct, to_char(completion_time, 'MM-DD HH24:MI') done from v$backup_datafile where file# = 7 order by completion_time;";
+LESSONS.push(
+  { id: 241, stage: 25, title: 'From nightly full backups to incremental backups', short: 'Incremental backup', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'Nightly full backups keep taking more time and space. Before switching to "level 0 on Sunday + level 1 on weekdays", take them yourself and check the difference. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Look at the current backups with RMAN', hint: 'rman target /\nlist backup summary;', done: ev => !!ev.rmanList,
+        why: 'LV shows only F (full) and A (archived log). Documentation: a full backup cannot be part of an incremental strategy and cannot be the parent of a later incremental backup. So to switch to incrementals you must take a level 0 first.' },
+      { text: 'Take a level 0 as the base', hint: 'backup incremental level 0 database;', done: ev => !!(ev.rmanIncr && ev.rmanIncr.lv === 0),
+        why: 'A level 0 holds the same content as a full backup (all used blocks), but it is recorded as the base of an incremental strategy (documentation example: BACKUP INCREMENTAL LEVEL 0 DATABASE).' },
+      { text: 'Pretend a day has passed and take a level 1', hint: 'backup incremental level 1 database;\nlist backup summary;', done: ev => !!ev.rmanList && S.db.backups.some(b => b.lv === '1'),
+        why: 'In this lab, a day of changes (about 3% of used blocks) is assumed between the two backups. The default is a differential incremental, which holds only blocks changed since the most recent level 1 or level 0. LIST shows LV 0 and LV 1.' },
+      { text: 'Leave RMAN and compare block counts in SQL*Plus', hint: 'exit\nsqlplus / as sysdba\n' + bdfQ, done: ev => qsel(ev, 'V$BACKUP_DATAFILE'),
+        why: 'For users01.dbf (file 7), BLOCKS (blocks put into the backup) is about 288,000 for level 0 and 8,651 for level 1. But BLOCKS_READ (blocks scanned while backing up) is the whole file, 524,288, for both. Calculation: only 8,651 ÷ 288,358 ≈ 3.0% was stored, but 100% was read. USED_CHANGE_TRACKING is NO. This is why space went down but time did not go down much.' },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "level 0: file 7 stored 288358 blocks/read 524288. level 1: stored 8651 blocks (about 3%)/read 524288 (100%). Space goes down but reading stays the same → consider block change tracking." > ~/incr_test.txt', done: () => !!(lookup('/home/oracle/incr_test.txt') || {}).node },
+    ],
+    field: 'The basic incremental strategy is "level 0 once a week + level 1 every day". Differential (the default) is small each day but recovery must apply several level 1s; cumulative (CUMULATIVE) grows a little each day but recovery applies only the latest cumulative on top of level 0. Documentation: RMAN chooses incremental backups over archived logs during recovery. So with incrementals, fewer archived logs need to be applied.',
+    sources: ['rmconc', 'rmbak', 'vbdf'] },
+
+  { id: 242, stage: 25, title: 'Make level 1 faster with block change tracking', short: 'Block change tracking', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'After switching to incrementals the backup size went down, but level 1 also reads the whole file, so the time barely went down. Turn on block change tracking and check the effect. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and look at the current state', hint: 'sqlplus / as sysdba\ncol filename format a50\nselect status, filename, bytes from v$block_change_tracking;', done: ev => qsel(ev, 'V$BLOCK_CHANGE_TRACKING'),
+        why: 'STATUS is DISABLED. The values are DISABLED, ENABLED and TRANSITION (changing) (Database Reference 19c).' },
+      { text: 'Turn on block change tracking', hint: "alter database enable block change tracking using file '/u02/app/oracle/oradata/ORCL/bct_orcl.chg';\nselect status, filename, bytes from v$block_change_tracking;", done: () => S.db.bct.on,
+        why: 'The block change tracking file is a small binary file that records which blocks changed (Backup and Recovery User\'s Guide 19c). You can turn it on with the database open.' },
+      { text: 'Leave SQL*Plus and look at the CTWR process', hint: 'exit\nps -ef | grep ora_ctwr', done: ev => has(ev, 'ps') && S.procs.some(p => p.bg === 'ctwr'),
+        why: 'CTWR (Change Tracking Writer Process) is the background process that tracks changed blocks as redo is generated (Database Reference 19c background process table).' },
+      { text: 'Take a new level 0 as scheduled tonight', hint: 'rman target /\nbackup incremental level 0 database;', done: ev => !!(ev.rmanIncr && ev.rmanIncr.lv === 0),
+        why: 'The level 0 after turning tracking on is the new base. Documentation: RMAN uses block change tracking only when the incremental level is greater than 0. (A documentation statement on whether the first level 1 right after enabling can use the tracking data was not verified this time, so in this lab it is used from after the new level 0.)' },
+      { text: 'Pretend a day has passed and take a level 1', hint: 'backup incremental level 1 database;', done: ev => !!(ev.rmanIncr && ev.rmanIncr.lv === 1 && ev.rmanIncr.bct),
+        why: 'The elapsed time dropped a lot.' },
+      { text: 'Leave RMAN and compare the blocks read', hint: 'exit\nsqlplus / as sysdba\n' + bdfQ, done: ev => qsel(ev, 'V$BACKUP_DATAFILE') && rowsHave(ev, 'BCT', 'YES'),
+        why: 'The last level 1 has USED_CHANGE_TRACKING YES and BLOCKS_READ 10,814. Calculation: only 10,814 ÷ 524,288 ≈ 2.1% was read (the level 1 before tracking read 100%). According to the documentation RMAN still examines every block it reads, so tracking works by "not reading unchanged blocks".' },
+    ],
+    field: 'Block change tracking is the easiest way to cut incremental backup time, so most production databases turn it on. If the disk with the tracking file is lost or the file is deleted, tracking turns off and level 1 reads everything again, so add the STATUS of V$BLOCK_CHANGE_TRACKING to the morning check. It can also be turned on on a Data Guard standby, but check with licensing that this needs the Active Data Guard option there (this was not verified in the documentation this time).',
+    sources: ['rmconc', 'vbct', 'bgproc', 'vbdf'] },
+
+  { id: 243, stage: 25, title: 'Graduation mission: create a recovery catalog and back up with a stored script', short: 'Graduation mission', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'We decided to keep backup records in a recovery catalog on a separate server, not only in the control file. Create the catalog, register ORCL, put the weekday backup commands into a stored script, and run it. The instructions are in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the work order', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'Documentation: a recovery catalog can keep backup history much longer than the control file, and can also store RMAN scripts. The catalog must always be in a database other than the target, and not on the same disks either.' },
+      { text: 'See how many days records are kept in the control file now', hint: 'sqlplus / as sysdba\nshow parameter control_file_record_keep_time\nexit', done: ev => /control_file_record_keep_time/.test(ev.showParam || ''),
+        why: 'CONTROL_FILE_RECORD_KEEP_TIME sets the minimum number of days before a reusable control file record can be overwritten. The default is 7 days and the range is 0 to 365 days (Database Reference 19c). After 7 days, old backup records may be overwritten.' },
+      { text: 'Connect to the target database and the catalog together', hint: 'rman target / catalog rco/Rco#2026@catdb', done: ev => !!ev.catConn || (S.cat && S.cat.conn),
+        why: 'This is the same form as the documentation example (rman TARGET / CATALOG rco@catdb). In this lab the password is written on the same line. In practice, to keep the password off the command line, write only rco@catdb and type the password when asked.' },
+      { text: 'Create the catalog', hint: 'create catalog;', done: () => S.cat.created },
+      { text: 'Register ORCL and check it', hint: 'register database;\nreport schema;', done: ev => !!ev.reportSchema && S.cat.reg,
+        why: 'Registering does a full resync of the control file records into the catalog. "database registered in recovery catalog", "starting full resync of recovery catalog" and "full resync complete" match the messages in the documentation example. The documentation says to confirm with REPORT SCHEMA after registering.' },
+      { text: 'Make the weekday backup a stored script', hint: 'create script daily_incr { backup incremental level 1 cumulative database plus archivelog; delete noprompt obsolete; }\nlist script names;', done: ev => !!ev.listScripts && !!S.cat.scripts.daily_incr,
+        why: 'This is the same form as the documentation example (CREATE SCRIPT full_backup { BACKUP DATABASE PLUS ARCHIVELOG; DELETE OBSOLETE; }). With the script in the catalog, cron on several servers uses the same commands.' },
+      { text: 'Run the stored script', hint: 'run { execute script daily_incr; }', done: ev => ev.execScript === 'daily_incr',
+        why: 'Documentation: a stored script is run with RUN { EXECUTE SCRIPT name; }. CUMULATIVE holds all blocks changed since the most recent level 0, so recovery applies only this one backup on top of level 0.' },
+      { text: 'Look at the backups recorded in the catalog', hint: 'list backup summary;', done: ev => !!ev.rmanList && S.cat.reg },
+      { text: 'Leave RMAN and record the result', hint: 'exit\necho "Recovery catalog: CREATE CATALOG in rco@catdb, ORCL REGISTER (checked with REPORT SCHEMA). Stored script daily_incr (level 1 cumulative + archived logs, DELETE OBSOLETE) ran successfully. cron to be changed to call RUN { EXECUTE SCRIPT daily_incr; } with rman target / catalog rco@catdb." > ~/catalog_setup.txt', done: () => !!(lookup('/home/oracle/catalog_setup.txt') || {}).node },
+    ],
+    field: 'With a catalog, backup records are kept apart from the target server, and you can see backups of several databases in one place. On the other hand the catalog database also has to be backed up, and you set a procedure so backups still work when the catalog database is down (back up without the catalog and RESYNC CATALOG later). Documentation: RESYNC CATALOG is used to update the catalog with RMAN repository information.',
+    sources: ['rmcat', 'cfkeep', 'rmconc'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -10408,7 +10678,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 25) { makeWorld25(L.id - 240); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 23) { makeWorld23(L.id - 220); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 22) { makeWorld22(L.id - 210); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -10471,7 +10742,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
