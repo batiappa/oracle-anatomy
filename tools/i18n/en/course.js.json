@@ -134,5 +134,6 @@
 "데이터 이관": "Data migration",
 "멀티테넌트 기초": "Multitenant basics",
 "Data Guard 장애 전환": "Data Guard failover",
-"셸 자동화와 스케줄러": "Shell automation and scheduler"
+"셸 자동화와 스케줄러": "Shell automation and scheduler",
+"계정 보안과 감사": "Account security and auditing"
 }

@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -8442,6 +8442,322 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   18단계. 계정 보안과 감사: 프로파일, 암호 만료, 계정 잠김 원인 찾기, 통합 감사 (레슨 171~173)
+   근거: SQL Language Reference 19c(CREATE PROFILE, ALTER USER), Security Guide 19c(기본 프로파일 값, 통합 감사 정책·미리 정의된 정책),
+   Database Reference 19c(DBA_USERS, DBA_PROFILES, UNIFIED_AUDIT_TRAIL, AUDIT_UNIFIED_ENABLED_POLICIES), Error Help(ORA-28000/28002/28007).
+   ===================================================================== */
+const KER_RES = ['COMPOSITE_LIMIT', 'SESSIONS_PER_USER', 'CPU_PER_SESSION', 'CPU_PER_CALL', 'LOGICAL_READS_PER_SESSION', 'LOGICAL_READS_PER_CALL', 'IDLE_TIME', 'CONNECT_TIME', 'PRIVATE_SGA'];
+const PW_RES = ['FAILED_LOGIN_ATTEMPTS', 'PASSWORD_LIFE_TIME', 'PASSWORD_REUSE_TIME', 'PASSWORD_REUSE_MAX', 'PASSWORD_VERIFY_FUNCTION', 'PASSWORD_LOCK_TIME', 'PASSWORD_GRACE_TIME', 'INACTIVE_ACCOUNT_TIME'];
+/* Security Guide 19c "Password Settings in the Default Profile" 표의 값 */
+function profs() {
+  const db = S.db;
+  if (!db.profiles) {
+    const d = {}; KER_RES.forEach(k => d[k] = 'UNLIMITED');
+    Object.assign(d, { FAILED_LOGIN_ATTEMPTS: '10', PASSWORD_LIFE_TIME: '180', PASSWORD_REUSE_TIME: 'UNLIMITED', PASSWORD_REUSE_MAX: 'UNLIMITED', PASSWORD_VERIFY_FUNCTION: 'NULL', PASSWORD_LOCK_TIME: '1', PASSWORD_GRACE_TIME: '7', INACTIVE_ACCOUNT_TIME: 'UNLIMITED' });
+    db.profiles = { DEFAULT: d };
+  }
+  return db.profiles;
+}
+function profLimit(u, res) { const P = profs(); const p = P[u.profile || 'DEFAULT'] || P.DEFAULT; const v = p[res]; return v === 'DEFAULT' ? P.DEFAULT[res] : v; }
+function expiryOf(n, u) {
+  if (u.auth !== 'PASSWORD' || n === 'SYS') return null;
+  if (u.expiry) return u.expiry;
+  const life = S.db.profiles ? profLimit(u, 'PASSWORD_LIFE_TIME') : '180';
+  if (life === 'UNLIMITED') return null;
+  return new Date((u.pwChanged || u.created).getTime() + parseFloat(life) * 86400e3);
+}
+VIEWS['DBA_USERS'] = { cols: VIEWS['DBA_USERS'].cols.concat([Dt('LAST_LOGIN')]),
+  rows: () => Object.keys(S.db.users).map(n => { const u = S.db.users[n]; return { USERNAME: n, USER_ID: u.id, ACCOUNT_STATUS: u.status, LOCK_DATE: u.lockDate, EXPIRY_DATE: expiryOf(n, u), DEFAULT_TABLESPACE: u.dts, TEMPORARY_TABLESPACE: u.tts, CREATED: u.created, PROFILE: u.profile || 'DEFAULT', AUTHENTICATION_TYPE: u.auth, ORACLE_MAINTAINED: u.om, LAST_LOGIN: u.lastLogin || null }; }) };
+VIEWS['DBA_PROFILES'] = { cols: [C('PROFILE', 128), C('RESOURCE_NAME', 32), C('RESOURCE_TYPE', 8), C('LIMIT', 128), C('COMMON', 3), C('INHERITED', 3), C('IMPLICIT', 3)],
+  rows: () => { const P = profs(); const r = []; for (const p of Object.keys(P)) for (const k of KER_RES.concat(PW_RES)) r.push({ PROFILE: p, RESOURCE_NAME: k, RESOURCE_TYPE: PW_RES.includes(k) ? 'PASSWORD' : 'KERNEL', LIMIT: P[p][k], COMMON: 'NO', INHERITED: 'NO', IMPLICIT: 'NO' }); return r; } };
+const AUD = () => S.db && S.db.aud;
+VIEWS['AUDIT_UNIFIED_ENABLED_POLICIES'] = { cols: [C('POLICY_NAME', 128), C('ENABLED_OPTION', 15), C('ENTITY_NAME', 128), C('ENTITY_TYPE', 7), C('SUCCESS', 3), C('FAILURE', 3)],
+  rows: () => { const A = AUD(); if (!A) return []; const r = [];
+    for (const e of A.enabled) {
+      const list = e.by || e.except;
+      if (!list) { r.push({ POLICY_NAME: e.pol, ENABLED_OPTION: 'BY USER', ENTITY_NAME: 'ALL USERS', ENTITY_TYPE: 'USER', SUCCESS: e.s ? 'YES' : 'NO', FAILURE: e.f ? 'YES' : 'NO' }); unverified('aud-all', 'A policy enabled for all users showing as ENABLED_OPTION BY USER, ENTITY_NAME ALL USERS matches the documented column values (BY USER, EXCEPT USER, BY GRANTED ROLE, INVALID), but was not verified against an actual screen example.'); }
+      else for (const u of list) r.push({ POLICY_NAME: e.pol, ENABLED_OPTION: e.by ? 'BY USER' : 'EXCEPT USER', ENTITY_NAME: u, ENTITY_TYPE: 'USER', SUCCESS: e.s ? 'YES' : 'NO', FAILURE: e.f ? 'YES' : 'NO' });
+    }
+    return r; } };
+VIEWS['UNIFIED_AUDIT_TRAIL'] = { cols: [Dt('EVENT_TIMESTAMP'), C('DBUSERNAME', 128), C('OS_USERNAME', 128), C('USERHOST', 128), C('CLIENT_PROGRAM_NAME', 48), C('ACTION_NAME', 64), N('RETURN_CODE'), C('OBJECT_SCHEMA', 128), C('OBJECT_NAME', 128), C('UNIFIED_AUDIT_POLICIES', 4000), C('SQL_TEXT', 4000)],
+  rows: () => (AUD() ? AUD().trail : []).map(t => ({ EVENT_TIMESTAMP: t.at, DBUSERNAME: t.user, OS_USERNAME: t.os, USERHOST: t.host, CLIENT_PROGRAM_NAME: t.prog, ACTION_NAME: t.action, RETURN_CODE: t.rc, OBJECT_SCHEMA: t.schema || null, OBJECT_NAME: t.obj || null, UNIFIED_AUDIT_POLICIES: t.pol, SQL_TEXT: t.sql || null })) };
+
+function audOn(pol, user, ok) {
+  const A = AUD(); if (!A) return false;
+  return A.enabled.some(e => e.pol === pol && (ok ? e.s : e.f) && (!e.by || e.by.includes(user)) && (!e.except || !e.except.includes(user)));
+}
+function localProg() { return `sqlplus@${S.hn} (TNS V1-V3)`; }
+/* 접속 실패 횟수, 잠김, 유예 기간 경고, 마지막 접속 시각 */
+{ const old = tryConnect; tryConnect = function (c) {
+  const db = S.db;
+  if (!db || !db.profiles || c.priv || c.os) { const r = old(c); if (!r && S.sql) S.sql.loginAt = Date.now(); return r; }
+  const u = (c.user || '').toUpperCase(); const x = db.users[u];
+  if (x && x.auth === 'PASSWORD' && db.state === 'OPEN') {
+    if (x.pass !== c.pass) {
+      if (!/LOCKED/.test(x.status)) {
+        x.failed = (x.failed || 0) + 1; const lim = profLimit(x, 'FAILED_LOGIN_ATTEMPTS');
+        if (lim !== 'UNLIMITED' && x.failed >= +lim) { x.status = /^EXPIRED/.test(x.status) ? x.status + ' & LOCKED(TIMED)' : 'LOCKED(TIMED)'; x.lockDate = new Date(); }
+      }
+      if (audOn('ORA_LOGON_FAILURES', u, false)) db.aud.trail.push({ at: new Date(), user: u, os: S.user, host: S.hn, prog: localProg(), action: 'LOGON', rc: 1017, pol: 'ORA_LOGON_FAILURES' });
+      return old(c);
+    }
+    if (x.status === 'EXPIRED(GRACE)') {
+      const r = old(c); if (r) return r;
+      const days = Math.max(1, Math.ceil((expiryOf(u, x) - Date.now()) / 86400e3));
+      print(`ERROR:\nORA-28002: the password will expire within ${days} days\n\n\n`);
+      unverified('w28002', 'You can still log in after the ORA-28002 warning (CREATE PROFILE documentation: during the grace period a warning is issued and login is allowed). The exact 19c wording on screen was not verified. The latest Error Help wording is "string is not unlimited. The password will expire within string days."');
+      S.ev.warn28002 = true; S.sql.loginAt = Date.now(); x.lastLogin = new Date(); return r;
+    }
+  }
+  const r = old(c);
+  if (!r) { if (S.sql) S.sql.loginAt = Date.now(); if (x) { x.lastLogin = new Date(); x.failed = 0; } }
+  return r;
+}; }
+
+/* 감사 기록: 켜 둔 정책의 동작이 실행되면 남긴다(정책은 사용자가 다시 접속한 뒤부터 적용) */
+function audRecord(sql, err) {
+  const A = AUD(); const me = S.sql; if (!A || !me || !me.conn) return;
+  const user = me.priv === 'SYSDBA' ? 'SYS' : me.user; const U = sql.toUpperCase();
+  const rc = err ? +(((err.msg || '').match(/ORA-(\d+)/) || [])[1] || 1) : 0;
+  for (const e of A.enabled) {
+    const p = A.policies[e.pol]; if (!p || !p.custom) continue;
+    if (e.by && !e.by.includes(user)) continue; if (e.except && e.except.includes(user)) continue;
+    if ((me.loginAt || 0) < e.at) continue;
+    if (rc ? !e.f : !e.s) continue;
+    for (const it of p.items) {
+      if (!U.startsWith(it.action)) continue;
+      let schema = null, obj = null;
+      if (it.obj) {
+        const [o, t] = it.obj.split('.'); const re = new RegExp(`\\b(${o}\\.)?${t}\\b`);
+        const mm = re.exec(U); if (!mm || (!mm[1] && (me.schema || me.user) !== o)) continue;
+        schema = o; obj = t;
+      }
+      A.trail.push({ at: new Date(), user, os: S.user, host: S.hn, prog: localProg(), action: it.action, rc, schema, obj, pol: e.pol, sql });
+      S.ev.audited = e.pol;
+      break;
+    }
+  }
+}
+/* 배치 서버가 틀린 암호로 계속 재시도하는 상황(레슨 2) */
+function batchTick() {
+  const db = S.db; if (!db || !db.batchRetry) return;
+  const f = lookup('/home/oracle/to_batch.txt'); if (f && f.node && /batch01/i.test(f.node.txt || '')) { db.batchFixed = true; return; }
+  const x = db.users.APP_BATCH; if (x.status !== 'OPEN' || !x.unlockAt || Date.now() - x.unlockAt < 0) return;
+  const t0 = Date.now();
+  for (let i = 0; i < 10; i++) db.aud.trail.push({ at: new Date(t0 - (10 - i) * 1500), user: 'APP_BATCH', os: 'batch', host: 'batch01', prog: 'JDBC Thin Client', action: 'LOGON', rc: 1017, pol: 'ORA_LOGON_FAILURES' });
+  x.status = 'LOCKED(TIMED)'; x.lockDate = new Date(t0 - 1000); x.failed = 10; x.relocked = true;
+}
+function sql18(sql, raw) {
+  const db = S.db, ev = S.ev, me = S.sql; if (!db.profiles) return undefined;
+  const U = sql.toUpperCase(); let m;
+  const limits = (s) => { const o = {}; const re = /(\w+)\s+(UNLIMITED|DEFAULT|NULL|\d+(?:\.\d+)?|\w+)/gi; let k; while ((k = re.exec(s))) { const r = k[1].toUpperCase(); if (!KER_RES.includes(r) && !PW_RES.includes(r)) throw new SqlErr('ORA-00922: missing or invalid option', raw.toUpperCase().indexOf(r)); o[r] = k[2].toUpperCase(); } return o; };
+  if ((m = /^CREATE PROFILE (\w+) LIMIT (.+)$/i.exec(sql))) {
+    needOpen(); needDba(); const n = m[1].toUpperCase(); const P = profs();
+    if (P[n]) { unverified('prof-err', 'The ORA-02379 wording was not verified.'); throw new SqlErr(`ORA-02379: profile ${n} already exists`, raw.toUpperCase().indexOf(n)); }
+    const o = limits(m[2]); const p = {}; KER_RES.concat(PW_RES).forEach(k => p[k] = 'DEFAULT'); Object.assign(p, o); P[n] = p;
+    ev.ddl = { kind: 'create-profile', name: n }; return '\nProfile created.\n\n';
+  }
+  if ((m = /^ALTER PROFILE (\w+) LIMIT (.+)$/i.exec(sql))) {
+    needOpen(); needDba(); const n = m[1].toUpperCase(); const P = profs();
+    if (!P[n]) { unverified('prof-err', 'The ORA-02380 wording was not verified.'); throw new SqlErr(`ORA-02380: profile ${n} does not exist`, raw.toUpperCase().indexOf(n)); }
+    Object.assign(P[n], limits(m[2])); ev.ddl = { kind: 'alter-profile', name: n }; return '\nProfile altered.\n\n';
+  }
+  if ((m = /^ALTER USER (\w+) (.*)$/i.exec(sql))) {
+    const u = m[1].toUpperCase(); const x = db.users[u]; if (!x) return undefined;
+    let rest = m[2]; let out;
+    const pm = /\bPROFILE (\w+)/i.exec(rest);
+    if (pm) {
+      needOpen(); needDba(); const pn = pm[1].toUpperCase();
+      if (!profs()[pn]) { unverified('prof-err', 'The ORA-02380 wording was not verified.'); throw new SqlErr(`ORA-02380: profile ${pn} does not exist`, raw.toUpperCase().indexOf(pn, raw.toUpperCase().indexOf('PROFILE'))); }
+      x.profile = pn; rest = rest.replace(pm[0], '').trim(); ev.profileSet = { user: u, profile: pn };
+    }
+    const idm = /IDENTIFIED BY ("[^"]+"|[^\s]+)/i.exec(rest);
+    if (idm) {
+      const np = idm[1].replace(/^"|"$/g, '');
+      const both = profLimit(x, 'PASSWORD_REUSE_MAX') === 'UNLIMITED' && profLimit(x, 'PASSWORD_REUSE_TIME') === 'UNLIMITED';
+      if (!both && (x.pwHist || []).concat([x.pass]).includes(np)) { needOpen(); throw new SqlErr('ORA-28007: The password cannot be reused.', raw.indexOf(idm[1])); }
+    }
+    const prevPass = x.pass;
+    if (rest) out = window.__oldExec18(`ALTER USER ${m[1]} ${rest}`, raw); else out = '\nUser altered.\n\n';
+    if (idm) { x.pwHist = (x.pwHist || []).concat([prevPass]).slice(-10); x.pwChanged = new Date(); x.expiry = null; x.status = x.status.replace(/^EXPIRED(\(GRACE\))?( & )?/, '') || 'OPEN'; if (!x.status) x.status = 'OPEN'; ev.pwChanged = u; }
+    if (/ACCOUNT UNLOCK/i.test(rest)) { x.failed = 0; x.unlockAt = Date.now(); ev.unlocked = u; }
+    return out;
+  }
+  if ((m = /^CREATE AUDIT POLICY (\w+) ACTIONS (.+)$/i.exec(sql))) {
+    needOpen(); needDba(); const n = m[1].toUpperCase(); const A = AUD();
+    if (A.policies[n]) { unverified('aud-err', 'The ORA-46358 wording was not verified.'); throw new SqlErr(`ORA-46358: Audit policy ${n} already exists.`, raw.toUpperCase().indexOf(n)); }
+    const items = [];
+    for (const part of m[2].split(/\s*,\s*/)) {
+      const k = /^(\w+(?: \w+)?)(?: ON ([\w.]+))?$/i.exec(part.trim());
+      if (!k) throw new SqlErr('ORA-00922: missing or invalid option', raw.toUpperCase().indexOf(part.trim().toUpperCase()));
+      let obj = k[2] ? k[2].toUpperCase() : null; if (obj && !obj.includes('.')) obj = (me.schema || me.user) + '.' + obj;
+      if (obj && !db.tables[obj]) throw new SqlErr('ORA-00942: table or view does not exist', raw.toUpperCase().indexOf(k[2].toUpperCase()));
+      items.push({ action: k[1].toUpperCase(), obj });
+    }
+    A.policies[n] = { custom: true, items }; ev.ddl = { kind: 'create-audit', name: n };
+    return '\nAudit policy created.\n\n';
+  }
+  if ((m = /^AUDIT POLICY (\w+)(?: (BY|EXCEPT) ([\w ,]+?))?(?: WHENEVER (NOT )?SUCCESSFUL)?$/i.exec(sql))) {
+    needOpen(); needDba(); const n = m[1].toUpperCase(); const A = AUD();
+    if (!A.policies[n]) { unverified('aud-err', 'The ORA-46357 wording was not verified.'); throw new SqlErr(`ORA-46357: Audit policy ${n} not found.`, raw.toUpperCase().indexOf(n)); }
+    const list = m[3] ? m[3].toUpperCase().split(/\s*,\s*/) : null;
+    for (const u of list || []) if (!db.users[u]) throw new SqlErr(`ORA-01918: user '${u}' does not exist`, raw.toUpperCase().indexOf(u));
+    const w = /WHENEVER/i.test(sql) ? (m[4] ? 'f' : 's') : 'both';
+    A.enabled = A.enabled.filter(e => e.pol !== n);
+    A.enabled.push({ pol: n, by: m[2] && /BY/i.test(m[2]) ? list : null, except: m[2] && /EXCEPT/i.test(m[2]) ? list : null, s: w !== 'f', f: w !== 's', at: Date.now() });
+    ev.ddl = { kind: 'audit', name: n }; return '\nAudit succeeded.\n\n';
+  }
+  if ((m = /^NOAUDIT POLICY (\w+)$/i.exec(sql))) {
+    needOpen(); needDba(); const n = m[1].toUpperCase(); const A = AUD(); A.enabled = A.enabled.filter(e => e.pol !== n); ev.ddl = { kind: 'noaudit', name: n }; return '\nNoaudit succeeded.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; window.__oldExec18 = old; execSql = function (sql, raw) {
+  if (!S.db || !S.db.profiles) return old(sql, raw);
+  batchTick();
+  let r, err = null;
+  try { r = sql18(sql, raw); if (r === undefined) r = old(sql, raw); } catch (e) { err = e; }
+  if (!err || err instanceof SqlErr) audRecord(sql, err);
+  if (err) throw err;
+  return r;
+}; }
+
+function makeWorld18(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall', db = S.db; const now = new Date();
+  const past = (dd, h, m) => { const x = ago(dd, h, m); return x <= now ? x : ago(dd + 1, h, m); };
+  profs();
+  db.aud = { policies: { ORA_SECURECONFIG: { custom: false, items: [] }, ORA_LOGON_FAILURES: { custom: false, items: [{ action: 'LOGON' }] } },
+    enabled: [{ pol: 'ORA_SECURECONFIG', s: true, f: true, at: 0 }, { pol: 'ORA_LOGON_FAILURES', s: false, f: true, at: 0 }], trail: [] };
+  const T = db.aud.trail;
+  T.push({ at: past(3, 23, 12), user: 'SYSTEM', os: 'oracle', host: 'dbserver02', prog: 'sqlplus@dbserver02 (TNS V1-V3)', action: 'LOGON', rc: 1017, pol: 'ORA_LOGON_FAILURES' });
+  if (lid === 1) {
+    const x = db.users.APP; x.created = ago(400, 10, 0); x.pwChanged = ago(184, 14, 0); x.status = 'EXPIRED(GRACE)'; x.expiry = new Date(now.getTime() + 4.6 * 86400e3);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] Mr. Choi, app operations (messenger)
+- Since yesterday this warning keeps appearing in the WAS log. The service is still working.
+    ORA-28002: the password will expire within 5 days
+- App account: APP / App#2026 (stored in the WAS connection pool)
+
+[Agreed] Service account policy agreed with Ms. Jung (security)
+- Passwords of service accounts used by apps do not expire automatically (PASSWORD_LIFE_TIME UNLIMITED).
+- Instead, every six months we set a date with the app owner and change the password by hand.
+- Keep the lock on consecutive failures (FAILED_LOGIN_ATTEMPTS 10, PASSWORD_LOCK_TIME 1).
+- New password this time: App#2611 (Mr. Choi will change the WAS setting at the same time)
+`, { mt: new Date(now.getTime() - 25 * 60e3) }));
+  }
+  if (lid === 2) {
+    const x = db.users.APP_BATCH; x.status = 'LOCKED(TIMED)'; x.failed = 10;
+    const b = past(0, 7, 11); x.lockDate = new Date(b.getTime() + 15e3);
+    T.push({ at: past(1, 14, 3), user: 'APP', os: 'tomcat', host: 'was01', prog: 'JDBC Thin Client', action: 'LOGON', rc: 1017, pol: 'ORA_LOGON_FAILURES' });
+    for (let i = 0; i < 10; i++) T.push({ at: new Date(b.getTime() + i * 1500), user: 'APP_BATCH', os: 'batch', host: 'batch01', prog: 'JDBC Thin Client', action: 'LOGON', rc: 1017, pol: 'ORA_LOGON_FAILURES' });
+    db.batchRetry = true;
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Incident] Mr. Choi, batch operations (phone note)
+- Since the 7 a.m. batch, we cannot connect with the APP_BATCH account. ORA-28000: The account is locked.
+- We never changed the password. Please just unlock it.
+- FYI: last night we deployed a new settlement program to the batch01 server (internal batch team work).
+`, { mt: new Date(now.getTime() - 30 * 60e3) }));
+  }
+  if (lid === 3) {
+    const dev = (n, id, pass, last) => { db.users[n] = { id, status: 'OPEN', dts: 'USERS', tts: 'TEMP', created: ago(420, 10, 0), profile: 'DEFAULT', auth: 'PASSWORD', om: 'N', pass, lockDate: null, expiry: null, privs: new Set(['CREATE SESSION']), roles: new Set(), obj: [['APP', 'ORDER_HIST', 'SELECT'], ['APP', 'CUSTOMER', 'SELECT']], quota: {}, lastLogin: last, pwChanged: ago(60, 10, 0) }; };
+    dev('KIM_DEV', 121, 'Kim#Dev1', past(0, 9, 3)); dev('LEE_DEV', 122, 'Lee#Dev1', ago(3, 18, 40)); dev('PARK_DEV', 123, 'Park#Dev1', ago(131, 17, 55));
+    db.users.APP.lastLogin = past(0, 6, 2); db.users.APP_BATCH.lastLogin = past(0, 7, 0);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Security review findings] Ms. Jung, information security (email)
+1. Personal accounts (KIM_DEV, LEE_DEV, PARK_DEV) use the default profile (DEFAULT). Please apply the personal account policy below.
+   Profile name DEV_USER
+   - Lock after 5 consecutive failures (FAILED_LOGIN_ATTEMPTS 5)
+   - Password lifetime 90 days (PASSWORD_LIFE_TIME 90)
+   - Password reuse limit: 365 days, 5 times (PASSWORD_REUSE_TIME 365, PASSWORD_REUSE_MAX 5)
+   - Lock after 90 days without login (INACTIVE_ACCOUNT_TIME 90)
+2. Lock personal accounts that have not logged in for more than 90 days now (HR checks departures and transfers separately).
+3. Record who queries the customer table APP.CUSTOMER. Leave out the app service accounts (APP, APP_BATCH); their volume is too high.
+4. Test once with a personal account that audit records are really written. (KIM_DEV password is Kim#Dev1, with the owner's consent)
+`, { mt: new Date(now.getTime() - 40 * 60e3) }));
+  }
+}
+Object.assign(SRC, {
+  crprof: ['SQL Language Reference 19c · CREATE PROFILE (password parameters, UNLIMITED, DEFAULT)', D19 + 'sqlrf/CREATE-PROFILE.html'],
+  altuser: ['SQL Language Reference 19c · ALTER USER (PROFILE, PASSWORD EXPIRE)', D19 + 'sqlrf/ALTER-USER.html'],
+  segpwd: ['Security Guide 19c · Using a Password Management Policy (default profile values, ACCOUNT LOCK/UNLOCK)', 'https://docs.oracle.com/pls/topic/lookup?ctx=en/database/oracle/oracle-database/19/refrn&id=DBSEG567'],
+  dbausers: ['Database Reference 19c · DBA_USERS (ACCOUNT_STATUS values, LAST_LOGIN)', D19 + 'refrn/DBA_USERS.html'],
+  dbaprof: ['Database Reference 19c · DBA_PROFILES', D19 + 'refrn/DBA_PROFILES.html'],
+  err28002: ['Oracle Error Help · ORA-28002', 'https://docs.oracle.com/en/error-help/db/ora-28002/'],
+  audpre: ['Security Guide 19c · Auditing Activities with the Predefined Unified Audit Policies (ORA_LOGON_FAILURES etc.)', D19 + 'dbseg/auditing-activities-predefined-unified-audit-policies.html'],
+  audcr: ['Security Guide 19c · Syntax for Creating a Custom Unified Audit Policy', D19 + 'dbseg/syntax-creating-custom-unified-audit-policy.html'],
+  audon: ['Security Guide 19c · Enabling and Applying Unified Audit Policies to Users and Roles (AUDIT POLICY, BY, EXCEPT)', D19 + 'dbseg/enabling-and-applying-unified-audit-policies-users-and-roles.html'],
+  uatrail: ['Database Reference 19c · UNIFIED_AUDIT_TRAIL', D19 + 'refrn/UNIFIED_AUDIT_TRAIL.html'],
+  uaen: ['Database Reference 19c · AUDIT_UNIFIED_ENABLED_POLICIES', D19 + 'refrn/AUDIT_UNIFIED_ENABLED_POLICIES.html'],
+});
+const pLim = (p, k) => { const P = S.db.profiles; return P && P[p] ? P[p][k] : undefined; };
+LESSONS.push(
+  { id: 171, stage: 18, title: '"Your password will expire soon" warning and a service account profile', short: 'Password expiry', start: 'oracle',
+    who: 'Mr. Choi, app operations (messenger)',
+    situation: 'The app log is showing ORA-28002 warnings. Logins still work, but once it expires in a few days the whole app will be unable to connect to the DB. The request and the policy agreed with security are in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the request note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect with the app account and see the warning yourself', hint: 'sqlplus app/App#2026', done: ev => !!ev.warn28002,
+        why: 'You can still connect despite the warning. The CREATE PROFILE documentation (19c) describes PASSWORD_GRACE_TIME as "the number of days after the grace period begins during which a warning is issued and login is allowed". Once the grace period also passes, ORA-28001 (the account has expired and the password must be changed) appears, and you cannot work until the password is changed.' },
+      { text: 'Switch to SYSDBA and look at the status and expiry date of the business accounts', hint: "conn / as sysdba\ncol username format a12\ncol profile format a10\nselect username, account_status, expiry_date, profile from dba_users where oracle_maintained = 'N';", done: ev => inSysdba() && qsel(ev, 'DBA_USERS') && rowsHave(ev, 'ACCOUNT_STATUS', 'EXPIRED(GRACE)'),
+        why: 'APP is <code>EXPIRED(GRACE)</code> (one of the ACCOUNT_STATUS values in DBA_USERS). Its profile is DEFAULT. If you do not specify a profile when creating a business account, it uses DEFAULT.' },
+      { text: 'Look at the password rules of the DEFAULT profile', hint: "col resource_name format a25\ncol limit format a12\nselect resource_name, limit from dba_profiles where profile = 'DEFAULT' and resource_type = 'PASSWORD';", done: ev => qsel(ev, 'DBA_PROFILES'),
+        why: 'PASSWORD_LIFE_TIME 180 (days), PASSWORD_GRACE_TIME 7 (days), FAILED_LOGIN_ATTEMPTS 10, PASSWORD_LOCK_TIME 1 (day). These match the default profile table in the Security Guide 19c. APP has not changed its password for more than 180 days, so it entered the grace period. Password limits always apply regardless of the RESOURCE_LIMIT parameter (CREATE PROFILE documentation).' },
+      { text: 'Create a profile for service accounts as agreed', hint: 'create profile app_svc limit password_life_time unlimited failed_login_attempts 10 password_lock_time 1;', done: () => pLim('APP_SVC', 'PASSWORD_LIFE_TIME') === 'UNLIMITED',
+        why: '<code>UNLIMITED</code> means "no limit is set for that parameter". Items you leave out become <code>DEFAULT</code> and follow the DEFAULT profile values (CREATE PROFILE documentation). Record that the agreement includes people changing the password regularly in place of automatic expiry.' },
+      { text: 'Assign the new profile to the APP account', hint: 'alter user app profile app_svc;', done: () => S.db.users.APP.profile === 'APP_SVC',
+        why: 'ALTER USER documentation: after changing the profile, the user is restricted by the new profile\'s limits from the next session.' },
+      { text: 'Change to the new password at the time agreed with the app owner', hint: 'alter user app identified by App#2611;', done: () => S.db.users.APP.pass === 'App#2611',
+        why: 'Changing the password ends the grace state. The app\'s connection pool does not know the new password, so unless Mr. Choi changes the WAS setting at the same moment, new connections fail with ORA-01017. That is why password changes are always timed together with the app owner.' },
+      { text: 'Check that the status and expiry date changed', hint: "select username, account_status, expiry_date, profile from dba_users where username = 'APP';", done: ev => qsel(ev, 'DBA_USERS') && rowsHave(ev, 'ACCOUNT_STATUS', 'OPEN') && S.db.users.APP.profile === 'APP_SVC' && S.db.users.APP.pass === 'App#2611' },
+    ],
+    field: 'Service account password expiry easily turns into an outage where "one day the whole app suddenly cannot connect to the DB". So give business accounts a profile that fits their use (service, personal) from the moment they are created, and every week pull accounts with an approaching EXPIRY_DATE or in EXPIRED(GRACE) from DBA_USERS and warn their owners in advance. A policy that removes expiry is decided together with security, with a written record.',
+    sources: ['dbausers', 'dbaprof', 'crprof', 'altuser', 'segpwd', 'err28002'] },
+
+  { id: 172, stage: 18, title: 'An account that keeps locking: who is logging in with a wrong password?', short: 'Lock cause', start: 'oracle',
+    who: 'Mr. Choi, batch operations (phone)',
+    situation: '"APP_BATCH is locked. We never changed the password, so please just unlock it." The note is in ~/handover.txt. Unlocking is easy, but if you unlock without knowing why it locked, it will lock again.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and look at the account status', hint: "sqlplus / as sysdba\ncol username format a12\nselect username, account_status, lock_date, profile from dba_users where username = 'APP_BATCH';", done: ev => qsel(ev, 'DBA_USERS') && rowsHave(ev, 'ACCOUNT_STATUS', 'LOCKED(TIMED)'),
+        why: '<code>LOCKED(TIMED)</code> is the state after too many consecutive failed logins (DBA_USERS documentation). With the DEFAULT profile, 10 failures lock the account for 1 day (PASSWORD_LOCK_TIME). An account locked by hand shows as <code>LOCKED</code>.' },
+      { text: 'Unlock it first, as requested', hint: 'alter user app_batch account unlock;', done: ev => ev.unlocked === 'APP_BATCH' },
+      { text: 'Look at the status again a moment later', hint: "select username, account_status, lock_date from dba_users where username = 'APP_BATCH';", done: ev => qsel(ev, 'DBA_USERS') && !!S.db.users.APP_BATCH.relocked,
+        why: 'It is <code>LOCKED(TIMED)</code> again already. Something keeps trying to connect with a wrong password. If you only unlock without finding the cause, this repeats all day.' },
+      { text: 'Check whether the policy that audits failed logins is enabled', hint: 'col policy_name format a20\ncol entity_name format a12\nselect policy_name, enabled_option, entity_name, success, failure from audit_unified_enabled_policies;', done: ev => qsel(ev, 'AUDIT_UNIFIED_ENABLED_POLICIES'),
+        why: '<code>ORA_LOGON_FAILURES</code> is enabled with FAILURE YES. Security Guide 19c: this predefined policy is enabled by default in new databases and records failed logons.' },
+      { text: 'Find where the failed logins came from in the audit trail', hint: "set linesize 160\nset pagesize 100\ncol dbusername format a10\ncol os_username format a8\ncol userhost format a10\ncol client_program_name format a20\nselect to_char(event_timestamp, 'MM-DD HH24:MI:SS') t, dbusername, os_username, userhost, client_program_name, return_code from unified_audit_trail where action_name = 'LOGON' and return_code = 1017 order by event_timestamp;", done: ev => qsel(ev, 'UNIFIED_AUDIT_TRAIL') && rowsHave(ev, 'USERHOST', 'batch01'),
+        why: 'All APP_BATCH failures came from OS user batch on server <code>batch01</code>, program JDBC Thin Client. RETURN_CODE 1017 is ORA-01017 (wrong password). The new program deployed to batch01 last night most likely has a wrong password. Judging by time and count, the other lines (SYSTEM, APP) are one-off mistakes unrelated to this.' },
+      { text: 'Write a note to the batch team in a file', hint: 'exit\necho "APP_BATCH lock cause: OS user batch on server batch01 repeatedly used a wrong password through a JDBC program (ORA-01017). Please check the DB password setting of the new settlement program deployed last night." > ~/to_batch.txt', done: () => /batch01/i.test((node('/home/oracle/to_batch.txt') || {}).txt || ''),
+        why: 'Send the evidence (server, OS user, program, time) along so the other team can find it right away. (Lab: assume the batch team soon replies that they fixed the wrong password in the new program\'s configuration file.)' },
+      { text: 'After the cause is fixed, unlock again and check that it stays open this time', hint: "sqlplus / as sysdba\nalter user app_batch account unlock;\nselect username, account_status, lock_date from dba_users where username = 'APP_BATCH';", done: ev => qsel(ev, 'DBA_USERS') && rowsHave(ev, 'ACCOUNT_STATUS', 'OPEN') && !!S.db.batchFixed },
+    ],
+    field: 'When an ORA-28000 request comes in, the order is not "unlock, then find the cause" but "find the cause, fix it, then unlock". To find the cause, use UNIFIED_AUDIT_TRAIL (which server, which OS user, which program) and the listener log (the address the connection came from). Setting FAILED_LOGIN_ATTEMPTS to UNLIMITED to avoid locks allows unlimited password guessing, so do not change it without agreement from security.',
+    sources: ['dbausers', 'segpwd', 'audpre', 'uatrail', 'uaen', 'err28000'] },
+
+  { id: 173, stage: 18, title: 'Graduation mission: handling security review findings', short: 'Graduation mission', start: 'oracle',
+    who: 'Ms. Jung, information security (email)',
+    situation: 'The regular security review found three issues. The email is in ~/handover.txt. Apply the personal account policy, lock long-unused accounts, set up auditing of customer data queries, and test that records are actually written.',
+    tasks: [
+      { text: 'Read the email', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and look at the business accounts\' profiles and last login times', hint: "sqlplus / as sysdba\ncol username format a10\ncol profile format a10\nselect username, account_status, profile, last_login from dba_users where oracle_maintained = 'N' order by username;", done: ev => qsel(ev, 'DBA_USERS') && rowsHave(ev, 'USERNAME', 'PARK_DEV'),
+        why: 'LAST_LOGIN is the time of the last login (DBA_USERS documentation; not populated for administrative connections such as SYSDBA). PARK_DEV has not logged in for more than four months.' },
+      { text: 'Create the personal account profile DEV_USER', hint: 'create profile dev_user limit failed_login_attempts 5 password_life_time 90 password_reuse_time 365 password_reuse_max 5 inactive_account_time 90;', done: () => pLim('DEV_USER', 'FAILED_LOGIN_ATTEMPTS') === '5' && pLim('DEV_USER', 'PASSWORD_LIFE_TIME') === '90' && pLim('DEV_USER', 'PASSWORD_REUSE_TIME') === '365' && pLim('DEV_USER', 'PASSWORD_REUSE_MAX') === '5' && pLim('DEV_USER', 'INACTIVE_ACCOUNT_TIME') === '90',
+        why: 'PASSWORD_REUSE_TIME and PASSWORD_REUSE_MAX must be set together (CREATE PROFILE documentation). INACTIVE_ACCOUNT_TIME locks the account after that many consecutive days without a login. The minimum is 15 days.' },
+      { text: 'Assign the profile to the three personal accounts', hint: 'alter user kim_dev profile dev_user;\nalter user lee_dev profile dev_user;\nalter user park_dev profile dev_user;', done: () => ['KIM_DEV', 'LEE_DEV', 'PARK_DEV'].every(u => S.db.users[u].profile === 'DEV_USER') },
+      { text: 'Lock the account that has not logged in for more than 90 days', hint: 'alter user park_dev account lock;', done: () => /LOCKED/.test(S.db.users.PARK_DEV.status) && !/LOCKED/.test(S.db.users.KIM_DEV.status) && !/LOCKED/.test(S.db.users.LEE_DEV.status),
+        why: 'Lock rather than drop (DROP USER). Dropping an account without knowing where its objects and privileges are used is hard to undo. A locked account shows as <code>LOCKED</code> in DBA_USERS.' },
+      { text: 'Create an audit policy that records queries on APP.CUSTOMER', hint: 'create audit policy cust_read_pol actions select on app.customer;', done: () => !!(S.db.aud.policies.CUST_READ_POL),
+        why: '<code>CREATE AUDIT POLICY name ACTIONS action ON object</code> (Security Guide 19c). Creating it does not record anything; you must enable it with AUDIT POLICY.' },
+      { text: 'Enable the policy, leaving out the app service accounts', hint: 'audit policy cust_read_pol except app, app_batch;', done: () => S.db.aud.enabled.some(e => e.pol === 'CUST_READ_POL' && e.except && e.except.includes('APP') && e.except.includes('APP_BATCH')),
+        why: '<code>EXCEPT</code> applies the policy to everyone except the listed users. Only one of BY, BY USERS WITH GRANTED ROLES, and EXCEPT can be used. The policy takes effect from the sessions the target users start after it is enabled (Security Guide 19c).' },
+      { text: 'Check the enabled policy', hint: "col policy_name format a15\ncol entity_name format a10\nselect policy_name, enabled_option, entity_name, success, failure from audit_unified_enabled_policies where policy_name = 'CUST_READ_POL';", done: ev => qsel(ev, 'AUDIT_UNIFIED_ENABLED_POLICIES') && rowsHave(ev, 'ENABLED_OPTION', 'EXCEPT USER') },
+      { text: 'Connect as a personal account and query the customer table', hint: 'conn kim_dev/Kim#Dev1\nselect count(*) from app.customer;', done: () => S.db.aud.trail.some(t => t.pol === 'CUST_READ_POL' && t.user === 'KIM_DEV') },
+      { text: 'Return to SYSDBA and check the audit trail', hint: "conn / as sysdba\nset linesize 160\ncol dbusername format a10\ncol object_name format a10\ncol unified_audit_policies format a15\ncol sql_text format a35\nselect to_char(event_timestamp, 'MM-DD HH24:MI:SS') t, dbusername, action_name, object_name, unified_audit_policies, sql_text from unified_audit_trail where unified_audit_policies = 'CUST_READ_POL';", done: ev => inSysdba() && qsel(ev, 'UNIFIED_AUDIT_TRAIL') && rowsHave(ev, 'DBUSERNAME', 'KIM_DEV'),
+        why: 'Who (DBUSERNAME), when, and with which statement (SQL_TEXT) read the customer table is now recorded. Attach this result to the reply to the security team.' },
+    ],
+    field: 'Auditing is not "the more the better". Records take SYSAUX space and performance as they pile up, so as in this lesson, pick only what you really need (sensitive tables, administrative work, failed logins), set a retention period, and clean up with DBMS_AUDIT_MGMT. Keep separate profiles for personal and service accounts, and regularly lock accounts no longer used due to departures or transfers, checked against HR information.',
+    sources: ['crprof', 'altuser', 'dbausers', 'audcr', 'audon', 'uaen', 'uatrail'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -8456,7 +8772,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 17) { makeWorld17(L.id - 160); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; S.lastBatch = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 18) { makeWorld18(L.id - 170); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 17) { makeWorld17(L.id - 160); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; S.lastBatch = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 16) { makeWorld16(L.id - 150); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 15) { makeWorld15(L.id - 140); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 14) { makeWorld14(L.id - 130); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -8512,7 +8829,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
