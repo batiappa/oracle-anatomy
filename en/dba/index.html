@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -7243,6 +7243,338 @@ echo 'Impact: Some order saves failed (ORA-1653 10 times), searching normal' >> 
 );
 
 /* =====================================================================
+   14단계. 데이터 이관: Data Pump (레슨 131~133)
+   근거: Utilities 19c 1~3장(디렉터리 객체, 내보내기 모드, DUMPFILE %U, ESTIMATE_ONLY, REMAP_SCHEMA, SQLFILE, CONTENT),
+   ORA-39087 오류 도움말. 화면의 줄 모양(Starting ..., . . exported ...)은 문서 예시로 모두 맞춰 보지 못해 처음 한 번 안내한다.
+   ===================================================================== */
+const DPDIR0 = OB + '/admin/orcl/dpdump/';
+const EXPD = '/u02/backup/expdp';
+const DUMP14 = EXPD + '/app_01.dmp';
+/* 디렉터리 객체: 이름 → { path, owner, grants: Map(사용자 → Set(READ|WRITE)) } */
+function dpDirs() { return S.db.dirs || (S.db.dirs = {}); }
+function dpAddDir(name, path, owner, grants) { dpDirs()[name] = { path, owner, grants: new Map(Object.entries(grants || {}).map(([u, l]) => [u, new Set(l)])) }; }
+VIEWS['DBA_DIRECTORIES'] = { cols: [C('OWNER', 128), C('DIRECTORY_NAME', 128), C('DIRECTORY_PATH', 4000), N('ORIGIN_CON_ID')],
+  rows: () => Object.entries(dpDirs()).map(([n, d]) => ({ OWNER: 'SYS', DIRECTORY_NAME: n, DIRECTORY_PATH: d.path, ORIGIN_CON_ID: 0 })) };
+VIEWS['ALL_DIRECTORIES'] = { pub: true, cols: [C('OWNER', 128), C('DIRECTORY_NAME', 128), C('DIRECTORY_PATH', 4000), N('ORIGIN_CON_ID')],
+  rows: () => Object.entries(dpDirs()).filter(([n, d]) => dpCan(S.sql.user, n, 'READ') || dpCan(S.sql.user, n, 'WRITE')).map(([n, d]) => ({ OWNER: 'SYS', DIRECTORY_NAME: n, DIRECTORY_PATH: d.path, ORIGIN_CON_ID: 0 })) };
+VIEWS['DBA_DATAPUMP_JOBS'] = { cols: [C('OWNER_NAME', 128), C('JOB_NAME', 128), C('OPERATION', 128), C('JOB_MODE', 128), C('STATE', 30), N('DEGREE'), N('ATTACHED_SESSIONS')], rows: () => [] };
+/* 디렉터리 권한: 만든 사람과 DBA 역할(실습에서는 SYSTEM)은 READ·WRITE를 가진다. 문서: SYSTEM은 기본으로 DATA_PUMP_DIR에 읽기·쓰기 권한이 있다. */
+function dpCan(u, dir, p) {
+  const d = dpDirs()[dir]; if (!d) return false;
+  if (u === 'SYS' || u === d.owner || userHas(u, 'DBA')) return true;
+  const g = d.grants.get(u); return !!(g && g.has(p));
+}
+function sql14(sql, raw) {
+  const db = S.db, me = S.sql; if (!db || !db.dirs) return undefined;
+  let m;
+  if ((m = /^CREATE (OR REPLACE )?DIRECTORY (\w+) AS '([^']*)'$/i.exec(sql))) {
+    needOpen(); needDba();
+    const n = m[2].toUpperCase();
+    if (dpDirs()[n] && !m[1]) throw new SqlErr('ORA-00955: name is already used by an existing object', raw.toUpperCase().indexOf(n));
+    dpAddDir(n, m[3], me.user, {});
+    S.ev.ddl = { kind: 'create-dir', dir: n, path: m[3] };
+    unverified('dp-mkdir', 'CREATE DIRECTORY only records a "name → server path" entry inside the database. It does not create the Linux folder, so if the folder is missing, expdp fails later when it opens a file. The files are read and written by the oracle user, so oracle also needs write permission on that folder.');
+    return '\nDirectory created.\n\n';
+  }
+  if ((m = /^(GRANT|REVOKE) ((?:READ|WRITE|EXECUTE)(?:\s*,\s*(?:READ|WRITE|EXECUTE))*) ON DIRECTORY (\w+) (TO|FROM) (\w+)$/i.exec(sql))) {
+    needOpen();
+    const dir = m[3].toUpperCase(), who = m[5].toUpperCase(); const d = dpDirs()[dir];
+    if (!d) throw new SqlErr('ORA-00942: table or view does not exist', raw.toUpperCase().indexOf(dir));
+    if (!(me.priv === 'SYSDBA' || me.user === d.owner || userHas(me.user, 'DBA'))) throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    if (!db.users[who] && who !== 'PUBLIC') throw new SqlErr(`ORA-01917: user or role '${who}' does not exist`, raw.toUpperCase().lastIndexOf(who));
+    const set = d.grants.get(who) || new Set(); for (const p of m[2].toUpperCase().split(/\s*,\s*/)) { if (/^G/i.test(m[1])) set.add(p); else set.delete(p); } d.grants.set(who, set);
+    S.ev.ddl = { kind: /^G/i.test(m[1]) ? 'grant-dir' : 'revoke-dir', dir, user: who };
+    return `\n${/^G/i.test(m[1]) ? 'Grant' : 'Revoke'} succeeded.\n\n`;
+  }
+  if ((m = /^DROP DIRECTORY (\w+)$/i.exec(sql))) { needOpen(); needDba(); return note('This lab does not drop directory objects. Other jobs (batches, someone else\'s export) may be using the same directory.'); }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql14(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+
+/* ---------- expdp / impdp ---------- */
+function dpArgs(argv) {
+  const o = { cred: null, p: {}, bad: null };
+  for (const a of argv.slice(1)) {
+    const m = /^(\w+)=(.*)$/.exec(a);
+    if (m) o.p[m[1].toLowerCase()] = m[2].replace(/^["']|["']$/g, '');
+    else if (o.cred == null) o.cred = a.replace(/^["']|["']$/g, '');
+    else o.bad = a;
+  }
+  return o;
+}
+function dpBanner(kind) { return `\n${kind}: Release 19.0.0.0.0 - Production on ${dayName(new Date())}\nVersion ${SQLVER}\n\nCopyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.\n\n`; }
+const dpYes = (v) => /^(y|yes)$/i.test(v || '');
+function dpMB(b) { const mb = b / MB; return (mb >= 100 ? mb.toFixed(1) : mb >= 10 ? mb.toFixed(2) : mb.toFixed(3)) + ' MB'; }
+function dpBytes(full) { const t = S.db.tables[full]; return t ? Math.max(64 * KB, Math.round(t.count * (full.endsWith('ORDER_HIST') ? 55.9 : 49.8))) : 0; }
+const dpTables = (owner) => Object.keys(S.db.tables).filter(t => t.split('.')[0] === owner && APP_TABLES[t]);
+function dpFile(dir, name) { const d = dpDirs()[dir]; return (d.path.replace(/\/$/, '')) + '/' + name; }
+/* 로그 파일 열기 실패: 운영체제 폴더가 없거나 oracle이 쓸 수 없다 */
+function dpOsWritable(path) {
+  const r = lookup(path.replace(/\/$/, '')); if (!r || !r.node || r.node.t !== 'd') return false;
+  const save = S.user; S.user = 'oracle'; const okw = can(r.node, 2) && can(r.node, 1); S.user = save; return okw;
+}
+const DP29283 = 'ORA-39002: invalid operation\nORA-39070: Unable to open the log file.\nORA-29283: invalid file operation\nORA-06512: at "SYS.UTL_FILE", line 536\nORA-29283: invalid file operation\n';
+function dpCommon(argv, kind) {
+  const ev = S.ev; const a = dpArgs(argv);
+  ev.dp = { kind, ok: false, p: a.p };
+  if (a.p.help && dpYes(a.p.help)) return { done: ok(note(`${kind} HELP=Y shows the list of parameters you can use. What this lab supports: ${kind === 'expdp' ? 'SCHEMAS, TABLES, DIRECTORY, DUMPFILE, LOGFILE, ESTIMATE_ONLY, REUSE_DUMPFILES, CONTENT, PARALLEL' : 'DIRECTORY, DUMPFILE, LOGFILE, SCHEMAS, REMAP_SCHEMA, TABLE_EXISTS_ACTION, SQLFILE, CONTENT'}`)) };
+  if (a.p.parfile) return { done: fail(note('This lab does not read a PARFILE (parameter file). Put the parameters on the command line. In real work, parameter files are often used so that parameters full of quotes (QUERY, EXCLUDE, etc.) need no shell escaping.'), 1) };
+  if (!a.cred) return { done: fail(note(`In this lab, put the connect string first on the command line. Example: ${kind} system/Oracle#19c ...  (In real work it asks for Username:, and it is safer to type the password at the prompt than to put it on the command line.)`), 1) };
+  let out = dpBanner(kind === 'expdp' ? 'Export' : 'Import');
+  const c = parseConnSpec(a.cred);
+  if (c.priv || c.os) { if (!UNV_TOLD.has('dp-sysdba')) { UNV_TOLD.add('dp-sysdba'); out += note('Utilities 19c warns: do not start Export/Import as SYSDBA unless Oracle technical support asks you to. In this lab, use the SYSTEM account.'); } return { done: fail(out, 1) }; }
+  const db = S.db;
+  if (db.state !== 'OPEN') return { done: fail(out + 'UDE-01034: operation generated ORACLE error 1034\nORA-01034: ORACLE not available\n', 1) };
+  const u = (c.user || '').toUpperCase(); const x = db.users[u];
+  if (!x || x.pass !== c.pass) return { done: fail(out + `UDE-01017: operation generated ORACLE error 1017\nORA-01017: invalid username/password; logon denied\n\nUsername: \n` + note('Wrong password. In this lab it stops here. Check the password in the handover note.'), 1) };
+  if (/LOCKED/.test(x.status)) return { done: fail(out + 'UDE-28000: operation generated ORACLE error 28000\nORA-28000: The account is locked.\n', 1) };
+  out += `Connected to: ${RDBMS_BANNER}\n`;
+  const priv = userHas(u, 'DBA');
+  // 디렉터리
+  let dir = (a.p.directory || '').toUpperCase();
+  if (!dir) { if (priv) dir = 'DATA_PUMP_DIR'; else return { done: fail(out + 'ORA-39002: invalid operation\nORA-39070: Unable to open the log file.\nORA-39087: directory name DATA_PUMP_DIR is invalid\n\n', 1), u }; }
+  if (!dpDirs()[dir] || !(dpCan(u, dir, 'READ') && dpCan(u, dir, 'WRITE'))) {
+    ev.dp.err = 'ORA-39087';
+    return { done: fail(out + `ORA-39002: invalid operation\nORA-39070: Unable to open the log file.\nORA-39087: directory name ${dir} is invalid\n\n`, 1), u };
+  }
+  if (!dpOsWritable(dpDirs()[dir].path)) { ev.dp.err = 'ORA-29283'; return { done: fail(out + DP29283 + '\n', 1), u }; }
+  return { a, out, u, priv, dir, db };
+}
+const DP_LINE_NOTE = 'The Starting ..., Processing object type ..., . . exported ... lines imitate the usual look of a 19c Data Pump screen. What we checked in the Utilities 19c documentation is the format of the Starting "HR"."SYS_IMPORT_FULL_01": and Master table ... successfully loaded/unloaded lines; the order of object types and the spacing of the number columns were not matched line by line against the documentation examples.';
+function dpStartLine(owner, job, cred, argv) { return `Starting "${owner}"."${job}":  ${cred.replace(/\/[^@\s]*/, '/********')} ${argv.slice(2).join(' ')} \n`; }
+CMDS.expdp = function (argv) {
+  const r = dpCommon(argv, 'expdp'); if (r.done) return r.done;
+  const { a, u, priv, dir, db } = r; let out = r.out; const ev = S.ev;
+  const p = a.p;
+  if (p.full && dpYes(p.full) && !priv) return fail(out + 'ORA-31631: privileges are required\nORA-39161: Full database jobs require privileges\n', 1);
+  let owners = [], tables = [];
+  if (p.tables) {
+    tables = p.tables.toUpperCase().split(',').map(t => t.includes('.') ? t : u + '.' + t);
+    for (const t of tables) if (t.split('.')[0] !== u && !priv) return fail(out + 'ORA-31631: privileges are required\n', 1);
+    const bad = tables.filter(t => !db.tables[t]);
+    if (bad.length) return fail(out + note(`That table is not in the lab database: ${bad.join(', ')}. Real Data Pump ends the job with an ORA- error here (this lab does not imitate the error number).`), 1);
+  } else {
+    owners = (p.schemas || u).toUpperCase().split(',');
+    for (const o of owners) { if (o !== u && !priv) return fail(out + 'ORA-31631: privileges are required\n', 1); if (!db.users[o]) return fail(out + `ORA-39001: invalid argument value\nORA-39170: Schema expression '${o}' does not correspond to any schemas.\n`, 1); }
+    tables = owners.flatMap(dpTables);
+  }
+  const mode = p.tables ? 'TABLE' : p.full && dpYes(p.full) ? 'FULL' : 'SCHEMA';
+  const job = `SYS_EXPORT_${mode}_01`;
+  const logName = p.logfile || 'export.log';
+  const est = dpYes(p.estimate_only);
+  const meta = /^metadata_only$/i.test(p.content || '');
+  let files = [];
+  if (!est) {
+    const spec = p.dumpfile || 'expdat.dmp';
+    const nm = (spec.includes('.') ? spec : spec + '.dmp');
+    files = [nm.replace(/%U/i, '01')].map(n => dpFile(dir, n));
+    const exists = files.find(f => { const x = lookup(f); return x && x.node; });
+    if (exists && !dpYes(p.reuse_dumpfiles)) { ev.dp.err = 'ORA-27038'; return fail(out + `ORA-39001: invalid argument value\nORA-39000: bad dump file specification\nORA-31641: unable to create dump file "${exists}"\nORA-27038: created file already exists\nAdditional information: 1\n`, 1); }
+  }
+  let total = 0;
+  out += dpStartLine(u, job, a.cred, argv) + racNote('dp-lines', DP_LINE_NOTE);
+  if (est) {
+    out += 'Estimate in progress using STATISTICS method...\nProcessing object type ' + mode + '_EXPORT/TABLE/TABLE_DATA\n';
+    for (const t of tables) { const b = dpBytes(t); total += b; const [o, n] = t.split('.'); out += `.  estimated "${o}"."${n}"`.padEnd(58) + dpMB(b).padStart(12) + '\n'; }
+    out += `Total estimation using STATISTICS method: ${dpMB(total)}\nJob "${u}"."${job}" successfully completed at ${dayName(new Date())} elapsed 0 00:00:04\n\n`;
+    ev.dp = Object.assign(ev.dp, { ok: true, est: true, total, owners, tables });
+    S.dpLast = ev.dp;
+    if (!dpYes(p.nologfile)) mkfile(dpFile(dir, logName), ';;; \n' + out.replace(/\u0001NOTE[\s\S]*?\u0001END\n?/g, '').replace(/^[\s\S]*?(?=Starting)/, ''));
+    return ok(out);
+  }
+  if (mode === 'SCHEMA') out += ['Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA', 'Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/INDEX_STATISTICS', 'Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS', 'Processing object type SCHEMA_EXPORT/STATISTICS/MARKER', 'Processing object type SCHEMA_EXPORT/USER', 'Processing object type SCHEMA_EXPORT/SYSTEM_GRANT', 'Processing object type SCHEMA_EXPORT/DEFAULT_ROLE', 'Processing object type SCHEMA_EXPORT/TABLESPACE_QUOTA', 'Processing object type SCHEMA_EXPORT/PRE_SCHEMA/PROCACT_SCHEMA', 'Processing object type SCHEMA_EXPORT/TABLE/TABLE', 'Processing object type SCHEMA_EXPORT/TABLE/INDEX/INDEX', 'Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/CONSTRAINT'].join('\n') + '\n';
+  else out += ['Processing object type TABLE_EXPORT/TABLE/TABLE_DATA', 'Processing object type TABLE_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS', 'Processing object type TABLE_EXPORT/STATISTICS/MARKER', 'Processing object type TABLE_EXPORT/TABLE/TABLE', 'Processing object type TABLE_EXPORT/TABLE/INDEX/INDEX'].join('\n') + '\n';
+  const tinfo = {};
+  for (const t of tables) { const b = meta ? 0 : dpBytes(t); total += b; tinfo[t] = { count: meta ? 0 : db.tables[t].count, bytes: b }; const [o, n] = t.split('.'); if (!meta) out += `. . exported "${o}"."${n}"`.padEnd(50) + dpMB(b).padStart(12) + String(db.tables[t].count).padStart(9) + ' rows\n'; }
+  out += `Master table "${u}"."${job}" successfully loaded/unloaded\n******************************************************************************\nDump file set for ${u}.${job} is:\n${files.map(f => '  ' + f).join('\n')}\nJob "${u}"."${job}" successfully completed at ${dayName(new Date())} elapsed 0 00:00:${p2(Math.min(59, 12 + Math.round(total / (4 * MB))))}\n\n`;
+  const d = new Date();
+  for (const f of files) putFile(f, F('oracle', 'oinstall', 0o640, Math.round(total * 1.02 + 360 * KB), { mt: d }));
+  (S.dumps || (S.dumps = {}))[files[0]] = { mode, owners: mode === 'SCHEMA' ? owners : [...new Set(tables.map(t => t.split('.')[0]))], tables: tinfo, meta, by: u };
+  mkfile(dpFile(dir, logName), ';;; \n' + out.replace(/\u0001NOTE[\s\S]*?\u0001END\n?/g, '').replace(/^[\s\S]*?(?=Starting)/, ''));
+  ev.dp = Object.assign(ev.dp, { ok: true, files, owners, tables, mode, log: dpFile(dir, logName) });
+  S.dpLast = ev.dp;
+  return ok(out);
+};
+CMDS.impdp = function (argv) {
+  const r = dpCommon(argv, 'impdp'); if (r.done) return r.done;
+  const { a, u, priv, dir, db } = r; let out = r.out; const ev = S.ev; const p = a.p;
+  const spec = p.dumpfile || 'expdat.dmp'; const fname = dpFile(dir, (spec.includes('.') ? spec : spec + '.dmp').replace(/%U/i, '01'));
+  const fx = lookup(fname); const info = (S.dumps || {})[fname];
+  if (!fx || !fx.node || !info) { ev.dp.err = 'ORA-31640'; return fail(out + `ORA-39001: invalid argument value\nORA-39000: bad dump file specification\nORA-31640: unable to open dump file "${fname}" for read\nORA-27037: unable to obtain file status\nLinux-x86_64 Error: 2: No such file or directory\nAdditional information: 7\n`, 1); }
+  if (!priv && (info.by !== u || p.remap_schema)) return fail(out + 'ORA-31631: privileges are required\nORA-39122: Unprivileged users may not perform REMAP_SCHEMA remappings.\n', 1);
+  const remap = {}; for (const pair of (p.remap_schema || '').split(',').filter(Boolean)) { const [s, t] = pair.toUpperCase().split(':'); if (s && t) remap[s] = t; }
+  const mode = p.schemas ? 'SCHEMA' : info.mode === 'TABLE' ? 'TABLE' : 'FULL';
+  const job = `SYS_IMPORT_${mode}_01`;
+  const tea = (p.table_exists_action || 'SKIP').toUpperCase();
+  const logName = p.logfile || 'import.log';
+  out += `Master table "${u}"."${job}" successfully loaded/unloaded\n` + dpStartLine(u, job, a.cred, argv) + racNote('dp-lines', DP_LINE_NOTE);
+  if (p.sqlfile) {
+    const L = [];
+    for (const o of info.owners) {
+      const t = remap[o] || o;
+      L.push(`-- new object type path: SCHEMA_EXPORT/USER\n CREATE USER "${t}" IDENTIFIED BY VALUES 'S:2C3F...;T:8B1D...'\n      DEFAULT TABLESPACE "USERS"\n      TEMPORARY TABLESPACE "TEMP";`);
+      L.push(`-- new object type path: SCHEMA_EXPORT/SYSTEM_GRANT\nGRANT CREATE SESSION TO "${t}";\nGRANT CREATE TABLE TO "${t}";`);
+      L.push(`-- new object type path: SCHEMA_EXPORT/TABLESPACE_QUOTA\nDECLARE\n  TEMP_COUNT NUMBER;\n  SQLSTR VARCHAR2(200);\nBEGIN\n  SQLSTR := 'ALTER USER "${t}" QUOTA UNLIMITED ON "USERS"';\n  EXECUTE IMMEDIATE SQLSTR;\nEND;\n/`);
+      for (const tn of Object.keys(info.tables).filter(x => x.split('.')[0] === o)) { const nm = tn.split('.')[1]; L.push(`-- new object type path: SCHEMA_EXPORT/TABLE/TABLE\nCREATE TABLE "${t}"."${nm}"\n   (${(db.tables[tn] ? db.tables[tn].cols : []).map(c => `"${c[0]}" ${c[1]}`).join(',\n    ')}\n   ) SEGMENT CREATION IMMEDIATE\n  TABLESPACE "USERS" ;`); }
+    }
+    const sf = dpFile(dir, p.sqlfile.includes('.') ? p.sqlfile : p.sqlfile + '.sql');
+    mkfile(sf, '-- CONNECT ' + u + '\nALTER SESSION SET EVENTS \'10150 TRACE NAME CONTEXT FOREVER, LEVEL 1\';\n' + L.join('\n') + '\n');
+    out += 'Processing object type SCHEMA_EXPORT/USER\nProcessing object type SCHEMA_EXPORT/SYSTEM_GRANT\nProcessing object type SCHEMA_EXPORT/TABLESPACE_QUOTA\nProcessing object type SCHEMA_EXPORT/TABLE/TABLE\nProcessing object type SCHEMA_EXPORT/TABLE/INDEX/INDEX\n';
+    out += `Job "${u}"."${job}" successfully completed at ${dayName(new Date())} elapsed 0 00:00:03\n\n`;
+    out += racNote('dp-sqlfile', 'With SQLFILE, Import only writes the DDL it would run to a file and loads no data (Utilities 19c). The statements in the SQL file this lab makes are a shortened imitation. The real file is much longer, and passwords appear as a hash after IDENTIFIED BY VALUES.');
+    ev.dp = Object.assign(ev.dp, { ok: true, sqlfile: sf });
+    S.dpLast = ev.dp; mkfile(dpFile(dir, logName), ';;; \n' + out.replace(/\u0001NOTE[\s\S]*?\u0001END\n?/g, '').replace(/^[\s\S]*?(?=Master)/, ''));
+    return ok(out);
+  }
+  let errs = 0; const done = []; const meta = info.meta || /^metadata_only$/i.test(p.content || '');
+  out += 'Processing object type SCHEMA_EXPORT/USER\n';
+  for (const o of info.owners) {
+    const t = remap[o] || o;
+    if (db.users[t]) { out += `ORA-31684: Object type USER:"${t}" already exists\n`; errs++; }
+    else {
+      const src = db.users[o] || db.users.APP;
+      db.users[t] = Object.assign({}, src, { id: 120 + Object.keys(db.users).length, created: new Date(), privs: new Set(src.privs), roles: new Set(src.roles), obj: [], quota: Object.assign({}, src.quota), status: 'OPEN', pass: '\u0000imported', lockDate: null });
+      S.dpNewUser = t;
+    }
+  }
+  out += 'Processing object type SCHEMA_EXPORT/SYSTEM_GRANT\nProcessing object type SCHEMA_EXPORT/DEFAULT_ROLE\nProcessing object type SCHEMA_EXPORT/TABLESPACE_QUOTA\nProcessing object type SCHEMA_EXPORT/PRE_SCHEMA/PROCACT_SCHEMA\nProcessing object type SCHEMA_EXPORT/TABLE/TABLE\n';
+  const rows = [];
+  for (const tn of Object.keys(info.tables)) {
+    const [o, nm] = tn.split('.'); const tgt = (remap[o] || o) + '.' + nm;
+    if (db.tables[tgt] && tea === 'SKIP') { out += `Table "${tgt.split('.')[0]}"."${nm}" exists. All dependent metadata and data will be skipped due to table_exists_action of skip\n`; errs++; continue; }
+    if (db.tables[tgt] && tea === 'APPEND' && tgt === tn) { out += note('Loading into the same table again with APPEND inserts the rows twice. This lab does not change the original business tables.'); continue; }
+    const cnt = meta ? 0 : info.tables[tn].count;
+    APP_TABLES[tgt] = APP_TABLES[tn]; db.tables[tgt] = { count: cnt, cols: (db.tables[tn] || db.tables[tgt]).cols };
+    if (TABLE_SAMPLES[tn]) TABLE_SAMPLES[tgt] = meta ? () => [] : TABLE_SAMPLES[tn]; else if (meta) TABLE_SAMPLES[tgt] = () => [];
+    if (!meta) rows.push(`. . imported "${tgt.split('.')[0]}"."${nm}"`.padEnd(50) + dpMB(info.tables[tn].bytes).padStart(12) + String(cnt).padStart(9) + ' rows');
+    done.push(tgt);
+  }
+  if (!meta) out += 'Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA\n' + (rows.length ? rows.join('\n') + '\n' : '');
+  out += 'Processing object type SCHEMA_EXPORT/TABLE/INDEX/INDEX\nProcessing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/CONSTRAINT\nProcessing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/INDEX_STATISTICS\nProcessing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS\nProcessing object type SCHEMA_EXPORT/STATISTICS/MARKER\n';
+  out += `Job "${u}"."${job}" ${errs ? `completed with ${errs} error(s)` : 'successfully completed'} at ${dayName(new Date())} elapsed 0 00:00:${p2(Math.min(59, 9 + done.length * 7))}\n\n`;
+  if (errs && Object.keys(info.tables).some(tn => db.tables[(remap[tn.split('.')[0]] || tn.split('.')[0]) + '.' + tn.split('.')[1]]) && tea === 'SKIP') out += racNote('dp-skip', 'TABLE_EXISTS_ACTION is the parameter that says what to do when a table being imported already exists (Utilities 19c). This lab skips existing tables (SKIP) when no value is given. We could not read that documentation section to the end this time, so the default and the exact meaning of the other values (REPLACE, TRUNCATE, APPEND) are not verified; check the TABLE_EXISTS_ACTION entry in Utilities 19c yourself before using them. Whatever the value, get the owner\'s approval before writing to a production table.');
+  ev.dp = Object.assign(ev.dp, { ok: true, errs, tables: done, remap, log: dpFile(dir, logName) });
+  S.dpLast = ev.dp;
+  mkfile(dpFile(dir, logName), ';;; \n' + out.replace(/\u0001NOTE[\s\S]*?\u0001END\n?/g, '').replace(/^[\s\S]*?(?=Master)/, ''));
+  return ok(out);
+};
+function makeWorld14(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall';
+  const db = S.db;
+  lookup(OH + '/bin').node.c.expdp = F(O, OI, 0o751, 245 * KB, { bin: 'expdp' });
+  lookup(OH + '/bin').node.c.impdp = F(O, OI, 0o751, 251 * KB, { bin: 'impdp' });
+  db.dirs = {};
+  dpAddDir('DATA_PUMP_DIR', DPDIR0, 'SYS', {});
+  dpAddDir('ORACLE_HOME', OH, 'SYS', {}); dpAddDir('ORACLE_BASE', OB, 'SYS', {});
+  db.tables['APP.CUSTOMER'] = db.tables['APP.CUSTOMER'] || { count: 52817, cols: [['CUST_ID', 'NUMBER(10)'], ['CUST_NAME', 'VARCHAR2(100)'], ['GRADE', 'VARCHAR2(10)']] };
+  const u02 = lookup('/u02').node.c;
+  u02.backup = u02.backup || D(O, OI, 0o775, {}, { mt: ago(20, 10, 0) });
+  S.dumps = {};
+  if (lid === 1) u02.backup.c.expdp = D(O, OI, 0o775, {}, { mt: ago(20, 10, 0) });
+  if (lid === 2) { // 레슨 1에서 받은 덤프가 있다
+    u02.backup.c.expdp = D(O, OI, 0o775, {}, { mt: ago(0, 9, 5) });
+    dpAddDir('DP_DIR', EXPD, 'SYSTEM', {});
+    const t = ago(0, 9, 12); const tables = {};
+    for (const tn of dpTables('APP')) tables[tn] = { count: db.tables[tn].count, bytes: dpBytes(tn) };
+    const tot = Object.values(tables).reduce((s, x) => s + x.bytes, 0);
+    putFile(DUMP14, F(O, OI, 0o640, Math.round(tot * 1.02 + 360 * KB), { mt: t }));
+    putFile(EXPD + '/exp_app.log', F(O, OI, 0o640, `;;; \nStarting "SYSTEM"."SYS_EXPORT_SCHEMA_01":  system/******** schemas=app directory=dp_dir dumpfile=app_%U.dmp logfile=exp_app.log \n${Object.keys(tables).map(tn => `. . exported "APP"."${tn.split('.')[1]}"`.padEnd(50) + dpMB(tables[tn].bytes).padStart(12) + String(tables[tn].count).padStart(9) + ' rows').join('\n')}\nJob "SYSTEM"."SYS_EXPORT_SCHEMA_01" successfully completed at ${dayName(t)} elapsed 0 00:00:41\n`, { mt: t }));
+    S.dumps[DUMP14] = { mode: 'SCHEMA', owners: ['APP'], tables, meta: false, by: 'SYSTEM' };
+  }
+  if (lid === 3) { // 배치팀이 만든 디렉터리 객체: 경로에 폴더가 없다
+    u02.backup.c.expdp = D(O, OI, 0o775, {}, { mt: ago(0, 9, 5) });
+    dpAddDir('DP_DIR', EXPD, 'SYSTEM', {});
+    dpAddDir('WEEKLY_DIR', '/u02/backup/weekly', 'SYSTEM', {});
+  }
+}
+const WEEKLY = '/u02/backup/weekly';
+Object.assign(SRC, {
+  dpov:   ['Utilities 19c · 1 Overview of Oracle Data Pump (directory objects, DATA_PUMP_DIR for privileged users, do not run as SYS)', D19 + 'sutil/oracle-data-pump-overview.html'],
+  dpexp:  ['Utilities 19c · 2 Oracle Data Pump Export (schema mode is the default, %U in DUMPFILE, ESTIMATE_ONLY, do not start as SYSDBA)', D19 + 'sutil/oracle-data-pump-export-utility.html'],
+  dpimp:  ['Utilities 19c · 3 Oracle Data Pump Import (REMAP_SCHEMA, TABLE_EXISTS_ACTION, SQLFILE, CONTENT)', D19 + 'sutil/datapump-import-utility.html'],
+  crdir:  ['SQL Language Reference 19c · CREATE DIRECTORY (the creator automatically gets READ and WRITE)', D19 + 'sqlrf/CREATE-DIRECTORY.html'],
+  e39087: ['Oracle Error Help · ORA-39087 (directory name is invalid: the directory object does not exist)', 'https://docs.oracle.com/en/error-help/db/ora-39087'],
+  ms790163: ['My Oracle Support document 790163.1 title (ORA-39002 ORA-39070 ORA-29283 ORA-6512 When DataPump Export Fails) · body requires sign-in', 'https://support.oracle.com/knowledge/Oracle%20Database%20Products/790163_1.html'],
+  cncdba: ['Database Concepts 19c · Concepts for Database Administrators (Data Pump Export and Import)', D19 + 'cncpt/concepts-for-database-administrators.html'],
+});
+const dpOk = (ev, kind, f) => !!(ev.dp && ev.dp.kind === kind && ev.dp.ok && (!f || f(ev.dp)));
+const dirIs = (n, path) => { const d = S.db && S.db.dirs && S.db.dirs[n]; return !!(d && (!path || d.path.replace(/\/$/, '') === path)); };
+LESSONS.push(
+  { id: 131, stage: 14, title: 'Export one schema to a dump file (expdp)', short: 'expdp export', start: 'oracle',
+    who: 'Mr. Lee, development team (messenger)',
+    situation: '"We\'re building a new test DB next week and want to move the whole production APP schema. Could you put the dump file in /u02/backup/expdp?" In stage 12, /u01 filled up with export files, so this time you create a directory object that uses /u02 instead of the default folder (DATA_PUMP_DIR).',
+    tasks: [
+      { text: 'Connect as SYSTEM', hint: 'sqlplus system/Oracle#19c', done: () => asUser('SYSTEM'),
+        why: 'Data Pump work is done with a privileged account such as SYSTEM. Utilities 19c says not to run Data Pump jobs as the SYS user, and not to start Export as SYSDBA unless Oracle technical support asks you to.' },
+      { text: 'Look at the existing directory objects and their paths', hint: 'col directory_name format a20\ncol directory_path format a50\nselect directory_name, directory_path from dba_directories;', done: ev => qsel(ev, 'DBA_DIRECTORIES'),
+        why: 'Data Pump writes files only to the folder a server-side "directory object" points to. You do not type an OS path directly. <code>DATA_PUMP_DIR</code> is the default directory object; privileged users who leave out DIRECTORY write there (Utilities 19c). On this server its path is on /u01 (the disk with the Oracle home and ADR). A real database has more directory objects created at installation than this.' },
+      { text: 'Create directory object DP_DIR pointing to /u02/backup/expdp', hint: "create directory dp_dir as '/u02/backup/expdp';", done: () => dirIs('DP_DIR', EXPD),
+        why: 'Whoever creates a directory object automatically gets READ and WRITE on it (SQL Language Reference, CREATE DIRECTORY). To let other users use it, grant them separately with <code>GRANT READ, WRITE ON DIRECTORY ... TO ...</code>. CREATE DIRECTORY does not create the folder, so the Linux folder must exist first. On this server /u02/backup/expdp already exists.' },
+      { text: 'Leave SQL*Plus', hint: 'exit', done: ev => ev.type === 'sql-exit' },
+      { text: 'Estimate the size before the real export', hint: 'expdp system/Oracle#19c schemas=app directory=dp_dir estimate_only=yes nologfile=yes', done: ev => dpOk(ev, 'expdp', d => d.est),
+        why: '<code>ESTIMATE_ONLY=YES</code> only estimates the space needed and quits without exporting (Utilities 19c). The documentation example also uses <code>NOLOGFILE=YES</code>, so no log file is left for an estimate. Checking first whether the target disk has room prevents a repeat of stage 12. The estimate can differ from the real file size.' },
+      { text: 'Check that /u02 has enough free space', hint: 'df -h /u02', done: ev => has(ev, 'df') && /\/u02/.test(ev.line),
+        why: 'The estimate is a little over 100 MB and /u02 has hundreds of GB free, so it is enough. In real work, check that free space comfortably exceeds the estimate (for example, twice).' },
+      { text: 'Export the APP schema to a dump file', hint: 'expdp system/Oracle#19c schemas=app directory=dp_dir dumpfile=app_%U.dmp logfile=exp_app.log', done: ev => dpOk(ev, 'expdp', d => !d.est && d.owners && d.owners.includes('APP')),
+        why: '<code>SCHEMAS=APP</code> includes APP\'s tables, indexes, grants and quotas. Exporting schemas other than your own needs the DATAPUMP_EXP_FULL_DATABASE role (SYSTEM has it through the DBA role). <code>%U</code> becomes a two-digit number from 01 to 99, so names do not clash when several files are created. If a dump with the same name already exists, it is not overwritten and an error is raised (REUSE_DUMPFILES=YES changes this).' },
+      { text: 'Check that the dump and log files were created', hint: 'ls -lh /u02/backup/expdp', done: ev => has(ev, 'ls') && /expdp/.test(ev.line),
+        why: '<code>app_01.dmp</code> (the dump) and <code>exp_app.log</code> (the log) are there. The dump file is owned by the oracle user, because the database server process is what actually writes it.' },
+      { text: 'Check the end of the log for success', hint: 'tail -3 /u02/backup/expdp/exp_app.log', done: ev => ev.read.has(EXPD + '/exp_app.log'),
+        why: 'Confirm <code>successfully completed</code> on the last line, then tell Mr. Lee the dump path, file name and row counts. Screen output disappears when you close the window, but the log file stays. If there were errors, it ends with <code>completed with N error(s)</code>.' },
+    ],
+    field: 'In the field, a large export during business hours adds I/O, so run it in a quiet period, and delete the dump once the migration is done (a dump holds business data as is). A password on the command line is left in ps and shell history, so in real work give only the user name and type the password at the prompt, or use a parameter file (PARFILE) with locked-down permissions. A Data Pump dump is a logical copy for moving data to another server or database, while backups for failure recovery are RMAN\'s job (stage 6).',
+    sources: ['dpov', 'dpexp', 'crdir', 'cncdba'] },
+
+  { id: 132, stage: 14, title: 'Import into a test schema (impdp, REMAP_SCHEMA)', short: 'impdp import', start: 'oracle',
+    who: 'Mr. Lee, development team (messenger)',
+    situation: '"The test DB is delayed. Could you make a copy named APP_TEST in the same DB for now? We\'re only building screens, so the data can stay as is." You have this morning\'s dump (/u02/backup/expdp/app_01.dmp).',
+    tasks: [
+      { text: 'Before importing, write only the DDL to be run to a file', hint: 'impdp system/Oracle#19c directory=dp_dir dumpfile=app_01.dmp remap_schema=app:app_test sqlfile=app_test_ddl.sql', done: ev => dpOk(ev, 'impdp', d => !!d.sqlfile),
+        why: 'With <code>SQLFILE</code>, Import only writes the DDL it was going to run to a file and creates nothing (Utilities 19c). It is a safe way to preview what will be created where.' },
+      { text: 'Check the user and tables to be created in the DDL file', hint: 'grep -i -E "create (user|table)" /u02/backup/expdp/app_test_ddl.sql', done: ev => ev.read.has(EXPD + '/app_test_ddl.sql') || (has(ev, 'grep') && /app_test_ddl/.test(ev.line)),
+        why: 'Thanks to REMAP_SCHEMA the names are changed, as in <code>CREATE USER "APP_TEST"</code> and <code>CREATE TABLE "APP_TEST"."ORDER_HIST"</code>. The original APP is not touched.' },
+      { text: 'Import the APP schema as APP_TEST', hint: 'impdp system/Oracle#19c directory=dp_dir dumpfile=app_01.dmp remap_schema=app:app_test logfile=imp_app_test.log', done: ev => dpOk(ev, 'impdp', d => !d.sqlfile && !d.errs && d.remap && d.remap.APP === 'APP_TEST'),
+        why: '<code>REMAP_SCHEMA=APP:APP_TEST</code> creates the APP objects in the dump under APP_TEST. In this lab the APP_TEST user is created too. Utilities 19c says that in a schema-mode import "the schemas themselves (including system privilege grants) are created in the database". With no mode given, Import reads the whole dump in the mode the Export used, so the job name is SYS_IMPORT_FULL_01 (Utilities 19c).' },
+      { text: 'Run the same command once more (as if you ran it twice by mistake)', hint: 'impdp system/Oracle#19c directory=dp_dir dumpfile=app_01.dmp remap_schema=app:app_test logfile=imp_app_test2.log', done: ev => dpOk(ev, 'impdp', d => d.errs > 0),
+        why: 'The user gives <code>ORA-31684: Object type USER:"APP_TEST" already exists</code>, the tables are skipped with "exists ... skipped", and it ends with <code>completed with N error(s)</code>. This lab skips (SKIP) when TABLE_EXISTS_ACTION is not given, so no data went in twice. Do not panic at the error count; read in the log which errors they are.' },
+      { text: 'Connect as SYSTEM and look at the new user', hint: "sqlplus system/Oracle#19c\ncol username format a12\nselect username, account_status, default_tablespace from dba_users where username like 'APP%';", done: ev => qsel(ev, 'DBA_USERS'),
+        why: 'APP_TEST has been created. We could not confirm in the documentation what the imported user\'s password becomes (we could not read the Utilities 19c REMAP_SCHEMA entry to the end). Either way, it is safer for the DBA to set a new test password that differs from production, so change it right away.' },
+      { text: 'Change APP_TEST\'s password to differ from production', hint: 'alter user app_test identified by "Test#2026";', done: ev => ev.ddl && ev.ddl.kind === 'alter-user' && ev.ddl.user === 'APP_TEST' && /IDENTIFIED/.test(ev.ddl.rest),
+        why: 'If a password has special characters like #, wrap it in double quotes. Give the new password to Mr. Lee through a safe channel (a private message, the company password manager).' },
+      { text: 'Compare row counts of the original and the copy', hint: 'select count(*) from app.order_hist;\nselect count(*) from app_test.order_hist;', done: ev => okSql(ev) && /APP_TEST\.ORDER_HIST/.test(ev.sqlU || ''),
+        why: 'If the two numbers match, all the data came in. After a migration, the basics are to check row counts, object counts (DBA_OBJECTS) and whether any objects are INVALID.' },
+      { text: 'Leave', hint: 'exit', done: ev => ev.type === 'sql-exit' },
+    ],
+    field: 'Making a copy in the same DB needs that much more storage (the USERS tablespace). This lab does not calculate space, but in real work check free space with DBA_FREE_SPACE before importing (stage 3, lesson 4). To move to another tablespace, use something like REMAP_TABLESPACE=USERS:TEST_DATA. When moving production data to test, check whether it contains personal data, and mask or exclude it as company rules require.',
+    sources: ['dpimp', 'dpov', 'cruser'] },
+
+  { id: 133, stage: 14, title: 'Graduation mission: the batch team\'s weekly export fails', short: 'Graduation mission', start: 'oracle',
+    who: 'Ms. Jung, batch team (email)',
+    situation: '"We decided to take a weekly dump of just the customer table (CUSTOMER) with the APP account. I heard the DBA team created WEEKLY_DIR last week, but running it gives an error." The command is <code>expdp app/App#2026 tables=customer directory=weekly_dir dumpfile=cust_weekly.dmp logfile=exp_cust.log</code>.',
+    tasks: [
+      { text: 'Run Ms. Jung\'s command as is to see the symptom', hint: 'expdp app/App#2026 tables=customer directory=weekly_dir dumpfile=cust_weekly.dmp logfile=exp_cust.log', done: ev => !!(ev.dp && ev.dp.err === 'ORA-39087'),
+        why: '<code>ORA-39087: directory name WEEKLY_DIR is invalid</code>. The error help gives the cause as "the directory object does not exist", but even when the object exists, a user without READ and WRITE on it cannot see it, so APP gets the same error. Check both that the directory object exists and that the privilege is there.' },
+      { text: 'Connect as SYSTEM and check whether WEEKLY_DIR exists and its path', hint: "sqlplus system/Oracle#19c\ncol directory_name format a20\ncol directory_path format a40\nselect directory_name, directory_path from dba_directories where directory_name = 'WEEKLY_DIR';", done: ev => qsel(ev, 'DBA_DIRECTORIES') && asUser('SYSTEM'),
+        why: 'WEEKLY_DIR exists and its path is <code>/u02/backup/weekly</code>. The object is there, so the remaining cause is privilege.' },
+      { text: 'Grant APP read and write on WEEKLY_DIR', hint: 'grant read, write on directory weekly_dir to app;', done: () => dpCan('APP', 'WEEKLY_DIR', 'READ') && dpCan('APP', 'WEEKLY_DIR', 'WRITE'),
+        why: 'Export writes the dump and log, so it needs WRITE; Import reads the dump, so it needs READ. Import also writes a log, so both are usually granted. Open only this one directory to APP, no other paths.' },
+      { text: 'Leave SQL*Plus and run it again', hint: 'exit\nexpdp app/App#2026 tables=customer directory=weekly_dir dumpfile=cust_weekly.dmp logfile=exp_cust.log', done: ev => !!(ev.dp && ev.dp.err === 'ORA-29283'),
+        why: 'This time it is <code>ORA-39070: Unable to open the log file</code> and <code>ORA-29283: invalid file operation</code>. The privilege is fixed, but the log file could not be opened. My Oracle Support document 790163.1 covers this group of errors (ORA-39002, 39070, 29283, 6512). A common cause is that the OS folder the directory object points to does not exist or the oracle user cannot write to it.' },
+      { text: 'Check whether the folder at that path really exists', hint: 'ls -ld /u02/backup/weekly', done: ev => has(ev, 'ls') && /weekly/.test(ev.line),
+        why: '<code>No such file or directory</code>. Only the directory object was created, not the folder. CREATE DIRECTORY does not create folders.' },
+      { text: 'Create the folder as the oracle user', hint: 'mkdir -p /u02/backup/weekly', done: () => dpOsWritable(WEEKLY),
+        why: 'The database server process writes files as the oracle user, so oracle must be able to write to the folder. You are logged in as oracle, so creating it now makes oracle the owner. If you had created it as root, hand it over with chown oracle:oinstall.' },
+      { text: 'Run it again and make it succeed', hint: 'expdp app/App#2026 tables=customer directory=weekly_dir dumpfile=cust_weekly.dmp logfile=exp_cust.log', done: ev => dpOk(ev, 'expdp', d => d.mode === 'TABLE'),
+        why: '<code>TABLES=CUSTOMER</code> is table mode. It is a table in APP\'s own schema, so the APP account can do it. For someone else\'s table, the DATAPUMP_EXP_FULL_DATABASE role is needed (Utilities 19c).' },
+      { text: 'Check the result files', hint: 'ls -l /u02/backup/weekly', done: ev => has(ev, 'ls') && /weekly/.test(ev.line) && !/-d/.test(ev.line),
+        why: 'cust_weekly.dmp and exp_cust.log are there. Tell Ms. Jung the two causes (no privilege, no folder) and what was done. Next week a dump with the same name will already exist and the job will end with an error (Utilities 19c: a dump file name that matches an existing one raises an error and is not overwritten), so also advise adding a date to the file name or a step in the batch that moves the old file.' },
+    ],
+    field: 'Directory object problems go fast if you split them into four: "no object / no privilege / no folder / no folder permission". Check the first two with DBA_DIRECTORIES and the privilege views, the last two with ls -ld. If dumps are taken weekly, also set a cleanup rule for old files and watch the space. The ORA-06512 line number under ORA-29283 in this lesson can differ by version and patch.',
+    sources: ['e39087', 'ms790163', 'dpexp', 'crdir'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -7257,7 +7589,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 13) { makeWorld13(L.id - 120); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 14) { makeWorld14(L.id - 130); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 13) { makeWorld13(L.id - 120); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 12) { makeWorld12(L.id - 110); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 10 || S.stage === 11) { if (S.stage === 10) makeWorld10(L.id - 90); else makeWorld11(L.id - 100); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 9) { makeWorld9(L.id - 80); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -7309,7 +7642,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

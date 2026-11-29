@@ -20,6 +20,7 @@
     { st: 11, part: 'dba', group: 'DBA', name: 'RAC basics', ids: [101, 102, 104, 105, 106, 107, 108, 103] },
     { st: 12, part: 'dba', group: 'DBA', name: 'OS-caused failures', ids: range(111, 113) },
     { st: 13, part: 'dba', group: 'DBA', name: 'Field workflow', ids: range(121, 123) },
+    { st: 14, part: 'dba', group: 'DBA', name: 'Data migration', ids: range(131, 133) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
