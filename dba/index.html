@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -10625,6 +10625,224 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   27단계. DB 링크와 구체화 뷰 (레슨 261~263)
+   근거: SQL Language Reference 19c(CREATE DATABASE LINK, CREATE MATERIALIZED VIEW, CREATE MATERIALIZED VIEW LOG),
+   Administrator's Guide 19c(Managing a Distributed Database, Read-Only Materialized Views), Database Reference 19c(ALL_DB_LINKS, ALL_MVIEWS, ALL_MVIEW_LOGS),
+   PL/SQL Packages and Types Reference 19c(DBMS_MVIEW), Error Help(ORA-02019, ORA-02063, ORA-23413, ORA-12004).
+   원격 DB는 dbserver05의 SALESDB(서비스 salesdb)이고, 그 안의 SALES.ORDERS 테이블만 흉내 낸다.
+   ===================================================================== */
+const L27 = () => S.l27;
+const REM27 = 'SALES$R.ORDERS';
+APP_TABLES[REM27] = [N('ORDER_ID'), N('CUST_ID'), Dt('ORDER_DATE'), N('AMOUNT'), C('CHANNEL', 10)];
+TABLE_SAMPLES[REM27] = () => [[77001201, 10233, ago(0, 2, 11), 54000, 'WEB'], [77001202, 48211, ago(0, 2, 9), 12900, 'STORE'], [77001203, 31877, ago(0, 1, 58), 230000, 'WEB'], [77001204, 10233, ago(0, 1, 40), 8800, 'APP']];
+{ const o = getView; getView = function (name, pos) {
+  if (L27() && name === REM27) { const tb = { count: 2384112 }; const cols = APP_TABLES[REM27]; return { cols, rows: TABLE_SAMPLES[REM27]().map(r => Object.fromEntries(cols.map((c, i) => [c[0], r[i]]))), count: tb.count }; }
+  return o(name, pos);
+}; }
+const me27 = () => S.sql && (S.sql.priv ? 'SYS' : S.sql.user);
+VIEWS['DBA_DB_LINKS'] = { cols: [C('OWNER', 128), C('DB_LINK', 128), C('USERNAME', 128), C('HOST', 2000), Dt('CREATED'), C('HIDDEN', 3), C('SHARD_INTERNAL', 3), C('VALID', 3), C('INTRA_CDB', 3)],
+  rows: () => ((L27() && L27().links) || []).map(l => ({ OWNER: l.owner, DB_LINK: l.name, USERNAME: l.user, HOST: l.host, CREATED: l.created, HIDDEN: 'NO', SHARD_INTERNAL: 'NO', VALID: 'YES', INTRA_CDB: 'NO' })) };
+VIEWS['USER_DB_LINKS'] = { pub: true, cols: VIEWS['DBA_DB_LINKS'].cols.filter(c => c[0] !== 'OWNER'), rows: () => VIEWS['DBA_DB_LINKS'].rows().filter(r => r.OWNER === me27()).map(r => { const x = Object.assign({}, r); delete x.OWNER; return x; }) };
+const mvRow = (v) => ({ OWNER: v.owner, MVIEW_NAME: v.name, MASTER_LINK: null, REFRESH_MODE: 'DEMAND', REFRESH_METHOD: v.method, BUILD_MODE: 'IMMEDIATE', FAST_REFRESHABLE: L27().mlog ? 'DIRLOAD_DML' : 'NO', LAST_REFRESH_TYPE: v.lastType, LAST_REFRESH_DATE: v.lastDate, STALENESS: v.stale ? 'STALE' : 'FRESH', COMPILE_STATE: 'VALID' });
+VIEWS['DBA_MVIEWS'] = { cols: [C('OWNER', 128), C('MVIEW_NAME', 128), C('MASTER_LINK', 128), C('REFRESH_MODE', 9), C('REFRESH_METHOD', 8), C('BUILD_MODE', 9), C('FAST_REFRESHABLE', 18), C('LAST_REFRESH_TYPE', 8), Dt('LAST_REFRESH_DATE'), C('STALENESS', 19), C('COMPILE_STATE', 19)],
+  rows: () => ((L27() && L27().mvs) || []).map(mvRow) };
+VIEWS['USER_MVIEWS'] = { pub: true, cols: VIEWS['DBA_MVIEWS'].cols, rows: () => VIEWS['DBA_MVIEWS'].rows().filter(r => r.OWNER === me27()) };
+VIEWS['DBA_MVIEW_LOGS'] = { cols: [C('LOG_OWNER', 128), C('MASTER', 128), C('LOG_TABLE', 128), C('LOG_TRIGGER', 128), C('ROWIDS', 3), C('PRIMARY_KEY', 3), C('OBJECT_ID', 3), C('FILTER_COLUMNS', 3), C('SEQUENCE', 3), C('INCLUDE_NEW_VALUES', 3)],
+  rows: () => { const g = L27(); if (!g || !g.mlog) return []; return [{ LOG_OWNER: 'APP', MASTER: 'CUSTOMER', LOG_TABLE: 'MLOG$_CUSTOMER', LOG_TRIGGER: null, ROWIDS: g.mlog.rowid ? 'YES' : 'NO', PRIMARY_KEY: 'YES', OBJECT_ID: 'NO', FILTER_COLUMNS: 'NO', SEQUENCE: 'NO', INCLUDE_NEW_VALUES: 'NO' }]; } };
+function link27(name) { const g = L27(); const u = me27(); return g.links.find(l => l.name === name && l.owner === u) || g.links.find(l => l.name === name && l.owner === 'PUBLIC'); }
+function sql27(sql, raw) {
+  const g = L27(); if (!g) return undefined;
+  const U = sql.replace(/\s+/g, ' ').trim().toUpperCase().replace(/;$/, ''); const ev = S.ev; const me = S.sql; let m;
+  if ((m = /^CREATE (PUBLIC )?DATABASE LINK (\w+) CONNECT TO (\w+) IDENTIFIED BY ("[^"]+"|\S+) USING '([^']+)'$/i.exec(sql.replace(/\s+/g, ' ').trim().replace(/;$/, '')))) {
+    needOpen();
+    const pub = !!m[1]; const need = pub ? 'CREATE PUBLIC DATABASE LINK' : 'CREATE DATABASE LINK';
+    if (!me.priv && !userHas(me.user, need)) throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    const owner = pub ? 'PUBLIC' : me27(); const name = m[2].toUpperCase();
+    if (g.links.some(l => l.owner === owner && l.name === name)) { unverified('dl27-dup', '같은 이름의 링크가 이미 있을 때의 오류 문구는 이번에 확인하지 못했습니다. DROP DATABASE LINK로 지운 뒤 다시 만드세요.'); throw new SqlErr('ORA-02011: duplicate database link name', 0); }
+    g.links.push({ owner, name, user: m[3].toUpperCase(), pass: m[4].replace(/^"|"$/g, ''), host: m[5], created: new Date() });
+    ev.dl27 = { kind: 'create', name, owner };
+    return '\nDatabase link created.\n\n';
+  }
+  if ((m = /^DROP (PUBLIC )?DATABASE LINK (\w+)$/.exec(U))) {
+    needOpen(); const owner = m[1] ? 'PUBLIC' : me27(); const i = g.links.findIndex(l => l.owner === owner && l.name === m[2]);
+    if (i < 0) { unverified('dl27-nf', '없는 링크를 지울 때의 오류 문구는 이번에 확인하지 못했습니다.'); throw new SqlErr('ORA-02024: database link not found', 0); }
+    g.links.splice(i, 1); ev.dl27 = { kind: 'drop', name: m[2] };
+    return '\nDatabase link dropped.\n\n';
+  }
+  if (/@\w+/.test(sql) && /^SELECT\b/.test(U)) {
+    needOpen();
+    let rewritten = raw || sql; const re = /([\w$#]+(?:\.[\w$#]+)?)@(\w+)/g; let x; const seen = [];
+    while ((x = re.exec(sql))) seen.push([x[0], x[1].toUpperCase(), x[2].toUpperCase()]);
+    for (const [all, obj, ln] of seen) {
+      const l = link27(ln); ev.dlUse = ln;
+      if (!l) { ev.dl27err = 'ORA-02019'; throw new SqlErr('ORA-02019: connection description for remote database not found', 0); }
+      const r = resolveSvc(l.host);
+      if (!r || r.err) { ev.dl27err = 'ORA-12154'; throw new SqlErr('ORA-12154: TNS:could not resolve the connect identifier specified', 0); }
+      if (l.user !== 'LINK_RO' || l.pass !== g.remotePass) { ev.dl27err = 'ORA-01017'; unverified('dl27-2063', 'ORA-02063은 "원격 DB 링크에서 받은 오류"라는 뜻입니다(Error Help). 바로 위 줄이 원격 DB가 돌려준 진짜 오류입니다. ORA-02063 줄을 이 모양(preceding line from 링크이름)으로 그대로 보여 주는 19c 문서 예시는 찾지 못했고, Error Help의 문구 틀을 따라 만든 것입니다.'); throw new SqlErr('ORA-01017: invalid username/password; logon denied', 0, `ORA-02063: preceding line from ${ln}`); }
+      if (obj !== 'SALES.ORDERS') { ev.dl27err = 'ORA-00942'; throw new SqlErr('ORA-00942: table or view does not exist', 0, `ORA-02063: preceding line from ${ln}`); }
+      rewritten = rewritten.split(all).join(REM27);
+    }
+    ev.dlOk = seen.map(s => s[2]);
+    return undefined === g ? undefined : { rewrite: rewritten };
+  }
+  if ((m = /^CREATE MATERIALIZED VIEW LOG ON (?:APP\.)?CUSTOMER(?: WITH (PRIMARY KEY|ROWID)(?: ?, ?(PRIMARY KEY|ROWID))?)?$/.exec(U))) {
+    needOpen(); if (!me.priv && me.user !== 'APP') throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    if (g.mlog) throw new SqlErr('ORA-12000: materialized view log already exists on table \'CUSTOMER\'', 0);
+    g.mlog = { rows: 0, rowid: /ROWID/.test(U) }; ev.mlog27 = true;
+    APP_TABLES['APP.MLOG$_CUSTOMER'] = [N('CUST_ID'), Dt('SNAPTIME$$'), C('DMLTYPE$$', 1), C('OLD_NEW$$', 1)];
+    TABLE_SAMPLES['APP.MLOG$_CUSTOMER'] = () => (L27() && L27().mlog ? L27().mlog.list : []).slice(0, 5);
+    g.mlog.list = [];
+    S.db.tables['APP.MLOG$_CUSTOMER'] = { count: 0, cols: [['CUST_ID', 'NUMBER'], ['SNAPTIME$$', 'DATE'], ['DMLTYPE$$', 'VARCHAR2(1)'], ['OLD_NEW$$', 'VARCHAR2(1)']] };
+    unverified('mv27-logmsg', '"Materialized view log created." 출력과 로그 테이블 이름 MLOG$_CUSTOMER는 19c 문서의 예시 출력(MLOG$_COUNTRIES)을 따른 것으로, 이름 규칙을 적은 문장은 찾지 못했습니다. 로그 테이블의 열 구성도 예시입니다.');
+    return '\nMaterialized view log created.\n\n';
+  }
+  if ((m = /^CREATE MATERIALIZED VIEW (?:(\w+)\.)?(\w+)(?: BUILD IMMEDIATE)? REFRESH (FAST|COMPLETE|FORCE) ON DEMAND AS SELECT \* FROM APP\.CUSTOMER$/.exec(U))) {
+    needOpen(); const owner = m[1] || me27(); const name = m[2];
+    if (!me.priv && !userHas(me.user, 'CREATE MATERIALIZED VIEW')) throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    if (g.mvs.some(v => v.owner === owner && v.name === name)) throw new SqlErr('ORA-00955: name is already used by an existing object', 0);
+    if (m[3] === 'FAST' && !g.mlog) { ev.mv27err = 'ORA-23413'; unverified('mv27-23413', 'SQL Language Reference 19c: REFRESH FAST를 주면 구체화 뷰 로그가 없을 때 CREATE 문이 실패합니다. ORA-23413의 문구와 뜻("마스터 테이블에 구체화 뷰 로그가 없어 빠른 새로 고침을 할 수 없음")은 Error Help와 같지만, CREATE 때 정확히 이 번호가 나오는지는 확인하지 못했습니다.'); throw new SqlErr('ORA-23413: table "APP"."CUSTOMER" does not have a materialized view log', 0); }
+    const full = owner + '.' + name;
+    g.mvs.push({ owner, name, method: m[3], lastType: 'COMPLETE', lastDate: new Date(), stale: false, seen: 0 });
+    APP_TABLES[full] = APP_TABLES['APP.CUSTOMER']; if (TABLE_SAMPLES['APP.CUSTOMER']) TABLE_SAMPLES[full] = TABLE_SAMPLES['APP.CUSTOMER'];
+    S.db.tables[full] = { count: S.db.tables['APP.CUSTOMER'].count, cols: S.db.tables['APP.CUSTOMER'].cols };
+    ev.mv27 = { kind: 'create', name: full };
+    return '\nMaterialized view created.\n\n';
+  }
+  if ((m = /^UPDATE (?:APP\.)?CUSTOMER SET GRADE ?= ?'(\w+)' WHERE CUST_ID ?= ?(\d+)$/.exec(U)) && (me.priv || me.user === 'APP')) {
+    needOpen(); g.pend = (g.pend || []).concat([+m[2]]); ev.upd27 = true;
+    return '\n1 row updated.\n\n';
+  }
+  if (/^COMMIT( WORK)?$/.test(U) && g.pend && g.pend.length) {
+    if (g.mlog) { for (const id of g.pend) g.mlog.list.push([id, new Date(4000, 0, 1), 'U', 'U']); g.mlog.rows += g.pend.length; S.db.tables['APP.MLOG$_CUSTOMER'].count = g.mlog.rows; for (const v of g.mvs) v.stale = true; }
+    g.pend = []; ev.commit27 = true;
+    return '\nCommit complete.\n\n';
+  }
+  if ((m = /^(?:EXEC(?:UTE)? |BEGIN )DBMS_MVIEW\.REFRESH ?\( ?'(\w+)\.?(\w+)?' ?(?:, ?'([CFA?])')? ?\)(?:; END)?$/i.exec(sql.replace(/\s+/g, ' ').trim().replace(/;$/, '')))) {
+    needOpen();
+    const owner = (m[2] ? m[1] : me27()).toUpperCase(), name = (m[2] || m[1]).toUpperCase(); const meth = (m[3] || '').toUpperCase();
+    const v = g.mvs.find(x => x.owner === owner && x.name === name);
+    if (!v) { unverified('mv27-nf', '없는 구체화 뷰를 새로 고칠 때의 실제 오류 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-23401: materialized view "${owner}"."${name}" does not exist`, 0); }
+    const kind = meth === 'F' ? 'FAST' : meth === 'C' || meth === 'A' ? 'COMPLETE' : (v.method === 'COMPLETE' ? 'COMPLETE' : 'FAST');
+    if (kind === 'FAST' && !g.mlog) throw new SqlErr(`ORA-12004: REFRESH FAST cannot be used for materialized view "${owner}"."${name}"`, 0);
+    v.lastType = kind; v.lastDate = new Date(); v.stale = false; v.applied = (v.applied || 0) + (g.mlog ? g.mlog.rows : 0);
+    if (g.mlog) { g.mlog.rows = 0; g.mlog.list = []; S.db.tables['APP.MLOG$_CUSTOMER'].count = 0; }
+    ev.mv27 = { kind: 'refresh', type: kind, name: owner + '.' + name };
+    unverified('plsql-ok', '"PL/SQL procedure successfully completed."는 SQL*Plus가 PL/SQL 실행 뒤 보여 주는 문구지만, 이번에 확인한 19c 문서 예시에는 없습니다.');
+    return '\nPL/SQL procedure successfully completed.\n\n';
+  }
+  return undefined;
+}
+{ const o6 = sql6; sql6 = function (t) {
+  if (L27() && /^EXEC(?:UTE)? DBMS_MVIEW\./i.test(t.trim())) {
+    if (!needConn()) return true;
+    const body = t.trim().replace(/;$/, '').replace(/^EXEC(?:UTE)? /i, '');
+    try { const r = sql27(t.trim()); print(r === undefined ? note('이 실습에서는 DBMS_MVIEW.REFRESH(\'소유자.이름\', \'F|C|?\') 만 흉내 냅니다.') : r); }
+    catch (e) { if (!(e instanceof SqlErr)) throw e; S.ev.sqlErr = e.msg; print(`BEGIN ${body}; END;\n\n*\nERROR at line 1:\n${e.msg}\n\n`); unverified('mv27-stack', '실제로는 이 아래에 오류가 난 PL/SQL 위치를 알려 주는 ORA-06512 줄이 더 나오는데, 그 내용은 확인하지 못해 뺐습니다.'); }
+    return true;
+  }
+  return o6(t);
+}; }
+{ const old = execSql; execSql = function (sql, raw) {
+  const x = sql27(sql, raw);
+  if (x && typeof x === 'object' && x.rewrite) { const r = x.rewrite.replace(/\s+/g, ' ').trim(); return old(r.replace(/;$/, ''), r.replace(/;$/, '')); }
+  if (x !== undefined) return x; return old(sql, raw);
+}; }
+
+function makeWorld27(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall';
+  S.l27 = { links: [], mvs: [], mlog: null, remotePass: lid === 2 ? 'Link#2026Q4' : 'Link#2026', pend: [] };
+  db.users.RPT = Object.assign({}, db.users.APP_BATCH, { id: 112, pass: 'Rpt#2026', created: ago(30, 10, 0), privs: new Set(['CREATE SESSION', 'CREATE TABLE', 'CREATE VIEW', 'CREATE MATERIALIZED VIEW']), roles: new Set(), obj: [['APP', 'CUSTOMER', 'SELECT']], quota: { USERS: -1 } });
+  for (const k of ['APP.MLOG$_CUSTOMER', 'RPT.CUSTOMER_MV']) { delete APP_TABLES[k]; delete TABLE_SAMPLES[k]; delete db.tables[k]; }
+  const tns = lookup(OH + '/network/admin/tnsnames.ora').node;
+  if (!/SALESDB/.test(tns.txt)) tns.txt += `\nSALESDB =\n  (DESCRIPTION =\n    (ADDRESS = (PROTOCOL = TCP)(HOST = dbserver05.example.com)(PORT = 1521))\n    (CONNECT_DATA =\n      (SERVER = DEDICATED)\n      (SERVICE_NAME = salesdb)\n    )\n  )\n`;
+  const hosts = lookup('/etc/hosts').node; if (!/dbserver05/.test(hosts.txt)) hosts.txt += '10.0.1.15   dbserver05.example.com dbserver05\n';
+  if (lid >= 2) db.users.RPT.privs.add('CREATE DATABASE LINK');
+  if (lid >= 2) S.l27.links.push({ owner: 'RPT', name: 'SALESDB', user: 'LINK_RO', pass: 'Link#2026', host: 'SALESDB', created: ago(21, 14, 2) });
+  if (lid === 1) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 정산팀 → DBA팀\n- 정산 보고서(RPT 계정)가 영업 DB(SALESDB, dbserver05)의 SALES.ORDERS 주문 건수를 매일 같이 봐야 합니다.\n- 영업 DB 담당자가 조회 전용 계정을 만들어 주었습니다: link_ro / Link#2026 (SALES.ORDERS SELECT 권한만)\n- 네트워크팀이 tnsnames.ora에 SALESDB 항목을 넣어 두었습니다.\n- 요청: RPT 계정이 쓸 DB 링크 salesdb를 만들어 주세요. RPT 계정 암호: Rpt#2026\n`));
+  if (lid === 2) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[장애 접수] 08:40 정산팀\n- 오늘 아침 정산 보고서가 "ORA-01017"로 실패했습니다. 어제까지는 잘 됐습니다.\n- 영업 DB 담당자 답변(08:55): 분기 보안 점검으로 어젯밤 link_ro 암호를 바꿨습니다. 새 암호: Link#2026Q4\n- RPT 계정 암호: Rpt#2026\n- 할 일: 원인을 확인하고 링크를 고쳐 보고서가 다시 돌게 하세요.\n`));
+  if (lid === 3) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[작업 지시] 팀장 (메일)\n- 정산 보고서가 낮 시간에 APP.CUSTOMER 전체를 여러 번 읽어 주문 처리와 부딪칩니다.\n- RPT 계정에 고객 테이블의 사본(구체화 뷰) rpt.customer_mv 를 두고, 바뀐 행만 반영하는 빠른 새로 고침(FAST)으로 맞춰 주세요.\n- 순서: 마스터 테이블(APP.CUSTOMER)에 구체화 뷰 로그 → RPT 계정에서 구체화 뷰 만들기 → 변경 뒤 새로 고침 확인.\n- 시험용 변경: APP 계정에서 update app.customer set grade = 'GOLD' where cust_id = 10233; commit;\n- RPT 계정 암호: Rpt#2026, APP 계정 암호: App#2026\n- 결과는 ~/mview_setup.txt 에 남겨 주세요.\n`));
+}
+Object.assign(SRC, {
+  dblink: ['SQL Language Reference 19c · CREATE DATABASE LINK (필요한 권한, GLOBAL_NAMES, @dblink로 원격 객체 참조)', D19 + 'sqlrf/CREATE-DATABASE-LINK.html'],
+  dist: ['Administrator\'s Guide 19c · Managing a Distributed Database (링크 만들기 예시, 링크 목록 보기)', D19 + 'admin/managing-a-distributed-database.html'],
+  alldbl: ['Database Reference 19c · ALL_DB_LINKS (DBA_DB_LINKS, USER_DB_LINKS 열)', D19 + 'refrn/ALL_DB_LINKS.html'],
+  e2019: ['Oracle Error Help · ORA-02019', 'https://docs.oracle.com/en/error-help/db/ora-02019/'],
+  e2063: ['Oracle Error Help · ORA-02063', 'https://docs.oracle.com/en/error-help/db/ora-02063/'],
+  crmv: ['SQL Language Reference 19c · CREATE MATERIALIZED VIEW (BUILD IMMEDIATE, REFRESH FAST/COMPLETE/FORCE, ON DEMAND)', D19 + 'sqlrf/CREATE-MATERIALIZED-VIEW.html'],
+  crmvl: ['SQL Language Reference 19c · CREATE MATERIALIZED VIEW LOG', D19 + 'sqlrf/CREATE-MATERIALIZED-VIEW-LOG.html'],
+  allmv: ['Database Reference 19c · ALL_MVIEWS (REFRESH_METHOD, LAST_REFRESH_TYPE, STALENESS)', D19 + 'refrn/ALL_MVIEWS.html'],
+  dbmsmv: ['PL/SQL Packages and Types Reference 19c · DBMS_MVIEW (REFRESH의 method: F, C, ?, A)', D19 + 'arpls/DBMS_MVIEW.html'],
+  mvtrb: ['Administrator\'s Guide 19c · Troubleshooting Problems with Read-Only Materialized Views (로그가 너무 커질 때)', D19 + 'admin/troubleshooting-problems-with-read-only-materialized-views.html'],
+});
+LESSONS.push(
+  { id: 261, stage: 27, title: '다른 DB의 테이블 읽기: DB 링크 만들기', short: 'DB 링크', start: 'oracle',
+    who: '정산팀 요청',
+    situation: '정산 보고서(RPT 계정)가 다른 서버에 있는 영업 DB(SALESDB)의 주문 테이블을 함께 읽어야 합니다. 영업 DB 쪽 조회 전용 계정과 tnsnames.ora 항목은 준비되어 있습니다. RPT 계정이 쓸 DB 링크를 만듭니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: '영업 DB 이름이 이 서버에서 풀리는지 확인하기', hint: 'tnsping salesdb', done: ev => /tnsping/i.test(ev.line || '') && /salesdb/i.test(ev.line || ''),
+        why: 'DB 링크의 USING 뒤에 적는 이름은 "이 DB 서버"의 tnsnames.ora에서 찾습니다. 사용자 PC가 아니라 DB 서버 프로세스가 원격 DB로 접속하기 때문입니다(Error Help ORA-12154의 조치에도 같은 말이 있습니다).' },
+      { text: 'RPT 계정으로 접속해 링크를 만들어 보기', hint: 'sqlplus rpt/Rpt#2026\ncreate database link salesdb connect to link_ro identified by "Link#2026" using \'SALESDB\';', done: ev => /ORA-01031/.test(ev.sqlErr || '') && S.sql && S.sql.user === 'RPT',
+        why: '<code>ORA-01031</code>. 자기 링크(private)를 만들려면 <code>CREATE DATABASE LINK</code> 시스템 권한이 있어야 합니다. 모든 사용자가 쓰는 PUBLIC 링크는 <code>CREATE PUBLIC DATABASE LINK</code>가 필요합니다(SQL Language Reference 19c).' },
+      { text: 'SYSDBA로 RPT에 권한 주기', hint: 'conn / as sysdba\ngrant create database link to rpt;', done: () => S.db.users.RPT.privs.has('CREATE DATABASE LINK'),
+        why: '필요한 사용자에게만 private 링크 권한을 줍니다. PUBLIC 링크는 이 DB의 누구나 그 원격 계정으로 접속하게 되므로 피합니다.' },
+      { text: 'RPT로 다시 접속해 링크 만들기', hint: 'conn rpt/Rpt#2026\ncreate database link salesdb connect to link_ro identified by "Link#2026" using \'SALESDB\';', done: () => L27().links.some(l => l.owner === 'RPT' && l.name === 'SALESDB'),
+        why: '<code>CONNECT TO ... IDENTIFIED BY</code>는 원격 DB에 접속할 계정입니다. 원격 계정에는 <code>CREATE SESSION</code> 권한이 있어야 합니다(SQL Language Reference 19c). 암호에 #이 있어 큰따옴표로 감쌌습니다.' },
+      { text: '링크로 원격 테이블 읽기', hint: 'select count(*) from sales.orders@salesdb;', done: ev => !!(ev.dlOk && ev.dlOk.includes('SALESDB')) && !!ev.select,
+        why: '원격 객체는 이름 뒤에 <code>@링크이름</code>을 붙여 부릅니다(SQL Language Reference 19c). 링크는 만들 때가 아니라 처음 쓸 때 원격 DB에 접속하므로, 만든 직후 꼭 한 번 조회해 봅니다.' },
+      { text: '만든 링크 확인하기', hint: 'col db_link format a12\ncol username format a10\ncol host format a10\nselect db_link, username, host, created from user_db_links;', done: ev => qsel(ev, 'USER_DB_LINKS') || qsel(ev, 'DBA_DB_LINKS'),
+        why: 'USERNAME은 원격 접속 계정, HOST는 USING에 적은 연결 문자열입니다. 암호는 보이지 않습니다. DBA는 <code>DBA_DB_LINKS</code>로 모든 사용자의 링크를 봅니다(Database Reference 19c).' },
+    ],
+    field: 'DB 링크는 편하지만 원격 DB의 계정 암호를 이 DB 안에 저장합니다. 그래서 원격 쪽 계정은 필요한 테이블의 SELECT 권한만 가진 전용 계정으로 받고, 링크는 PUBLIC이 아닌 private으로 만듭니다. 원격 계정 암호가 바뀌면 링크도 함께 고쳐야 하므로 링크 목록(어느 계정이 어디로)을 운영 문서에 적어 둡니다. GLOBAL_NAMES가 TRUE인 DB에서는 링크 이름이 원격 DB의 이름과 같아야 하고, 다르면 ORA-02085가 납니다(SQL Language Reference 19c, Error Help).',
+    sources: ['dblink', 'dist', 'alldbl'] },
+
+  { id: 262, stage: 27, title: '어제까지 되던 DB 링크가 ORA-01017로 실패할 때', short: '링크 장애', start: 'oracle',
+    who: '장애 접수 (정산팀)',
+    situation: '오늘 아침 정산 보고서가 실패했습니다. 어제까지는 같은 DB 링크로 잘 돌았습니다. 영업 DB 담당자 답변까지 메모(~/handover.txt)에 있습니다. 원인을 확인하고 링크를 고칩니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'RPT로 접속해 보고서의 조회를 그대로 해 보기', hint: 'sqlplus rpt/Rpt#2026\nselect count(*) from sales.orders@salesdb;', done: ev => ev.dl27err === 'ORA-01017',
+        why: '두 줄이 나옵니다. <code>ORA-02063</code>은 "원격 DB 링크에서 받은 오류"라는 뜻이고, 그 바로 위 줄이 원격 DB가 돌려준 진짜 오류입니다(Error Help ORA-02063: 앞의 오류를 보라). 즉 이 DB가 아니라 영업 DB가 로그인을 거절했습니다.' },
+      { text: '링크 이름을 잘못 쓰면 어떻게 되는지 보기', hint: 'select count(*) from sales.orders@sales;', done: ev => ev.dl27err === 'ORA-02019',
+        why: '<code>ORA-02019: connection description for remote database not found</code>. 그런 이름의 링크가 없다는 뜻입니다(Error Help). 이번 장애는 이 오류가 아니므로, 링크는 있고 원격 로그인만 실패한 것입니다.' },
+      { text: '링크가 어떤 원격 계정을 쓰는지 보기', hint: 'col db_link format a12\ncol username format a10\ncol host format a10\nselect db_link, username, host, created from user_db_links;', done: ev => qsel(ev, 'USER_DB_LINKS') || qsel(ev, 'DBA_DB_LINKS'),
+        why: 'USERNAME이 LINK_RO입니다. 링크에 저장된 암호는 옛 암호 그대로라 거절된 것입니다.' },
+      { text: '링크를 지우고 새 암호로 다시 만들기', hint: 'drop database link salesdb;\ncreate database link salesdb connect to link_ro identified by "Link#2026Q4" using \'SALESDB\';', done: () => L27().links.some(l => l.owner === 'RPT' && l.name === 'SALESDB' && l.pass === 'Link#2026Q4'),
+        why: 'private 링크는 만든 계정(RPT)으로 접속해 지우고 다시 만듭니다. 원격 계정 암호만 바뀌었으므로 USING 뒤의 연결 문자열은 그대로입니다.' },
+      { text: '보고서 조회가 다시 되는지 확인하기', hint: 'select count(*) from sales.orders@salesdb;', done: ev => !!(ev.dlOk && ev.dlOk.includes('SALESDB')) && !!ev.select && L27().links.some(l => l.pass === 'Link#2026Q4') },
+    ],
+    field: '원격 계정 암호를 바꾸는 쪽(영업 DB)과 링크를 가진 쪽(이 DB)의 담당자가 다르면 이런 장애가 자주 납니다. 암호 변경 일정을 링크를 가진 팀에 미리 알리도록 절차를 맞추고, 링크 목록(DBA_DB_LINKS)을 보안 점검 대상에 넣습니다. 오류를 볼 때는 ORA-02063 바로 위 줄이 원격 DB의 오류라는 점을 기억하면, 어느 쪽 문제인지 빨리 가릴 수 있습니다.',
+    sources: ['e2063', 'e2019', 'dblink', 'alldbl'] },
+
+  { id: 263, stage: 27, title: '졸업 미션: 구체화 뷰 로그와 빠른 새로 고침', short: '졸업 미션', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: '정산 보고서가 낮 시간에 고객 테이블 전체를 여러 번 읽어 주문 처리와 부딪칩니다. RPT 계정에 고객 테이블의 사본(구체화 뷰)을 두고, 바뀐 행만 반영하는 빠른 새로 고침으로 맞춥니다. 지시는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '지시 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'RPT로 빠른 새로 고침 구체화 뷰를 먼저 만들어 보기', hint: 'sqlplus rpt/Rpt#2026\ncreate materialized view customer_mv refresh fast on demand as select * from app.customer;', done: ev => ev.mv27err === 'ORA-23413',
+        why: '거절됩니다. SQL Language Reference 19c: REFRESH FAST를 주면 마스터 테이블에 구체화 뷰 로그가 없을 때 CREATE 문이 실패합니다. 빠른 새로 고침은 로그에 쌓인 "바뀐 행"만 가져오기 때문입니다.' },
+      { text: '마스터 테이블에 구체화 뷰 로그 만들기', hint: 'conn / as sysdba\ncreate materialized view log on app.customer with primary key;', done: () => !!L27().mlog,
+        why: '로그는 마스터 테이블(APP.CUSTOMER)이 있는 DB에 만듭니다. 이제 APP.CUSTOMER가 바뀔 때마다 바뀐 행의 기본 키가 로그 테이블에 쌓입니다. 그만큼 마스터 테이블의 DML에 작은 부담이 더해집니다.' },
+      { text: 'RPT로 구체화 뷰 만들기', hint: 'conn rpt/Rpt#2026\ncreate materialized view customer_mv refresh fast on demand as select * from app.customer;', done: () => L27().mvs.some(v => v.name === 'CUSTOMER_MV'),
+        why: 'BUILD IMMEDIATE가 기본값이라 만들자마자 전체 행으로 채워집니다. ON DEMAND는 누가 새로 고침을 실행하기 전에는 바뀌지 않는다는 뜻입니다(SQL Language Reference 19c).' },
+      { text: '구체화 뷰 상태 보기', hint: 'col mview_name format a12\nselect mview_name, refresh_method, refresh_mode, last_refresh_type, staleness from user_mviews;', done: ev => qsel(ev, 'USER_MVIEWS') || qsel(ev, 'DBA_MVIEWS'),
+        why: 'REFRESH_METHOD FAST, REFRESH_MODE DEMAND, 처음 채운 방식인 LAST_REFRESH_TYPE COMPLETE, STALENESS FRESH입니다(Database Reference 19c ALL_MVIEWS의 값).' },
+      { text: 'APP 계정으로 시험 변경을 하고 커밋하기', hint: "conn app/App#2026\nupdate app.customer set grade = 'GOLD' where cust_id = 10233;\ncommit;", done: () => L27().mlog && L27().mlog.rows > 0,
+        why: '커밋하는 순간 로그에 바뀐 행이 쌓이고, 구체화 뷰는 마스터와 달라집니다.' },
+      { text: '로그에 쌓인 행과 구체화 뷰 상태 보기', hint: "conn / as sysdba\ncol owner format a6\ncol mview_name format a12\nselect count(*) from app.mlog$_customer;\nselect owner, mview_name, last_refresh_type, staleness from dba_mviews;", done: ev => (qsel(ev, 'DBA_MVIEWS') || qsel(ev, 'USER_MVIEWS')) && L27().mvs.some(v => v.stale),
+        why: '로그에 1행이 있고 STALENESS가 STALE입니다. 새로 고침하기 전까지 보고서는 옛 값을 봅니다.' },
+      { text: '빠른 새로 고침 하기', hint: "exec dbms_mview.refresh('RPT.CUSTOMER_MV', 'F');", done: ev => !!(ev.mv27 && ev.mv27.kind === 'refresh' && ev.mv27.type === 'FAST'),
+        why: 'method <code>F</code>는 빠른(fast), <code>C</code>는 전체(complete), <code>?</code>는 되면 빠르게 안 되면 전체(force)입니다(DBMS_MVIEW). 빠른 새로 고침은 로그의 바뀐 행만 반영합니다.' },
+      { text: '로그가 비워지고 구체화 뷰가 최신이 됐는지 보기', hint: "select count(*) from app.mlog$_customer;\nselect owner, mview_name, last_refresh_type, staleness from dba_mviews;", done: ev => (qsel(ev, 'DBA_MVIEWS') || qsel(ev, 'USER_MVIEWS')) && L27().mvs.some(v => v.lastType === 'FAST' && !v.stale),
+        why: 'LAST_REFRESH_TYPE FAST, STALENESS FRESH, 로그 0행입니다. 로그의 행은 그 로그를 쓰는 구체화 뷰가 모두 가져간 뒤에 지워집니다. 이 실습은 구체화 뷰가 하나뿐이라 바로 0행이 됐습니다.' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "APP.CUSTOMER에 MV 로그(WITH PRIMARY KEY), RPT.CUSTOMER_MV(REFRESH FAST ON DEMAND) 생성. 변경 1건 뒤 STALE → DBMS_MVIEW.REFRESH(F) 뒤 FRESH, 로그 0행. 매일 새벽 새로 고침 작업 등록 예정." > ~/mview_setup.txt', done: () => !!lookup('/home/oracle/mview_setup.txt').node },
+    ],
+    field: '구체화 뷰 로그는 그 로그를 쓰는 구체화 뷰가 새로 고쳐야 비워집니다. 구체화 뷰를 지웠는데 마스터 쪽이 그 사실을 모르거나, 오래 새로 고치지 않는 구체화 뷰가 있으면 로그가 계속 커집니다(Administrator\'s Guide 19c 문제 해결 장). 그럴 때는 DBMS_MVIEW.PURGE_LOG나 PURGE_MVIEW_FROM_LOG로 정리하는데, 로그에서 지워진 구체화 뷰는 다음번에 전체 새로 고침을 해야 합니다(DBMS_MVIEW). 다른 DB에 있는 마스터를 DB 링크로 복제하는 구체화 뷰는 STALENESS가 UNDEFINED로 보입니다(Database Reference 19c).',
+    sources: ['crmv', 'crmvl', 'allmv', 'dbmsmv', 'mvtrb'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -10638,8 +10856,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null;
-  if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null;
+  if (S.stage === 27) { makeWorld27(L.id - 260); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 25) { makeWorld25(L.id - 240); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 23) { makeWorld23(L.id - 220); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -10703,7 +10922,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
