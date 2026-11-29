@@ -142,5 +142,6 @@
 "블록 손상과 Flashback Database": "Block corruption and Flashback Database",
 "Redo 로그와 ADRCI": "Redo logs and ADRCI",
 "공간 회수": "Reclaiming space",
-"증분 백업과 복구 카탈로그": "Incremental backups and the recovery catalog"
+"증분 백업과 복구 카탈로그": "Incremental backups and the recovery catalog",
+"Data Guard 보호 모드와 Active DG": "Data Guard protection modes and Active DG"
 }

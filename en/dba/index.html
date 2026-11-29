@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -10664,6 +10664,247 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   26단계. Data Guard 보호 모드, Active Data Guard, 스냅샷 대기 DB (레슨 251~253)
+   근거: Data Guard Concepts and Administration 19c(Data Guard Protection Modes, Opening a Physical Standby, Managing a Snapshot Standby),
+   Data Guard Broker 19c(EDIT CONFIGURATION SET PROTECTION MODE, LogXptMode, CONVERT DATABASE), Database Reference 19c(V$DATABASE),
+   Licensing Information User Manual 19c(Active Data Guard). 10단계 Data Guard 기초의 구성(dbserver02 orcl 주 DB, dbserver03 orclstby 대기 DB)에서 시작한다.
+   ===================================================================== */
+const DG26 = () => S.dg && S.dg.v26;
+const PROT26 = { MAXPERFORMANCE: 'MAXIMUM PERFORMANCE', MAXAVAILABILITY: 'MAXIMUM AVAILABILITY', MAXPROTECTION: 'MAXIMUM PROTECTION' };
+const protWord = (p) => ({ 'MAXIMUM PERFORMANCE': 'MaxPerformance', 'MAXIMUM AVAILABILITY': 'MaxAvailability', 'MAXIMUM PROTECTION': 'MaxProtection' })[p] || 'MaxPerformance';
+VIEWS['V$DATABASE'].cols.push(C('PROTECTION_LEVEL', 20));
+{ const o = VIEWS['V$DATABASE'].rows; VIEWS['V$DATABASE'].rows = () => o().map(r => {
+  const g = DG26(); if (!g) return Object.assign(r, { PROTECTION_LEVEL: r.PROTECTION_MODE });
+  const d = S.db; let om = r.OPEN_MODE;
+  if (d.role === 'SNAPSHOT STANDBY') om = 'READ WRITE';
+  else if (d.role === 'PHYSICAL STANDBY' && d.state === 'OPEN') om = S.dg.applyOn ? 'READ ONLY WITH APPLY' : 'READ ONLY';
+  return Object.assign(r, { OPEN_MODE: om, PROTECTION_MODE: g.prot, PROTECTION_LEVEL: d.role === 'PRIMARY' ? g.prot : g.prot, DATABASE_ROLE: d.role });
+}); }
+const stb26 = () => S.dg.dbs.orclstby;
+function dest26(d, other) { const x = d.xpt === 'ASYNC' ? 'ASYNC NOAFFIRM' : d.xpt === 'FASTSYNC' ? 'SYNC NOAFFIRM' : 'SYNC AFFIRM'; return `service="${other}", ${x} db_unique_name="${other}" valid_for=(online_logfile,all_roles)`; }
+function sql26(sql) {
+  const g = DG26(); if (!g) return undefined;
+  const U = sql.replace(/\s+/g, ' ').trim().toUpperCase().replace(/;$/, ''); const d = S.db; const ev = S.ev;
+  if (/^ALTER DATABASE OPEN( READ ONLY)?$/.test(U) && d.role === 'PHYSICAL STANDBY') {
+    needDba();
+    if (d.state === 'OPEN') throw new SqlErr('ORA-01531: a database already open by the instance', 0);
+    if (d.state !== 'MOUNTED') throw new SqlErr('ORA-01507: database not mounted', 0);
+    if (S.dg.applyOn) { unverified('dg26-10456', 'Concepts and Administration 19c says to stop redo apply before opening a physical standby (RECOVER MANAGED STANDBY DATABASE CANCEL). The wording of this error (ORA-10456) when you try to open it while apply is running was not verified in the 19c documentation this time.'); throw new SqlErr('ORA-10456: cannot open standby database; media recovery session may be in progress', 0); }
+    d.state = 'OPEN'; ev.adg = 'OPEN'; alertAdd(sql, 'Completed: ' + sql.replace(/;$/, ''));
+    return '\nDatabase altered.\n\n';
+  }
+  const dml = /^(INSERT|UPDATE|DELETE|MERGE|CREATE|DROP|ALTER TABLE|TRUNCATE)\b/.test(U);
+  if (dml && d.role === 'PHYSICAL STANDBY' && d.state === 'OPEN') { ev.ro26 = true; throw new SqlErr('ORA-16000: database or pluggable database open for read-only access', 0); }
+  if (d.role === 'SNAPSHOT STANDBY') {
+    let m;
+    if ((m = /^CREATE TABLE APP\.RELEASE_TEST\b/.exec(U))) {
+      if (d.tables['APP.RELEASE_TEST']) throw new SqlErr('ORA-00955: name is already used by an existing object', 0);
+      APP_TABLES['APP.RELEASE_TEST'] = [N('ID'), C('NOTE', 30)]; g.rt = [];
+      TABLE_SAMPLES['APP.RELEASE_TEST'] = () => (DG26() && DG26().rt || []).map(r => r.slice());
+      d.tables['APP.RELEASE_TEST'] = { count: 0, cols: [['ID', 'NUMBER'], ['NOTE', 'VARCHAR2(30)']] };
+      ev.snapDdl = true; return '\nTable created.\n\n';
+    }
+    if ((m = /^INSERT INTO APP\.RELEASE_TEST VALUES ?\( ?(\d+) ?, ?'([^']*)' ?\)$/i.exec(sql.replace(/\s+/g, ' ').trim().replace(/;$/, '')))) {
+      if (!d.tables['APP.RELEASE_TEST']) throw new SqlErr('ORA-00942: table or view does not exist', 12);
+      g.rt.push([+m[1], m[2]]); d.tables['APP.RELEASE_TEST'].count = g.rt.length; ev.snapDml = true; return '\n1 row created.\n\n';
+    }
+    if (/^COMMIT( WORK)?$/.test(U)) { ev.snapCommit = true; return '\nCommit complete.\n\n'; }
+    if (dml) return '\n' + note('On the snapshot standby in this lab, only CREATE TABLE app.release_test (id number, note varchar2(30)); and INSERT INTO app.release_test VALUES (number, \'text\'); are simulated.');
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql26(sql); if (x !== undefined) return x; return old(sql, raw); }; }
+
+const db26Label = (d) => d.role === 'PRIMARY' ? 'Primary database' : d.role === 'SNAPSHOT STANDBY' ? 'Snapshot standby database' : 'Physical standby database';
+function show26Cfg() {
+  const g = DG26(); const p = dgPrimary(); const o = Object.values(S.dg.dbs).filter(d => d !== p); const w = Math.max(...Object.values(S.dg.dbs).map(d => d.dgName.length));
+  let s = `\nConfiguration - ${S.dg.cfg}\n\n  Protection Mode: ${protWord(g.prot)}\n  Members:\n    ${p.dgName.padEnd(w)} - Primary database\n`;
+  for (const d of o) s += `      ${d.dgName.padEnd(w)} - ${db26Label(d)}\n`;
+  return s + `\nFast-Start Failover: DISABLED\n\nConfiguration Status:\nSUCCESS\n\n`;
+}
+function show26Db(d) {
+  if (d.role === 'PRIMARY') {
+    unverified('dg-showprim', 'The SHOW DATABASE output for the primary could not be confirmed with a 19c documentation example, so only the key lines are shown. The state value TRANSPORT-ON is in the database state description of Data Guard Broker 19c.');
+    return `\nDatabase - ${d.dgName}\n\n  Role:               PRIMARY\n  Intended State:     TRANSPORT-ON\n  Instance(s):\n    ${d.inst}\n\nDatabase Status:\nSUCCESS\n\n`;
+  }
+  const L = dgLag(); const snap = d.role === 'SNAPSHOT STANDBY';
+  const rtq = !snap && d.state === 'OPEN' && S.dg.applyOn ? 'ON' : 'OFF';
+  if (snap) unverified('dg26-snapshow', 'The layout of SHOW DATABASE for a snapshot standby (Role: SNAPSHOT STANDBY, apply off) was not verified against a 19c documentation example. What was verified: a snapshot standby keeps receiving redo from the primary but does not apply it (Concepts and Administration 19c).');
+  return `\nDatabase - ${d.dgName}\n\n  Role:               ${snap ? 'SNAPSHOT STANDBY' : 'PHYSICAL STANDBY'}\n  Intended State:     ${S.dg.applyOn && !snap ? 'APPLY-ON' : 'APPLY-OFF'}\n  Transport Lag:      ${lagWords(L.transport)} (computed 0 seconds ago)\n  Apply Lag:          ${lagWords(L.apply)} (computed 0 seconds ago)\n` + (S.dg.applyOn && !snap ? '  Apply Rate:         1.44 MByte/s\n' : '') + `  Real Time Query:    ${rtq}\n  Instance(s):\n    ${d.inst}\n\nDatabase Status:\nSUCCESS\n\n`;
+}
+{ const old = dgCmd; dgCmd = function (cmd, ctx) {
+  const g = DG26(); if (!g) return old(cmd, ctx);
+  const t = cmd.replace(/;\s*$/, '').replace(/\s+/g, ' ').trim(); const U = t.toUpperCase(); let m; const ev = S.ev;
+  if (/^CONNECT\b/.test(U) || /^HELP\b/.test(U) || !ctx.conn) return old(cmd, ctx);
+  if (/^SHOW CONFIGURATION( VERBOSE)?$/.test(U)) { ev.dgShow = 'CONFIGURATION'; return show26Cfg(); }
+  if ((m = /^SHOW DATABASE (?:VERBOSE )?['"]?(\w+)['"]?(?: ['"]?(\w+)['"]?)?$/i.exec(t))) {
+    const d = dgDb(m[1]); if (!d) return old(cmd, ctx);
+    if (m[2]) {
+      const pn = m[2].toUpperCase();
+      if (pn !== 'LOGXPTMODE') return '\n' + note('In this lab only the property LogXptMode is shown.');
+      ev.dgShow = 'PROP ' + d.dgName.toUpperCase(); ev.dgProp = d.dgName;
+      return `  LogXptMode = ${d.xpt}\n`;
+    }
+    ev.dgShow = 'DATABASE ' + d.dgName.toUpperCase();
+    return show26Db(d);
+  }
+  if ((m = /^EDIT DATABASE ['"]?(\w+)['"]? SET PROPERTY ['"]?(\w+)['"]?\s*=\s*['"]?(\w+)['"]?$/i.exec(t))) {
+    const d = dgDb(m[1]); if (!d) return old(cmd, ctx);
+    if (m[2].toUpperCase() !== 'LOGXPTMODE') return '\n' + note('In this lab only the property LogXptMode is changed.');
+    const v = m[3].toUpperCase(); if (!['ASYNC', 'SYNC', 'FASTSYNC'].includes(v)) return '\n' + note('The value of LogXptMode is one of ASYNC, SYNC and FASTSYNC (Data Guard Broker 19c). The actual error wording for an invalid value was not verified.');
+    if (g.prot !== 'MAXIMUM PERFORMANCE' && v === 'ASYNC') return `Error: ORA-16627: operation disallowed since no member would remain to support protection mode\n\nFailed.\n`;
+    d.xpt = v; ev.dgProp26 = { db: d.dgName, v };
+    const other = Object.values(S.dg.dbs).find(x => x !== d);
+    other.params.log_archive_dest_2 = ['string', dest26(d, d.dgName)];
+    return `Property "${m[2]}" updated\n` + note('This output is the same as the Data Guard Broker 19c example. LogXptMode values: SYNC sends with SYNC AFFIRM, ASYNC with ASYNC NOAFFIRM, FASTSYNC with SYNC NOAFFIRM.');
+  }
+  if ((m = /^EDIT CONFIGURATION SET PROTECTION MODE AS (\w+)$/i.exec(t))) {
+    const want = PROT26[m[1].toUpperCase()]; if (!want) return '\n' + note('The protection mode is one of MaxPerformance, MaxAvailability and MaxProtection.');
+    const s = Object.values(S.dg.dbs).find(d => d.role !== 'PRIMARY');
+    if (want !== 'MAXIMUM PERFORMANCE' && s.xpt === 'ASYNC') { ev.dgProtFail = want; unverified('dg26-16627', 'Data Guard Broker 19c says to make at least one standby receive redo with SYNC or FASTSYNC before raising the protection mode. What DGMGRL actually shows when that is not done was not verified against a 19c documentation example. The ORA-16627 wording is one of those in Oracle Error Help.'); return `Error: ORA-16627: operation disallowed since no member would remain to support protection mode\n\nFailed.\n`; }
+    if (want === 'MAXIMUM PROTECTION') return '\n' + note('In this lab the mode is not raised to MaxProtection. In a configuration with only one standby, MaxProtection stops the primary when the standby stops (Concepts and Administration 19c). So the documentation recommends having two or more standbys.');
+    g.prot = want; for (const d of Object.values(S.dg.dbs)) d.prot = want; ev.dgProt = want;
+    return 'Succeeded.\n';
+  }
+  if ((m = /^EDIT DATABASE ['"]?(\w+)['"]? SET STATE\s*=\s*['"]?([A-Z-]+)['"]?$/i.exec(t))) {
+    const d = dgDb(m[1]); if (d && d.role === 'SNAPSHOT STANDBY') return '\n' + note('Redo is not applied to a snapshot standby. To apply again, convert it back with CONVERT DATABASE ... TO PHYSICAL STANDBY.');
+    const r = old(cmd, ctx);
+    if (d && /APPLY-ON/i.test(m[2]) && d.state === 'OPEN') ev.adg = 'RTQ';
+    return r;
+  }
+  if ((m = /^CONVERT DATABASE ['"]?(\w+)['"]? TO (SNAPSHOT|PHYSICAL) STANDBY$/i.exec(t))) {
+    const d = dgDb(m[1]); if (!d) return old(cmd, ctx);
+    const to = m[2].toUpperCase();
+    if (to === 'SNAPSHOT') {
+      if (d.role !== 'PHYSICAL STANDBY') return '\n' + note(`${d.dgName} is not a physical standby. The actual error wording was not verified.`);
+      const now = new Date(); const nm = `SNAPSHOT_STANDBY_REQUIRED_${p2(now.getMonth() + 1)}/${p2(now.getDate())}/${now.getFullYear()} ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
+      d.rps = (d.rps || []).concat([{ name: nm, scn: (d.scn || 4518230) + 120, time: now, g: true, size: 209715200 }]);
+      d.role = 'SNAPSHOT STANDBY'; d.state = 'OPEN'; S.dg.applyOn = false; S.dg.applyOffAt = Date.now(); g.snapAt = Date.now(); ev.dgConvert = 'SNAPSHOT';
+      return `Converting database "${d.dgName}" to a Snapshot Standby database, please wait...\nDatabase "${d.dgName}" converted successfully\n` + note('This output is the same as the CONVERT DATABASE example in Data Guard Broker 19c. The name format of the automatically created guaranteed restore point (SNAPSHOT_STANDBY_REQUIRED_...) was not verified in the 19c documentation and is an example.');
+    }
+    if (d.role !== 'SNAPSHOT STANDBY') return '\n' + note(`${d.dgName} is not a snapshot standby. The actual error wording was not verified.`);
+    d.rps = (d.rps || []).filter(p => !/^SNAPSHOT_STANDBY_REQUIRED_/.test(p.name));
+    delete d.tables['APP.RELEASE_TEST']; g.rt = [];
+    d.role = 'PHYSICAL STANDBY'; d.state = 'MOUNTED'; S.dg.applyOn = true; S.dg.applyOffAt = 0; ev.dgConvert = 'PHYSICAL';
+    return `Converting database "${d.dgName}" to a Physical Standby database, please wait...\nOperation requires shutdown of instance "${d.inst}" on database "${d.dgName}"\nShutting down instance "${d.inst}"...\nDatabase closed.\nDatabase dismounted.\nORACLE instance shut down.\nOperation requires startup of instance "${d.inst}" on database "${d.dgName}"\nStarting instance "${d.inst}"...\nORACLE instance started.\nDatabase mounted.\nContinuing to convert database "${d.dgName}" ...\nDatabase "${d.dgName}" converted successfully\n`;
+  }
+  return old(cmd, ctx);
+}; }
+
+function makeWorld26(lid) {
+  makeWorld9(1);
+  const g = S.dg, prim = g.local, stb = g.remote;
+  stb.tables = Object.assign({}, prim.tables);   // 스냅샷 대기 DB에서 만든 테이블이 주 DB에 보이지 않게
+  prim.xpt = 'ASYNC'; stb.xpt = 'ASYNC';
+  stb.params.db_recovery_file_dest = prim.params.db_recovery_file_dest;
+  g.v26 = { prot: 'MAXIMUM PERFORMANCE', rt: [], snapAt: 0 };
+  delete APP_TABLES['APP.RELEASE_TEST']; delete TABLE_SAMPLES['APP.RELEASE_TEST'];
+  const O = 'oracle', OI = 'oinstall';
+  if (lid === 1) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] Team lead (email)
+- Last month's audit pointed out that "if the primary server suddenly dies, the last few seconds of orders could be lost".
+- The current configuration is MaxPerformance (asynchronous transport). Please raise it to MaxAvailability in tonight's maintenance window.
+- The network team confirmed the two servers are in the same data center (round trip about 0.3 ms), so the cost of synchronous transport is small.
+- What to check: transport mode (LogXptMode), protection mode, PROTECTION_MODE and PROTECTION_LEVEL in V$DATABASE.
+`));
+  if (lid === 2) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] Business team → DBA team
+- Every morning the settlement queries use a lot of CPU on the primary and slow down order processing.
+- The company bought the Active Data Guard option license this quarter (confirmed by purchasing).
+- Please open the standby (orclstby) read-only while redo apply keeps running. The query programs will move to the standby.
+- What to check: OPEN_MODE, whether queries work on the standby, whether writes are blocked, apply lag.
+`));
+  if (lid === 3) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Work order] Team lead (email)
+- There is a request to test tomorrow's order program release with the same data as production.
+- Please turn the standby (orclstby) into a snapshot standby for a while, so the test team can even write.
+- As a test marker, create the table app.release_test and insert one row: (1, 'release 2026.12')
+- When the test is over, convert it back to a physical standby, check that the accumulated redo is applied, and leave the result in ~/snapshot_test.txt.
+- Make sure to check that redo from the primary is still received while it is a snapshot.
+`));
+}
+Object.assign(SRC, {
+  dgprot: ['Data Guard Concepts and Administration 19c · Oracle Data Guard Protection Modes (the three protection modes and transport modes)', D19 + 'sbydb/oracle-data-guard-protection-modes.html'],
+  dgbprot: ['Data Guard Broker 19c · Command-Line Interface Reference (EDIT CONFIGURATION SET PROTECTION MODE, CONVERT DATABASE)', D19 + 'dgbkr/oracle-data-guard-broker-commands.html'],
+  dgbmem: ['Data Guard Broker 19c · Managing the Members of a Broker Configuration (LogXptMode values, real-time query, converting to a snapshot standby)', D19 + 'dgbkr/managing-oracle-data-guard-broker-configuration-members.html'],
+  dgscen: ['Data Guard Broker 19c · Scenarios Using the DGMGRL Command-Line Interface (snapshot standby: FRA required, guaranteed restore point, changes discarded)', D19 + 'dgbkr/examples-using-data-guard-broker-DGMGRL-utility.html'],
+  e16000: ['Oracle Error Help · ORA-16000', 'https://docs.oracle.com/en/error-help/db/ora-16000/'],
+  dgopen: ['Data Guard Concepts and Administration 19c · Opening a Physical Standby Database (real-time query, ORA-16000)', D19 + 'sbydb/managing-oracle-data-guard-physical-standby-databases.html'],
+  dgsnap: ['Data Guard Concepts and Administration 19c · Managing a Snapshot Standby Database', D19 + 'sbydb/managing-oracle-data-guard-physical-standby-databases.html'],
+    adglic: ['Database Licensing Information User Manual 19c · Active Data Guard', D19 + 'dblic/Licensing-Information.html'],
+  vdb26: ['Database Reference 19c · V$DATABASE (PROTECTION_MODE, PROTECTION_LEVEL, OPEN_MODE)', D19 + 'refrn/V-DATABASE.html'],
+});
+const onStb26 = () => S.dg && S.db === S.dg.dbs.orclstby;
+LESSONS.push(
+  { id: 251, stage: 26, title: 'Raise the protection mode: from asynchronous to MaxAvailability', short: 'Protection mode', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'An audit pointed out that "if the primary suddenly dies, the last few seconds of orders could be lost". The Data Guard configuration is now MaxPerformance (asynchronous transport). Tonight you raise it to MaxAvailability. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Look at the current protection mode with the broker', hint: 'dgmgrl /\nshow configuration', done: ev => ev.dgShow === 'CONFIGURATION',
+        why: '<code>Protection Mode: MaxPerformance</code>. This is the default: the primary commits without waiting for redo to reach the standby. So there is almost no effect on primary performance, but if the primary suddenly disappears, data can be lost up to the redo not yet sent.' },
+      { text: 'Look at the transport mode (LogXptMode) of the standby', hint: 'show database orclstby LogXptMode', done: ev => ev.dgProp === 'orclstby',
+        why: '<code>ASYNC</code>. The protection mode depends on the transport mode, so MaxAvailability and MaxProtection need synchronous transport (SYNC or FASTSYNC).' },
+      { text: 'Try raising it to MaxAvailability as it is', hint: 'edit configuration set protection mode as maxavailability;', done: ev => ev.dgProtFail === 'MAXIMUM AVAILABILITY',
+        why: 'The broker refuses. MaxAvailability cannot be guaranteed with a standby that receives asynchronously. So the order is "change the transport mode first, then the protection mode".' },
+      { text: 'Change the transport to the standby to SYNC', hint: "edit database orclstby set property LogXptMode='SYNC';", done: () => stb26().xpt === 'SYNC',
+        why: 'LogXptMode is how redo is sent "to this database". With SYNC, the primary waits at commit for confirmation that the redo reached the standby. The broker changes <code>LOG_ARCHIVE_DEST_2</code> on the primary to SYNC AFFIRM for you.' },
+      { text: 'Also change the orcl side to SYNC for when the roles change', hint: "edit database orcl set property LogXptMode='SYNC';", done: () => S.dg.dbs.orcl.xpt === 'SYNC',
+        why: 'If orclstby becomes the primary through a switchover or failover, this time orcl receives the redo. To keep the same protection then, set the orcl property in advance too.' },
+      { text: 'Raise it to MaxAvailability again', hint: 'edit configuration set protection mode as maxavailability;', done: () => DG26().prot === 'MAXIMUM AVAILABILITY',
+        why: '<code>Succeeded.</code> Concepts and Administration 19c: MaxAvailability gives the highest level of protection possible without compromising the availability of the primary. The primary does not stop even if contact with the standby is lost. This is how it differs from MaxProtection, which stops the primary when the standby does not respond.' },
+      { text: 'Look at the configuration again', hint: 'show configuration', done: ev => ev.dgShow === 'CONFIGURATION' && DG26().prot === 'MAXIMUM AVAILABILITY' },
+      { text: 'Leave DGMGRL and look at the protection mode and actual protection level in SQL', hint: 'exit\nsqlplus / as sysdba\ncol protection_mode format a22\ncol protection_level format a22\nselect protection_mode, protection_level from v$database;\nshow parameter log_archive_dest_2', done: ev => selCols(ev, 'V$DATABASE', 'PROTECTION_LEVEL') && DG26().prot === 'MAXIMUM AVAILABILITY',
+        why: '<code>PROTECTION_MODE</code> is the mode you set; <code>PROTECTION_LEVEL</code> is an aggregation of the protection of all standby destinations (Database Reference 19c). Its values also include RESYNCHRONIZATION and UNPROTECTED. If contact with the standby is lost, MODE stays the same but only LEVEL can drop, so the morning check looks at whether the two values match.' },
+    ],
+    field: 'SYNC transport waits for the standby\'s response on every commit, so the round-trip time (RTT) between the two servers is added directly to commit time. So SYNC is used only within the same data center or a short distance, and ASYNC is used for a distant disaster recovery site. Compare the log file sync wait time in AWR before and after the change to check the effect. MaxProtection stops the primary when the standby does not respond, so consider it only in configurations with two or more standbys.',
+    sources: ['dgprot', 'dgbprot', 'dgbmem', 'vdb26'] },
+
+  { id: 252, stage: 26, title: 'Active Data Guard: move query work to the standby', short: 'Active DG', start: 'oracle',
+    who: 'Business team request',
+    situation: 'Every morning the settlement queries use a lot of CPU on the primary and slow down order processing. The company bought the Active Data Guard option license, so open the standby read-only with redo apply still running and move the query work there. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Look at the standby state with the broker', hint: 'dgmgrl /\nshow database orclstby', done: ev => ev.dgShow === 'DATABASE ORCLSTBY',
+        why: '<code>Real Time Query: OFF</code>. The standby is now MOUNTED and only applies redo, so nobody can query it.' },
+      { text: 'Stop apply on the standby', hint: "edit database orclstby set state='APPLY-OFF';", done: () => !S.dg.applyOn,
+        why: 'To open a physical standby you must first stop redo apply. The order in Concepts and Administration 19c is, in SQL, <code>RECOVER MANAGED STANDBY DATABASE CANCEL</code> → <code>ALTER DATABASE OPEN</code> → <code>RECOVER MANAGED STANDBY DATABASE DISCONNECT</code>. Because this configuration is managed by the broker, this lab stops and starts apply with broker commands (SET STATE). A broker documentation example with exactly this sequence was not found.' },
+      { text: 'Leave DGMGRL, connect to the standby and open it', hint: 'exit\nsqlplus sys/Oracle#19c@ORCLSTBY as sysdba\nalter database open;', done: () => stb26().state === 'OPEN',
+        why: 'A physical standby opens read-only even with <code>ALTER DATABASE OPEN</code>. Until apply is started again, OPEN_MODE is <code>READ ONLY</code> (Concepts and Administration 19c example).' },
+      { text: 'Leave SQL*Plus and turn apply back on with the broker', hint: "exit\ndgmgrl /\nedit database orclstby set state='APPLY-ON';\nshow database orclstby", done: ev => ev.dgShow === 'DATABASE ORCLSTBY' && S.dg.applyOn && stb26().state === 'OPEN',
+        why: '<code>Real Time Query: ON</code>. Applying redo while open is real-time query, and that is a feature of the Active Data Guard option.' },
+      { text: 'Leave DGMGRL and look at the standby\'s OPEN_MODE', hint: 'exit\nsqlplus sys/Oracle#19c@ORCLSTBY as sysdba\nselect database_role, open_mode from v$database;', done: ev => selCols(ev, 'V$DATABASE', 'OPEN_MODE') && onStb26() && stb26().state === 'OPEN' && S.dg.applyOn,
+        why: '<code>READ ONLY WITH APPLY</code>. If it is open with apply off, it shows <code>READ ONLY</code>. This value tells you whether Active Data Guard is being used.' },
+      { text: 'Run a query on the standby', hint: 'select count(*) from app.order_hist;', done: ev => qsel(ev, 'APP.ORDER_HIST') && onStb26() },
+      { text: 'Try writing on the standby', hint: "update app.customer set grade = 'VIP' where cust_id = 10233;", done: ev => !!ev.ro26,
+        why: '<code>ORA-16000: database or pluggable database open for read-only access</code>. Oracle Error Help: the error raised when you try to modify the database with DML or DDL. Because it is read-only, if the query program has writes mixed in, it fails here. Before moving it, check that the program really only queries.' },
+      { text: 'See how late the query results are from the apply lag', hint: "col name format a12\ncol value format a18\nselect name, value from v$dataguard_stats where name = 'apply lag';", done: ev => qsel(ev, 'V$DATAGUARD_STATS') && onStb26(),
+        why: 'Query results on the standby lag behind the primary by the apply lag. Tell the business team "it may be a few seconds behind", and add the lag to the daily check items.' },
+    ],
+    field: 'Real-time query needs the Active Data Guard option license. Without the license you can open a physical standby only with apply off (READ ONLY), and meanwhile the standby falls behind. To prevent turning it on by mistake, many companies write the license status in their operations documents. If the query program connects through a role-based service on the standby, the connect string does not need to change after a switchover (this lab does not cover service setup).',
+    sources: ['dgopen', 'dgbmem', 'adglic', 'e16000', 'vdb26'] },
+
+  { id: 253, stage: 26, title: 'Graduation mission: test a release on a snapshot standby and convert it back', short: 'Graduation mission', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'There is a request to test tomorrow\'s order program release with the same data as production. Turn the standby into a snapshot standby for a while so the test team can even write, and convert it back when done. The instructions are in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the work order', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Convert the standby to a snapshot standby', hint: 'dgmgrl /\nconvert database orclstby to snapshot standby;', done: () => stb26().role === 'SNAPSHOT STANDBY',
+        why: 'A snapshot standby is a standby opened for reading and writing. A guaranteed restore point is created automatically during conversion, and converting back returns to that point, discarding all changes made during the test. That is why a fast recovery area (FRA) is required (both guides agree). The guides differ on whether Flashback Database must be on: Data Guard Broker 19c says it must be enabled, and Concepts and Administration 19c says it is not necessary. The standby in this lab has an FRA, so it is converted as is.' },
+      { text: 'Look at the configuration', hint: 'show configuration', done: ev => ev.dgShow === 'CONFIGURATION' && stb26().role === 'SNAPSHOT STANDBY' },
+      { text: 'Leave DGMGRL and look at the role and restore point of the snapshot standby', hint: "exit\nsqlplus sys/Oracle#19c@ORCLSTBY as sysdba\nselect database_role, open_mode from v$database;\ncol name format a45\nselect name, guarantee_flashback_database from v$restore_point;", done: ev => qsel(ev, 'V$RESTORE_POINT') && onStb26() && stb26().role === 'SNAPSHOT STANDBY',
+        why: '<code>SNAPSHOT STANDBY</code>, <code>READ WRITE</code>. The restore point name starts with <code>SNAPSHOT_STANDBY_REQUIRED_</code> and is guaranteed (YES). Do not drop this restore point.' },
+      { text: 'Create the test marker table and insert a row', hint: "create table app.release_test (id number, note varchar2(30));\ninsert into app.release_test values (1, 'release 2026.12');\ncommit;\nselect * from app.release_test;", done: ev => qsel(ev, 'APP.RELEASE_TEST') && DG26().rt.length > 0,
+        why: 'Writes work on a snapshot standby. This change exists only on the standby, not on the primary.' },
+      { text: 'Leave SQL*Plus and check that redo is still received', hint: 'exit\ndgmgrl /\nshow database orclstby', done: ev => ev.dgShow === 'DATABASE ORCLSTBY' && stb26().role === 'SNAPSHOT STANDBY',
+        why: 'Transport Lag is 0, so redo keeps arriving, and Apply Lag keeps growing since the conversion to snapshot. The received redo is applied all at once after converting back. So the longer it stays a snapshot, the longer it takes to catch up after converting back, and if the primary is lost in the meantime, failover is delayed by that much too.' },
+      { text: 'Convert it back to a physical standby', hint: 'convert database orclstby to physical standby;', done: ev => ev.dgConvert === 'PHYSICAL' || (stb26().role === 'PHYSICAL STANDBY' && DG26().snapAt > 0),
+        why: 'The broker shuts down and restarts the instance, goes back to the guaranteed restore point, converts it to a physical standby and starts apply again. The app.release_test created during the test disappears at this point.' },
+      { text: 'Check the configuration and apply state', hint: 'show configuration\nshow database orclstby', done: ev => ev.dgShow === 'DATABASE ORCLSTBY' && stb26().role === 'PHYSICAL STANDBY' && S.dg.applyOn && DG26().snapAt > 0 },
+      { text: 'Leave DGMGRL and record the result', hint: 'exit\necho "orclstby: converted to snapshot standby and tested app.release_test (writable, guaranteed restore point SNAPSHOT_STANDBY_REQUIRED_ checked). Redo kept arriving during snapshot (transport lag 0). Converted back to physical standby, test changes discarded and apply resumed." > ~/snapshot_test.txt', done: ev => !!(lookup('/home/oracle/snapshot_test.txt').node) && stb26().role === 'PHYSICAL STANDBY' && DG26().snapAt > 0 },
+    ],
+    field: 'A snapshot standby is an Enterprise Edition feature and can be used without the Active Data Guard option (Licensing Information User Manual 19c). While it is a snapshot standby, the standby does not follow the primary, so disaster protection is weaker for that time. So set a test time window and convert back right after. If you use a protection mode such as MaxAvailability with only one standby, check the impact first. Flashback logs accumulate for the blocks changed during the test, so watch FRA space too.',
+    sources: ['dgsnap', 'dgbprot', 'dgscen', 'adglic'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -10678,7 +10919,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 25) { makeWorld25(L.id - 240); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 25) { makeWorld25(L.id - 240); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 23) { makeWorld23(L.id - 220); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 22) { makeWorld22(L.id - 210); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -10742,7 +10984,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
