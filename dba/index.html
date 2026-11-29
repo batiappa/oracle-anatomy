@@ -1719,7 +1719,7 @@ function runSeq(cmds, k) {
   S.ev.stages.push(...c.pipeline);
   // 대화형 명령은 단독으로만 실행
   if (c.pipeline.length === 1 && name && name.includes('/')) { const r = lookup(normPath(name, S.cwd)); if (r && r.node && r.node.bin && INTERACTIVE[r.node.bin] && can(r.node, 1) && !(c.redir && CMDS[r.node.bin])) { INTERACTIVE[r.node.bin]([r.node.bin].concat(first.slice(1)), () => runSeq(cmds, k + 1)); return; } }
-  if (c.pipeline.length === 1 && INTERACTIVE[name] && !(typeof PATHBIN !== 'undefined' && PATHBIN.has(name) && (!findInPath(name) || c.redir))) { INTERACTIVE[name](first, () => runSeq(cmds, k + 1)); return; }
+  if (c.pipeline.length === 1 && INTERACTIVE[name] && !(name === 'sqlplus' && c.redir && first.some(x => x.startsWith('@'))) && !(typeof PATHBIN !== 'undefined' && PATHBIN.has(name) && (!findInPath(name) || c.redir))) { INTERACTIVE[name](first, () => runSeq(cmds, k + 1)); return; }
   let stdin = ''; let res = { out: '', err: '', code: 0 };
   for (let i = 0; i < c.pipeline.length; i++) {
     const argv = c.pipeline[i]; const last = i === c.pipeline.length - 1;
@@ -2791,7 +2791,7 @@ INTERACTIVE.sqlplus = function (argv, done) {
   if (!S.env.ORACLE_SID && !a.some(x => x.includes('@'))) { /* ORACLE_SID 가 없으면 로컬 접속이 실패한다 */ }
   const silent = a.some(x => /^-s(ilent)?$/i.test(x));
   const rest = a.filter(x => !/^-/.test(x)).join(' ');
-  S.sql = newSqlCtx(); S.sqlHist = S.sqlHist || [];
+  S.sql = newSqlCtx(); S.sqlHist = S.sqlHist || []; S.sql.silent = silent;
   if (!silent) print(sqlBanner());
   const start = () => sqlLoop(done);
   if (/^\/nolog$/i.test(rest.trim())) { start(); return; }
@@ -2825,7 +2825,7 @@ function sqlLoop(done) {
   const me = S.sql;
   const pr = () => (me.buf.length ? String(me.buf.length + 1).padStart(3) + '  ' : 'SQL> ');
   const next = () => { mode = { type: 'line', hist: S.sqlHist, onSubmit(v) { onLine(v); }, cancel() { me.buf = []; print(''); next(); return true; } }; setPrompt(pr()); };
-  const exit = () => { if (me.conn) print(`Disconnected from ${RDBMS_BANNER}\nVersion ${SQLVER}\n`); sqlDisconnect(); S.sql = null; if (S.dg) S.db = S.dg.local; S.ev = newEv(''); S.ev.type = 'sql-exit'; checkLesson(S.ev); mode = null; done(); };
+  const exit = () => { if (me.conn && !me.silent) print(`Disconnected from ${RDBMS_BANNER}\nVersion ${SQLVER}\n`); sqlDisconnect(); S.sql = null; if (S.dg) S.db = S.dg.local; S.ev = newEv(''); S.ev.type = 'sql-exit'; checkLesson(S.ev); mode = null; done(); };
   me.exit = exit; me.next = next;
   const onLine = (v) => {
     if (v.trim()) S.sqlHist.push(v);
@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -8000,6 +8000,342 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   17단계. 셸 자동화와 스케줄러: sqlplus -s 스크립트, cron 환경, DBMS_SCHEDULER (레슨 161~163)
+   근거: SQL*Plus User's Guide 19c(SQLPLUS 명령의 -S, @스크립트, EXIT, SP2-0310), crontab(1)·crontab(5) 매뉴얼 페이지,
+   Database Reference 19c(DBA_SCHEDULER_JOBS, DBA_SCHEDULER_JOB_RUN_DETAILS), PL/SQL Packages 19c DBMS_SCHEDULER.
+   ===================================================================== */
+/* ---------- SQL*Plus 스크립트 실행: @파일 ---------- */
+function sqlFileLines(spec) {
+  let path = spec.replace(/^@+/, '').trim().replace(/;$/, '').replace(/^\?/, OH).replace(/^\$ORACLE_HOME|^\$\{ORACLE_HOME\}/, OH).replace(/^~(?=\/)/, USERS[S.user].home);
+  if (!/\.\w+$/.test(path.split('/').pop())) path += '.sql';
+  const abs = normPath(path, S.cwd); const r = lookup(abs);
+  if (!r || !r.node || r.node.t !== 'f' || !can(r.node, 4)) return null;
+  S.ev.read.add(r.path);
+  return { abs: r.path, lines: (r.node.gen ? r.node.gen() : r.node.txt || '').split('\n') };
+}
+/* 파일의 줄을 SQL*Plus에 차례로 넣는다. EXIT를 만나면 'exit'를 돌려준다 */
+function sqlRunLines(lines) {
+  for (const l of lines) {
+    if (/^\s*(--|REM\b)/i.test(l)) continue;
+    const r = sqlInput(l);
+    if (r === 'exit') return 'exit';
+    if (r === 'wait') return 'wait';
+  }
+  return null;
+}
+{ const o = sql6; sql6 = function (t) {
+  if (!t.startsWith('@') || /awrrpt/i.test(t)) return o(t);
+  if (!needConn()) return true;
+  const f = sqlFileLines(t);
+  if (!f) { print(`SP2-0310: unable to open file "${t.replace(/^@+/, '').trim()}"\n`); return true; }
+  S.ev.sqlScript = f.abs;
+  const r = sqlRunLines(f.lines);
+  if (r === 'exit') { S.sql.exit(); return 'wait'; }
+  return true;
+}; }
+/* sqlplus [-s] 접속정보 @스크립트: 대화형으로 실행하면 스크립트에 EXIT가 없을 때 SQL> 에 남는다(문서). 리다이렉션·스크립트 안에서는 출력만 모은다 */
+function sqlplusArgs(argv) {
+  const a = argv.slice(1); const silent = a.some(x => /^-s(ilent)?$/i.test(x)); const at = a.findIndex(x => x.startsWith('@'));
+  const spec = a.filter((x, i) => !/^-/.test(x) && (at < 0 || i < at)).join(' ');
+  return { silent, script: at >= 0 ? a[at] : null, spec };
+}
+function sqlplusBatch(argv) {
+  const { silent, script, spec } = sqlplusArgs(argv);
+  const save = S.sql; const oldPrint = print; let buf = ''; const notes = [];
+  print = (s) => { if (s == null) return; String(s).replace(/\u0001NOTE([\s\S]*?)\u0001END\n?/g, (m) => { notes.push(m); return ''; }); buf += String(s).replace(/\u0001NOTE[\s\S]*?\u0001END\n?/g, ''); };
+  let exited = false;
+  try {
+    S.sql = newSqlCtx(); S.sqlHist = S.sqlHist || [];
+    if (!silent) print(sqlBanner());
+    const c = parseConnSpec(spec || '');
+    let e = null;
+    if (!spec) e = 'nologin';
+    else if (!S.env.ORACLE_SID && !c.svc) e = 'ORA-12162: TNS:net service name is incorrectly specified';
+    else e = tryConnect(c);
+    if (e === 'nologin') { print(note('실습: 스크립트 실행에서는 접속 정보를 꼭 적습니다(예: sqlplus -s / as sysdba @파일).')); }
+    else if (e) { print(`ERROR:\n${e}\n\n\n`); S.ev.batchErr = e; }
+    else {
+      if (!silent) print(connectedMsg() + '\n');
+      S.sql.exit = () => { exited = true; };
+      const f = sqlFileLines(script);
+      if (!f) print(`SP2-0310: unable to open file "${script.replace(/^@+/, '')}"\n`);
+      else { S.ev.sqlScript = f.abs; const r = sqlRunLines(f.lines); if (r === 'exit') exited = true; }
+      if (exited && !silent) print(`Disconnected from ${RDBMS_BANNER}\nVersion ${SQLVER}\n`);
+    }
+  } finally { if (S.sql) sqlDisconnect(true); S.sql = save; if (S.dg) S.db = S.dg.local; print = oldPrint; }
+  S.lastBatch = { exited, silent, err: S.ev.batchErr || null };
+  if (!exited && !S.ev.batchErr) notes.push(note('스크립트에 EXIT가 없으면 SQL*Plus는 스크립트를 마친 뒤에도 끝나지 않고 다음 입력을 기다립니다. 셸 스크립트나 cron에서는 입력이 오지 않으므로 SQL 파일 끝에 exit를 꼭 넣습니다. (실습에서는 여기서 끝냅니다.)'));
+  return { out: buf, err: '', code: S.ev.batchErr ? 1 : 0, notes: notes.join('') };
+}
+{ const o = INTERACTIVE.sqlplus; INTERACTIVE.sqlplus = function (argv, done) {
+  const { script } = sqlplusArgs(argv);
+  if (!script || !findInPath('sqlplus')) return o(argv, done);
+  // 대화형으로 실행: 접속 → 스크립트 → EXIT 없으면 SQL> 에 남는다
+  const { silent, spec } = sqlplusArgs(argv);
+  if (!spec) return o(argv, done);
+  S.sql = newSqlCtx(); S.sqlHist = S.sqlHist || []; S.sql.silent = silent;
+  if (!silent) print(sqlBanner());
+  const c = parseConnSpec(spec);
+  const e = !S.env.ORACLE_SID && !c.svc ? 'ORA-12162: TNS:net service name is incorrectly specified' : tryConnect(c);
+  if (e) { print(`ERROR:\n${e}\n\n\n`); S.sql = null; S.ev.batchErr = e; checkLesson(S.ev); done(); return; }
+  if (!silent) print(connectedMsg() + '\n');
+  sqlLoop(done);
+  const f = sqlFileLines(script);
+  if (!f) { print(`SP2-0310: unable to open file "${script.replace(/^@+/, '')}"\n`); return; }
+  S.ev.sqlScript = f.abs;
+  const r = sqlRunLines(f.lines);
+  S.lastBatch = { exited: r === 'exit', silent };
+  if (r === 'exit') { checkLesson(S.ev); S.sql.exit(); return; }
+  checkLesson(S.ev);
+}; }
+{ const o = CMDS.sqlplus; CMDS.sqlplus = function (argv, io) {
+  if (S.sql || !sqlplusArgs(argv).script) return o(argv, io);
+  const r = sqlplusBatch(argv); if (r.notes) print(r.notes); return { out: r.out, err: r.err, code: r.code };
+}; }
+/* ---------- 셸 스크립트: 리다이렉션, &&, 오류 줄 번호, env -i로 준 환경 ---------- */
+runScript = function (sc, done) {
+  const saveEnv = S.env; if (sc.env) S.env = sc.env;
+  const raw = sc.txt.split('\n');
+  if (sc.path.endsWith('old_monitor.sh')) { print(note('이 스크립트는 끝없이 도는 반복문이라 실습에서는 실행하지 않습니다.')); S.lastCode = 0; S.env = saveEnv; done(); return; }
+  const save = S.ev; let code = 0;
+  raw.forEach((l, i) => {
+    if (!l.trim() || l.trim().startsWith('#')) return;
+    const cmds = parseLine(l);
+    for (let k = 0; k < cmds.length; k++) {
+      const c = cmds[k];
+      if (k > 0 && cmds[k - 1].sep === '&&' && code !== 0) break;
+      if (k > 0 && cmds[k - 1].sep === '||' && code === 0) continue;
+      let stdin = '', res = ok();
+      for (let j = 0; j < c.pipeline.length; j++) {
+        const argv = c.pipeline[j];
+        res = argv[0] === 'sqlplus' ? (findInPath('sqlplus') ? CMDS.sqlplus(argv, { stdin }) : fail('-bash: sqlplus: command not found\n', 127)) : execOne(argv, { stdin, tty: j === c.pipeline.length - 1, pipeNext: c.pipeline[j + 1] });
+        if (res.err) { print(res.err.replace(/^-bash: /gm, `${sc.path}: line ${i + 1}: `), 'err'); if (/command not found/.test(res.err)) save.cmdNotFound = true; }
+        stdin = res.out;
+      }
+      code = res.code || 0;
+      if (c.redir && c.redir.file) {
+        const abs = normPath(c.redir.file.replace(/^~(?=\/)/, USERS[S.user].home), S.cwd); const r = lookup(abs);
+        const txt = (c.redir.op === '>>' && r && r.node && r.node.txt != null ? r.node.txt : '') + (res.out || '').replace(/<[^>]+>/g, '');
+        const m = mkfile(abs, txt); if (m.err) print(`${sc.path}: line ${i + 1}: ${c.redir.file}: ${m.err === 'perm' ? 'Permission denied' : 'No such file or directory'}\n`, 'err'); else save.wrote = abs;
+      } else print(res.out, null, res.html);
+    }
+  });
+  S.env = saveEnv;
+  S.ev = save; S.ev.scriptRan = sc.path; S.ev.scriptEnv = !!sc.env; S.lastCode = code; done();
+};
+/* env -i 이름=값 ... 명령: 빈 환경에서 실행 (cron과 비슷한 환경을 흉내 낼 때) */
+{ const o = CMDS.env; CMDS.env = function (argv, io) {
+  if (argv[1] !== '-i') return o(argv, io);
+  const ne = {}; let i = 2;
+  for (; i < argv.length && /^[A-Za-z_]\w*=/.test(argv[i]); i++) { const p = argv[i].indexOf('='); ne[argv[i].slice(0, p)] = argv[i].slice(p + 1); }
+  const rest = argv.slice(i);
+  if (!rest.length) return ok(Object.keys(ne).map(k => `${k}=${ne[k]}`).join('\n') + (Object.keys(ne).length ? '\n' : ''));
+  const save = S.env; S.env = ne;
+  let r;
+  try { r = execOne(rest, io); } finally { S.env = save; }
+  if (r && r.script) r.script.env = ne;
+  S.ev.envI = ne;
+  return r;
+}; }
+/* findInPath는 S.env.PATH를 따른다(빈 환경이면 /usr/bin:/bin 같은 곳만 찾는다) */
+
+/* ---------- sed: s/찾을것/바꿀것/[g] 만 ---------- */
+CMDS.sed = function (argv, io) {
+  const a = argv.slice(1); const inplace = a.includes('-i'); const rest = a.filter(x => x !== '-i' && x !== '-e');
+  const expr = rest[0]; const files = rest.slice(1);
+  const m = /^s(.)(.*?)\1(.*?)\1(g?)$/.exec(expr || '');
+  if (!m) return fail(note('이 실습의 sed는 s/찾을것/바꿀것/ 과 s/.../.../g, -i(파일을 바로 고침)만 흉내 냅니다.'), 1);
+  let re; try { re = new RegExp(m[2].replace(/\\\./g, '\\.'), m[4] ? 'g' : ''); } catch (e) { return fail(`sed: -e expression #1, char ${expr.length}: unterminated \`s' command\n`, 1); }
+  const rep = m[3].replace(/\\\//g, '/').replace(/&/g, '$&');
+  const apply = (txt) => txt.split('\n').map(l => l.replace(re, rep)).join('\n');
+  if (!files.length) return ok(apply(io.stdin || ''));
+  let out = '';
+  for (const f of files) {
+    const rf = readFile(f, 'sed'); if (rf.e) return fail(rf.e + '\n', 2);
+    const nt = apply(rf.txt);
+    if (inplace) { const r = lookup(rf.abs); if (!can(r.node, 2)) return fail(`sed: couldn't open temporary file ${dirOf(rf.abs)}/sedXXXXXX: Permission denied\n`, 4); r.node.txt = nt; delete r.node.size; r.node.mt = new Date(); S.ev.sedEdit = rf.abs; }
+    else out += nt;
+  }
+  return ok(out);
+};
+
+/* ---------- crontab ---------- */
+function cronOf(u) { S.cron = S.cron || {}; return S.cron[u] || ''; }
+CMDS.crontab = function (argv) {
+  const a = argv.slice(1); const u = S.user;
+  if (a[0] === '-l') { const t = cronOf(u); if (!t) return fail(`no crontab for ${u}\n`, 1); S.ev.cronList = true; return ok(t); }
+  if (a[0] === '-e') return fail(note('실습에서는 crontab -e(편집기) 대신, crontab -l > 파일 로 지금 내용을 받아 고친 뒤 crontab 파일 로 설치합니다. 실제 서버에서는 crontab -e가 편집기(vi)를 열어 고치고 저장하면 바로 설치됩니다.'), 1);
+  if (a[0] === '-r') return fail(note('실습에서는 crontab -r(모두 지우기)을 막아 두었습니다. -e와 글자 하나 차이라 실수로 모든 예약 작업을 지우는 사고가 잦습니다.'), 1);
+  if (a[0] && !a[0].startsWith('-')) {
+    const rf = readFile(a[0], 'crontab'); if (rf.e) return fail(rf.e.replace(/^crontab: (.*): No such file or directory$/, '$1: No such file or directory') + '\n', 1);
+    for (const [i, l] of rf.txt.split('\n').entries()) { const t = l.trim(); if (!t || t.startsWith('#') || /^\w+=/.test(t)) continue; const f = t.split(/\s+/); if (f.length < 6 || !f.slice(0, 5).every(x => /^[\d*\/,\-]+$/.test(x))) return fail(`"${rf.abs}":${i + 1}: bad minute\nerrors in crontab file, can't install.\n`, 1); }
+    S.cron = S.cron || {}; S.cron[u] = rf.txt.endsWith('\n') ? rf.txt : rf.txt + '\n'; S.ev.cronInstall = S.cron[u];
+    return ok();
+  }
+  return fail('usage:\tcrontab [-u user] file\n\tcrontab [-u user] [ -e | -l | -r ]\n', 1);
+};
+/* date +형식 */
+{ const o = CMDS.date; CMDS.date = function (argv) {
+  const f = argv[1]; if (!f || !f.startsWith('+')) return o(argv);
+  const d = new Date(); const map = { Y: d.getFullYear(), m: p2(d.getMonth() + 1), d: p2(d.getDate()), H: p2(d.getHours()), M: p2(d.getMinutes()), S: p2(d.getSeconds()) };
+  return ok(f.slice(1).replace(/%([YmdHMS%])/g, (x, k) => k === '%' ? '%' : map[k]) + '\n');
+}; }
+
+/* ---------- DBMS_SCHEDULER ---------- */
+const SCHED = () => S.db && S.db.sched;
+VIEWS['DBA_SCHEDULER_JOBS'] = { cols: [C('OWNER', 128), C('JOB_NAME', 128), C('JOB_ACTION', 60), C('REPEAT_INTERVAL', 40), C('ENABLED', 5), C('STATE', 15), N('RUN_COUNT'), N('FAILURE_COUNT'), Dt('LAST_START_DATE'), Dt('NEXT_RUN_DATE')],
+  rows: () => (SCHED() ? SCHED().jobs : []).map(j => ({ OWNER: j.owner, JOB_NAME: j.name, JOB_ACTION: j.action, REPEAT_INTERVAL: j.interval, ENABLED: j.enabled ? 'TRUE' : 'FALSE', STATE: j.state, RUN_COUNT: j.runs, FAILURE_COUNT: j.fails, LAST_START_DATE: j.last, NEXT_RUN_DATE: j.next })) };
+VIEWS['DBA_SCHEDULER_JOB_RUN_DETAILS'] = { cols: [N('LOG_ID'), Dt('LOG_DATE'), C('OWNER', 128), C('JOB_NAME', 128), C('STATUS', 30), N('ERROR#'), C('ADDITIONAL_INFO', 100)],
+  rows: () => (SCHED() ? SCHED().runs : []).map(r => ({ LOG_ID: r.id, LOG_DATE: r.at, OWNER: r.owner, JOB_NAME: r.job, STATUS: r.status, 'ERROR#': r.err, ADDITIONAL_INFO: r.info })) };
+function schedRun(j, manual) {
+  const sc = SCHED(); const db = S.db; const t = new Date();
+  const okPriv = (db.users.APP.obj || []).some(x => x[0] === 'APP_BATCH' && x[1] === 'EVENT_LOG' && x[2] === 'DELETE');
+  j.runs++; j.last = t;
+  const id = 1000 + sc.runs.length * 2 + 2;
+  if (!okPriv) { j.fails++; sc.runs.push({ id, at: t, owner: j.owner, job: j.name, status: 'FAILED', err: 1031, info: 'ORA-01031: insufficient privileges' }); return false; }
+  db.tables['APP_BATCH.EVENT_LOG'].count = 182340;
+  sc.runs.push({ id, at: t, owner: j.owner, job: j.name, status: 'SUCCEEDED', err: 0, info: null });
+  return true;
+}
+/* EXEC DBMS_SCHEDULER.RUN_JOB('APP.PURGE_OLD_LOG') / ENABLE / DISABLE */
+{ const o = sql8exec; sql8exec = function (t) {
+  const U = t.replace(/\s+/g, ' ').trim().toUpperCase().replace(/;$/, '');
+  const m = /^EXEC(?:UTE)? DBMS_SCHEDULER\.(RUN_JOB|ENABLE|DISABLE) ?\( ?(?:(?:JOB_NAME|NAME) ?=> ?)?'([\w.$#"]+)'(.*)\)$/.exec(U);
+  if (!m || !SCHED()) return o(t);
+  if (!needConn()) return true;
+  const ev = S.ev; const me = S.sql;
+  const nm = m[2].replace(/"/g, ''); const full = nm.includes('.') ? nm : (me.schema || me.user) + '.' + nm;
+  const j = SCHED().jobs.find(x => x.owner + '.' + x.name === full);
+  const err = (msg) => { ev.sqlErr = msg; print(`BEGIN DBMS_SCHEDULER.${m[1]}('${m[2]}'); END;\n\n*\nERROR at line 1:\n${msg}\n\n`); };
+  if (!j) { err(`ORA-27476: "${full.replace('.', '"."')}" does not exist\nORA-06512: at "SYS.DBMS_ISCHED", line 238\nORA-06512: at "SYS.DBMS_SCHEDULER", line 566\nORA-06512: at line 1`); unverified('sched-err', 'ORA-27476 문구와 ORA-06512 줄 번호는 확인하지 못했습니다.'); return true; }
+  if (!(me.priv === 'SYSDBA' || userHas(me.user, 'DBA') || me.user === j.owner)) { err('ORA-27486: insufficient privileges'); unverified('sched-err', 'ORA-27486 문구는 확인하지 못했습니다.'); return true; }
+  if (m[1] === 'ENABLE') { j.enabled = true; if (j.state === 'DISABLED' || j.state === 'BROKEN') j.state = 'SCHEDULED'; ev.sched = { kind: 'enable', job: full }; }
+  else if (m[1] === 'DISABLE') { j.enabled = false; j.state = 'DISABLED'; ev.sched = { kind: 'disable', job: full }; }
+  else {
+    const okr = schedRun(j, true); ev.sched = { kind: 'run', job: full, ok: okr };
+    if (!okr) { err('ORA-01031: insufficient privileges\nORA-06512: at "APP.PURGE_OLD_LOG_PRC", line 6\nORA-06512: at "SYS.DBMS_ISCHED", line 242\nORA-06512: at "SYS.DBMS_SCHEDULER", line 566\nORA-06512: at line 1'); unverified('sched-run', '실습은 작업 안의 오류를 화면에 바로 보여 줍니다. 실제로 화면에 어떻게 나오는지는 RUN_JOB의 use_current_session 값에 따라 다르며, 그 기본값과 ORA-06512 줄 번호는 확인하지 못했습니다.'); return true; }
+  }
+  print('\nPL/SQL procedure successfully completed.\n\n');
+  return true;
+}; }
+/* GRANT DELETE ON APP_BATCH.EVENT_LOG TO APP 를 받을 수 있게 */
+APP_TABLES['APP_BATCH.EVENT_LOG'] = [N('EVENT_ID'), Dt('EVENT_TIME'), C('EVENT_TYPE', 20), C('MSG', 200)];
+
+function makeWorld17(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall', db = S.db;
+  const now = new Date(); const past = (dd, h, m) => { const x = ago(dd, h, m); return x <= now ? x : ago(dd + 1, h, m); };
+  const home = lookup('/home/oracle').node.c;
+  const sqlTxt = `set pagesize 100\nset linesize 120\ncol tablespace_name format a20\nselect tablespace_name, round(sum(bytes)/1024/1024) mb from dba_data_files group by tablespace_name order by 1;\n` + (lid === 1 ? '' : 'exit\n');
+  const shTxt = `#!/bin/bash\n# 매일 아침 테이블스페이스 크기 점검 (작성: 김대리)\n#. /home/oracle/.bash_profile\nsqlplus -s / as sysdba @/home/oracle/scripts/ts_check.sql > /home/oracle/logs/ts_check.log\n`;
+  const sc = home.scripts || (home.scripts = D(O, OI, 0o755, {}));
+  sc.c['ts_check.sql'] = F(O, OI, 0o644, sqlTxt, { mt: ago(3, 17, 40) });
+  sc.c['ts_check.sh'] = F(O, OI, 0o755, shTxt, { mt: ago(3, 17, 42) });
+  home.logs = D(O, OI, 0o755, {}, { mt: past(0, 6, 30) });
+  S.cron = {};
+  if (lid >= 2) {
+    S.cron.oracle = `# 매일 06:30 테이블스페이스 점검 (김대리, 2026-11-26)\n30 6 * * * /home/oracle/scripts/ts_check.sh >> /home/oracle/logs/cron_ts.log 2>&1\n`;
+    home.logs.c['cron_ts.log'] = F(O, OI, 0o644, [27, 28, 29].map(() => '/home/oracle/scripts/ts_check.sh: line 4: sqlplus: command not found\n').join(''), { mt: past(0, 6, 30) });
+    home.logs.c['ts_check.log'] = F(O, OI, 0o644, '', { mt: ago(3, 17, 45) });
+  }
+  if (lid === 3) {
+    sc.c['ts_check.sh'].txt = shTxt.replace('#. /home', '. /home');
+    sc.c['job_check.sql'] = F(O, OI, 0o644, `set pagesize 100\nset linesize 150\ncol job_name format a20\ncol state format a10\nselect job_name, enabled, state, failure_count from dba_scheduler_jobs where owner = 'APP';\nexit\n`, { mt: ago(1, 16, 0) });
+    sc.c['job_check.sh'] = F(O, OI, 0o755, `#!/bin/bash\n# 스케줄러 작업 상태를 매일 아침 남긴다\n. /home/oracle/.bash_profile\nsqlplus -s / as sysdba @/home/oracle/scripts/job_check.sql >> /home/oracle/logs/job_check.log\n`, { mt: ago(1, 16, 2) });
+    db.tables['APP_BATCH.EVENT_LOG'] = { count: 4120339, cols: [['EVENT_ID', 'NUMBER(12)'], ['EVENT_TIME', 'DATE'], ['EVENT_TYPE', 'VARCHAR2(20)'], ['MSG', 'VARCHAR2(200)']] };
+    const b2 = past(0, 2, 0); const d0 = (dd) => { const x = new Date(b2.getTime() - dd * 86400e3); x.setSeconds(1); return x; };
+    const nx = new Date(d0(0).getTime() + 86400e3);
+    db.sched = {
+      jobs: [
+        { owner: 'APP', name: 'PURGE_OLD_LOG', action: 'APP.PURGE_OLD_LOG_PRC', interval: 'FREQ=DAILY;BYHOUR=2;BYMINUTE=0', enabled: true, state: 'SCHEDULED', runs: 41, fails: 3, last: d0(0), next: nx },
+        { owner: 'APP', name: 'GATHER_APP_STATS', action: 'APP.GATHER_STATS_PRC', interval: 'FREQ=DAILY;BYHOUR=3;BYMINUTE=0', enabled: true, state: 'SCHEDULED', runs: 40, fails: 0, last: past(0, 3, 0), next: new Date(past(0, 3, 0).getTime() + 86400e3) },
+      ],
+      runs: [
+        { id: 902, at: d0(4), owner: 'APP', job: 'PURGE_OLD_LOG', status: 'SUCCEEDED', err: 0, info: null },
+        { id: 914, at: d0(3), owner: 'APP', job: 'PURGE_OLD_LOG', status: 'SUCCEEDED', err: 0, info: null },
+        { id: 930, at: d0(2), owner: 'APP', job: 'PURGE_OLD_LOG', status: 'FAILED', err: 1031, info: 'ORA-01031: insufficient privileges' },
+        { id: 946, at: d0(1), owner: 'APP', job: 'PURGE_OLD_LOG', status: 'FAILED', err: 1031, info: 'ORA-01031: insufficient privileges' },
+        { id: 961, at: d0(0), owner: 'APP', job: 'PURGE_OLD_LOG', status: 'FAILED', err: 1031, info: 'ORA-01031: insufficient privileges' },
+      ],
+    };
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[문의] 운영팀 박주임 (오늘 아침)\n- APP_BATCH.EVENT_LOG 테이블이 줄지 않고 계속 커지고 있습니다(오래된 로그는 매일 새벽 2시 작업이 지우게 되어 있음).\n- 사흘 전 보안 점검 때 APP_BATCH 테이블 권한을 정리했다고 들었습니다.\n- 앞으로는 이런 실패를 아침에 바로 알 수 있으면 좋겠습니다.\n`, { mt: new Date(now.getTime() - 20 * 60e3) }));
+  }
+}
+Object.assign(SRC, {
+  sqpsyn:  ['SQL*Plus User\'s Guide 21c · Starting SQL*Plus (3.5 SQLPLUS 문법: -S[ILENT], @스크립트) ※19c 같은 쪽은 열리지 않아 21c로 확인', 'https://docs.oracle.com/en/database/oracle/oracle-database/21/sqpug/starting-SQL-Plus.html'],
+  sqpexit: ['SQL*Plus User\'s Guide 19c · EXIT', D19 + 'sqpug/EXIT.html'],
+  crontab5: ['Linux man-pages · crontab(5) (cron이 정하는 기본 환경, 시간 다섯 칸)', 'https://man7.org/linux/man-pages/man5/crontab.5.html'],
+  crontab1: ['Linux man-pages · crontab(1) (-l, -e, 파일로 설치)', 'https://man7.org/linux/man-pages/man1/crontab.1.html'],
+  schedjobs: ['Database Reference 19c · ALL_SCHEDULER_JOBS (DBA_SCHEDULER_JOBS와 같은 열)', D19 + 'refrn/ALL_SCHEDULER_JOBS.html'],
+  schedruns: ['Database Reference 19c · ALL_SCHEDULER_JOB_RUN_DETAILS', D19 + 'refrn/ALL_SCHEDULER_JOB_RUN_DETAILS.html'],
+  dbmssched: ['PL/SQL Packages and Types Reference 19c · DBMS_SCHEDULER (RUN_JOB, ENABLE)', D19 + 'arpls/DBMS_SCHEDULER.html'],
+});
+const scriptEdited = () => { const r = lookup('/home/oracle/scripts/ts_check.sql'); return !!(r && r.node && /^\s*exit\s*;?\s*$/im.test(r.node.txt || '')); };
+LESSONS.push(
+  { id: 161, stage: 17, title: '점검 SQL을 스크립트로 돌리기 (sqlplus -s, EXIT)', short: 'SQL 스크립트', start: 'oracle',
+    who: '김대리 (메신저)',
+    situation: '"매일 아침 손으로 치던 테이블스페이스 점검 SQL을 파일로 만들어 뒀어요. ~/scripts/ts_check.sql 이고, 셸 스크립트 ts_check.sh가 그걸 돌려 로그로 남겨요. 그런데 SQL 파일을 직접 돌려 보면 끝나지 않고 멈춰 있는 것 같아요. 한번 봐 주세요."',
+    tasks: [
+      { text: 'SQL 파일 내용 보기', hint: 'cat ~/scripts/ts_check.sql', done: ev => ev.read.has('/home/oracle/scripts/ts_check.sql') && has(ev, 'cat') },
+      { text: 'SQL 파일을 sqlplus로 바로 실행하기', hint: 'sqlplus -s / as sysdba @/home/oracle/scripts/ts_check.sql', done: () => !!(S.lastBatch && !S.lastBatch.exited) && !!S.sql,
+        why: '<code>-s</code>(silent)는 시작 배너와 프롬프트를 감춥니다. <code>@파일</code>은 접속하자마자 그 파일을 실행합니다(SQL*Plus User\'s Guide 19c, SQLPLUS 명령). -S는 배너와 안내 문구, 명령 프롬프트까지 감춥니다(같은 문서 3.5.1.10. 실습 화면에는 알아보기 쉽게 SQL> 을 보여 줍니다). 결과는 나왔지만 셸로 돌아오지 않았습니다. 파일에 EXIT가 없어서 SQL*Plus가 끝나지 않고 다음 입력을 기다리는 중입니다. 문서도 운영체제로 돌아가려면 EXIT나 QUIT을 입력하라고 적고 있습니다(3.4).' },
+      { text: '직접 exit 쳐서 나오기', hint: 'exit', done: ev => ev.type === 'sql-exit' },
+      { text: 'SQL 파일 끝에 exit 덧붙이기', hint: 'echo exit >> ~/scripts/ts_check.sql\ntail -2 ~/scripts/ts_check.sql', done: () => scriptEdited(),
+        why: '<code>>></code>는 파일 끝에 덧붙입니다. <code>></code>로 쓰면 파일 전체가 exit 한 줄로 바뀌니 주의합니다. 스크립트로 돌리는 SQL 파일은 마지막 줄을 exit로 끝내는 것이 기본입니다. cron에서 EXIT 없는 파일을 돌리면 sqlplus 프로세스가 끝나지 않고 매일 하나씩 쌓입니다.' },
+      { text: '다시 실행해 셸로 돌아오는지 보기', hint: 'sqlplus -s / as sysdba @/home/oracle/scripts/ts_check.sql', done: () => !!(S.lastBatch && S.lastBatch.exited) && !S.sql && scriptEdited() },
+      { text: '셸 스크립트 내용 보기', hint: 'cat ~/scripts/ts_check.sh', done: ev => ev.read.has('/home/oracle/scripts/ts_check.sh') && has(ev, 'cat'),
+        why: '<code>sqlplus -s ... @파일 > 로그</code>처럼 결과를 로그 파일로 보냅니다. <code>#</code>으로 시작하는 줄은 주석이라 실행하지 않습니다(세 번째 줄도 지금은 주석입니다. 다음 레슨에서 다룹니다).' },
+      { text: '셸 스크립트 실행하고 로그 확인하기', hint: '~/scripts/ts_check.sh\ncat ~/logs/ts_check.log', done: ev => ev.read.has('/home/oracle/logs/ts_check.log') && !!(lookup('/home/oracle/logs/ts_check.log').node.txt || '').trim(),
+        why: '화면에는 아무것도 안 나오고 결과는 로그 파일에 들어갔습니다. 자동 실행 스크립트는 사람이 화면을 보지 않으므로 로그가 유일한 기록입니다.' },
+    ],
+    field: '접속 정보에 암호를 쓰는 스크립트(sqlplus app/암호@서비스)는 ps 목록과 파일에 암호가 남습니다. DB 서버 안에서 도는 점검은 이 레슨처럼 OS 인증(/ as sysdba)을 쓰고, 다른 서버에서 붙어야 하면 Oracle Wallet(보안 외부 암호 저장소) 같은 방법을 검토합니다. 스크립트에서 SQL 오류가 나면 멈추게 하려면 SQL 파일 맨 위에 WHENEVER SQLERROR EXIT FAILURE 를 넣어 셸이 실패를 알 수 있게 합니다.',
+    sources: ['sqpsyn', 'sqpexit'] },
+
+  { id: 162, stage: 17, title: '손으로는 되는데 cron에서는 실패한다', short: 'cron 환경', start: 'oracle',
+    who: '김대리 (메신저)',
+    situation: '"그 점검 스크립트를 매일 아침 6시 30분에 cron으로 돌리게 걸어 뒀는데, 사흘째 로그가 비어 있어요. 제가 손으로 돌리면 잘 되거든요." cron에 건 작업과 cron이 남긴 로그부터 봅니다.',
+    tasks: [
+      { text: 'oracle 사용자의 cron 작업 보기', hint: 'crontab -l', done: ev => !!ev.cronList,
+        why: '앞의 다섯 칸은 분, 시, 일, 월, 요일입니다(crontab(5)). <code>30 6 * * *</code>는 매일 06:30입니다. 뒤의 <code>>> 로그 2>&1</code>은 화면 출력과 오류를 모두 로그에 덧붙입니다.' },
+      { text: 'cron이 남긴 로그 보기', hint: 'cat ~/logs/cron_ts.log', done: ev => ev.read.has('/home/oracle/logs/cron_ts.log'),
+        why: '<code>sqlplus: command not found</code>가 매일 찍혀 있습니다. 스크립트는 돌았는데 sqlplus를 찾지 못했습니다.' },
+      { text: '로그인한 셸에서는 sqlplus가 어디에 있는지 보기', hint: 'which sqlplus\necho $PATH', done: ev => has(ev, 'echo') && /PATH/.test(ev.line),
+        why: '로그인할 때 읽는 ~/.bash_profile이 PATH에 $ORACLE_HOME/bin을 넣어 줍니다. crontab(5)에 따르면 cron이 정해 주는 것은 SHELL=/bin/sh, 그리고 /etc/passwd에서 가져온 HOME과 LOGNAME입니다. 로그인할 때처럼 ~/.bash_profile을 읽어 주지 않으므로 ORACLE_HOME, ORACLE_SID, $ORACLE_HOME/bin이 든 PATH가 없습니다. cron이 주는 PATH 기본값은 배포판의 cron 설정에 따라 다르며, 이 실습에서는 /usr/bin:/bin으로 흉내 냅니다.' },
+      { text: 'cron과 비슷한 빈 환경에서 스크립트를 돌려 같은 오류 재현하기', hint: 'env -i HOME=/home/oracle PATH=/usr/bin:/bin /home/oracle/scripts/ts_check.sh', done: ev => !!(ev.scriptRan && ev.scriptEnv && ev.cmdNotFound),
+        why: '<code>env -i</code>는 환경 변수를 모두 비운 채 명령을 실행합니다. 원인을 고치기 전에 똑같이 재현해 두면, 고친 뒤에 정말 고쳐졌는지 확인할 수 있습니다.' },
+      { text: '스크립트의 주석 처리된 환경 설정 줄을 살리기', hint: "sed -i 's/^#\\. /. /' ~/scripts/ts_check.sh\ncat ~/scripts/ts_check.sh", done: () => /^\. \/home\/oracle\/\.bash_profile/m.test(lookup('/home/oracle/scripts/ts_check.sh').node.txt || ''),
+        why: '세 번째 줄 앞의 <code>#</code>을 지워 <code>. /home/oracle/.bash_profile</code>을 실행하게 합니다. 점(.)은 그 파일을 지금 셸에서 읽어 ORACLE_HOME, ORACLE_SID, PATH를 설정합니다. 프로파일 대신 스크립트 안에 export ORACLE_HOME=... 처럼 직접 적는 팀도 있습니다.' },
+      { text: '같은 빈 환경에서 다시 돌려 성공하는지 보기', hint: 'env -i HOME=/home/oracle PATH=/usr/bin:/bin /home/oracle/scripts/ts_check.sh\ncat ~/logs/ts_check.log', done: ev => ev.read.has('/home/oracle/logs/ts_check.log') && !!(lookup('/home/oracle/logs/ts_check.log').node.txt || '').trim() && /^\. \/home/m.test(lookup('/home/oracle/scripts/ts_check.sh').node.txt || ''),
+        why: '이번에는 로그에 결과가 들어 있습니다. 내일 06:30 cron 실행 뒤 cron_ts.log와 ts_check.log를 한 번 더 확인하겠다고 김대리에게 알려 줍니다.' },
+    ],
+    field: 'cron 작업이 "손으로는 되는데 자동으로는 안 된다"면 열에 아홉은 환경 변수(PATH, ORACLE_HOME, ORACLE_SID, NLS_LANG) 차이입니다. 그래서 cron에 거는 스크립트는 맨 위에서 필요한 환경을 스스로 설정하게 만들고, 출력과 오류를 모두 로그로 남기며(>> 로그 2>&1), 처음 건 다음 날에는 로그를 꼭 확인합니다. 서버 시간대(TZ)가 생각과 달라 엉뚱한 시각에 도는 경우도 있으니 date로 서버 시간을 확인합니다.',
+    sources: ['crontab5', 'crontab1', 'sqpsyn'] },
+
+  { id: 163, stage: 17, title: '졸업 미션: 사흘째 실패하는 DB 스케줄러 작업', short: '졸업 미션', start: 'oracle',
+    who: '운영팀 박주임 (메일)',
+    situation: '메일 내용은 ~/handover.txt에 있습니다. 매일 새벽 2시에 오래된 로그를 지우는 DB 안의 스케줄러 작업(DBMS_SCHEDULER)이 있습니다. 실패 원인을 찾아 고치고, 앞으로는 아침마다 작업 상태가 로그로 남도록 cron에 겁니다.',
+    tasks: [
+      { text: '메일 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 APP의 스케줄러 작업 상태 보기', hint: "sqlplus / as sysdba\nset linesize 150\ncol job_name format a16\ncol state format a10\nselect job_name, enabled, state, failure_count, last_start_date from dba_scheduler_jobs where owner = 'APP';", done: ev => qsel(ev, 'DBA_SCHEDULER_JOBS'),
+        why: 'PURGE_OLD_LOG는 ENABLED가 TRUE, STATE는 SCHEDULED라 겉으로는 정상처럼 보입니다. FAILURE_COUNT가 3입니다. 상태 열만 보지 말고 실패 횟수와 실행 기록을 함께 봅니다.' },
+      { text: '그 작업의 실행 기록에서 오류 보기', hint: "col status format a10\ncol additional_info format a60\nselect log_date, status, error#, additional_info from dba_scheduler_job_run_details where job_name = 'PURGE_OLD_LOG' order by log_date;", done: ev => qsel(ev, 'DBA_SCHEDULER_JOB_RUN_DETAILS'),
+        why: '사흘 전부터 <code>FAILED</code>, <code>ORA-01031: insufficient privileges</code>입니다. 보안 점검 때 권한을 정리한 시점(메일)과 맞습니다. 작업은 APP 소유인데 APP_BATCH.EVENT_LOG의 행을 지울 권한(DELETE)이 사라진 것으로 보입니다.' },
+      { text: 'APP가 그 테이블에 어떤 권한을 갖고 있는지 확인하기', hint: "select grantee, owner, table_name, privilege from dba_tab_privs where grantee = 'APP';", done: ev => qsel(ev, 'DBA_TAB_PRIVS'),
+        why: 'APP_BATCH.EVENT_LOG에 대한 DELETE가 없습니다. 이 권한을 다시 줄지 정하는 것은 보안 점검 담당과 상의할 일이지만, 이 실습에서는 운영팀과 보안 담당이 승인했다고 가정합니다.' },
+      { text: '승인받은 권한 다시 주기', hint: 'grant delete on app_batch.event_log to app;', done: () => (S.db.users.APP.obj || []).some(x => x[0] === 'APP_BATCH' && x[1] === 'EVENT_LOG' && x[2] === 'DELETE') },
+      { text: '작업을 지금 한 번 실행해 성공하는지 보기', hint: "exec dbms_scheduler.run_job('APP.PURGE_OLD_LOG')", done: ev => !!(ev.sched && ev.sched.kind === 'run' && ev.sched.ok),
+        why: '<code>RUN_JOB</code>은 일정과 상관없이 작업을 바로 실행합니다(PL/SQL Packages 19c, DBMS_SCHEDULER 요약표: Runs a job immediately). 실행 결과는 다시 실행 기록 뷰에서 확인합니다.' },
+      { text: '실행 기록에 SUCCEEDED가 남았는지 보기', hint: "select log_date, status, error# from dba_scheduler_job_run_details where job_name = 'PURGE_OLD_LOG' order by log_date;", done: ev => qsel(ev, 'DBA_SCHEDULER_JOB_RUN_DETAILS') && SCHED().runs.some(r => r.status === 'SUCCEEDED' && Date.now() - r.at < 3600e3) },
+      { text: 'SQL*Plus에서 나와 아침 점검 스크립트를 손으로 한 번 돌려 보기', hint: 'exit\ncat ~/scripts/job_check.sh\n~/scripts/job_check.sh\ncat ~/logs/job_check.log', done: ev => ev.read.has('/home/oracle/logs/job_check.log') && /PURGE_OLD_LOG/.test(lookup('/home/oracle/logs/job_check.log').node.txt || ''),
+        why: '이 스크립트는 처음부터 .bash_profile을 읽고, SQL 파일도 exit로 끝납니다(레슨 1·2에서 배운 두 가지).' },
+      { text: '지금 cron 내용을 파일로 받아 매일 07:00 줄을 덧붙이고 설치하기', hint: 'crontab -l > ~/mycron.txt\necho "0 7 * * * /home/oracle/scripts/job_check.sh >> /home/oracle/logs/cron_job.log 2>&1" >> ~/mycron.txt\ncrontab ~/mycron.txt\ncrontab -l', done: ev => /job_check\.sh/.test(cronOf('oracle')) && /ts_check\.sh/.test(cronOf('oracle')) && !!ev.cronList,
+        why: '<code>crontab 파일</code>은 그 파일 내용으로 cron 작업 목록 <b>전체를 바꿉니다</b>(crontab(1)). 그래서 지금 목록을 먼저 받아(crontab -l) 그 뒤에 덧붙여야 기존 ts_check 줄이 사라지지 않습니다. 마지막에 crontab -l로 두 줄이 모두 있는지 확인합니다.' },
+    ],
+    field: 'DB 안의 작업(DBMS_SCHEDULER)과 서버의 cron은 실패를 알리는 곳이 다릅니다. 스케줄러는 DBA_SCHEDULER_JOB_RUN_DETAILS에, cron은 스크립트가 남긴 로그 파일에 기록합니다. 어느 쪽이든 "실패해도 아무도 모르는" 상태가 가장 위험하므로, 이 레슨처럼 매일 상태를 남기고, 가능하면 실패 때 메일이나 모니터링 시스템으로 알리게 합니다. 권한을 정리하는 보안 작업 전에는 그 권한을 쓰는 배치·스케줄러 작업이 있는지 함께 확인합니다.',
+    sources: ['schedjobs', 'schedruns', 'dbmssched', 'crontab1'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -8014,7 +8350,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 16) { makeWorld16(L.id - 150); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 17) { makeWorld17(L.id - 160); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; S.lastBatch = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 16) { makeWorld16(L.id - 150); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 15) { makeWorld15(L.id - 140); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 14) { makeWorld14(L.id - 130); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 13) { makeWorld13(L.id - 120); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -8068,7 +8405,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

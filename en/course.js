@@ -23,6 +23,7 @@
     { st: 14, part: 'dba', group: 'DBA', name: 'Data migration', ids: range(131, 133) },
     { st: 15, part: 'dba', group: 'DBA', name: 'Multitenant basics', ids: range(141, 143) },
     { st: 16, part: 'dba', group: 'DBA', name: 'Data Guard failover', ids: range(151, 153) },
+    { st: 17, part: 'dba', group: 'DBA', name: 'Shell automation and scheduler', ids: range(161, 163) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
