@@ -132,5 +132,6 @@
 "현장 업무 흐름": "Field workflow",
 "세션 정리": "Clear session",
 "데이터 이관": "Data migration",
-"멀티테넌트 기초": "Multitenant basics"
+"멀티테넌트 기초": "Multitenant basics",
+"Data Guard 장애 전환": "Data Guard failover"
 }

@@ -7523,7 +7523,7 @@ LESSONS.push(
       { text: 'Check the end of the log for success', hint: 'tail -3 /u02/backup/expdp/exp_app.log', done: ev => ev.read.has(EXPD + '/exp_app.log'),
         why: 'Confirm <code>successfully completed</code> on the last line, then tell Mr. Lee the dump path, file name and row counts. Screen output disappears when you close the window, but the log file stays. If there were errors, it ends with <code>completed with N error(s)</code>.' },
     ],
-    field: 'In the field, a large export during business hours adds I/O, so run it in a quiet period, and delete the dump once the migration is done (a dump holds business data as is). A password on the command line is left in ps and shell history, so in real work give only the user name and type the password at the prompt, or use a parameter file (PARFILE) with locked-down permissions. A Data Pump dump is a logical copy for moving data to another server or database, while backups for failure recovery are RMAN\'s job (stage 6).',
+    field: 'In the field, a large export during business hours adds I/O, so run it in a quiet period, and delete the dump once the migration is done (a dump holds business data as is). A password on the command line is left in ps and shell history, so in real work give only the user name and type the password at the prompt, or use a parameter file (PARFILE) with locked-down permissions. A Data Pump dump is a logical copy for moving data to another server or database, while backups for failure recovery are RMAN\'s job (stage 3 lesson 8, stages 5 and 6).',
     sources: ['dpov', 'dpexp', 'crdir', 'cncdba'] },
 
   { id: 132, stage: 14, title: 'Import into a test schema (impdp, REMAP_SCHEMA)', short: 'impdp import', start: 'oracle',
@@ -7840,6 +7840,258 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   16단계. Data Guard 장애 전환과 재구축: 페일오버, REINSTATE, RMAN DUPLICATE로 대기 DB 다시 만들기 (레슨 151~153)
+   근거: Data Guard Broker 19c(전환·페일오버 장, DGMGRL 예시), Concepts and Administration 19c(RMAN으로 대기 DB 만들기),
+   Backup and Recovery Reference 19c DUPLICATE, Error Help ORA-16661·ORA-16795.
+   10단계(Data Guard 기초)의 스위치오버 뒤 상태에서 시작한다: dbserver03(orclstby)가 주 DB, dbserver02(orcl)가 대기 DB.
+   ===================================================================== */
+const DG16 = () => S.dg && S.dg.v16;
+VIEWS['V$DATABASE'].cols.push(C('FLASHBACK_ON', 18));
+{ const o = VIEWS['V$DATABASE'].rows; VIEWS['V$DATABASE'].rows = () => o().map(r => Object.assign(r, { FLASHBACK_ON: S.db.flashback || 'NO', OPEN_MODE: S.db.state === 'OPEN' ? 'READ WRITE' : S.db.state === 'MOUNTED' ? 'MOUNTED' : r.OPEN_MODE })); }
+function sql16(sql) {
+  if (!DG16()) return undefined;
+  const U = sql.replace(/\s+/g, ' ').trim().toUpperCase();
+  if (/^ALTER DATABASE FLASHBACK (ON|OFF)$/.test(U)) {
+    needDba(); if (S.db.state === 'DOWN' || S.db.state === 'STARTED') throw new SqlErr('ORA-01507: database not mounted', 0);
+    S.db.flashback = /ON$/.test(U) ? 'YES' : 'NO'; S.ev.fb16 = S.db.flashback;
+    return '\nDatabase altered.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql16(sql); if (x !== undefined) return x; return old(sql, raw); }; }
+/* 주 DB 서버가 꺼져 있으면 그쪽으로는 접속되지 않는다 */
+{ const o = tryConnect; tryConnect = function (c) {
+  if (DG16() && c.svc) { const r = resolveSvc(c.svc); const tgt = r && !r.err && /dbserver03|10\.0\.1\.12/i.test(r.host || '') ? 'dbserver03' : null; const down = DG16().down; if (tgt && down === tgt && S.hn !== tgt) { unverified('dg16-down', 'The message shown when the server itself is powered off was not verified. In practice it often waits until a timeout and then fails.'); return 'ORA-12543: TNS:destination host unreachable'; } }
+  return o(c);
+}; }
+function dg16State(d) { return DG16().st[d.dgName]; }
+const dgShowCfg = () => {
+  const g = DG16(); const names = Object.keys(g.st);
+  const p = names.find(n => g.st[n] === 'PRIMARY' || g.st[n] === 'PRIMARY-DOWN') || names[0];
+  const o = names.filter(n => n !== p); const w = Math.max(...names.map(n => n.length));
+  let s = `\nConfiguration - ${S.dg.cfg}\n\n  Protection Mode: MaxPerformance\n  Members:\n    ${p.padEnd(w)} - Primary database\n`;
+  let status = 'SUCCESS';
+  if (g.st[p] === 'PRIMARY-DOWN') { s += `      Error: ORA-12543: TNS:destination host unreachable\n\n`; status = 'ERROR'; }
+  for (const n of o) {
+    const x = g.st[n];
+    if (x === 'REINSTATE') { s += `      ${n.padEnd(w)} - Physical standby database (disabled)\n        ORA-16661: the standby database needs to be reinstated\n`; status = 'WARNING'; }
+    else if (x === 'RECREATE') { s += `      ${n.padEnd(w)} - Physical standby database (disabled)\n        ORA-16795: the standby database needs to be re-created\n`; status = 'WARNING'; }
+    else if (x === 'RECREATED') { s += `      ${n.padEnd(w)} - Physical standby database (disabled)\n`; }
+    else s += `      ${n.padEnd(w)} - Physical standby database\n`;
+  }
+  s += `\nFast-Start Failover: DISABLED\n\nConfiguration Status:\n${status}\n\n`;
+  if (status !== 'SUCCESS') unverified('dg16-cfg', 'The way SHOW CONFIGURATION shows the old primary with "(disabled)" and ORA-16661 after a failover follows the Data Guard Broker 19c example (scenario). The Error line and ERROR status when the primary cannot be reached, and ORA-16795 appearing in this place, were not verified against documentation examples.');
+  return s;
+};
+{ const old = dgCmd; dgCmd = function (cmd, ctx) {
+  const g = DG16(); if (!g) return old(cmd, ctx);
+  const t = cmd.replace(/;\s*$/, '').replace(/\s+/g, ' ').trim(); const U = t.toUpperCase(); let m; const ev = S.ev;
+  if (/^CONNECT\b/.test(U) || !ctx.conn) return old(cmd, ctx);
+  if (/^SHOW CONFIGURATION( VERBOSE)?$/.test(U)) { ev.dgShow = 'CONFIGURATION'; return dgShowCfg(); }
+  if ((m = /^FAILOVER TO ['"]?(\w+)['"]?( IMMEDIATE)?$/i.exec(t))) {
+    const d = dgDb(m[1]); if (!d) return '\n' + note('That name is not in the broker configuration (this lab: orcl, orclstby).');
+    if (g.st[d.dgName] !== 'STANDBY') return '\n' + note(`${d.dgName} is not a standby database right now. Failover is the command that turns a standby database into the primary.`);
+    const oldp = Object.keys(g.st).find(n => /^PRIMARY/.test(g.st[n]));
+    d.role = 'PRIMARY'; d.state = 'OPEN'; S.dg.applyOn = false;
+    g.st[d.dgName] = 'PRIMARY'; if (oldp) g.st[oldp] = 'REINSTATE';
+    ev.dg16 = { kind: 'failover', to: d.dgName, immediate: !!m[2] };
+    return `Performing failover NOW, please wait...\nFailover succeeded, new primary is "${d.dgName}"\n` + racNote('dg16-fo', `${m[2] ? 'An immediate (IMMEDIATE) failover switches right away without applying any more of the received redo.' : 'The default (complete) failover switches after the standby applies all the redo it received. Data Guard Broker 19c describes it as the recommended default.'} The two output lines follow the documentation example (scenario); in reality more progress lines may appear between them.`);
+  }
+  if ((m = /^REINSTATE DATABASE ['"]?(\w+)['"]?$/i.exec(t))) {
+    const d = dgDb(m[1]); if (!d) return '\n' + note('That name is not in the broker configuration (this lab: orcl, orclstby).');
+    if (g.st[d.dgName] !== 'REINSTATE') return '\n' + note(`${d.dgName} is not a database to reinstate. Check the state with SHOW CONFIGURATION.`);
+    if (d.state !== 'MOUNTED') return `Reinstating database "${d.dgName}", please wait...\n` + note(`Lab: ${d.dgName} is not in MOUNT state (now ${d.state}). The Data Guard Broker 19c example starts the old primary with STARTUP MOUNT before REINSTATE. The actual error message was not verified, so it is not shown.`);
+    if (d.flashback !== 'YES') {
+      g.st[d.dgName] = 'RECREATE'; ev.dg16 = { kind: 'reinstate-fail', db: d.dgName };
+      return `Reinstating database "${d.dgName}", please wait...\nError: ORA-16795: the standby database needs to be re-created\n\n` + racNote('dg16-rf', 'Data Guard Broker 19c: to reinstate an old primary, Flashback Database must have been enabled on it before the failover. It was off on this database, so it cannot be reinstated and must be re-created. The meaning of ORA-16795 ("the standby database needs to be re-created") was verified in Error Help, but whether a failed REINSTATE looks like these two lines was not.');
+    }
+    d.role = 'PHYSICAL STANDBY'; d.state = 'MOUNTED'; g.st[d.dgName] = 'STANDBY'; S.dg.applyOn = true; S.dg.applyOffAt = 0;
+    ev.dg16 = { kind: 'reinstate', db: d.dgName };
+    return `Reinstating database "${d.dgName}", please wait...\nReinstatement of database "${d.dgName}" succeeded\n` + racNote('dg16-ri', 'These two lines follow the Data Guard Broker 19c example (scenario). The broker uses Flashback Database to take the old primary back to just before the failover, turns it into a standby, and starts redo apply. In reality more progress lines may appear in between.');
+  }
+  if ((m = /^ENABLE DATABASE ['"]?(\w+)['"]?$/i.exec(t))) {
+    const d = dgDb(m[1]); if (!d) return '\n' + note('That name is not in the broker configuration (this lab: orcl, orclstby).');
+    if (g.st[d.dgName] === 'RECREATED') { g.st[d.dgName] = 'STANDBY'; S.dg.applyOn = true; S.dg.applyOffAt = 0; ev.dg16 = { kind: 'enable', db: d.dgName }; return 'Enabled.\n' + racNote('dg16-en', '"Enabled." is the example output of ENABLE DATABASE in Data Guard Broker 19c. The broker starts redo apply (Redo Apply) on the standby.'); }
+    if (g.st[d.dgName] === 'RECREATE' || g.st[d.dgName] === 'REINSTATE') return '\n' + note(`Lab: ${d.dgName} has not been ${g.st[d.dgName] === 'RECREATE' ? 're-created' : 'reinstated'} yet. The actual error message was not verified.`);
+    return 'Enabled.\n';
+  }
+  if ((m = /^SHOW DATABASE (?:VERBOSE )?['"]?(\w+)['"]?$/i.exec(t))) {
+    const d = dgDb(m[1]); if (d && g.st[d.dgName] !== 'STANDBY' && g.st[d.dgName] !== 'PRIMARY') { ev.dgShow = 'DATABASE ' + d.dgName.toUpperCase(); return '\n' + note(`State of ${d.dgName}: ${{ 'PRIMARY-DOWN': 'server is off and unreachable', REINSTATE: 'needs REINSTATE', RECREATE: 'needs re-creation', RECREATED: 're-created but still disabled in the broker' }[g.st[d.dgName]]}. The actual SHOW DATABASE screen was not verified, so it is not shown.`); }
+  }
+  return old(cmd, ctx);
+}; }
+/* RMAN: 주 DB(target)와 새 대기 DB(auxiliary)에 함께 접속해 DUPLICATE ... FOR STANDBY FROM ACTIVE DATABASE */
+{ const oldR = INTERACTIVE.rman; INTERACTIVE.rman = function (argv, done) {
+  const line = argv.slice(1).join(' ');
+  if (!DG16() || !/auxiliary/i.test(line)) return oldR(argv, done);
+  if (!findInPath('rman')) { print('-bash: rman: command not found\n'); S.lastCode = 127; done(); return; }
+  print(`\nRecovery Manager: Release 19.0.0.0.0 - Production on ${dayName(new Date())}\nVersion ${SQLVER}\n\nCopyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.\n\n`);
+  const tm = /target\s+(\S+)/i.exec(line), am = /auxiliary\s+(\S+)/i.exec(line);
+  const ctx = { t: null, a: null, buf: [] };
+  const conn = (spec) => { const c = parseConnSpec((spec || '').replace(/^['"]|['"]$/g, '')); if (!c.svc || (c.user || '').toUpperCase() !== 'SYS' || c.pass !== S.db.users.SYS.pass) return null; return dgDb(resolveSvc(c.svc).service || c.svc.toLowerCase()) || dgDb(c.svc); };
+  const T = tm && conn(tm[1]), A = am && conn(am[1]);
+  if (!T || !A || T === A) { print(rmanErr('ORA-01017: invalid username/password; logon denied') + note('In this lab, give the primary and the new standby as separate connect identifiers, as in rman target sys/Oracle#19c@orcl auxiliary sys/Oracle#19c@orclstby.')); done(); return; }
+  if (T.state !== 'OPEN') { print(rmanErr('ORA-01034: ORACLE not available')); done(); return; }
+  ctx.t = T; ctx.a = A;
+  print(`connected to target database: ORCL (DBID=${DBID})\n`);
+  print(A.state === 'DOWN' ? 'connected to auxiliary database (not started)\n' : A.state === 'STARTED' ? 'connected to auxiliary database: ORCL (not mounted)\n' : `connected to auxiliary database: ORCL (DBID=${DBID}, not open)\n`);
+  unverified('dg16-rmanconn', 'The "connected to auxiliary database ..." line is modeled on the target line and was not verified against documentation examples. Active duplication (FROM ACTIVE DATABASE) needs static listener registration on the new standby side (RMAN Reference 19c DUPLICATE). This lab assumes it was already registered on the dbserver03 listener.');
+  S.ev.rmanConn = true; S.ev.rmanAux = A.dgName; checkLesson(S.ev);
+  print('');
+  const next = () => { mode = { type: 'line', hist: S.sqlHist || (S.sqlHist = []), onSubmit(v) { onLine(v); }, cancel() { ctx.buf = []; next(); return true; } }; setPrompt(ctx.buf.length ? `${ctx.buf.length + 1}> ` : 'RMAN> '); };
+  const onLine = (v) => {
+    S.ev = newEv(v); S.ev.type = 'rman';
+    const t = v.trim();
+    if (!ctx.buf.length && /^(exit|quit);?$/i.test(t)) { print('\n\nRecovery Manager complete.\n'); S.ev.type = 'rman-exit'; checkLesson(S.ev); mode = null; done(); return; }
+    if (t) ctx.buf.push(t);
+    if (!/;\s*$/.test(t)) { next(); return; }
+    const cmd = ctx.buf.join(' ').replace(/;\s*$/, '').replace(/\s+/g, ' ').trim(); ctx.buf = []; const U = cmd.toUpperCase();
+    S.ev.rman = U;
+    if (/^DUPLICATE TARGET DATABASE\b/.test(U)) print('\n' + dupStandby(U, ctx));
+    else print('\n' + note('In this lab\'s RMAN (connected to primary and auxiliary at once), use only DUPLICATE TARGET DATABASE FOR STANDBY FROM ACTIVE DATABASE ... ; and EXIT.'));
+    checkLesson(S.ev); next();
+  };
+  next();
+}; }
+function dupStandby(U, ctx) {
+  const A = ctx.a, when = () => rmanWhen();
+  if (!/FOR STANDBY/.test(U) || !/FROM ACTIVE DATABASE/.test(U)) return note('This lab covers only the FOR STANDBY FROM ACTIVE DATABASE form (duplicating from backups is not covered).');
+  if (A.state !== 'STARTED') return rmanErr(`RMAN-03002: failure of Duplicate Db command at ${when()}`) + note(`The auxiliary instance must be started NOMOUNT (RMAN Reference 19c DUPLICATE). Right now ${A.dgName} ${A.state === 'DOWN' ? 'is down' : A.state + ' state'}. Run startup nomount in SQL*Plus. The actual error number and message were not verified, so they are not shown.`);
+  if (!/NOFILENAMECHECK/.test(U)) return rmanErr(`RMAN-03002: failure of Duplicate Db command at ${when()}`) + note('When the primary and standby use the same data file paths, NOFILENAMECHECK is required (Concepts and Administration 19c, creating a standby with RMAN). The actual error number and message were not verified.');
+  const st = new Date();
+  A.role = 'PHYSICAL STANDBY'; A.state = 'MOUNTED'; A.flashback = 'NO'; A.startTime = st;
+  DG16().st[A.dgName] = 'RECREATED'; S.dg.applyOn = false; S.dg.applyOffAt = Date.now();
+  S.ev.dup16 = { dorecover: /DORECOVER/.test(U) };
+  const files = (ctx.t.files || []).map(x => ({ id: x.id, name: x.name }));
+  return `Starting Duplicate Db at ${when()}\nusing target database control file instead of recovery catalog\nallocated channel: ORA_AUX_DISK_1\nchannel ORA_AUX_DISK_1: SID=21 device type=DISK\n\n` +
+    `contents of Memory Script:\n{\n   backup as copy reuse\n   passwordfile auxiliary format  '${OH}/dbs/orapwORCL'   ;\n   restore clone from service  'orcl' spfile to\n '${OH}/dbs/spfileORCL.ora';\n}\nexecuting Memory Script\n\n` +
+    `Starting backup at ${when()}\nFinished backup at ${when()}\n\nStarting restore at ${when()}\nchannel ORA_AUX_DISK_1: restore complete, elapsed time: 00:00:01\nFinished restore at ${when()}\n\n` +
+    `Starting restore at ${when()}\nchannel ORA_AUX_DISK_1: starting datafile backup set restore\n` + files.map(f => `channel ORA_AUX_DISK_1: restoring datafile ${String(f.id).padStart(5, '0')} to ${f.name}\n`).join('') +
+    `channel ORA_AUX_DISK_1: restore complete, elapsed time: 00:04:12\nFinished restore at ${when()}\n\n` +
+    (/DORECOVER/.test(U) ? `starting media recovery\nmedia recovery complete, elapsed time: 00:00:03\n` : '') +
+    `Finished Duplicate Db at ${when()}\n\n` +
+    note('The progress lines above are a heavily shortened imitation (the Memory Script contents, channel names and file number format were not verified against documentation examples). Verified: RMAN always copies the password file to the standby host during active duplication, and with DORECOVER it recovers the standby but does not place it in managed recovery (redo apply) mode (Concepts and Administration 19c).');
+}
+
+function makeWorld16(lid) {
+  makeWorld9(1);
+  const g = S.dg, prim = g.local, stb = g.remote;   // prim: dbserver02의 orcl, stb: dbserver03의 orclstby
+  // 10단계 스위치오버 뒤: dbserver03(orclstby)가 주 DB, dbserver02(orcl)가 대기 DB
+  prim.role = 'PHYSICAL STANDBY'; prim.state = 'MOUNTED'; prim.sessions = []; prim.flashback = 'YES';
+  stb.role = 'PRIMARY'; stb.state = 'OPEN'; stb.flashback = lid === 3 ? 'NO' : 'YES';
+  g.v16 = { st: { orcl: 'STANDBY', orclstby: 'PRIMARY' }, down: null };
+  S.db = prim;
+  if (lid === 1) {
+    g.v16.st.orclstby = 'PRIMARY-DOWN'; g.v16.down = 'dbserver03';
+    stb.state = 'DOWN'; stb.lsnr = { up: false, reg: false, start: null, established: 0 };
+    g.applyOn = true; g.applyOffAt = 0;
+    putFile('/home/oracle/handover.txt', F('oracle', 'oinstall', 0o644, `[URGENT] 2026-11-29 09:02
+- 09:00 dbserver03 (current primary orclstby) lost power and is off. Server team: at least 4 hours to replace the part.
+- Order system is down. Team lead approved: fail over to the standby (orcl on dbserver02).
+- Check: that the primary is really unreachable, that the standby applied all the redo it received, and app connections after the switch.
+`, { mt: ago(0, 9, 2) }));
+  } else {
+    // 페일오버가 끝난 뒤: orcl이 주 DB, dbserver03이 다시 켜졌다. 지금 접속한 서버는 dbserver03
+    prim.role = 'PRIMARY'; prim.state = 'OPEN';
+    stb.role = 'PRIMARY'; stb.state = 'DOWN'; stb.lsnr = { up: true, reg: false, start: ago(0, 13, 5), established: 0 };
+    g.v16.st = { orcl: 'PRIMARY', orclstby: 'REINSTATE' };
+    g.local = stb; g.remote = prim; S.db = stb; S.hn = 'dbserver03'; S.ip = '10.0.1.12';
+    g.applyOn = false; g.applyOffAt = Date.now();
+    putFile('/home/oracle/handover.txt', F('oracle', 'oinstall', 0o644, lid === 2
+      ? `[Handover] 2026-11-29 13:10
+- 09:05 Failed over to orcl (dbserver02). The primary is now orcl.
+- 13:05 Server team replaced the part on dbserver03 and powered it on. Oracle has not been started yet.
+- To do: reinstate the old primary (orclstby) as a standby to restore redundancy.
+- Caution: never OPEN orclstby. There would be two primaries.
+`
+      : `[Handover] 2026-11-29 13:10 (another customer)
+- 09:05 Failed over to orcl (dbserver02). The primary is now orcl.
+- 13:05 dbserver03 server recovered. Oracle has not been started yet.
+- To do: return orclstby to standby to restore redundancy. If REINSTATE does not work, re-create it with RMAN.
+- Note: there is no record of whether this customer enabled Flashback Database.
+- Caution: never OPEN orclstby.
+`, { mt: ago(0, 13, 10) }));
+  }
+}
+Object.assign(SRC, {
+  dgfo:   ['Data Guard Broker 19c · Using Data Guard Broker to Manage Switchovers and Failovers (complete failover is the default; REINSTATE needs Flashback enabled)', D19 + 'dgbkr/using-data-guard-broker-to-manage-switchovers-failovers.html'],
+  dgex:   ['Data Guard Broker 19c · Examples Using the DGMGRL Utility (FAILOVER, REINSTATE, ENABLE DATABASE examples)', D19 + 'dgbkr/examples-using-data-guard-broker-DGMGRL-utility.html'],
+  e16661: ['Oracle Error Help · ORA-16661 (The standby database must be reinstated)', 'https://docs.oracle.com/en/error-help/db/ora-16661'],
+  e16795: ['Oracle Error Help · ORA-16795 (The standby database needs to be re-created)', 'https://docs.oracle.com/en/error-help/db/ora-16795'],
+  sbyrman: ['Data Guard Concepts and Administration 19c · Creating a Standby Database with Recovery Manager (DUPLICATE ... FOR STANDBY FROM ACTIVE DATABASE, NOFILENAMECHECK, DORECOVER)', D19 + 'sbydb/creating-data-guard-standby-database-using-RMAN.html'],
+  rmdup:  ['Backup and Recovery Reference 19c · DUPLICATE (auxiliary instance NOMOUNT, static listener required)', D19 + 'rcmrf/DUPLICATE.html'],
+});
+const onDb03 = () => S.hn === 'dbserver03';
+LESSONS.push(
+  { id: 151, stage: 16, title: 'The primary server is down: failover', short: 'Failover', start: 'oracle',
+    who: 'Team lead (urgent message)',
+    situation: 'Since the switchover in stage 10, orclstby on dbserver03 has been the primary and orcl on this server (dbserver02) the standby. At 09:00 dbserver03 lost power and shut down, and recovery will take more than 4 hours. The team lead approved a failover. Read the note (~/handover.txt) and proceed.',
+    tasks: [
+      { text: 'Read the urgent note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Confirm the primary (orclstby) is really unreachable', hint: 'sqlplus sys/Oracle#19c@ORCLSTBY as sysdba', done: ev => ev.type === 'sql-fail' && /ORA-12543/.test(ev.sqlErr || ''),
+        why: 'Failover is a decision that is hard to undo, so first confirm the primary really cannot be used. Making the standby a primary while the primary is still alive leaves two primaries (split brain). With the server off, the connection fails.' },
+      { text: 'End SQL*Plus (press Ctrl+C when it asks for a user name after the failed connection) and check the configuration with the broker', hint: '(Ctrl+C)\ndgmgrl /\nshow configuration', done: ev => ev.dgShow === 'CONFIGURATION' && DG16().st.orclstby === 'PRIMARY-DOWN',
+        why: 'The broker also reports it cannot reach the primary. The standby (orcl) is on this server, so you can connect with <code>dgmgrl /</code>.' },
+      { text: 'See how much of the received redo the standby applied', hint: 'show database orcl', done: ev => ev.dgShow === 'DATABASE ORCL',
+        why: 'Transport Lag shows how much redo has not been received from the primary, and Apply Lag how much of the received redo is not applied, as time. With asynchronous (ASYNC) transport, a few seconds of redo just before the primary went down may not have arrived, and that much can be lost. Report these numbers to the team lead.' },
+      { text: 'Fail over', hint: 'failover to orcl', done: ev => !!(ev.dg16 && ev.dg16.kind === 'failover'),
+        why: '<code>FAILOVER TO</code> turns the standby into the primary. A complete failover, without IMMEDIATE, is the default that Data Guard Broker 19c recommends; it switches after applying all received redo. IMMEDIATE is the fastest but switches without applying more.' },
+      { text: 'Look at the configuration after the switch', hint: 'show configuration', done: ev => ev.dgShow === 'CONFIGURATION' && DG16().st.orcl === 'PRIMARY',
+        why: 'orcl became the primary, and the old primary orclstby shows <code>(disabled)</code> and <code>ORA-16661: the standby database needs to be reinstated</code>. It means it must be reinstated once the server is back (Error Help ORA-16661). Until then this database runs alone without a standby.' },
+      { text: 'Leave DGMGRL and confirm with SQL that this server\'s DB opened as primary', hint: 'exit\nsqlplus / as sysdba\nselect name, db_unique_name, database_role, open_mode from v$database;', done: ev => selCols(ev, 'V$DATABASE', 'DATABASE_ROLE') && S.db.role === 'PRIMARY' && S.db.state === 'OPEN',
+        why: '<code>PRIMARY</code>, <code>READ WRITE</code>. Now the app must connect to this DB. If the app\'s connect string lists both servers (address list and a role-based service), it follows automatically; otherwise the app owner must change it. This lab does not cover the app side.' },
+    ],
+    field: 'Failover is "an irreversible decision", so you do not do it alone. Get approval from the approver in the company\'s incident procedure (the team lead in this lesson), and record the time and the basis of the decision (expected primary recovery time, how much data could be lost). Even when the dead server comes back, simply opening the old primary creates two primaries, so be sure to tell the server team "do not start Oracle". The next lesson reinstates that database.',
+    sources: ['dgfo', 'dgex', 'e16661'] },
+
+  { id: 152, stage: 16, title: 'Reinstate the old primary as a standby (REINSTATE)', short: 'REINSTATE', start: 'oracle',
+    who: 'Handover note (13:10)',
+    situation: 'This morning you failed over to orcl (dbserver02), and dbserver03 is back on after the part replacement. You are now on <b>dbserver03</b>. Reinstate this server\'s old primary (orclstby) as a standby to restore redundancy.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Bring the old primary only up to MOUNT (do not OPEN)', hint: 'sqlplus / as sysdba\nstartup mount', done: () => onDb03() && S.db.state === 'MOUNTED',
+        why: 'The old primary\'s control file still thinks it is the primary. Opening it would make two primaries, so stop at MOUNT. The Data Guard Broker 19c example also starts the old primary with <code>STARTUP MOUNT</code> before reinstating it.' },
+      { text: 'Check whether Flashback Database was enabled', hint: 'select db_unique_name, database_role, flashback_on from v$database;', done: ev => selCols(ev, 'V$DATABASE', 'FLASHBACK_ON'),
+        why: '<code>FLASHBACK_ON = YES</code>. Data Guard Broker 19c says a primary can be reinstated if it had flashback database enabled. The broker uses Flashback to take this DB back to just before the failover and then turns it into a standby. Also note that DATABASE_ROLE still shows PRIMARY.' },
+      { text: 'Leave SQL*Plus, connect to the new primary (orcl) with the broker, and check the state', hint: 'exit\ndgmgrl sys/Oracle#19c@orcl\nshow configuration', done: ev => ev.dgShow === 'CONFIGURATION' && DG16().st.orclstby === 'REINSTATE',
+        why: 'REINSTATE is run while connected to a database other than the one being reinstated (the current primary). ORA-16661 appears next to orclstby.' },
+      { text: 'Reinstate orclstby', hint: 'reinstate database orclstby', done: ev => !!(ev.dg16 && ev.dg16.kind === 'reinstate'),
+        why: 'When "Reinstatement of database ... succeeded" appears, orclstby becomes a standby and the broker starts redo apply.' },
+      { text: 'Check the configuration is back to normal', hint: 'show configuration', done: ev => ev.dgShow === 'CONFIGURATION' && DG16().st.orclstby === 'STANDBY',
+        why: 'Configuration Status is SUCCESS, with orcl as primary and orclstby as physical standby. Only the roles changed from the original configuration.' },
+      { text: 'Look at the apply state of the reinstated DB', hint: 'show database orclstby', done: ev => ev.dgShow === 'DATABASE ORCLSTBY' && DG16().st.orclstby === 'STANDBY' },
+      { text: 'Leave DGMGRL and confirm this server\'s DB role with SQL', hint: 'exit\nsqlplus / as sysdba\nselect database_role, open_mode from v$database;', done: ev => selCols(ev, 'V$DATABASE', 'DATABASE_ROLE') && onDb03() && S.db.role === 'PHYSICAL STANDBY',
+        why: '<code>PHYSICAL STANDBY</code>, <code>MOUNTED</code>. To go back to the original roles (dbserver03 as primary), do a planned switchover (stage 10 graduation mission) at a time with little business impact.' },
+    ],
+    field: 'Flashback Database must be enabled "before" the failover to be usable for REINSTATE. So when you set up Data Guard, enable Flashback Database on both primary and standby and set DB_FLASHBACK_RETENTION_TARGET large enough (Data Guard Broker 19c example). Flashback logs use the fast recovery area (FRA), so size the FRA up as well (the fast recovery area lesson in stage 5, failure response).',
+    sources: ['dgfo', 'dgex', 'e16661'] },
+
+  { id: 153, stage: 16, title: 'Graduation mission: re-create a standby that cannot be reinstated, with RMAN', short: 'Graduation mission', start: 'oracle',
+    who: 'Handover note (another customer)',
+    situation: 'The same failure happened at another customer. You failed over to orcl (dbserver02) this morning and are now on <b>dbserver03</b>, which is back on. This time there is no record of whether Flashback Database was enabled. Try to reinstate it, and if that fails, re-create the standby with RMAN and put it back in the broker.',
+    tasks: [
+      { text: 'Read the note, bring the old primary up to MOUNT, and check the Flashback state', hint: 'cat ~/handover.txt\nsqlplus / as sysdba\nstartup mount\nselect database_role, flashback_on from v$database;', done: ev => selCols(ev, 'V$DATABASE', 'FLASHBACK_ON') && onDb03(),
+        why: '<code>FLASHBACK_ON = NO</code>. Flashback was off, so reinstating is expected to fail. Still, see how the broker reports it.' },
+      { text: 'Leave SQL*Plus, connect to the new primary with the broker, and try to reinstate', hint: 'exit\ndgmgrl sys/Oracle#19c@orcl\nreinstate database orclstby', done: ev => !!(ev.dg16 && ev.dg16.kind === 'reinstate-fail'),
+        why: '<code>ORA-16795: the standby database needs to be re-created</code>. The Error Help action is "re-create (or flash back) the standby database". There is no Flashback, so re-create it.' },
+      { text: 'Leave DGMGRL, shut down the old DB, and start it NOMOUNT', hint: 'exit\nsqlplus / as sysdba\nshutdown immediate\nstartup nomount', done: () => onDb03() && S.db.state === 'STARTED',
+        why: 'The auxiliary instance for RMAN DUPLICATE must be started NOMOUNT (RMAN Reference 19c). RMAN overwrites the old data files with fresh copies from the primary. This server still has its SPFILE, so start NOMOUNT with it.' },
+      { text: 'Leave SQL*Plus and connect RMAN to both the primary (target) and this DB (auxiliary)', hint: 'exit\nrman target sys/Oracle#19c@orcl auxiliary sys/Oracle#19c@orclstby', done: ev => ev.rmanAux === 'orclstby',
+        why: 'target is the source to copy (the current primary), and auxiliary is the new standby. You cannot connect to a standby database and create another standby from it (Concepts and Administration 19c).' },
+      { text: 'Create the standby by copying directly from the primary', hint: 'duplicate target database for standby from active database dorecover nofilenamecheck;', done: ev => !!ev.dup16,
+        why: '<code>FROM ACTIVE DATABASE</code> copies straight from the primary over the network without backups. Both servers use the same file paths, so <code>NOFILENAMECHECK</code> is required, and <code>DORECOVER</code> also recovers it. RMAN copies the password file to the standby too (Concepts and Administration 19c). The documentation example also changes parameters such as db_unique_name with <code>SPFILE SET ...</code>, but this server still has its own SPFILE, so that is omitted.' },
+      { text: 'Leave RMAN, check the new standby\'s role, and turn on Flashback', hint: 'exit\nsqlplus / as sysdba\nselect database_role, open_mode, flashback_on from v$database;\nalter database flashback on;', done: () => onDb03() && S.db.role === 'PHYSICAL STANDBY' && S.db.flashback === 'YES',
+        why: 'It was created as <code>PHYSICAL STANDBY</code>. Turn on Flashback Database now so it can be reinstated at the next failure (<code>ALTER DATABASE FLASHBACK ON</code> from the Data Guard Broker 19c example). Check the primary (orcl) the same way.' },
+      { text: 'Leave SQL*Plus and enable orclstby again in the broker', hint: 'exit\ndgmgrl sys/Oracle#19c@orcl\nenable database orclstby', done: ev => !!(ev.dg16 && ev.dg16.kind === 'enable'),
+        why: '<code>Enabled.</code> The broker starts redo apply on the new standby. RMAN DORECOVER only recovers and does not put it in managed recovery mode, so this step is needed.' },
+      { text: 'Check the configuration is healthy', hint: 'show configuration', done: ev => ev.dgShow === 'CONFIGURATION' && DG16().st.orclstby === 'STANDBY',
+        why: 'SUCCESS. Report to the customer the cause (Flashback was off, so it could not be reinstated) and the actions (re-created with RMAN, Flashback turned on).' },
+    ],
+    field: 'With large data, FROM ACTIVE DATABASE duplication takes hours and uses network and primary I/O during that time. So do it when business impact is low, or choose duplication from RMAN backups. While there is no standby the primary runs alone, so check backups more often until it is re-created. This lab assumed preparation such as static listener registration and a temporary password file on the new standby side was already done. For the full procedure from scratch, follow the RMAN chapter of Concepts and Administration 19c.',
+    sources: ['sbyrman', 'rmdup', 'e16795', 'dgex'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -7854,7 +8106,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 15) { makeWorld15(L.id - 140); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 16) { makeWorld16(L.id - 150); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 15) { makeWorld15(L.id - 140); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 14) { makeWorld14(L.id - 130); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 13) { makeWorld13(L.id - 120); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 12) { makeWorld12(L.id - 110); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -7908,7 +8161,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
