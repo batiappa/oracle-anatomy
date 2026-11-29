@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (31단계 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE 이름 CACHE n NOORDER  ALTER INDEX 이름 REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'인스턴스\'\n  (32단계) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (33단계) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (34단계) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr는 셸에서)\n  (35단계) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE 이름 COMPILE [BODY]  SHOW ERRORS [종류 이름]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (36단계) V$ARCHIVED_LOG의 DEST_ID, APPLIED  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (37단계 RAC) GV$PARAMETER  V$ARCHIVED_LOG의 THREAD#  ALTER SYSTEM SET LOG_ARCHIVE_DEST_1=\'LOCATION=...\' SID=\'*\'  GRANT KEEP DATE TIME|SYSGUID TO 사용자\n  (38단계) DICTIONARY(DICT)  DICT_COLUMNS  V$IOSTAT_FILE  V$SYSTEM_EVENT  V$SQL  GRANT SELECT_CATALOG_ROLE TO 사용자  (셸에서 iostat -x)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (31단계 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE 이름 CACHE n NOORDER  ALTER INDEX 이름 REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'인스턴스\'\n  (32단계) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (33단계) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (34단계) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr는 셸에서)\n  (35단계) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE 이름 COMPILE [BODY]  SHOW ERRORS [종류 이름]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (36단계) V$ARCHIVED_LOG의 DEST_ID, APPLIED  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (37단계 RAC) GV$PARAMETER  V$ARCHIVED_LOG의 THREAD#  ALTER SYSTEM SET LOG_ARCHIVE_DEST_1=\'LOCATION=...\' SID=\'*\'  GRANT KEEP DATE TIME|SYSGUID TO 사용자\n  (38단계) DICTIONARY(DICT)  DICT_COLUMNS  V$IOSTAT_FILE  V$SYSTEM_EVENT  V$SQL  GRANT SELECT_CATALOG_ROLE TO 사용자  (셸에서 iostat -x)\n  (39단계) V$THREAD  GV$INSTANCE  ALTER DATABASE DISABLE THREAD n  (셸에서 olsnodes, cluvfy, srvctl, dbca -silent -addInstance/-deleteInstance)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -13735,6 +13735,408 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   39단계. RAC 노드 추가와 삭제 (레슨 381~383)
+   근거: Clusterware Administration and Deployment Guide 19c 6장 Adding and Deleting Cluster Nodes,
+   RAC Administration and Deployment Guide 19c 11장 Adding and Deleting Oracle RAC from Nodes on Linux and UNIX Systems,
+   Grid Infrastructure Installation and Upgrade Guide for Linux 19c(설치 마법사, orainstRoot.sh·root.sh 위치, 19c에서 Grid용 addnode 스크립트 폐기 예정),
+   OLSNODES Command Reference, Cluster Verification Utility Reference, PRKO-03145·PRKO-03146 오류 도움말.
+   cluvfy·gridSetup.sh·addnode.sh·dbca·deinstall의 출력 문구는 문서 예시가 없어 실습용으로 줄여 쓰고 ⓘ로 알린다.
+   노드 이름, IP 주소, 인스턴스 이름은 설명용 예시다.
+   ===================================================================== */
+const C39 = () => S.c39;
+const C39_INV = '/u01/app/oraInventory';
+Object.assign(SRC, {
+  cwnode: ['Clusterware Administration and Deployment Guide 19c · Adding and Deleting Cluster Nodes', D19 + 'cwadd/adding-and-deleting-cluster-nodes.html'],
+  racnode: ['RAC Administration and Deployment Guide 19c · Adding and Deleting Oracle RAC from Nodes on Linux and UNIX Systems', D19 + 'racad/adding-and-deleting-oracle-rac-from-nodes-on-linux-and-unix-systems.html'],
+  cvuref: ['Clusterware Administration and Deployment Guide 19c · Cluster Verification Utility Reference', D19 + 'cwadd/cluster-verification-utility-reference.html'],
+  gilin: ['Grid Infrastructure Installation and Upgrade Guide for Linux 19c · Installing Oracle Standalone Cluster (orainstRoot.sh, root.sh)', D19 + 'cwlin/installing-oracle-standalone-cluster.html'],
+  prko3145: ['Database Error Messages · PRKO-03145 (-preferred에는 -modifyconfig가 필요)', 'https://docs.oracle.com/en/error-help/db/prko-03145/'],
+});
+VIEWS['V$THREAD'] = { fixed: true, cols: [N('THREAD#'), C('STATUS', 6), C('ENABLED', 8), N('GROUPS'), C('INSTANCE', 80), Dt('OPEN_TIME')],
+  rows: () => { const g = C39(); if (!g) throw new SqlErr('ORA-00942: table or view does not exist', 0);
+    unverified('c39-thread', 'V$THREAD의 열(THREAD#, STATUS, ENABLED, INSTANCE)은 Database Reference 19c를 따랐습니다. STATUS는 OPEN/CLOSED, ENABLED는 DISABLED/PRIVATE/PUBLIC입니다. 그룹 수와 시각은 이 실습의 예시입니다.');
+    return g.threads.map(t => ({ 'THREAD#': t.no, STATUS: t.open ? 'OPEN' : 'CLOSED', ENABLED: t.en ? 'PUBLIC' : 'DISABLED', GROUPS: 2, INSTANCE: t.inst, OPEN_TIME: t.open ? S.db.startTime : null })); } };
+
+/* 노드·인스턴스 목록에서 빠진 것을 걸러 본다 */
+const c39Insts = () => S.rac.insts.filter(i => !i.gone);
+function c39Note(f) { return () => !S.sql && !mode && S.hn === 'racnode1' && /\S/.test((node('/home/oracle/' + f) || {}).txt || ''); }
+
+/* ---------- ssh: 다른 노드로 들어가고 exit로 돌아온다 ---------- */
+{ const o = INTERACTIVE.ssh; INTERACTIVE.ssh = function (argv, done) {
+  const g = C39(); if (!g) return o(argv, done);
+  const tgt = argv.slice(1).find(a => !a.startsWith('-')) || ''; const m = /^(?:([^@]+)@)?([\w.-]+)$/.exec(tgt);
+  if (!m) { print(note('형식: ssh 노드이름 (예: ssh racnode3). 이 실습에서는 다른 노드에 들어가 명령을 실행한 뒤 exit로 돌아옵니다.')); done(); return; }
+  const user = m[1] || S.user, host = m[2].replace(/\.example\.com$/, '');
+  if (argv.slice(1).filter(a => !a.startsWith('-')).length > 1) { print(note('이 실습에서는 ssh 노드이름 으로 들어간 뒤 명령을 따로 입력합니다.')); done(); return; }
+  if (!['racnode1', 'racnode2', 'racnode3'].includes(host)) { print(`ssh: Could not resolve hostname ${host}: Name or service not known\n`); S.lastCode = 255; done(); return; }
+  if (host === S.hn) { print(note(`이미 ${host}에 있습니다.`)); done(); return; }
+  if (g.gone && g.gone[host]) { print(note(`${host}은(는) 이미 클러스터에서 빼고 서버팀에 넘겼습니다.`)); done(); return; }
+  if (user !== S.user) { print(note('이 실습에서는 지금 사용자 그대로 들어갑니다(ssh 노드이름). 다른 사용자는 들어간 뒤 su로 바꿉니다.')); done(); return; }
+  const go = () => {
+    S.stack.push({ user: S.user, cwd: S.cwd, env: Object.assign({}, S.env), umask: S.umask, lim: S.lim, hn: S.hn, ssh: true });
+    S.hn = host; S.env.HOSTNAME = host; S.cwd = USERS[S.user].home; S.ev.type = 'ssh'; S.ev.ssh = host; S.lastCode = 0;
+    print(`Last login: ${new Date(Date.now() - 86400000 * 3).toString().slice(0, 24)} from 10.0.3.11\n`); done();
+  };
+  if (S.user === 'root') {
+    mode = { type: 'password', onSubmit(v) { if (v === USERS.root.pass) go(); else { print('Permission denied, please try again.\n'); S.lastCode = 255; done(); } }, cancel() { done(); } };
+    setPrompt(`root@${host}'s password: `, true); return;
+  }
+  unverified('c39-ssh', 'Clusterware 6장 사전 단계: SSH는 Clusterware를 설치할 때 설정합니다(설치 사용자끼리 암호 없이 접속). 이 실습에서도 oracle과 grid는 암호 없이 다른 노드로 들어갑니다. root는 암호를 묻는 것으로 흉내 냅니다.');
+  go();
+}; }
+{ const o = INTERACTIVE.exit; INTERACTIVE.exit = function (argv, done) {
+  const top = S.stack[S.stack.length - 1];
+  if (C39() && top && top.ssh) { const from = S.hn; S.stack.pop(); print(`logout\nConnection to ${from} closed.\n`); S.user = top.user; S.cwd = top.cwd; S.env = top.env; S.umask = top.umask; S.lim = top.lim; S.hn = top.hn; S.ev.type = 'ssh-exit'; done(); return; }
+  return o(argv, done);
+}; INTERACTIVE.logout = function (argv, done) { INTERACTIVE.exit(argv, done); }; }
+{ const o = loginEnv; loginEnv = function (user) { o(user); if (C39() && user === 'grid') { S.env.ORACLE_HOME = GH; S.env.ORACLE_BASE = '/u01/app/grid'; S.env.PATH = S.env.PATH + ':' + GH + '/bin'; } if (C39()) S.env.HOSTNAME = S.hn; }; }
+
+/* ---------- cluvfy (Grid 홈 bin) ---------- */
+function c39Cvu(op, body, ok2) {
+  const d = new Date(); const L = [`CVU operation performed:      ${op}`, `Date:                         ${d.toString().slice(4, 24)}`, 'CVU home:                     ' + GH + '/', `User:                         ${S.user}`];
+  return body.join('\n') + '\n\n' + L.join('\n') + '\n' + racNote('c39-cvu', 'cluvfy 출력은 실습용으로 줄였습니다. "Verifying ... ...PASSED/FAILED" 줄과 마지막 문장은 문서 예시로 확인하지 못했고, 끝의 요약 블록(CVU operation performed, Date, User)은 CVU 참조 문서의 다른 명령 예시 모양을 따랐습니다. 문서: CVU는 설치를 할 사용자로 실행하고 root로는 실행할 수 없습니다.');
+}
+CMDS.cluvfy = function (argv) {
+  const g = C39(); if (!g) return fail('-bash: cluvfy: command not found\n', 127);
+  if (S.user === 'root') return fail(note('CVU 참조 19c: 설치를 할 사용자 계정으로 실행해야 하며 root로는 실행할 수 없습니다. su - grid 로 바꾸세요.'), 1);
+  if (S.user !== 'grid') return fail(note('이 클러스터의 Grid Infrastructure는 grid 사용자가 설치했습니다. su - grid 로 바꾼 뒤 실행하세요.'), 1);
+  const a = argv.slice(1).map(x => x.toLowerCase()); const t = a.join(' '); const ev = S.ev;
+  const nIdx = a.indexOf('-n'); const nodes = nIdx >= 0 ? String(argv[nIdx + 2] || '').toLowerCase().split(',').filter(Boolean) : [];
+  const verbose = a.includes('-verbose');
+  if (/^stage -pre nodeadd\b/.test(t)) {
+    if (!nodes.length) return fail(note('형식: cluvfy stage -pre nodeadd -n 추가할노드 [-fixup] [-verbose] (Clusterware 19c 6장의 예)'), 1);
+    if (nodes.some(n => n !== 'racnode3')) return fail(note('이 실습에서 새로 넣을 노드는 racnode3입니다.'), 1);
+    const hosts = (node('/etc/hosts') || {}).txt || ''; const vipOk = /^\s*10\.0\.3\.23\s+.*racnode3-vip/m.test(hosts);
+    ev.c39cvu = vipOk ? 'pre-ok' : 'pre-fail'; if (vipOk) g.preOk = true;
+    const body = ['Verifying Physical Memory ...PASSED', 'Verifying Swap Size ...PASSED', 'Verifying Free Space: racnode3:/u01/app/19.0.0/grid ...PASSED',
+      'Verifying User Existence: grid ...PASSED', 'Verifying User Existence: oracle ...PASSED', 'Verifying Group Existence: asmadmin ...PASSED',
+      'Verifying Users With Same UID: 54331 ...PASSED', 'Verifying Node Connectivity ...PASSED', 'Verifying Shared Storage Accessibility:/dev/oracleasm/disks/DATA01 ...PASSED',
+      vipOk ? 'Verifying Node VIP name resolution: racnode3-vip ...PASSED' : 'Verifying Node VIP name resolution: racnode3-vip ...FAILED\n  racnode3-vip: name could not be resolved on node racnode1',
+      '', vipOk ? 'Pre-check for node addition was successful.' : 'Pre-check for node addition was unsuccessful on all the nodes.'];
+    if (!verbose) body.splice(0, 9);
+    return { out: c39Cvu('stage -pre nodeadd', body), err: '', code: vipOk ? 0 : 1 };
+  }
+  if (/^stage -post nodeadd\b/.test(t)) {
+    if (!nodes.includes('racnode3')) return fail(note('형식: cluvfy stage -post nodeadd -n racnode3 [-verbose] (Clusterware 19c 6장 9단계)'), 1);
+    const okk = g.grid3 === 'root'; ev.c39cvu = okk ? 'post-ok' : 'post-fail';
+    return { out: c39Cvu('stage -post nodeadd', okk ? ['Verifying Node Connectivity ...PASSED', 'Verifying Cluster Integrity ...PASSED', 'Verifying Node Addition ...PASSED', 'Verifying Clusterware Version Consistency ...PASSED', '', 'Post-check for node addition was successful.'] : ['Verifying Node Addition ...FAILED\n  racnode3: Oracle Clusterware is not running on the node', '', 'Post-check for node addition was unsuccessful.']), err: '', code: okk ? 0 : 1 };
+  }
+  if (/^stage -post nodedel\b/.test(t)) {
+    if (!nodes.includes('racnode2')) return fail(note('형식: cluvfy stage -post nodedel -n 지운노드 [-verbose] (Clusterware 19c 6장 6단계)'), 1);
+    const okk = !S.rac.nodes.some(n => n.name === 'racnode2'); ev.c39cvu = okk ? 'del-ok' : 'del-fail';
+    return { out: c39Cvu('stage -post nodedel', okk ? ['Verifying Node Removal ...PASSED', 'Verifying CRS Integrity ...PASSED', '', 'Post-check for node removal was successful.'] : ['Verifying Node Removal ...FAILED\n  racnode2 is still a member of the cluster', '', 'Post-check for node removal was unsuccessful.']), err: '', code: okk ? 0 : 1 };
+  }
+  if (/^comp peer\b/.test(t)) return ok(note('cluvfy comp peer -n 노드 [-refnode 기준노드] 는 새 노드의 OS 설정을 기존 노드와 비교합니다(Clusterware 19c 6장 사전 단계 5). 이 실습에서는 stage -pre nodeadd 를 씁니다.'));
+  return ok(note('이 실습의 cluvfy: cluvfy stage -pre nodeadd -n 노드 [-fixup] [-verbose], cluvfy stage -post nodeadd -n 노드 [-verbose], cluvfy stage -post nodedel -n 노드 [-verbose]'));
+};
+
+/* ---------- Grid 설치 마법사(노드 추가), root 스크립트, DB 홈 addnode.sh, deinstall ---------- */
+CMDS.c39gridsetup = function (argv) {
+  const g = C39(); if (!g) return ok();
+  if (S.user !== 'grid') return fail(note('gridSetup.sh는 Grid 홈 소유자(grid)로 실행합니다.'), 1);
+  if (S.hn !== 'racnode1') return fail(note('기존 노드(racnode1)에서 실행합니다.'), 1);
+  if (g.grid3 !== 'none') return fail(note('racnode3 추가 작업은 이미 진행했습니다. 남은 root 스크립트를 racnode3에서 실행하세요.'), 1);
+  if (!g.preOk) return fail(note('먼저 cluvfy stage -pre nodeadd -n racnode3 로 사전 점검을 통과시키세요. 실제 마법사도 Perform Prerequisite Checks 화면에서 같은 점검을 합니다.'), 1);
+  g.grid3 = 'setup'; S.ev.c39grid = 'setup';
+  return ok(`Launching Oracle Grid Infrastructure Setup Wizard...\n\n` + note(`실습: 화면 마법사 대신 Clusterware 19c 6장의 순서를 글로 보여 줍니다.
+  1) Select Configuration Option → "Add more nodes to the cluster"
+  2) Cluster Node Information → Add... → Public Hostname racnode3, Virtual Hostname racnode3-vip (도메인 없이)
+  3) Perform Prerequisite Checks → 요약 확인 → Install
+  4) 안내에 따라 root로 racnode3에서 ${C39_INV}/orainstRoot.sh 를 실행
+  5) root로 racnode3에서 ${GH}/root.sh 를 실행
+racnode3에 Grid 홈이 복사되었습니다. 이제 root 스크립트를 racnode3에서 실행합니다.
+문서: 응답 파일(gridSetup.rsp)로 화면 없이(silent) 실행할 수도 있습니다. 19c에서 Grid 홈의 addnode 스크립트는 폐기 예정(deprecated)이라 설치 마법사를 씁니다(Grid 설치 안내서 19c).`));
+};
+CMDS.c39orainst = function () {
+  const g = C39(); if (!g) return ok(); if (S.user !== 'root') return fail('-bash: Permission denied\n', 126);
+  if (S.hn !== 'racnode3') return fail(note('이 스크립트는 새 노드(racnode3)에서 root로 실행합니다. ssh racnode3 로 들어가세요.'), 1);
+  if (g.grid3 === 'none') return fail(note('먼저 racnode1에서 gridSetup.sh로 노드 추가를 시작하세요.'), 1);
+  g.inv3 = true; S.ev.c39orainst = true;
+  return ok(`Changing permissions of ${C39_INV}.\nAdding read,write permissions for group.\nRemoving read,write,execute permissions for world.\n\nChanging groupname of ${C39_INV} to oinstall.\nThe execution of the script is complete.\n` + racNote('c39-orainst', 'orainstRoot.sh 출력은 문서 예시로 확인하지 못했습니다. 이 스크립트는 오라클 인벤토리 디렉터리의 권한과 그룹을 맞춥니다.'));
+};
+CMDS.c39gridroot = function () {
+  const g = C39(); if (!g) return ok(); if (S.user !== 'root') return fail('-bash: Permission denied\n', 126);
+  if (S.hn === 'racnode1' || S.hn === 'racnode2') return fail(note(`${S.hn}의 Grid는 이미 구성되어 있습니다. 이번에는 새 노드 racnode3에서 실행합니다.`), 1);
+  if (g.grid3 === 'none') return fail(note('먼저 racnode1에서 gridSetup.sh로 노드 추가를 시작하세요.'), 1);
+  if (!g.inv3) return fail(note(`문서 순서: orainstRoot.sh(${C39_INV}/orainstRoot.sh)를 먼저 실행합니다.`), 1);
+  if (g.grid3 === 'root') return fail(note('이미 실행했습니다.'), 1);
+  g.grid3 = 'root'; S.rac.nodes.push({ name: 'racnode3', no: 3, up: true, crs: true, asm: true, lsnr: true }); if (S.rac.vipOn) S.rac.vipOn.racnode3 = 'racnode3';
+  S.ev.c39gridroot = true;
+  return ok(`Performing root user operation.\n\nThe following environment variables are set as:\n    ORACLE_OWNER= grid\n    ORACLE_HOME=  ${GH}\n...\n` + racNote('c39-root', 'root.sh 출력은 크게 줄였고 문서 예시로 확인하지 못했습니다. 실제로는 여러 단계 메시지가 이어지고 몇 분이 걸립니다. 이 스크립트가 끝나면 racnode3에서 Clusterware 스택이 올라오고 클러스터에 들어갑니다.'));
+};
+CMDS.c39addnode = function (argv) {
+  const g = C39(); if (!g) return ok();
+  if (S.user !== 'oracle') return fail(note('DB 홈의 addnode.sh는 Oracle RAC를 설치한 사용자(oracle)로 실행합니다.'), 1);
+  if (S.hn !== 'racnode1') return fail(note('기존 노드(racnode1)의 $ORACLE_HOME/addnode 에서 실행합니다.'), 1);
+  const t = argv.slice(1).join(' ');
+  if (!/-silent/.test(t)) return fail(note('이 실습은 화면이 없어 -silent 만 흉내 냅니다. RAC 19c 11장: ./addnode.sh -silent "CLUSTER_NEW_NODES={node3}"'), 1);
+  const m = /CLUSTER_NEW_NODES='?\{([^}]*)\}'?/.exec(t); if (!m) return fail(note('"CLUSTER_NEW_NODES={racnode3}" 를 따옴표째 붙여 주세요(RAC 19c 11장).'), 1);
+  const ns = m[1].split(',').map(x => x.trim().toLowerCase());
+  if (ns.join() !== 'racnode3') return fail(note('이번에 DB 홈을 넓힐 노드는 racnode3입니다.'), 1);
+  if (!S.rac.nodes.some(n => n.name === 'racnode3')) return fail(note('racnode3가 아직 클러스터에 없습니다. Clusterware(Grid)를 먼저 넓혀야 합니다.'), 1);
+  if (g.oh3) return fail(note('racnode3에는 이미 DB 홈이 있습니다.'), 1);
+  g.oh3 = 'copied'; S.ev.c39addnode = true;
+  return ok(`Prepare Configuration in progress.\nCopy Files to Remote Nodes in progress.\nCopy Files to Remote Nodes successful.\n\nAs a root user, execute the following script(s):\n\t1. ${OH}/root.sh\n\nExecute ${OH}/root.sh on the following nodes:\n[racnode3]\n\nSuccessfully Setup Software.\n` + racNote('c39-addnode', 'addnode.sh 출력은 실습용으로 줄였고 문서 예시로 확인하지 못했습니다. 문서 순서: racnode1에서 addnode.sh → racnode3에서 root로 $ORACLE_HOME/root.sh.'));
+};
+CMDS.c39ohroot = function () {
+  const g = C39(); if (!g) return ok(); if (S.user !== 'root') return fail('-bash: Permission denied\n', 126);
+  if (S.hn !== 'racnode3') return fail(note('이 root.sh는 새 노드(racnode3)에서 root로 실행합니다.'), 1);
+  if (g.oh3 !== 'copied') return fail(note(g.oh3 ? '이미 실행했습니다.' : '먼저 racnode1에서 oracle로 $ORACLE_HOME/addnode/addnode.sh 를 실행하세요.'), 1);
+  g.oh3 = 'root'; S.ev.c39ohroot = true;
+  return ok(`Performing root user operation.\n\nThe following environment variables are set as:\n    ORACLE_OWNER= oracle\n    ORACLE_HOME=  ${OH}\n\nEntries will be added to the /etc/oratab file as needed by\nDatabase Configuration Assistant when a database is created\nFinished running generic part of root script.\nNow product-specific root actions will be performed.\n` + racNote('c39-ohroot', 'DB 홈 root.sh 출력은 문서 예시로 확인하지 못했습니다.'));
+};
+CMDS.c39deinstoh = function (argv) {
+  const g = C39(); if (!g) return ok();
+  if (!argv.slice(1).includes('-local')) return fail(note('RAC 19c 11장: 지울 노드에서 deinstall -local 로 실행합니다. -local 없이 실행하면 모든 노드의 홈을 지우려 하니 조심하세요.'), 1);
+  if (S.user !== 'oracle') return fail(note('DB 홈은 oracle 사용자로 지웁니다.'), 1);
+  if (S.hn !== 'racnode2') return fail(note('지울 노드(racnode2)에서 실행합니다. ssh racnode2 로 들어가세요.'), 1);
+  if (c39Insts().some(i => i.node === 'racnode2')) return fail(note('RAC 19c 11장: 노드에서 DB 홈을 지우기 전에 그 노드의 인스턴스를 먼저 지워야 합니다(dbca -deleteInstance).'), 1);
+  if (g.ohDel2) return fail(note('이미 지웠습니다.'), 1);
+  g.ohDel2 = true; S.ev.c39deinst = 'oh';
+  return ok(note(`실습: deinstall은 실제로 여러 질문(지울 리스너, 확인 y/n)을 묻고 로그 위치를 알려 줍니다. 그 문구는 문서 예시로 확인하지 못해 결과만 보여 줍니다.
+racnode2의 DB 홈(${OH})을 지웠고, 남은 노드의 인벤토리도 갱신했습니다(RAC 19c 11장: deinstall -local은 남은 노드의 인벤토리를 갱신한다).`));
+};
+CMDS.c39deinstgh = function (argv) {
+  const g = C39(); if (!g) return ok();
+  if (!argv.slice(1).includes('-local')) return fail(note('Clusterware 19c 6장: -local 없이 실행하면 모든 노드의 Grid 홈을 지웁니다. 지울 노드에서 deinstall -local 로 실행하세요.'), 1);
+  if (S.user !== 'grid') return fail(note('Clusterware 19c 6장 4단계: 지울 노드에서 Clusterware를 설치한 사용자(grid)로 실행합니다.'), 1);
+  if (S.hn !== 'racnode2') return fail(note('지울 노드(racnode2)에서 실행합니다.'), 1);
+  if (!g.ohDel2) return fail(note('RAC 19c 11장 순서: 인스턴스 → DB 홈 → Clusterware 순으로 지웁니다. racnode2의 DB 홈을 먼저 지우세요.'), 1);
+  if (g.ghDel2) return fail(note('이미 지웠습니다.'), 1);
+  g.ghDel2 = true; const n = S.rac.nodes.find(x => x.name === 'racnode2'); if (n) n.up = false; S.ev.c39deinst = 'gh';
+  return ok(note(`실습: Grid 홈의 deinstall -local은 실제로 질문을 묻고, 중간에 root로 실행할 스크립트를 알려 줍니다. 그 문구는 확인하지 못해 결과만 보여 줍니다.
+racnode2의 Clusterware를 내리고 구성을 지웠습니다. 이제 남는 노드에서 root로 crsctl delete node 를 실행합니다.`));
+};
+PATHBIN.add('cluvfy');
+for (const b of ['c39gridsetup', 'c39orainst', 'c39gridroot', 'c39addnode', 'c39ohroot', 'c39deinstoh', 'c39deinstgh']) PATHBIN.add(b);
+
+/* crsctl delete node, olsnodes는 그대로 */
+{ const old = CMDS.crsctl; CMDS.crsctl = function (argv) {
+  const g = C39(); if (!g) return old(argv);
+  const a = argv.slice(1).map(x => x.toLowerCase()); const t = a.join(' ');
+  if (/^delete node -n \S+$/.test(t)) {
+    const nm = a[3];
+    if (S.user !== 'root') return fail(note('Clusterware 19c 6장 5단계: 지우지 않을 노드에서 root로 실행합니다.'), 1);
+    if (nm === S.hn) return fail(note('지우지 않을 노드(남는 노드)에서 실행합니다.'), 1);
+    const n = S.rac.nodes.find(x => x.name === nm); if (!n) return fail(note(`${nm}은(는) 클러스터 노드가 아닙니다. olsnodes 로 확인하세요.`), 1);
+    if (n.up) return fail(note(`${nm}에서 Clusterware가 아직 돌고 있습니다. 문서 순서: 지울 노드에서 Grid 홈을 deinstall -local로 먼저 정리합니다. 실제 오류 문구는 확인하지 못했습니다.`), 1);
+    S.rac.nodes = S.rac.nodes.filter(x => x !== n); g.gone = Object.assign(g.gone || {}, { [nm]: true }); S.ev.c39del = nm;
+    return ok(racNote('c39-del', `${nm}을(를) 클러스터 구성에서 지웠습니다. 실제로는 성공을 알리는 CRS- 메시지가 한 줄 나오지만 그 문구는 문서 예시로 확인하지 못해 보여 주지 않습니다.`));
+  }
+  if (/^unpin css/.test(t)) return ok(note('Clusterware 19c 6장 2단계: olsnodes -s -t 로 보았을 때 지울 노드가 고정(pinned)이면 crsctl unpin css 를 실행합니다. 이 클러스터는 모두 Unpinned라 할 필요가 없습니다.'));
+  return old(argv);
+}; }
+
+/* ---------- srvctl: 인스턴스 목록, 서비스 구성 바꾸기 ---------- */
+{ const old = CMDS.srvctl; CMDS.srvctl = function (argv) {
+  const g = C39(); if (!g) return old(argv);
+  const verb = (argv[1] || '').toLowerCase(), obj = (argv[2] || '').toLowerCase(); const o = srvArgs(argv); const R = S.rac, ev = S.ev;
+  const dbOk = () => String(o.db || '').toLowerCase() === 'paydb';
+  if (['database', 'service', 'instance', 'inst'].includes(obj) && !dbOk()) return fail(note('-db paydb 를 붙여 주세요.'));
+  if (verb === 'status' && obj === 'database') { ev.srv = { verb, obj, n: c39Insts().length };
+    return ok(c39Insts().map(i => `Instance ${i.name} is running on node ${i.node}`).join('\n') + '\n'); }
+  if (verb === 'config' && obj === 'database') { ev.srv = { verb, obj, n: c39Insts().length };
+    return ok(`Database unique name: paydb\nDatabase name: PAYDB\nOracle home: ${OH}\nOracle user: oracle\nSpfile: ${S.db.params.spfile[1]}\nDatabase instances: ${c39Insts().map(i => i.name).join(',')}\nConfigured nodes: ${c39Insts().map(i => i.node).join(',')}\nDatabase is administrator managed\n` + racNote('srv-cfgdb39', 'srvctl config database 의 줄은 실제 출력에서 몇 가지만 골랐고 줄 모양은 19c 문서 예시로 확인하지 못했습니다.')); }
+  if (verb === 'modify' && obj === 'service') {
+    const s = racSvc(o.service); if (!s) return fail(note('-service 서비스이름 을 주세요(pay_oltp, pay_batch).'));
+    if (o.preferred && !o.modifyconfig) return fail(`PRKO-3145 : Option '-preferred' requires '-modifyconfig' option to be specified\n` + racNote('c39-prko', 'PRKO-03145 문구는 오류 도움말 페이지와 같습니다. 화면의 번호 표기(PRKO-3145)는 확인하지 못했습니다.'), 1);
+    if ((o.available || o.modifyconfig) && !o.preferred) return fail(`PRKO-3146 : Missing required '-preferred' option\n`, 1);
+    if (!o.preferred) return old(argv);
+    const list = (v) => v === true ? [] : String(v).toUpperCase().split(',').filter(Boolean);
+    const pref = list(o.preferred), avail = o.available ? list(o.available) : [];
+    const names = c39Insts().map(i => i.name);
+    const bad = pref.concat(avail).find(x => !names.includes(x)); if (bad) return fail(note(`${bad}은(는) 이 DB의 인스턴스가 아닙니다. 지금 인스턴스: ${names.join(', ')}`));
+    s.pref = pref; s.avail = avail; ev.srv = { verb, obj, service: s.name };
+    return ok(racNote('c39-mod', '문서: -modifyconfig는 -preferred와 함께 써서 서비스의 preferred·available 목록을 주어진 값으로 바꿉니다(PRKO-03145, PRKO-03146 오류 도움말). 구성만 바꾸고 지금 도는 위치는 그대로라고 보고, 실습에서는 시작·이동을 따로 합니다(실제 동작은 확인하지 못했습니다).'));
+  }
+  if (verb === 'start' && obj === 'service') {
+    const s = racSvc(o.service); if (!s) return fail(note('-service 서비스이름 을 주세요.'));
+    const targets = o.instance ? [String(o.instance).toUpperCase()] : s.pref;
+    for (const x of targets) { if (!s.pref.concat(s.avail).includes(x)) return fail(note(`${x}은(는) ${s.name}의 preferred·available 목록에 없습니다. 먼저 srvctl modify service 로 구성에 넣으세요.`)); }
+    const add = targets.filter(x => !s.on.includes(x)); if (!add.length) return fail(note(`${s.name}은(는) 이미 그 인스턴스에서 돌고 있습니다.`));
+    s.on = s.on.concat(add); ev.srv = { verb, obj, service: s.name, inst: add.join() };
+    return ok(racNote('c39-start', 'srvctl start service -db -service [-instance] 형식을 썼습니다. 성공하면 아무것도 출력하지 않을 수 있습니다.'));
+  }
+  if (verb === 'status' && obj === 'service') { const r = old(argv); return r; }
+  return old(argv);
+}; }
+
+/* ---------- DBCA: 인스턴스 추가·삭제 (RAC 19c 11장, 조용한 모드) ---------- */
+{ const oDbca = INTERACTIVE.dbca; INTERACTIVE.dbca = function (argv, done) {
+  const g = C39(); if (!g) return oDbca(argv, done);
+  const end = (t) => { if (t) print(t); done(); };
+  const a = argv.slice(1); const o = {}; for (let i = 0; i < a.length; i++) { const m = /^-(\w+)$/.exec(a[i]); if (!m) continue; const v = a[i + 1] && !/^-/.test(a[i + 1]) ? a[++i] : true; o[m[1].toLowerCase()] = v; }
+  if (!o.silent) return end(note('이 실습은 화면이 없어 -silent 만 흉내 냅니다. RAC 19c 11장: dbca -silent -addInstance -nodeName 노드 -gdbName 전역DB이름 [-instanceName 이름 -sysDBAUserName sys -sysDBAPassword 암호]'));
+  if (S.user !== 'oracle' || S.hn !== 'racnode1') return end(note('DBCA는 racnode1에서 oracle 사용자로 실행합니다.'));
+  if (String(o.gdbname || '').toUpperCase() !== 'PAYDB') return end(note('-gdbName PAYDB 를 주세요(전역 DB 이름).'));
+  if (o.sysdbapassword && o.sysdbapassword !== 'Oracle#19c') return end(note('SYSDBA 암호가 틀렸습니다(실습 암호는 메모에 있습니다). 실제 오류 문구는 확인하지 못했습니다.'));
+  if (!o.sysdbausername || !o.sysdbapassword) return end(note('이 실습에서는 -sysDBAUserName sys -sysDBAPassword 암호 를 함께 줍니다(RAC 19c 11장 표 11-1).'));
+  const R = S.rac;
+  if (o.addinstance) {
+    const nd = String(o.nodename || '').toLowerCase(); const nm = String(o.instancename || 'PAYDB3').toUpperCase();
+    if (nd !== 'racnode3') return end(note('-nodeName racnode3 (인스턴스를 넣을 노드)'));
+    if (g.oh3 !== 'root') return end(note('racnode3에 DB 홈이 아직 없습니다. addnode.sh와 racnode3의 root.sh를 먼저 끝내세요(RAC 19c 11장 순서).'));
+    if (c39Insts().some(i => i.name === nm)) return end(note(`${nm} 인스턴스는 이미 있습니다.`));
+    const no = 3; R.insts.push({ name: nm, no, node: 'racnode3', up: true, start: new Date(), en: true, st: 'Open' });
+    g.threads.push({ no, open: true, en: true, inst: nm }); g.added = nm; S.ev.c39dbca = 'add';
+    print(`Adding instance\n${[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(p => p + '% complete').join('\n')}\nLook at the log file "${OB}/cfgtoollogs/dbca/PAYDB/PAYDB.log" for further details.\n`);
+    return end(racNote('c39-dbca-add', `DBCA 진행 문구와 로그 경로는 문서 예시로 확인하지 못했습니다. 실습: DBCA가 racnode3에 ${nm} 인스턴스를 만들면서 redo 스레드 3과 UNDO 테이블스페이스를 더하고, Clusterware 구성(srvctl)에도 인스턴스를 등록한 것으로 봅니다. 문서는 관리자 관리형에서 이 부분을 따로 설명하지 않습니다.`));
+  }
+  if (o.deleteinstance) {
+    const nm = String(o.instancename || '').toUpperCase(); const i = c39Insts().find(x => x.name === nm);
+    if (!i) return end(note('-instanceName 지울인스턴스 를 주세요(RAC 19c 11장: -instanceName 필수).'));
+    if (o.nodelist && String(o.nodelist).toLowerCase() !== i.node) return end(note(`${nm}은(는) ${i.node}에 있습니다. -nodeList ${i.node}`));
+    if (!o.nodelist) return end(note(`다른 노드(${i.node})의 인스턴스를 지울 때는 -nodeList ${i.node} 를 줍니다(RAC 19c 11장).`));
+    const used = R.svcs.filter(s => s.pref.includes(nm) || s.avail.includes(nm));
+    if (used.length) return end(note(`RAC 19c 11장: 지울 인스턴스는 어떤 서비스의 preferred나 available 인스턴스도 아니어야 합니다. 아직 ${used.map(s => s.name).join(', ')}이(가) ${nm}을(를) 씁니다. 먼저 srvctl modify service ... -modifyconfig 로 빼고, 돌고 있는 서비스는 옮기세요. 실제 DBCA가 어떻게 거절하는지는 확인하지 못했습니다.`));
+    i.gone = true; i.up = false; R.svcs.forEach(s => { s.on = s.on.filter(x => x !== nm); }); R.sess2 = R.sess2.filter(() => false);
+    const th = g.threads.find(t => t.inst === nm); if (th) { th.open = false; }
+    S.ev.c39dbca = 'del';
+    print(`Deleting instance\n${[20, 40, 60, 80, 100].map(p => p + '% complete').join('\n')}\nLook at the log file "${OB}/cfgtoollogs/dbca/PAYDB/PAYDB0.log" for further details.\n`);
+    return end(racNote('c39-dbca-del', 'DBCA 진행 문구는 문서 예시로 확인하지 못했습니다. RAC 19c 11장: DBCA는 인스턴스를 리스너에서 빼고, 그 노드의 인스턴스와 Oracle Net 구성, OFA 디렉터리를 지웁니다.'));
+  }
+  return end(note('이 레슨의 DBCA: -addInstance 또는 -deleteInstance (RAC 19c 11장)'));
+}; }
+/* GV$INSTANCE에서 지운 인스턴스를 빼고, ALTER DATABASE DISABLE THREAD */
+{ const v = VIEWS['GV$INSTANCE']; const o = v.rows; v.rows = () => { const r = o(); if (!C39()) return r; return r.filter(x => c39Insts().some(i => i.no === x.INST_ID)); }; }
+{ const old = execSql; execSql = function (sql, raw) {
+  const g = C39(); if (g) { const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const m = /^ALTER DATABASE DISABLE (?:PUBLIC )?THREAD (\d+)$/i.exec(one);
+    if (m) { needOpen(); needDba(); const t = g.threads.find(x => x.no === +m[1]); if (!t) throw new SqlErr('ORA-01516: nonexistent log file, data file, or temporary file', 0);
+      if (t.open) return note(`스레드 ${t.no}은(는) 아직 열려 있습니다(그 인스턴스가 돌고 있음). 실제 오류 문구는 확인하지 못했습니다.`);
+      t.en = false; S.ev.c39thread = t.no; return '\nDatabase altered.\n\n'; } }
+  return old(sql, raw);
+}; }
+
+/* ---------- 세계 ---------- */
+function makeWorld39(lid) {
+  makeWorld11(1);
+  const O = 'oracle', OI = 'oinstall'; const R = S.rac;
+  USERS.root.pass = 'Root#2026'; USERS.grid.pass = 'Grid#2026'; if (!(lookup('/home/grid') || {}).node) lookup('/home').node.c.grid = D('grid', OI, 0o700, {});
+  S.c39 = { kind: lid, grid3: 'none', inv3: false, oh3: null, preOk: false, threads: [{ no: 1, open: true, en: true, inst: 'PAYDB1' }, { no: 2, open: true, en: true, inst: 'PAYDB2' }], gone: {} };
+  const g = S.c39;
+  // 파일: Grid·DB 홈의 스크립트, 인벤토리
+  const gh = lookup(GH).node.c; gh['gridSetup.sh'] = F('grid', OI, 0o755, 3 * KB, { bin: 'c39gridsetup' }); gh['root.sh'] = F('root', OI, 0o755, 1 * KB, { bin: 'c39gridroot' });
+  gh.deinstall = D('grid', OI, 0o755, { deinstall: F('grid', OI, 0o755, 9 * KB, { bin: 'c39deinstgh' }) }); gh.bin.c.cluvfy = F('grid', OI, 0o755, 9 * KB, { bin: 'cluvfy' });
+  const ua = lookup('/u01/app').node.c; ua.oraInventory = D('grid', OI, 0o770, { 'orainstRoot.sh': F('grid', OI, 0o770, 1 * KB, { bin: 'c39orainst' }), 'oraInst.loc': F('grid', OI, 0o644, 'inventory_loc=/u01/app/oraInventory\ninst_group=oinstall\n') });
+  const oh = lookup(OH).node.c; oh['root.sh'] = F(O, OI, 0o755, 1 * KB, { bin: 'c39ohroot' });
+  oh.addnode = D(O, OI, 0o755, { 'addnode.sh': F(O, OI, 0o755, 3 * KB, { bin: 'c39addnode' }) }); oh.deinstall = D(O, OI, 0o755, { deinstall: F(O, OI, 0o755, 9 * KB, { bin: 'c39deinstoh' }) });
+  oh.bin.c.dbca = F(O, OI, 0o755, 7 * KB);
+  const etc = lookup('/etc').node.c;
+  const hosts = etc.hosts.txt.replace('10.0.3.12   racnode2.example.com racnode2\n', '10.0.3.12   racnode2.example.com racnode2\n10.0.3.13   racnode3.example.com racnode3\n')
+    .replace('192.168.10.12   racnode2-priv\n', '192.168.10.12   racnode2-priv\n192.168.10.13   racnode3-priv\n');
+  etc.hosts.txt = lid === 1 ? hosts : hosts.replace('10.0.3.22   racnode2-vip.example.com racnode2-vip\n', '10.0.3.22   racnode2-vip.example.com racnode2-vip\n10.0.3.23   racnode3-vip.example.com racnode3-vip\n');
+  const home = lookup('/home/oracle').node.c; delete home['rac_handover.txt'];
+  if (lid >= 2) { g.grid3 = 'root'; g.inv3 = true; g.preOk = true; R.nodes.push({ name: 'racnode3', no: 3, up: true, crs: true, asm: true, lsnr: true }); if (R.vipOn) R.vipOn.racnode3 = 'racnode3'; }
+  if (lid === 3) {
+    g.oh3 = 'root'; R.insts.push({ name: 'PAYDB3', no: 3, node: 'racnode3', up: true, start: ago(14, 21, 40), en: true, st: 'Open' }); g.threads.push({ no: 3, open: true, en: true, inst: 'PAYDB3' });
+    racSvc('pay_oltp').pref = ['PAYDB1', 'PAYDB2', 'PAYDB3']; racSvc('pay_oltp').on = ['PAYDB1', 'PAYDB2', 'PAYDB3'];
+  }
+  const memo = {
+    1: `[작업 요청] 인프라팀 09:10
+- 결제 거래량이 늘어 새 서버 racnode3를 클러스터에 넣기로 했습니다. 오늘은 Clusterware(Grid)까지만 넓힙니다.
+- 서버팀이 racnode3의 OS 준비를 끝냈다고 합니다(패키지, 커널 매개변수, grid·oracle 사용자와 그룹을 기존 노드와 같은 UID/GID로, ASM 디스크 연결, SSH).
+- racnode3 주소: public 10.0.3.13, VIP 10.0.3.23 (racnode3-vip), private 192.168.10.13
+- 실습용 암호: grid Grid#2026, root Root#2026 (실제 운영에서는 이렇게 파일에 적어 두면 안 됩니다.)
+- 끝나면 ~/node_add_note.txt 에 결과를 남겨 주세요.
+`,
+    2: `[작업 요청] 인프라팀 10:00
+- 어제 racnode3를 Clusterware에 넣었습니다(olsnodes에 3대). 오늘은 DB 쪽을 넓힙니다.
+- DB 홈을 racnode3로 복사하고, PAYDB에 세 번째 인스턴스 PAYDB3을 넣고, 결제 서비스 pay_oltp가 PAYDB3에서도 돌게 해 주세요.
+- 실습용 암호: SYS Oracle#19c, root Root#2026
+- 끝나면 ~/instance_add_note.txt 에 남겨 주세요.
+`,
+    3: `[작업 요청] 인프라팀장 14:00
+- racnode2는 보증 기간이 끝난 옛 서버라 이번 주에 반납합니다. racnode3가 들어왔으니 racnode2를 클러스터에서 깨끗이 빼 주세요.
+- 정산 배치 pay_batch는 지금 racnode2(PAYDB2)에서 돕니다. 배치가 끊기지 않게 PAYDB3로 옮겨 주세요.
+- 실습용 암호: SYS Oracle#19c, grid Grid#2026, root Root#2026
+- 끝나면 ~/node_remove_note.txt 에 남겨 주세요.
+`,
+  };
+  home['handover.txt'] = F(O, OI, 0o644, memo[lid], { mt: ago(0, lid === 3 ? 14 : 9, 10) });
+}
+
+/* ---------- 레슨 ---------- */
+const c39Ols = 'olsnodes -n -s -t';
+LESSONS.push(
+  { id: 381, stage: 39, title: '새 서버를 클러스터에 넣기: Clusterware 넓히기', short: '노드 추가(Grid)', start: 'oracle',
+    who: '인프라팀 작업 요청 (09:10)',
+    situation: '결제 거래량이 늘어 새 서버 racnode3를 2노드 클러스터에 넣습니다. 순서는 Clusterware(Grid) 먼저, 그다음 DB 홈과 인스턴스입니다. 오늘은 Grid까지 넓힙니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: '지금 클러스터 노드 보기', hint: c39Ols, done: ev => ev.olsnodes && ev.olsnodes.n && ev.olsnodes.s,
+        why: 'OLSNODES 19c: -n은 노드 번호, -s는 상태(active/inactive), -t는 고정(pinned) 여부입니다. root, Clusterware 설치 사용자, DB 설치 사용자 모두 실행할 수 있습니다.' },
+      { text: 'grid 사용자로 바꿔 노드 추가 사전 점검하기', hint: 'su - grid\n(암호는 메모에 있는 Grid#2026)\ncluvfy stage -pre nodeadd -n racnode3 -verbose', done: ev => ev.c39cvu === 'pre-fail' || C39().preOk,
+        why: 'Clusterware 19c 6장: 노드를 넣기 전에 CVU로 새 노드가 기존 클러스터와 맞게 준비되었는지 확인합니다. CVU는 설치를 할 사용자(grid)로 실행하고 root로는 실행할 수 없습니다. racnode3-vip 이름을 찾지 못해 실패했습니다. 메모에는 VIP 주소가 있지만 /etc/hosts에 줄이 빠졌습니다.' },
+      { text: 'root로 바꿔 /etc/hosts에 racnode3-vip 넣기', hint: 'exit\nsu -\n(암호는 메모에 있는 Root#2026)\necho "10.0.3.23   racnode3-vip.example.com racnode3-vip" >> /etc/hosts\ngrep racnode3 /etc/hosts', done: () => /^\s*10\.0\.3\.23\s+.*racnode3-vip/m.test((node('/etc/hosts') || {}).txt || ''),
+        why: '실무에서는 모든 노드의 /etc/hosts(또는 DNS)에 같은 줄이 있어야 합니다. 이 실습은 racnode1의 파일만 고칩니다. VIP는 Clusterware가 올려 관리하는 주소라 서버에 미리 설정하지 않고 이름만 등록합니다.' },
+      { text: 'grid로 돌아가 사전 점검 다시 하기', hint: 'exit\nsu - grid\n(암호는 메모에 있는 Grid#2026)\ncluvfy stage -pre nodeadd -n racnode3', done: ev => ev.c39cvu === 'pre-ok' },
+      { text: 'Grid 설치 마법사로 노드 추가하기', hint: '$ORACLE_HOME/gridSetup.sh', done: () => C39().grid3 !== 'none',
+        why: 'Clusterware 19c 6장: 기존 노드에서 gridSetup.sh를 실행해 "Add more nodes to the cluster"를 고르고 새 노드와 VIP 이름을 넣습니다. Grid 설치 안내서 19c: Grid 홈의 addnode 스크립트는 19c에서 폐기 예정이고 설치 마법사를 씁니다. grid 사용자의 ORACLE_HOME은 Grid 홈입니다.' },
+      { text: 'root로 racnode3에 들어가 root 스크립트 두 개 실행하기', hint: 'exit\nsu -\n(암호는 메모에 있는 Root#2026)\nssh racnode3\n(root 암호 Root#2026)\n/u01/app/oraInventory/orainstRoot.sh\n/u01/app/19.0.0/grid/root.sh', done: () => C39().grid3 === 'root',
+        why: '문서 순서: 먼저 인벤토리 디렉터리의 orainstRoot.sh, 그다음 Grid 홈의 root.sh를 새 노드에서 root로 실행합니다. root.sh가 끝나면 racnode3에서 Clusterware가 올라와 클러스터에 들어갑니다.' },
+      { text: 'racnode1로 돌아와 grid로 사후 점검하기', hint: 'exit\nexit\nsu - grid\n(암호는 메모에 있는 Grid#2026)\ncluvfy stage -post nodeadd -n racnode3 -verbose', done: ev => ev.c39cvu === 'post-ok' && S.hn === 'racnode1',
+        why: 'Clusterware 19c 6장 9단계: 노드를 넣은 뒤 cluvfy stage -post nodeadd 로 클러스터에 잘 들어왔는지 확인합니다.' },
+      { text: '노드 목록과 클러스터 상태 확인하기', hint: 'olsnodes -n -s\ncrsctl check cluster -all', done: ev => ev.crs === 'check-all' && S.rac.nodes.length === 3 },
+      { text: 'oracle로 돌아가 기록 남기기', hint: 'exit\necho "racnode3 Clusterware 추가: cluvfy pre nodeadd 실패(racnode3-vip hosts 누락) -> /etc/hosts 추가 -> 통과. gridSetup.sh Add more nodes, racnode3에서 orainstRoot.sh, root.sh. cluvfy post nodeadd 통과, olsnodes 3대. 다음: DB 홈 addnode.sh, 인스턴스 추가." > ~/node_add_note.txt', done: ev => S.user === 'oracle' && c39Note('node_add_note.txt')() },
+    ],
+    field: 'Clusterware 19c 6장의 사전 단계: 새 노드는 설치 안내서대로 OS를 준비하되 Clusterware는 설치하지 않습니다. grid·oracle 사용자와 그룹은 기존 노드와 같은 UID/GID로 만들고, cluvfy comp peer -n 새노드 -refnode 기존노드 로 기존 노드와 비교할 수 있습니다. Grid 관리 저장소(GIMR)를 쓰면 4대를 넘는 노드마다 500MB 이상이 더 필요합니다(oclumon manage -get repsize). 노드를 넣은 뒤에는 OCR을 백업해 두기를 권합니다.',
+    sources: ['cwnode', 'cvuref', 'gilin', 'olsnodes'] },
+
+  { id: 382, stage: 39, title: '새 노드에 DB 홈과 인스턴스 넓히기', short: '인스턴스 추가', start: 'oracle',
+    who: '인프라팀 작업 요청 (10:00)',
+    situation: 'racnode3는 어제 Clusterware에 들어갔습니다. 오늘은 DB 홈을 racnode3로 복사하고, PAYDB에 세 번째 인스턴스 PAYDB3을 넣고, 결제 서비스를 그 인스턴스에서도 돌게 합니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽고 노드·인스턴스 보기', hint: 'cat ~/handover.txt\nolsnodes -n -s\nsrvctl status database -db paydb', done: ev => ev.srv && ev.srv.obj === 'database' && ev.srv.n === 2,
+        why: '노드는 3대인데 인스턴스는 2개입니다. Clusterware만 넓혔고 DB는 아직 racnode3에 없습니다.' },
+      { text: 'racnode1에서 DB 홈을 racnode3로 넓히기', hint: 'cd $ORACLE_HOME/addnode\n./addnode.sh -silent "CLUSTER_NEW_NODES={racnode3}"', done: () => !!C39().oh3,
+        why: 'RAC 19c 11장: 기존 노드의 Oracle_home/addnode에서 Oracle RAC를 설치한 사용자로 addnode.sh를 실행합니다. 화면 없이 하려면 -silent 와 "CLUSTER_NEW_NODES={node3}" 를 씁니다(로컬 홈일 때). 이 스크립트는 DB 홈용이며, Grid 홈은 앞 레슨처럼 설치 마법사를 씁니다.' },
+      { text: 'root로 racnode3에서 DB 홈의 root.sh 실행하기', hint: 'cd\nsu -\n(암호는 메모에 있는 Root#2026)\nssh racnode3\n(root 암호 Root#2026)\n/u01/app/oracle/product/19.0.0/dbhome_1/root.sh', done: () => C39().oh3 === 'root' },
+      { text: 'racnode1의 oracle로 돌아와 DBCA로 인스턴스 넣기', hint: 'exit\nexit\ndbca -silent -addInstance -nodeName racnode3 -gdbName PAYDB -instanceName PAYDB3 -sysDBAUserName sys -sysDBAPassword Oracle#19c', done: () => C39().added === 'PAYDB3',
+        why: 'RAC 19c 11장 "Using DBCA in Silent Mode to Add Database Instances": -nodeName은 인스턴스를 넣을 노드, -gdbName은 전역 DB 이름이고, -instanceName은 오라클 이름 규칙과 다르게 지을 때만 필요합니다. DBCA는 기존 노드에서 실행합니다.' },
+      { text: '인스턴스가 셋인지 확인하기', hint: 'srvctl status database -db paydb', done: ev => ev.srv && ev.srv.obj === 'database' && ev.srv.n === 3 },
+      { text: 'SYSDBA로 접속해 인스턴스와 redo 스레드 보기', hint: 'sqlplus / as sysdba\nset linesize 120\ncol host_name format a25\nselect inst_id, instance_name, host_name from gv$instance order by 1;\ncol instance format a10\nselect thread#, status, enabled, instance from v$thread;', done: ev => qsel(ev, 'V$THREAD') && C39().threads.length === 3,
+        why: 'RAC에서는 인스턴스마다 자기 redo 스레드와 UNDO 테이블스페이스가 있습니다. PAYDB3은 스레드 3을 씁니다(PUBLIC은 어느 인스턴스든 쓸 수 있게 열린 스레드라는 뜻).' },
+      { text: 'SQL*Plus에서 나와 결제 서비스가 어디서 도는지 보기', hint: 'exit\nsrvctl status service -db paydb -service pay_oltp', done: ev => ev.srv && ev.srv.verb === 'status' && ev.srv.service === 'pay_oltp' && !racSvc('pay_oltp').pref.includes('PAYDB3'),
+        why: '새 인스턴스를 넣어도 기존 서비스는 저절로 따라오지 않습니다. RAC 19c 11장은 인스턴스를 넣은 뒤 "필요한 서비스 구성"을 하라고 합니다.' },
+      { text: '서비스 preferred 목록에 PAYDB3 넣기', hint: 'srvctl modify service -db paydb -service pay_oltp -modifyconfig -preferred "PAYDB1,PAYDB2,PAYDB3"', done: () => racSvc('pay_oltp').pref.includes('PAYDB3'),
+        why: 'PRKO-03145 오류 도움말: -preferred는 -modifyconfig 와 함께 써야 합니다. 목록은 쉼표로 띄어 쓰지 않고 이어 씁니다(SRVCTL 19c 사용 규칙).' },
+      { text: 'PAYDB3에서 서비스 시작하고 확인하기', hint: 'srvctl start service -db paydb -service pay_oltp -instance PAYDB3\nsrvctl status service -db paydb -service pay_oltp', done: ev => racSvc('pay_oltp').on.includes('PAYDB3') && ev.srv && ev.srv.verb === 'status' },
+      { text: '기록 남기기', hint: 'echo "racnode3 DB 홈 addnode.sh -silent, racnode3 root.sh. dbca -silent -addInstance PAYDB3@racnode3 (redo 스레드 3). pay_oltp preferred PAYDB1,PAYDB2,PAYDB3 (-modifyconfig), PAYDB3에서 시작." > ~/instance_add_note.txt', done: c39Note('instance_add_note.txt') },
+    ],
+    field: 'RAC 19c 11장: 홈이 공유(ACFS 등)이면 addnode.sh -noCopy 와 runInstaller -attachHome 을 씁니다. PDB가 있으면 새 인스턴스에서 ALTER PLUGGABLE DATABASE 이름 OPEN 으로 PDB를 엽니다. 정책 관리형 DB는 서버 풀에 자리가 있으면 Clusterware가 인스턴스를 자동으로 넣고, ASM과 OMF를 쓰지 않으면 undo와 redo를 손으로 넣어야 합니다. 노드를 넣은 뒤에는 앱 연결이 새 인스턴스에도 고르게 가는지(GV$SESSION의 INST_ID별 수) 지켜봅니다.',
+    sources: ['racnode', 'prko3145', 'srvref19'] },
+
+  { id: 383, stage: 39, title: '졸업 미션: 옛 노드 racnode2를 클러스터에서 깨끗이 빼기', short: '졸업 미션', start: 'oracle',
+    who: '인프라팀장 (14:00)',
+    situation: '보증이 끝난 racnode2를 반납합니다. RAC 19c 11장의 순서는 서비스 정리 → 인스턴스 삭제 → DB 홈 삭제 → Clusterware에서 노드 삭제입니다. 정산 배치 pay_batch가 끊기지 않게 PAYDB3으로 먼저 옮깁니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽고 서비스 구성 보기', hint: 'cat ~/handover.txt\nsrvctl config service -db paydb', done: ev => ev.srv && ev.srv.verb === 'config' && ev.srv.obj === 'service',
+        why: 'pay_oltp는 PAYDB2가 preferred, pay_batch는 PAYDB2가 preferred입니다. RAC 19c 11장: 지울 인스턴스는 어떤 서비스의 preferred나 available 인스턴스도 아니어야 합니다.' },
+      { text: 'pay_batch 구성을 PAYDB3(preferred)·PAYDB1(available)로 바꾸고 옮기기', hint: 'srvctl modify service -db paydb -service pay_batch -modifyconfig -preferred "PAYDB2,PAYDB3" -available "PAYDB1"\nsrvctl relocate service -db paydb -service pay_batch -oldinst PAYDB2 -newinst PAYDB3\nsrvctl modify service -db paydb -service pay_batch -modifyconfig -preferred "PAYDB3" -available "PAYDB1"', done: () => { const s = racSvc('pay_batch'); return s.on.includes('PAYDB3') && !s.pref.includes('PAYDB2') && !s.avail.includes('PAYDB2'); },
+        why: '먼저 PAYDB3을 목록에 넣어야 relocate의 대상이 될 수 있습니다(관리자 관리형에서는 preferred나 available 인스턴스로만 옮김). 옮긴 뒤 PAYDB2를 목록에서 뺍니다. 문서 순서: 서비스를 옮기고, 남은 인스턴스에서 돌 수 있게 고친다.' },
+      { text: 'pay_oltp에서도 PAYDB2 빼기', hint: 'srvctl modify service -db paydb -service pay_oltp -modifyconfig -preferred "PAYDB1,PAYDB3"', done: () => !racSvc('pay_oltp').pref.includes('PAYDB2') && !racSvc('pay_oltp').avail.includes('PAYDB2') },
+      { text: 'racnode1에서 DBCA로 PAYDB2 인스턴스 지우기', hint: 'dbca -silent -deleteInstance -nodeList racnode2 -gdbName PAYDB -instanceName PAYDB2 -sysDBAUserName sys -sysDBAPassword Oracle#19c', done: () => S.rac.insts.find(i => i.name === 'PAYDB2').gone,
+        why: 'RAC 19c 11장: dbca -silent -deleteInstance [-nodeList 노드] -gdbName 이름 -instanceName 인스턴스. DBCA를 돌리는 노드가 아닌 다른 노드의 인스턴스를 지울 때 -nodeList 를 줍니다.' },
+      { text: '구성에서 빠졌는지 보고, SYSDBA로 redo 스레드 확인하기', hint: 'srvctl config database -db paydb\nsqlplus / as sysdba\ncol instance format a10\nselect thread#, status, enabled, instance from v$thread;', done: ev => qsel(ev, 'V$THREAD') && C39().threads.find(t => t.no === 2) && !C39().threads.find(t => t.no === 2).open,
+        why: '스레드 2가 CLOSED인데 아직 PUBLIC(사용 가능)입니다. RAC 19c 11장(DBCA로 인스턴스를 지운 뒤): redo 스레드가 비활성화되지 않았으면 ALTER DATABASE DISABLE THREAD 로 끕니다.' },
+      { text: '스레드 2 끄기', hint: 'alter database disable thread 2;\nselect thread#, status, enabled from v$thread;', done: () => !C39().threads.find(t => t.no === 2).en },
+      { text: 'SQL*Plus에서 나와 racnode2에서 DB 홈 지우기', hint: 'exit\nssh racnode2\n$ORACLE_HOME/deinstall/deinstall -local\nexit', done: () => C39().ohDel2 && S.hn === 'racnode1',
+        why: 'RAC 19c 11장: 지울 노드에서 deinstall -local 로 DB 홈을 지웁니다(홈이 공유면 하지 않음). -local을 빼면 모든 노드에서 지우려 하니 조심합니다. 그 노드의 DB 홈에 리스너가 있으면 먼저 srvctl disable/stop listener 로 멈춥니다. 이 클러스터의 리스너는 Grid 홈에 있습니다.' },
+      { text: '노드 상태와 고정 여부 보기', hint: c39Ols, done: ev => ev.olsnodes && ev.olsnodes.s && C39().ohDel2,
+        why: 'Clusterware 19c 6장 2단계: 지울 노드가 고정(pinned)이면 crsctl unpin css 를 먼저 실행합니다. 모두 Unpinned라 넘어갑니다.' },
+      { text: 'grid로 racnode2에 들어가 Grid 홈 지우기', hint: 'su - grid\n(암호는 메모에 있는 Grid#2026)\nssh racnode2\n/u01/app/19.0.0/grid/deinstall/deinstall -local\nexit\nexit', done: () => C39().ghDel2 && S.hn === 'racnode1' && S.user === 'oracle',
+        why: 'Clusterware 19c 6장 4단계: 지울 노드에서 Clusterware 설치 사용자(grid)로 Grid_home/deinstall/deinstall -local 을 실행합니다. -local 없이 실행하면 모든 노드의 Grid 홈을 지웁니다.' },
+      { text: 'root로 남는 노드에서 클러스터 노드 지우기', hint: 'su -\n(암호는 메모에 있는 Root#2026)\n/u01/app/19.0.0/grid/bin/crsctl delete node -n racnode2\nexit', done: () => !S.rac.nodes.some(n => n.name === 'racnode2') && S.user === 'oracle',
+        why: 'Clusterware 19c 6장 5단계: 지우지 않는 노드에서 root로 crsctl delete node -n 지울노드 를 실행합니다.' },
+      { text: 'grid로 사후 점검하고 노드 목록 보기', hint: 'su - grid\n(암호는 메모에 있는 Grid#2026)\ncluvfy stage -post nodedel -n racnode2 -verbose\nolsnodes -n -s\nexit', done: () => C39().postDel && S.user === 'oracle' },
+      { text: '기록 남기기', hint: 'echo "racnode2 반납: pay_batch PAYDB2->PAYDB3 relocate 후 구성에서 PAYDB2 제거(pay_oltp 포함). dbca -deleteInstance PAYDB2, 스레드 2 DISABLE. racnode2 DB 홈 deinstall -local, Grid deinstall -local, racnode1 root crsctl delete node -n racnode2, cluvfy post nodedel 통과. 남은 노드 racnode1, racnode3." > ~/node_remove_note.txt', done: c39Note('node_remove_note.txt') },
+    ],
+    field: 'Clusterware 19c 6장: 지운 노드에서 Clusterware가 내려가 있지 않은 채로 삭제했다면 srvctl config vip -node 지운노드 로 VIP를 찾아 srvctl stop vip, srvctl remove vip 로 정리합니다. 지운 노드가 GNS를 쓰던 마지막 노드면 GNS 항목도 지웁니다. 보팅 파일은 변경 뒤 OCR에 자동으로 백업됩니다. 노드를 빼면 남은 노드가 부하를 더 받으니, 서비스의 preferred 목록과 연결 수를 다시 살피고 OCR 백업(ocrconfig -manualbackup)도 남겨 둡니다.',
+    sources: ['racnode', 'cwnode', 'cvuref', 'olsnodes', 'prko3145'] },
+);
+{ const o = CMDS.cluvfy; CMDS.cluvfy = function (argv) { const r = o(argv); if (C39() && S.ev.c39cvu === 'del-ok') C39().postDel = true; return r; }; }
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -13748,8 +14150,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null; S.r37 = null; S.x38 = null;
-  if (S.stage === 38) { makeWorld38(L.id - 370); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null; S.r37 = null; S.x38 = null; S.c39 = null;
+  if (S.stage === 39) { makeWorld39(L.id - 380); S.user='oracle'; loginEnv('oracle'); S.cwd='/home/oracle'; S.sql=null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 38) { makeWorld38(L.id - 370); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 37) { makeWorld37(L.id - 360); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 36) { makeWorld36(L.id - 350); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 35) { makeWorld35(L.id - 340); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -13831,7 +14234,8 @@ const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단
   35: { name: '35단계 · PL/SQL 객체 운영', sub: '35단계 · INVALID 객체와 SHOW ERRORS, 패키지 상태와 ORA-04068, 릴리스 영향 확인'  },
   36: { name: '36단계 · 복구 조언과 아카이브 삭제 정책', sub: '36단계 · Data Recovery Advisor, Data Guard 주 DB의 아카이브 로그 삭제 정책, 대기 DB 때문에 찬 FRA' },
   37: { name: '37단계 · RAC 운영 심화', sub: '37단계 · RAC 아카이브와 RMAN 구성, RAC One Node 온라인 재배치, Application Continuity' },
-  38: { name: '38단계 · 딕셔너리와 I/O 진단', sub: '38단계 · DICTIONARY로 뷰 찾기와 조회 권한, 디스크가 느린지 읽기가 많은지 가리기' } };
+  38: { name: '38단계 · 딕셔너리와 I/O 진단', sub: '38단계 · DICTIONARY로 뷰 찾기와 조회 권한, 디스크가 느린지 읽기가 많은지 가리기' },
+  39: { name: '39단계 · RAC 노드 추가와 삭제', sub: '39단계 · 새 서버를 클러스터에 넣고 인스턴스 넓히기, 옛 노드를 순서대로 빼기' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

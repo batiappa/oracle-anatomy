@@ -45,6 +45,7 @@
     { st: 36, part: 'dba', group: 'DBA', name: 'Recovery advice and archive deletion policy', ids: range(351, 353) },
     { st: 37, part: 'dba', group: 'DBA', name: 'Advanced RAC operations', ids: range(361, 363) },
     { st: 38, part: 'dba', group: 'DBA', name: 'Dictionary and I/O diagnosis', ids: range(371, 373) },
+    { st: 39, part: 'dba', group: 'DBA', name: 'Adding and deleting RAC nodes', ids: range(381, 383) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
