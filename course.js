@@ -39,6 +39,7 @@
     { st: 30, part: 'dba', group: 'DBA', name: 'ASM 운영', ids: range(291, 293) },
     { st: 31, part: 'dba', group: 'DBA', name: 'RAC 글로벌 캐시 대기', ids: range(301, 303) },
     { st: 32, part: 'dba', group: 'DBA', name: 'DB 만들기와 Oracle Restart', ids: range(311, 313) },
+    { st: 33, part: 'dba', group: 'DBA', name: '성능 비교와 메모리', ids: range(321, 323) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };

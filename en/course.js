@@ -39,6 +39,7 @@
     { st: 30, part: 'dba', group: 'DBA', name: 'ASM operations', ids: range(291, 293) },
     { st: 31, part: 'dba', group: 'DBA', name: 'RAC global cache waits', ids: range(301, 303) },
     { st: 32, part: 'dba', group: 'DBA', name: 'Creating databases and Oracle Restart', ids: range(311, 313) },
+    { st: 33, part: 'dba', group: 'DBA', name: 'Performance comparison and memory', ids: range(321, 323) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
