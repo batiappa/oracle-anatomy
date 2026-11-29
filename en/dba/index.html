@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -11372,6 +11372,377 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   29단계. Resource Manager와 자동 유지 관리 작업 (레슨 281~283)
+   근거: Administrator's Guide 19c(Managing Resources with Oracle Database Resource Manager, Managing Automated Database Maintenance Tasks),
+   PL/SQL Packages and Types Reference 19c(DBMS_RESOURCE_MANAGER, DBMS_RESOURCE_MANAGER_PRIVS, DBMS_AUTO_TASK_ADMIN, DBMS_SCHEDULER),
+   Database Reference 19c(V$RSRC_PLAN, V$RSRC_CONSUMER_GROUP, V$SESSION, DBA_SCHEDULER_WINDOWS, DBA_AUTOTASK_CLIENT,
+   DBA_AUTOTASK_WINDOW_CLIENTS, DBA_AUTOTASK_JOB_HISTORY, RESOURCE_MANAGER_PLAN), Error Help(ORA-29382, ORA-29377).
+   세션 수, CPU 시간 같은 숫자는 설명용 예시다.
+   ===================================================================== */
+const RM = () => S.rm;
+const rmSysGroups = ['SYS_GROUP', 'OTHER_GROUPS', 'ORA$AUTOTASK', 'LOW_GROUP', 'DEFAULT_CONSUMER_GROUP'];
+function rmGroupOf(s) {
+  const r = RM(); if (!r || !s.username) return null;
+  if (s.rmg) return s.rmg;
+  if (s.username === 'SYS' || s.username === 'SYSTEM') return 'SYS_GROUP';
+  const g = r.maps[s.username];
+  if (g && r.mapAt[s.username] && s.logon >= r.mapAt[s.username] && r.active && rmPlanHas(r.active, g)) return g;
+  return 'OTHER_GROUPS';
+}
+function rmPlanHas(plan, g) { return RM().dirs.some(d => d.plan === plan && d.grp === g); }
+function rmLimited(g) { // 활성 계획에서 이 그룹이 CPU를 제한받는가
+  const r = RM(); if (!r || !r.active) return false;
+  const d = r.dirs.find(x => x.plan === r.active && x.grp === g); if (!d) return false;
+  return (d.lim != null && d.lim < 100) || (d.p1 != null && d.p1 <= 30);
+}
+{ const V = VIEWS['V$SESSION']; const r0 = V.rows; VIEWS['V$SESSION'] = Object.assign({}, V, { cols: V.cols.concat([C('RESOURCE_CONSUMER_GROUP', 32)]), rows: () => {
+  const m = new Map(S.db.sessions.map(s => [s.sid, s]));
+  return r0().map(r => {
+    const s = m.get(r.SID); if (!s || !RM()) return Object.assign(r, { RESOURCE_CONSUMER_GROUP: null });
+    const g = rmGroupOf(s); r.RESOURCE_CONSUMER_GROUP = g;
+    if (s.onCpu) {
+      if (rmLimited(g)) Object.assign(r, { EVENT: 'resmgr:cpu quantum', WAIT_CLASS: 'Scheduler', STATE: 'WAITING', SECONDS_IN_WAIT: 0 });
+      else Object.assign(r, { EVENT: s.lastEvent || 'db file scattered read', WAIT_CLASS: s.lastClass || 'User I/O', STATE: 'WAITED SHORT TIME', SECONDS_IN_WAIT: 0 });
+    }
+    return r;
+  });
+} }); }
+VIEWS['V$RSRC_PLAN'] = { fixed: true, cols: [N('ID'), C('NAME', 128), C('IS_TOP_PLAN', 5), C('CPU_MANAGED', 3)],
+  rows: () => { const r = RM(); if (!r || !r.active) return []; const out = [{ ID: r.planId(r.active), NAME: r.active, IS_TOP_PLAN: 'TRUE', CPU_MANAGED: 'ON' }];
+    if (r.active === 'DEFAULT_MAINTENANCE_PLAN') out.push({ ID: 12114, NAME: 'ORA$AUTOTASK', IS_TOP_PLAN: 'FALSE', CPU_MANAGED: 'ON' });
+    return out; } };
+VIEWS['V$RSRC_CONSUMER_GROUP'] = { fixed: true, cols: [N('ID'), C('NAME', 128), N('ACTIVE_SESSIONS'), N('EXECUTION_WAITERS'), N('REQUESTS'), N('CPU_WAIT_TIME'), N('CPU_WAITS'), N('CONSUMED_CPU_TIME')],
+  rows: () => {
+    const r = RM(); if (!r || !r.active) return [];
+    const sec = Math.max(30, Math.round((Date.now() - r.actAt) / 1000));
+    const gs = [...new Set(r.dirs.filter(d => d.plan === r.active).map(d => d.grp).concat(['SYS_GROUP']))];
+    return gs.map((g, i) => {
+      const ss = S.db.sessions.filter(s => s.username && s.status === 'ACTIVE' && rmGroupOf(s) === g);
+      const lim = rmLimited(g); const n = ss.length;
+      return { ID: r.groupId(g), NAME: g, ACTIVE_SESSIONS: S.db.sessions.filter(s => s.username && rmGroupOf(s) === g).length, EXECUTION_WAITERS: lim ? Math.max(0, n - 1) : 0, REQUESTS: n * 40 + sec * (n ? 3 : 0) + i,
+        CPU_WAIT_TIME: lim ? n * sec * 620 : 0, CPU_WAITS: lim ? n * sec * 9 : 0, CONSUMED_CPU_TIME: n * sec * (lim ? 290 : 830) };
+    });
+  } };
+const RMW = () => RM() && RM().win;
+VIEWS['DBA_SCHEDULER_WINDOWS'] = { cols: [C('OWNER', 128), C('WINDOW_NAME', 128), C('RESOURCE_PLAN', 128), Dt('NEXT_START_DATE'), C('DURATION', 30), C('WINDOW_PRIORITY', 4), C('ENABLED', 5), C('ACTIVE', 5)],
+  rows: () => (RMW() || []).map(w => ({ OWNER: 'SYS', WINDOW_NAME: w.name, RESOURCE_PLAN: w.plan, NEXT_START_DATE: w.next, DURATION: `+000 ${p2(w.dur)}:00:00`, WINDOW_PRIORITY: 'LOW', ENABLED: w.enabled ? 'TRUE' : 'FALSE', ACTIVE: 'FALSE' })) };
+VIEWS['DBA_AUTOTASK_CLIENT'] = { cols: [C('CLIENT_NAME', 64), C('STATUS', 8), C('WINDOW_GROUP', 64)],
+  rows: () => RM() && RM().clients ? (unverified('at-space', "The name 'auto space advisor' did not appear in the 19c documentation examples checked this time. 'auto optimizer stats collection' and 'sql tuning advisor' do appear in documentation examples."), RM().clients.map(c => ({ CLIENT_NAME: c.name, STATUS: c.on ? 'ENABLED' : 'DISABLED', WINDOW_GROUP: 'ORA$AT_WGRP_' + c.wg }))) : [] };
+VIEWS['DBA_AUTOTASK_WINDOW_CLIENTS'] = { cols: [C('WINDOW_NAME', 128), Dt('WINDOW_NEXT_TIME'), C('WINDOW_ACTIVE', 5), C('AUTOTASK_STATUS', 8), C('OPTIMIZER_STATS', 8), C('SEGMENT_ADVISOR', 8), C('SQL_TUNE_ADVISOR', 8)],
+  rows: () => { const r = RM(); if (!r || !r.win) return []; const st = (n) => (r.clients.find(c => c.name === n) || {}).on ? 'ENABLED' : 'DISABLED';
+    return r.win.map(w => ({ WINDOW_NAME: w.name, WINDOW_NEXT_TIME: w.next, WINDOW_ACTIVE: 'FALSE', AUTOTASK_STATUS: w.enabled ? 'ENABLED' : 'DISABLED', OPTIMIZER_STATS: st('auto optimizer stats collection'), SEGMENT_ADVISOR: st('auto space advisor'), SQL_TUNE_ADVISOR: st('sql tuning advisor') })); } };
+VIEWS['DBA_AUTOTASK_JOB_HISTORY'] = { cols: [C('CLIENT_NAME', 64), C('WINDOW_NAME', 64), Dt('WINDOW_START_TIME'), C('WINDOW_DURATION', 30), C('JOB_NAME', 64), C('JOB_STATUS', 10), Dt('JOB_START_TIME'), C('JOB_DURATION', 30), C('JOB_ERROR', 10), C('JOB_INFO', 100)],
+  rows: () => RM() && RM().hist ? RM().hist.map(h => Object.assign({ WINDOW_DURATION: '+000 20:00:00', JOB_ERROR: '0', JOB_INFO: null }, h)) : [] };
+VIEWS['DBA_RSRC_PLAN_DIRECTIVES'] = { cols: [C('PLAN', 128), C('GROUP_OR_SUBPLAN', 128), C('TYPE', 14), N('MGMT_P1'), N('UTILIZATION_LIMIT'), C('STATUS', 7)],
+  rows: () => RM() ? RM().dirs.filter(d => !d.sys).map(d => ({ PLAN: d.plan, GROUP_OR_SUBPLAN: d.grp, TYPE: 'CONSUMER_GROUP', MGMT_P1: d.p1 == null ? null : d.p1, UTILIZATION_LIMIT: d.lim == null ? null : d.lim, STATUS: null })) : [] };
+
+/* PL/SQL 인자 나누기: 'a', 1, NULL, TRUE, X => 'b', NUMTODSINTERVAL(4, 'hour'), DBMS_RESOURCE_MANAGER.ORACLE_USER */
+function rmArgs(s) {
+  const out = []; let cur = '', dep = 0, q = false;
+  for (const ch of s) {
+    if (ch === "'") q = !q;
+    if (!q && ch === '(') dep++; if (!q && ch === ')') dep--;
+    if (!q && dep === 0 && ch === ',') { out.push(cur.trim()); cur = ''; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out.map(a => { const m = /^(\w+)\s*=>\s*([\s\S]+)$/.exec(a); return m ? { k: m[1].toUpperCase(), v: rmVal(m[2]) } : { k: null, v: rmVal(a) }; });
+}
+function rmVal(v) {
+  v = v.trim(); let m;
+  if ((m = /^'([^']*)'$/.exec(v))) return { s: m[1] };
+  if (/^-?\d+(\.\d+)?$/.test(v)) return { n: +v };
+  if (/^NULL$/i.test(v)) return { nul: true };
+  if (/^(TRUE|FALSE)$/i.test(v)) return { b: /^TRUE$/i.test(v) };
+  if ((m = /^NUMTODSINTERVAL\s*\(\s*(\d+)\s*,\s*'(HOUR|MINUTE|DAY)'\s*\)$/i.exec(v))) return { iv: m[2].toUpperCase() === 'HOUR' ? +m[1] : m[2].toUpperCase() === 'DAY' ? +m[1] * 24 : +m[1] / 60 };
+  if ((m = /^DBMS_RESOURCE_MANAGER\.(\w+)$/i.exec(v))) return { c: m[1].toUpperCase() };
+  return { raw: v };
+}
+function rmBind(args, names) { // 위치 인자와 이름 인자를 매개변수 이름으로 모은다
+  const o = {}; let i = 0;
+  for (const a of args) { if (a.k) { if (!names.includes(a.k)) throw new SqlErr(`PLS-00306: wrong number or types of arguments in call`, 0); o[a.k] = a.v; } else { if (i >= names.length) throw new SqlErr(`PLS-00306: wrong number or types of arguments in call`, 0); o[names[i++]] = a.v; } }
+  return o;
+}
+const rmStr = (v) => v && v.s != null ? v.s : null;
+const rmNum = (v) => v && v.n != null ? v.n : null;
+
+function rmCall(stmt) {
+  const r = RM(); const ev = S.ev; let m;
+  m = /^(DBMS_RESOURCE_MANAGER_PRIVS|DBMS_RESOURCE_MANAGER|DBMS_AUTO_TASK_ADMIN|DBMS_SCHEDULER)\.(\w+)\s*(?:\(([\s\S]*)\))?$/i.exec(stmt.trim());
+  if (!m) return false;
+  const pkg = m[1].toUpperCase(), proc = m[2].toUpperCase(); const args = rmArgs(m[3] || '');
+  needOpen(); needDba();
+  const P = r.pend;
+  const needPend = () => { if (!P) { unverified('rm-nopend', 'Changing plans, groups or mappings without a pending area raises ORA-29371 (Error Help: an attempt was made to make changes without creating a pending area). Run DBMS_RESOURCE_MANAGER.CREATE_PENDING_AREA() first. The ORA-06512 lines under the error are examples.'); throw new SqlErr('ORA-29371: pending area is not active', 0); } };
+  if (pkg === 'DBMS_RESOURCE_MANAGER') {
+    if (proc === 'CREATE_PENDING_AREA') { r.pend = { groups: [], plans: [], dirs: [], maps: {} }; ev.rmPend = true; return true; }
+    if (proc === 'CLEAR_PENDING_AREA') { r.pend = null; ev.rmClear = true; return true; }
+    if (proc === 'CREATE_CONSUMER_GROUP') {
+      needPend(); const a = rmBind(args, ['CONSUMER_GROUP', 'COMMENT', 'MGMT_MTH', 'CATEGORY']); const g = (rmStr(a.CONSUMER_GROUP) || '').toUpperCase();
+      if (!g) throw new SqlErr('PLS-00306: wrong number or types of arguments in call', 0);
+      if (r.groups.includes(g) || P.groups.includes(g)) return rmSkip(`Consumer group ${g} already exists.`);
+      P.groups.push(g); return true;
+    }
+    if (proc === 'CREATE_PLAN') {
+      needPend(); const a = rmBind(args, ['PLAN', 'COMMENT', 'MGMT_MTH', 'ACTIVE_SESS_POOL_MTH', 'PARALLEL_DEGREE_LIMIT_MTH', 'QUEUEING_MTH', 'SUB_PLAN']); const p = (rmStr(a.PLAN) || '').toUpperCase();
+      if (!p) throw new SqlErr('PLS-00306: wrong number or types of arguments in call', 0);
+      if (r.plans.includes(p) || P.plans.includes(p)) return rmSkip(`Plan ${p} already exists.`);
+      P.plans.push(p); return true;
+    }
+    if (proc === 'CREATE_PLAN_DIRECTIVE') {
+      needPend(); const a = rmBind(args, ['PLAN', 'GROUP_OR_SUBPLAN', 'COMMENT', 'MGMT_P1', 'MGMT_P2', 'MGMT_P3', 'MGMT_P4', 'MGMT_P5', 'MGMT_P6', 'MGMT_P7', 'MGMT_P8', 'ACTIVE_SESS_POOL_P1', 'QUEUEING_P1', 'PARALLEL_DEGREE_LIMIT_P1', 'SWITCH_GROUP', 'SWITCH_TIME', 'SWITCH_ESTIMATE', 'MAX_EST_EXEC_TIME', 'UNDO_POOL', 'MAX_IDLE_TIME', 'MAX_IDLE_BLOCKER_TIME', 'SWITCH_TIME_IN_CALL', 'MGMT_P1_DUMMY', 'UTILIZATION_LIMIT']);
+      const p = (rmStr(a.PLAN) || '').toUpperCase(), g = (rmStr(a.GROUP_OR_SUBPLAN) || '').toUpperCase();
+      if (!r.plans.includes(p) && !P.plans.includes(p)) return rmSkip(`Plan ${p} does not exist.`);
+      if (!r.groups.includes(g) && !P.groups.includes(g) && !rmSysGroups.includes(g)) return rmSkip(`Consumer group ${g} does not exist.`);
+      if (r.dirs.concat(P.dirs).some(d => d.plan === p && d.grp === g)) return rmSkip(`Plan ${p} already has a directive for ${g}.`);
+      P.dirs.push({ plan: p, grp: g, p1: rmNum(a.MGMT_P1), lim: rmNum(a.UTILIZATION_LIMIT) }); return true;
+    }
+    if (proc === 'SET_CONSUMER_GROUP_MAPPING') {
+      needPend(); const a = rmBind(args, ['ATTRIBUTE', 'VALUE', 'CONSUMER_GROUP']);
+      if (!a.ATTRIBUTE || a.ATTRIBUTE.c !== 'ORACLE_USER') { print(note('This lab simulates only DBMS_RESOURCE_MANAGER.ORACLE_USER (database user name) mappings.')); return 'skip'; }
+      const u = (rmStr(a.VALUE) || '').toUpperCase(), g = (rmStr(a.CONSUMER_GROUP) || '').toUpperCase();
+      if (!r.groups.includes(g) && !P.groups.includes(g) && !rmSysGroups.includes(g)) return rmSkip(`Consumer group ${g} does not exist.`);
+      P.maps[u] = g; return true;
+    }
+    if (proc === 'VALIDATE_PENDING_AREA' || proc === 'SUBMIT_PENDING_AREA') {
+      needPend();
+      for (const p of P.plans) if (!P.dirs.concat(r.dirs).some(d => d.plan === p && d.grp === 'OTHER_GROUPS')) {
+        ev.rmErr = 'ORA-29377'; unverified('rm-29377', 'Administrator\'s Guide 19c: every plan must contain a directive for OTHER_GROUPS. The error numbers ORA-29382 and ORA-29377 and their wording were checked in Error Help; that the two lines appear together in this order was not verified this time.');
+        throw new SqlErr('ORA-29382: validation of pending area failed', 0, `ORA-29377: consumer group OTHER_GROUPS is not part of top-plan ${p}`);
+      }
+      for (const p of P.plans) { const s = P.dirs.concat(r.dirs).filter(d => d.plan === p).reduce((a, d) => a + (d.p1 || 0), 0); if (s > 100) { ev.rmErr = 'sum'; unverified('rm-sum', 'The percentages at the same level (MGMT_P1) cannot add up to more than 100. The error wording for this case was not verified.'); throw new SqlErr('ORA-29382: validation of pending area failed', 0); } }
+      if (proc === 'VALIDATE_PENDING_AREA') { ev.rmValid = true; return true; }
+      r.groups.push(...P.groups); r.plans.push(...P.plans); r.dirs.push(...P.dirs); Object.assign(r.maps, P.maps); for (const u of Object.keys(P.maps)) r.mapAt[u] = new Date(); r.pend = null; ev.rmSubmit = true; return true;
+    }
+    if (proc === 'SWITCH_CONSUMER_GROUP_FOR_USER') {
+      const a = rmBind(args, ['USER', 'CONSUMER_GROUP']); const u = (rmStr(a.USER) || '').toUpperCase(), g = (rmStr(a.CONSUMER_GROUP) || '').toUpperCase();
+      if (!r.groups.includes(g) && !rmSysGroups.includes(g)) return rmSkip(`Consumer group ${g} does not exist.`);
+      for (const s of S.db.sessions) if (s.username === u) s.rmg = g;
+      ev.rmSwitch = { u, g }; return true;
+    }
+  }
+  if (pkg === 'DBMS_RESOURCE_MANAGER_PRIVS' && proc === 'GRANT_SWITCH_CONSUMER_GROUP') {
+    const a = rmBind(args, ['GRANTEE_NAME', 'CONSUMER_GROUP', 'GRANT_OPTION']); const u = (rmStr(a.GRANTEE_NAME) || '').toUpperCase(), g = (rmStr(a.CONSUMER_GROUP) || '').toUpperCase();
+    if (!r.groups.includes(g) && !rmSysGroups.includes(g)) return rmSkip(`Consumer group ${g} does not exist.`);
+    r.sw.add(u + ':' + g); ev.rmGrant = { u, g }; return true;
+  }
+  if (pkg === 'DBMS_AUTO_TASK_ADMIN' && (proc === 'DISABLE' || proc === 'ENABLE')) {
+    const a = rmBind(args, ['CLIENT_NAME', 'OPERATION', 'WINDOW_NAME']); const n = (rmStr(a.CLIENT_NAME) || '').toLowerCase();
+    const c = (r.clients || []).find(x => x.name === n);
+    if (!c) { print(note(`The automated task name '${n}' was not found. Use the CLIENT_NAME from DBA_AUTOTASK_CLIENT exactly. The actual error wording for this case was not verified.`)); return 'skip'; }
+    if (n === 'auto space advisor') unverified('at-space', "The name 'auto space advisor' did not appear in the 19c documentation examples checked this time. 'auto optimizer stats collection' and 'sql tuning advisor' do appear in documentation examples.");
+    c.on = proc === 'ENABLE'; ev.atask = { name: n, on: c.on }; return true;
+  }
+  if (pkg === 'DBMS_SCHEDULER' && r.win) {
+    const w0 = (v) => (rmStr(v) || '').toUpperCase().replace(/^SYS\./, '');
+    if (proc === 'DISABLE' || proc === 'ENABLE') {
+      const a = rmBind(args, ['NAME', 'FORCE', 'COMMIT_SEMANTICS']); const w = r.win.find(x => x.name === w0(a.NAME));
+      if (!w) return false;
+      w.enabled = proc === 'ENABLE'; ev.win = { name: w.name, enabled: w.enabled }; return true;
+    }
+    if (proc === 'SET_ATTRIBUTE') {
+      const a = rmBind(args, ['NAME', 'ATTRIBUTE', 'VALUE']); const w = r.win.find(x => x.name === w0(a.NAME));
+      if (!w) return false;
+      const at = (rmStr(a.ATTRIBUTE) || '').toUpperCase();
+      if (w.enabled) { ev.rmErr = 'win-enabled'; unverified('win-en', 'Administrator\'s Guide 19c: before changing a maintenance window\'s attributes, disable the window with DBMS_SCHEDULER.DISABLE. The error wording when you change an enabled window directly was not verified this time.'); throw new SqlErr(`ORA-27478: window "SYS"."${w.name}" is enabled`, 0); }
+      if (at === 'DURATION' && a.VALUE && a.VALUE.iv) { w.dur = a.VALUE.iv; ev.winDur = { name: w.name, h: w.dur }; return true; }
+      if (at === 'RESOURCE_PLAN') { unverified('win-plan', "The documentation has examples that set resource_plan when creating a window, but an example of changing 'RESOURCE_PLAN' with SET_ATTRIBUTE was not verified this time."); w.plan = (rmStr(a.VALUE) || '').toUpperCase() || null; ev.winPlan = { name: w.name, plan: w.plan }; return true; }
+      print(note("This lab simulates only the window attributes 'DURATION' (NUMTODSINTERVAL(hours, 'hour')) and 'RESOURCE_PLAN'.")); return 'skip';
+    }
+  }
+  return false;
+}
+function rmSkip(msg) { print(note(msg + ' Check the spelling of the name and the order in which you created things in the pending area. The actual error number and wording were not verified this time, so this lab only shows a note.')); return 'skip'; }
+function note29(k) { unverified('rm-358-' + k, 'The error number and wording when you refer to a plan or consumer group that does not exist were not verified in the documentation this time. Check the spelling of the name.'); }
+
+{ const o6 = sql6; sql6 = function (t) {
+  if (!RM()) return o6(t);
+  const one = t.replace(/\s+/g, ' ').trim(); let m, stmts = null;
+  if ((m = /^EXEC(?:UTE)? (.+?);?$/i.exec(one))) stmts = [m[1]];
+  else if ((m = /^BEGIN (.+?) END;?$/i.exec(one))) { stmts = []; let cur = '', q = false; for (const ch of m[1]) { if (ch === "'") q = !q; if (ch === ';' && !q) { if (cur.trim()) stmts.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) stmts.push(cur.trim()); }
+  if (!stmts || !stmts.length || !stmts.every(s => /^(DBMS_RESOURCE_MANAGER_PRIVS|DBMS_RESOURCE_MANAGER|DBMS_AUTO_TASK_ADMIN|DBMS_SCHEDULER)\./i.test(s))) return o6(t);
+  if (!needConn()) return true;
+  const ev = S.ev; ev.type = 'sql';
+  try {
+    for (const s of stmts) { const x = rmCall(s); if (x === 'skip') return true; if (!x) return o6(t); }
+    print('\nPL/SQL procedure successfully completed.\n\n');
+  } catch (e) { if (!(e instanceof SqlErr)) throw e; ev.sqlErr = e.msg; print(`BEGIN ${stmts.join('; ')}; END;\n\n*\nERROR at line 1:\n${e.msg}${e.extra ? '\n' + e.extra : ''}\nORA-06512: at "SYS.DBMS_RMIN_SYS", line 4024\nORA-06512: at "SYS.DBMS_RESOURCE_MANAGER", line 809\nORA-06512: at line 1\n\n`); unverified('rm-06512', 'The package names and line numbers in the ORA-06512 lines are examples.'); }
+  return true;
+}; }
+
+/* ALTER SYSTEM SET RESOURCE_MANAGER_PLAN */
+function sql29(sql, raw) {
+  const r = RM(); if (!r) return undefined;
+  const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const ev = S.ev; let m;
+  if ((m = /^ALTER SYSTEM SET RESOURCE_MANAGER_PLAN ?= ?'([^']*)'(?: SCOPE ?= ?(SPFILE|MEMORY|BOTH))?$/i.exec(one))) {
+    needOpen(); needDba(); const p = m[1].toUpperCase().replace(/^FORCE:/, '');
+    if (p && !r.plans.includes(p) && !['DEFAULT_PLAN', 'DEFAULT_MAINTENANCE_PLAN'].includes(p)) { return '\n' + note(`Plan ${p} does not exist. Check that you submitted it with SUBMIT_PENDING_AREA and that the name is right. The actual error wording was not verified this time, so this lab only shows a note.`); }
+    const scope = (m[2] || 'BOTH').toUpperCase();
+    if (scope !== 'SPFILE') { r.active = p; r.actAt = Date.now(); }
+    if (scope !== 'MEMORY') r.spfile = p;
+    S.db.params.resource_manager_plan[1] = m[1].toUpperCase();
+    ev.rmPlan = { p, scope };
+    return '\nSystem altered.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql29(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+
+function makeWorld29(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall';
+  db.params.resource_manager_plan = ['string', ''];
+  let ids = 12000; const idm = {};
+  const idOf = (n) => idm[n] || (idm[n] = (ids += 7));
+  S.rm = { groups: [], plans: [], dirs: [], maps: {}, mapAt: {}, sw: new Set(), pend: null, active: '', actAt: Date.now(), planId: idOf, groupId: idOf, win: null, clients: null, hist: null };
+  ['SYS_GROUP', 'OTHER_GROUPS', 'ORA$AUTOTASK'].forEach(idOf);
+  for (const s of db.sessions) { s.rmg = null; }
+  const mk = (u, n, prog, mach, cpu, sid0) => { for (let i = 0; i < n; i++) { const s = addSession({ sid: sid0 + i * 6, username: u, status: cpu ? 'ACTIVE' : 'INACTIVE', program: prog, machine: mach, osuser: u === 'APP' ? 'tomcat' : 'batch', terminal: 'unknown', remote: true, logon: ago(0, 13, 2 + i), sqlId: cpu ? (u === 'APP' ? 'g1x7p0z3kq2bv' : '5ab3rt9hc2m1d') : null, lastCall: cpu ? 400 + i * 37 : 3 }); if (cpu) { s.onCpu = true; const p = S.procs.find(x => x.pid === s.spid); if (p) p.cpu = 97 - i; } } };
+  if (lid === 1) {
+    db.users.BATCH_RPT = Object.assign({}, db.users.APP_BATCH, { id: 121, pass: 'Batch#2026', created: ago(200, 10, 0), privs: new Set(['CREATE SESSION']), roles: new Set(), obj: [], quota: {} });
+    mk('BATCH_RPT', 6, 'sqlplus@batchsvr01 (TNS V1-V3)', 'batchsvr01', true, 141);
+    mk('APP', 8, 'JDBC Thin Client', 'websvr01', true, 32);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Incident] 14:05 Order team
+- Since about 1 PM the order screen has been slow. Monitoring alerted that server CPU usage is close to 100%.
+- At the same time the marketing team's aggregation batch (BATCH_RPT account, batchsvr01) is running. They say the batch only needs to finish sometime this afternoon.
+- Team lead: do not kill the batch. Use Resource Manager so that in the daytime the order screen (APP account) gets the CPU first.
+    Plan name: DAYTIME_PLAN   Consumer group for the batch: BATCH_GROUP
+    Split: BATCH_GROUP 20, everyone else (OTHER_GROUPS) 80
+- Leave the result in ~/rsrc_plan.txt.
+`));
+  }
+  if (lid === 2) {
+    const sat = new Date(NOW); sat.setHours(6, 0, 0, 0); while (sat.getDay() !== 6) sat.setDate(sat.getDate() - 1); if (sat >= NOW) sat.setDate(sat.getDate() - 7);
+    const nxt = (dow, h) => { const d = new Date(NOW); d.setHours(h, 0, 0, 0); while (d.getDay() !== dow || d <= NOW) d.setDate(d.getDate() + 1); return d; };
+    const names = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    S.rm.win = names.map((n, i) => ({ name: n + '_WINDOW', plan: 'DEFAULT_MAINTENANCE_PLAN', next: nxt(i, i === 0 || i === 6 ? 6 : 22), dur: i === 0 || i === 6 ? 20 : 4, enabled: true })).slice(1).concat([{ name: 'SUNDAY_WINDOW', plan: 'DEFAULT_MAINTENANCE_PLAN', next: nxt(0, 6), dur: 20, enabled: true }]);
+    S.rm.clients = [{ name: 'auto optimizer stats collection', on: true, wg: 'OSTATS' }, { name: 'auto space advisor', on: true, wg: 'SPACE' }, { name: 'sql tuning advisor', on: true, wg: 'SQL' }];
+    const at = (h, m) => new Date(sat.getTime() + ((h - 6) * 60 + m) * 60e3);
+    S.rm.hist = [
+      { CLIENT_NAME: 'auto optimizer stats collection', WINDOW_NAME: 'SATURDAY_WINDOW', WINDOW_START_TIME: sat, JOB_NAME: 'ORA$AT_OS_OPT_SY_8121', JOB_STATUS: 'SUCCEEDED', JOB_START_TIME: at(6, 0), JOB_DURATION: '+000 02:41:13' },
+      { CLIENT_NAME: 'auto space advisor', WINDOW_NAME: 'SATURDAY_WINDOW', WINDOW_START_TIME: sat, JOB_NAME: 'ORA$AT_SA_SPC_SY_8122', JOB_STATUS: 'SUCCEEDED', JOB_START_TIME: at(6, 1), JOB_DURATION: '+000 00:38:02' },
+      { CLIENT_NAME: 'sql tuning advisor', WINDOW_NAME: 'SATURDAY_WINDOW', WINDOW_START_TIME: sat, JOB_NAME: 'ORA$AT_SQ_SQL_SW_8123', JOB_STATUS: 'SUCCEEDED', JOB_START_TIME: at(6, 2), JOB_DURATION: '+000 01:05:47' },
+      { CLIENT_NAME: 'auto optimizer stats collection', WINDOW_NAME: 'SATURDAY_WINDOW', WINDOW_START_TIME: sat, JOB_NAME: 'ORA$AT_OS_OPT_SY_8131', JOB_STATUS: 'SUCCEEDED', JOB_START_TIME: at(10, 0), JOB_DURATION: '+000 02:12:40' },
+      { CLIENT_NAME: 'auto optimizer stats collection', WINDOW_NAME: 'SATURDAY_WINDOW', WINDOW_START_TIME: sat, JOB_NAME: 'ORA$AT_OS_OPT_SY_8140', JOB_STATUS: 'SUCCEEDED', JOB_START_TIME: at(14, 0), JOB_DURATION: '+000 02:20:05' },
+    ];
+    S.rm.plans.push('DEFAULT_MAINTENANCE_PLAN');
+    S.rm.dirs.push({ plan: 'DEFAULT_MAINTENANCE_PLAN', grp: 'SYS_GROUP', p1: 75, sys: true }, { plan: 'DEFAULT_MAINTENANCE_PLAN', grp: 'ORA$AUTOTASK', p1: 5, lim: 90, sys: true }, { plan: 'DEFAULT_MAINTENANCE_PLAN', grp: 'OTHER_GROUPS', p1: 20, sys: true });
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] Settlement team (Friday afternoon)
+- Last Saturday from 6 AM the settlement closing batch was twice as slow as usual. On Saturdays it starts at 6 AM and must finish by 10 AM.
+- We heard the database's automated maintenance tasks were running at the same time.
+- Team lead: 1) Check when and for how long the Saturday maintenance window (SATURDAY_WINDOW) opens, and what ran during it
+            2) Nobody reads the SQL Tuning Advisor results, so turn it off in the automated tasks
+            3) Shorten the Saturday window so it is open for only 4 hours (statistics collection must keep running)
+            4) Leave the result in ~/autotask.txt
+`));
+  }
+  if (lid === 3) {
+    db.users.RPT_ADHOC = Object.assign({}, db.users.APP_BATCH, { id: 131, pass: 'Adhoc#2026', created: ago(90, 10, 0), privs: new Set(['CREATE SESSION']), roles: new Set(), obj: [['APP', 'ORDER_HIST', 'SELECT']], quota: {} });
+    mk('RPT_ADHOC', 5, 'SQL Developer', 'anl-pc03', true, 201);
+    mk('APP', 8, 'JDBC Thin Client', 'websvr01', true, 32);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Handover] 10:10
+- The analytics team connects to the RPT_ADHOC account with SQL Developer and runs several large queries at once. Each time the CPU fills up and the order screen slows down.
+- Team lead: keep the analytics team's queries from using more than 30% of the CPU, even when the CPU is idle. Leave the account as it is.
+    Plan name: OLTP_PLAN   Consumer group for analytics: ADHOC_GROUP (utilization_limit 30)
+- Yesterday Kim ran the script Kim had written (below) as is, and it failed with an error. Fix it and apply it.
+    exec dbms_resource_manager.create_pending_area();
+    exec dbms_resource_manager.create_consumer_group(consumer_group => 'ADHOC_GROUP', comment => 'ad hoc analytics');
+    exec dbms_resource_manager.create_plan(plan => 'OLTP_PLAN', comment => 'protect OLTP');
+    exec dbms_resource_manager.create_plan_directive(plan => 'OLTP_PLAN', group_or_subplan => 'ADHOC_GROUP', comment => 'cap', utilization_limit => 30);
+    exec dbms_resource_manager.set_consumer_group_mapping(dbms_resource_manager.oracle_user, 'RPT_ADHOC', 'ADHOC_GROUP');
+    exec dbms_resource_manager.submit_pending_area();
+- The plan must stay in effect after the database restarts. Leave the result in ~/rsrc_adhoc.txt.
+`));
+  }
+}
+Object.assign(SRC, {
+  rmadm: ['Administrator\'s Guide 19c · Managing Resources with Oracle Database Resource Manager', D19 + 'admin/managing-resources-with-oracle-database-resource-manager.html'],
+  rmpkg: ['PL/SQL Packages and Types Reference 19c · DBMS_RESOURCE_MANAGER', D19 + 'arpls/DBMS_RESOURCE_MANAGER.html'],
+  rmpriv: ['PL/SQL Packages and Types Reference 19c · DBMS_RESOURCE_MANAGER_PRIVS', D19 + 'arpls/DBMS_RESOURCE_MANAGER_PRIVS.html'],
+  rmplanv: ['Database Reference 19c · V$RSRC_PLAN', D19 + 'refrn/V-RSRC_PLAN.html'],
+  rmcgv: ['Database Reference 19c · V$RSRC_CONSUMER_GROUP', D19 + 'refrn/V-RSRC_CONSUMER_GROUP.html'],
+  rmparam: ['Database Reference 19c · RESOURCE_MANAGER_PLAN', D19 + 'refrn/RESOURCE_MANAGER_PLAN.html'],
+  autotask: ['Administrator\'s Guide 19c · Managing Automated Database Maintenance Tasks', D19 + 'admin/managing-automated-database-maintenance-tasks.html'],
+  atadmin: ['PL/SQL Packages and Types Reference 19c · DBMS_AUTO_TASK_ADMIN', D19 + 'arpls/DBMS_AUTO_TASK_ADMIN.html'],
+  atclient: ['Database Reference 19c · DBA_AUTOTASK_CLIENT', D19 + 'refrn/DBA_AUTOTASK_CLIENT.html'],
+  atwin: ['Database Reference 19c · DBA_AUTOTASK_WINDOW_CLIENTS', D19 + 'refrn/DBA_AUTOTASK_WINDOW_CLIENTS.html'],
+  athist: ['Database Reference 19c · DBA_AUTOTASK_JOB_HISTORY', D19 + 'refrn/DBA_AUTOTASK_JOB_HISTORY.html'],
+  schwin: ['Database Reference 19c · ALL_SCHEDULER_WINDOWS', D19 + 'refrn/ALL_SCHEDULER_WINDOWS.html'],
+  e29382: ['Oracle Error Help · ORA-29382', 'https://docs.oracle.com/en/error-help/db/ora-29382/'],
+  e29377: ['Oracle Error Help · ORA-29377', 'https://docs.oracle.com/en/error-help/db/ora-29377/'],
+});
+const sessQ29 = "col username format a10\ncol event format a28\ncol resource_consumer_group format a14\nselect sid, username, state, event, resource_consumer_group from v$session where username in ('APP', 'BATCH_RPT');";
+const cgQ29 = 'col name format a14\nselect name, active_sessions, execution_waiters, cpu_wait_time, consumed_cpu_time from v$rsrc_consumer_group;';
+LESSONS.push(
+  { id: 281, stage: 29, title: 'When a batch uses all the CPU and the order screen slows down (Resource Manager)', short: 'Create a resource plan', start: 'oracle',
+    who: 'Incident (order team)',
+    situation: 'Since about 1 PM the order screen has been slow and the database server\'s CPU is close to 100%. At the same time the marketing team\'s aggregation batch is running. Without killing the batch, use Resource Manager so the order screen gets the CPU first in the daytime. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and see who is working', hint: 'sqlplus / as sysdba\nset linesize 150\nset pagesize 100\n' + sessQ29, done: ev => qsel(ev, 'V$SESSION') && ev.select.cols.includes('RESOURCE_CONSUMER_GROUP'),
+        why: 'When STATE is <code>WAITED SHORT TIME</code>, the session is not waiting for anything now but working on the CPU, and EVENT is the event it last waited for (Database Reference 19c V$SESSION). Six batch sessions and eight order-screen sessions are all competing for the CPU. Sessions not assigned to a consumer group are placed in OTHER_GROUPS (Administrator\'s Guide 19c). What this column shows while no plan is active is not documented, so the lab shows OTHER_GROUPS (ⓘ unverified).' },
+      { text: 'Check whether a resource plan is active now', hint: 'show parameter resource_manager_plan\ncol name format a14\nselect name, is_top_plan, cpu_managed from v$rsrc_plan;', done: ev => qsel(ev, 'V$RSRC_PLAN'),
+        why: 'The RESOURCE_MANAGER_PLAN parameter is empty. Database Reference 19c: if this parameter is not set, Resource Manager is off. So the batch and the order screen compete equally for the CPU. V$RSRC_PLAN shows the currently active plans; no rows while it is off is how the lab shows it (not stated in the documentation).' },
+      { text: 'Open a pending area and create the consumer group and plan', hint: "exec dbms_resource_manager.create_pending_area();\nexec dbms_resource_manager.create_consumer_group(consumer_group => 'BATCH_GROUP', comment => 'marketing batch');\nexec dbms_resource_manager.create_plan(plan => 'DAYTIME_PLAN', comment => 'OLTP first in daytime');", done: () => !!(RM().pend && RM().pend.plans.includes('DAYTIME_PLAN') && RM().pend.groups.includes('BATCH_GROUP')),
+        why: 'Administrator\'s Guide 19c: plans and groups are first created in a pending area, validated, and then submitted all at once. Nothing takes effect before the submit.' },
+      { text: 'Create two plan directives (batch 20, everyone else 80)', hint: "exec dbms_resource_manager.create_plan_directive(plan => 'DAYTIME_PLAN', group_or_subplan => 'BATCH_GROUP', comment => 'batch', mgmt_p1 => 20);\nexec dbms_resource_manager.create_plan_directive(plan => 'DAYTIME_PLAN', group_or_subplan => 'OTHER_GROUPS', comment => 'everyone else', mgmt_p1 => 80);", done: () => !!(RM().pend && RM().pend.dirs.filter(d => d.plan === 'DAYTIME_PLAN').length >= 2 && RM().pend.dirs.some(d => d.grp === 'OTHER_GROUPS')),
+        why: 'MGMT_P1 is the share handed out at level 1 when the CPU is short. When there is spare CPU the batch can use more. Every plan must have an OTHER_GROUPS directive (Administrator\'s Guide 19c).' },
+      { text: 'Map the BATCH_RPT user to BATCH_GROUP and submit', hint: "exec dbms_resource_manager.set_consumer_group_mapping(dbms_resource_manager.oracle_user, 'BATCH_RPT', 'BATCH_GROUP');\nexec dbms_resource_manager.validate_pending_area();\nexec dbms_resource_manager.submit_pending_area();", done: () => RM().plans.includes('DAYTIME_PLAN') && RM().maps.BATCH_RPT === 'BATCH_GROUP',
+        why: 'An ORACLE_USER mapping is the rule "sessions that log in as this database user go to this group". Mappings are also set inside the pending area, and SUBMIT_PENDING_AREA validates before saving. Switching to a group through a mapping rule does not need a separate switch privilege (GRANT_SWITCH_CONSUMER_GROUP) (Administrator\'s Guide 19c).' },
+      { text: 'Activate the plan (kept after a restart)', hint: "alter system set resource_manager_plan = 'DAYTIME_PLAN' scope=both;\nselect name, is_top_plan, cpu_managed from v$rsrc_plan;", done: ev => RM().active === 'DAYTIME_PLAN' && RM().spfile === 'DAYTIME_PLAN',
+        why: 'SCOPE=BOTH turns it on right away and also writes it to the spfile. If V$RSRC_PLAN shows DAYTIME_PLAN with IS_TOP_PLAN=TRUE, it is active.' },
+      { text: 'Move the batch sessions that are already connected to the group', hint: "exec dbms_resource_manager.switch_consumer_group_for_user('BATCH_RPT', 'BATCH_GROUP');\n" + sessQ29, done: ev => qsel(ev, 'V$SESSION') && rowsHave(ev, 'RESOURCE_CONSUMER_GROUP', 'BATCH_GROUP'),
+        why: 'Administrator\'s Guide 19c: when a session first logs in, the mapping rules decide its initial group. Batch sessions that are already running are moved right away with SWITCH_CONSUMER_GROUP_FOR_USER (PL/SQL Packages 19c: moves the sessions immediately; not persistent). Now the batch sessions\' EVENT is <code>resmgr:cpu quantum</code>. It means Resource Manager is making them wait for their turn on the CPU.' },
+      { text: 'Look at CPU use and waits by group', hint: cgQ29, done: ev => qsel(ev, 'V$RSRC_CONSUMER_GROUP'),
+        why: 'BATCH_GROUP builds up EXECUTION_WAITERS and CPU_WAIT_TIME (milliseconds), while OTHER_GROUPS hardly waits. The batch is slower but keeps running.' },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "Cause: 6 BATCH_RPT batch sessions and the order screen competing for CPU, Resource Manager off. Action: DAYTIME_PLAN (BATCH_GROUP 20 / OTHER_GROUPS 80), BATCH_RPT mapping, activated with scope=both, existing sessions switched. Batch sessions wait on resmgr:cpu quantum." > ~/rsrc_plan.txt', done: () => !!lookup('/home/oracle/rsrc_plan.txt').node },
+    ],
+    field: 'When Resource Manager is off and the CPU is short, the OS treats all processes the same. With it on, you can make important work go first, and in exchange the sessions held back show the <code>resmgr:cpu quantum</code> wait. If AWR shows a lot of this wait, it means "the CPU was short and Resource Manager queued sessions", so check that the plan does what you intended. Note: when the maintenance windows open at 10 PM (weekdays) and 6 AM (weekends), the plan switches to the window\'s plan (DEFAULT_MAINTENANCE_PLAN) (Administrator\'s Guide 19c). The next lesson looks at these windows.',
+    sources: ['rmadm', 'rmpkg', 'rmpriv', 'rmplanv', 'rmcgv', 'rmparam'] },
+
+  { id: 282, stage: 29, title: 'Why the weekend morning batch is slow: automated maintenance windows', short: 'Maintenance window', start: 'oracle',
+    who: 'Settlement team request',
+    situation: 'Last Saturday from 6 AM the settlement closing batch was twice as slow as usual. The database\'s automated maintenance tasks reportedly ran at the same time. Check the maintenance windows and automated tasks, and fix them as the team lead asked. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and look at the maintenance windows', hint: "sqlplus / as sysdba\nset linesize 160\nset pagesize 100\ncol window_name format a17\ncol resource_plan format a25\ncol duration format a15\nselect window_name, resource_plan, next_start_date, duration, enabled from dba_scheduler_windows;", done: ev => qsel(ev, 'DBA_SCHEDULER_WINDOWS'),
+        why: 'Administrator\'s Guide 19c: the weekday windows (MONDAY to FRIDAY_WINDOW) open at 10 PM for 4 hours, and the weekend windows (SATURDAY and SUNDAY_WINDOW) open at 6 AM for 20 hours. When a window opens, the DEFAULT_MAINTENANCE_PLAN in the RESOURCE_PLAN column becomes active. The Saturday batch time (06:00 to 10:00) overlaps the window completely.' },
+      { text: 'See which automated tasks are enabled in each window', hint: "col client_name format a32\nselect client_name, status from dba_autotask_client;\nselect window_name, optimizer_stats, segment_advisor, sql_tune_advisor from dba_autotask_window_clients;", done: ev => qsel(ev, 'DBA_AUTOTASK_WINDOW_CLIENTS'),
+        why: 'There are three automated tasks: optimizer statistics collection, Segment Advisor and SQL Tuning Advisor, and all of them run in every maintenance window (Administrator\'s Guide 19c).' },
+      { text: 'See what ran last Saturday and for how long', hint: "col job_name format a24\ncol job_duration format a15\nselect client_name, job_name, job_status, job_start_time, job_duration from dba_autotask_job_history where window_name = 'SATURDAY_WINDOW' order by job_start_time;", done: ev => qsel(ev, 'DBA_AUTOTASK_JOB_HISTORY'),
+        why: 'The three tasks started together at 06:00, and statistics collection ran a few more times while the window was open. During the batch time 06:00 to 10:00, statistics collection (2 h 41 min) and SQL Tuning Advisor (1 h 5 min) overlapped it (job names, times and durations are lab examples).' },
+      { text: 'Turn off the SQL Tuning Advisor automated task', hint: "exec dbms_auto_task_admin.disable(client_name => 'sql tuning advisor', operation => NULL, window_name => NULL);\nselect client_name, status from dba_autotask_client;", done: () => RM().clients.find(c => c.name === 'sql tuning advisor').on === false,
+        why: 'With window_name => NULL it is turned off in all windows. This exact example is in the Administrator\'s Guide 19c. Statistics collection stays on, because stale statistics can lead to worse execution plans.' },
+      { text: 'Shorten the Saturday window to 4 hours', hint: "exec dbms_scheduler.disable(name => 'SATURDAY_WINDOW');\nexec dbms_scheduler.set_attribute(name => 'SATURDAY_WINDOW', attribute => 'DURATION', value => numtodsinterval(4, 'hour'));\nexec dbms_scheduler.enable(name => 'SATURDAY_WINDOW');", done: () => { const w = RM().win.find(x => x.name === 'SATURDAY_WINDOW'); return w.dur === 4 && w.enabled; },
+        why: 'Administrator\'s Guide 19c: before changing a window\'s attributes, disable it with DBMS_SCHEDULER.DISABLE, then ENABLE it again after the change. These three lines are also exactly as in the documentation example. The new value applies from the next time the window opens.' },
+      { text: 'Look at the changed window and automated tasks again', hint: "select window_name, resource_plan, next_start_date, duration, enabled from dba_scheduler_windows;\nselect window_name, optimizer_stats, segment_advisor, sql_tune_advisor from dba_autotask_window_clients;", done: ev => qsel(ev, 'DBA_AUTOTASK_WINDOW_CLIENTS') && RM().win.find(x => x.name === 'SATURDAY_WINDOW').dur === 4 },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "Cause: SATURDAY_WINDOW (06:00, 20 hours, DEFAULT_MAINTENANCE_PLAN) overlaps the settlement batch time. Statistics collection and SQL Tuning Advisor started together at 06:00. Action: turned off the sql tuning advisor automated task, shortened SATURDAY_WINDOW DURATION to 4 hours. Will check the batch time next Saturday." > ~/autotask.txt', done: () => !!lookup('/home/oracle/autotask.txt').node },
+    ],
+    field: 'Even after shortening the Saturday window, 06:00 to 10:00 is still inside it. To separate it from the batch completely you would have to move the time the window opens, but the window\'s REPEAT_INTERVAL string was not verified with a documentation example this time, so this lesson does not cover it. If you have a daytime resource plan active as in the previous lesson, also remember that the plan switches to the window\'s plan (DEFAULT_MAINTENANCE_PLAN) when the window opens. This default plan gives the automated tasks (ORA$AUTOTASK) 5% at level 1 and caps them at 90% (Administrator\'s Guide 19c).',
+    sources: ['autotask', 'atadmin', 'atclient', 'atwin', 'athist', 'schwin'] },
+
+  { id: 283, stage: 29, title: 'Graduation mission: cap the analytics team\'s queries at 30% CPU', short: 'Graduation mission', start: 'oracle',
+    who: 'Handover note (10:10)',
+    situation: 'Every time the analytics team runs several large queries at once, the order screen slows down. The analytics queries must be capped at 30% of the CPU, even when the CPU is idle. A colleague\'s script from yesterday fails with an error when run as is. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and run the script from the note as is', hint: "sqlplus / as sysdba\nexec dbms_resource_manager.create_pending_area();\nexec dbms_resource_manager.create_consumer_group(consumer_group => 'ADHOC_GROUP', comment => 'ad hoc analytics');\nexec dbms_resource_manager.create_plan(plan => 'OLTP_PLAN', comment => 'protect OLTP');\nexec dbms_resource_manager.create_plan_directive(plan => 'OLTP_PLAN', group_or_subplan => 'ADHOC_GROUP', comment => 'cap', utilization_limit => 30);\nexec dbms_resource_manager.set_consumer_group_mapping(dbms_resource_manager.oracle_user, 'RPT_ADHOC', 'ADHOC_GROUP');\nexec dbms_resource_manager.submit_pending_area();", done: ev => ev.rmErr === 'ORA-29377',
+        why: '<code>ORA-29377: consumer group OTHER_GROUPS is not part of top-plan OLTP_PLAN</code>. Error Help: OTHER_GROUPS was left out of the top plan. Every plan must have an OTHER_GROUPS directive (Administrator\'s Guide 19c).' },
+      { text: 'Add the missing OTHER_GROUPS directive and submit again', hint: "exec dbms_resource_manager.create_plan_directive(plan => 'OLTP_PLAN', group_or_subplan => 'OTHER_GROUPS', comment => 'everyone else', mgmt_p1 => 100);\nexec dbms_resource_manager.validate_pending_area();\nexec dbms_resource_manager.submit_pending_area();", done: () => RM().plans.includes('OLTP_PLAN') && RM().maps.RPT_ADHOC === 'ADHOC_GROUP',
+        why: 'PL/SQL Packages 19c (CREATE_PENDING_AREA usage notes): when validation finds problems, fix them and run VALIDATE or SUBMIT again. The lab shows the pending area still there after the failed submit (not stated directly in the documentation).' },
+      { text: 'Check the directives to confirm the plan was saved', hint: "col plan format a10\ncol group_or_subplan format a14\nselect plan, group_or_subplan, mgmt_p1, utilization_limit from dba_rsrc_plan_directives where plan = 'OLTP_PLAN';", done: ev => qsel(ev, 'DBA_RSRC_PLAN_DIRECTIVES'),
+        why: 'UTILIZATION_LIMIT 30 keeps this group from going above 30% even when the CPU is idle. It overrides the per-level shares such as MGMT_P1 (Administrator\'s Guide 19c).' },
+      { text: 'Activate the plan so it stays after a restart', hint: "alter system set resource_manager_plan = 'OLTP_PLAN' scope=both;\nshow parameter resource_manager_plan", done: () => RM().active === 'OLTP_PLAN' && RM().spfile === 'OLTP_PLAN' },
+      { text: 'Move the analytics sessions that are already connected', hint: "exec dbms_resource_manager.switch_consumer_group_for_user('RPT_ADHOC', 'ADHOC_GROUP');\nset linesize 150\nset pagesize 100\ncol username format a10\ncol event format a28\ncol resource_consumer_group format a14\nselect sid, username, state, event, resource_consumer_group from v$session where username in ('APP', 'RPT_ADHOC');", done: ev => qsel(ev, 'V$SESSION') && rowsHave(ev, 'RESOURCE_CONSUMER_GROUP', 'ADHOC_GROUP') && rowsHave(ev, 'EVENT', 'resmgr:cpu quantum'),
+        why: 'The analytics sessions were moved to ADHOC_GROUP and wait on <code>resmgr:cpu quantum</code>. Database Reference 19c: the session is waiting to be allocated a quantum of CPU. The order screen (APP) sessions stay in OTHER_GROUPS and keep using the CPU.' },
+      { text: 'Look at CPU use and waits by group', hint: cgQ29, done: ev => qsel(ev, 'V$RSRC_CONSUMER_GROUP') && rowsHave(ev, 'NAME', 'ADHOC_GROUP') },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "Cause: colleague\'s script missed the OTHER_GROUPS directive -> ORA-29382/ORA-29377. Action: added OTHER_GROUPS mgmt_p1 100 and submitted, activated OLTP_PLAN (ADHOC_GROUP utilization_limit 30) with scope=both, RPT_ADHOC mapping and existing sessions switched. Analytics sessions wait on resmgr:cpu quantum." > ~/rsrc_adhoc.txt', done: () => !!lookup('/home/oracle/rsrc_adhoc.txt').node },
+    ],
+    field: 'When changing resource plans, keep the order: build in a pending area, check with VALIDATE first, then SUBMIT. After activating a plan, confirm the effect with V$RSRC_CONSUMER_GROUP and the resmgr:cpu quantum wait in AWR. Tell the analytics team in advance that "it is slower because of the limit". To turn the plan off, set RESOURCE_MANAGER_PLAN to an empty value. Also note in your records that the plan switches to the window\'s plan when the weekday night and weekend maintenance windows open.',
+    sources: ['rmadm', 'rmpkg', 'rmcgv', 'e29382', 'e29377'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -11385,8 +11756,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null;
-  if (S.stage === 28) { makeWorld28(L.id - 270); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null;
+  if (S.stage === 29) { makeWorld29(L.id - 280); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 28) { makeWorld28(L.id - 270); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 27) { makeWorld27(L.id - 260); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 25) { makeWorld25(L.id - 240); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -11453,7 +11825,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' }, 29: { name: 'Stage 29 · Resource Manager and automated maintenance', sub: 'Stage 29 · Resource plans, consumer groups, maintenance windows and automated tasks' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

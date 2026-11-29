@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -11058,6 +11058,351 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   29단계. Resource Manager와 자동 유지 관리 작업 (레슨 281~283)
+   근거: Administrator's Guide 19c(Managing Resources with Oracle Database Resource Manager, Managing Automated Database Maintenance Tasks),
+   PL/SQL Packages and Types Reference 19c(DBMS_RESOURCE_MANAGER, DBMS_RESOURCE_MANAGER_PRIVS, DBMS_AUTO_TASK_ADMIN, DBMS_SCHEDULER),
+   Database Reference 19c(V$RSRC_PLAN, V$RSRC_CONSUMER_GROUP, V$SESSION, DBA_SCHEDULER_WINDOWS, DBA_AUTOTASK_CLIENT,
+   DBA_AUTOTASK_WINDOW_CLIENTS, DBA_AUTOTASK_JOB_HISTORY, RESOURCE_MANAGER_PLAN), Error Help(ORA-29382, ORA-29377).
+   세션 수, CPU 시간 같은 숫자는 설명용 예시다.
+   ===================================================================== */
+const RM = () => S.rm;
+const rmSysGroups = ['SYS_GROUP', 'OTHER_GROUPS', 'ORA$AUTOTASK', 'LOW_GROUP', 'DEFAULT_CONSUMER_GROUP'];
+function rmGroupOf(s) {
+  const r = RM(); if (!r || !s.username) return null;
+  if (s.rmg) return s.rmg;
+  if (s.username === 'SYS' || s.username === 'SYSTEM') return 'SYS_GROUP';
+  const g = r.maps[s.username];
+  if (g && r.mapAt[s.username] && s.logon >= r.mapAt[s.username] && r.active && rmPlanHas(r.active, g)) return g;
+  return 'OTHER_GROUPS';
+}
+function rmPlanHas(plan, g) { return RM().dirs.some(d => d.plan === plan && d.grp === g); }
+function rmLimited(g) { // 활성 계획에서 이 그룹이 CPU를 제한받는가
+  const r = RM(); if (!r || !r.active) return false;
+  const d = r.dirs.find(x => x.plan === r.active && x.grp === g); if (!d) return false;
+  return (d.lim != null && d.lim < 100) || (d.p1 != null && d.p1 <= 30);
+}
+{ const V = VIEWS['V$SESSION']; const r0 = V.rows; VIEWS['V$SESSION'] = Object.assign({}, V, { cols: V.cols.concat([C('RESOURCE_CONSUMER_GROUP', 32)]), rows: () => {
+  const m = new Map(S.db.sessions.map(s => [s.sid, s]));
+  return r0().map(r => {
+    const s = m.get(r.SID); if (!s || !RM()) return Object.assign(r, { RESOURCE_CONSUMER_GROUP: null });
+    const g = rmGroupOf(s); r.RESOURCE_CONSUMER_GROUP = g;
+    if (s.onCpu) {
+      if (rmLimited(g)) Object.assign(r, { EVENT: 'resmgr:cpu quantum', WAIT_CLASS: 'Scheduler', STATE: 'WAITING', SECONDS_IN_WAIT: 0 });
+      else Object.assign(r, { EVENT: s.lastEvent || 'db file scattered read', WAIT_CLASS: s.lastClass || 'User I/O', STATE: 'WAITED SHORT TIME', SECONDS_IN_WAIT: 0 });
+    }
+    return r;
+  });
+} }); }
+VIEWS['V$RSRC_PLAN'] = { fixed: true, cols: [N('ID'), C('NAME', 128), C('IS_TOP_PLAN', 5), C('CPU_MANAGED', 3)],
+  rows: () => { const r = RM(); if (!r || !r.active) return []; const out = [{ ID: r.planId(r.active), NAME: r.active, IS_TOP_PLAN: 'TRUE', CPU_MANAGED: 'ON' }];
+    if (r.active === 'DEFAULT_MAINTENANCE_PLAN') out.push({ ID: 12114, NAME: 'ORA$AUTOTASK', IS_TOP_PLAN: 'FALSE', CPU_MANAGED: 'ON' });
+    return out; } };
+VIEWS['V$RSRC_CONSUMER_GROUP'] = { fixed: true, cols: [N('ID'), C('NAME', 128), N('ACTIVE_SESSIONS'), N('EXECUTION_WAITERS'), N('REQUESTS'), N('CPU_WAIT_TIME'), N('CPU_WAITS'), N('CONSUMED_CPU_TIME')],
+  rows: () => {
+    const r = RM(); if (!r || !r.active) return [];
+    const sec = Math.max(30, Math.round((Date.now() - r.actAt) / 1000));
+    const gs = [...new Set(r.dirs.filter(d => d.plan === r.active).map(d => d.grp).concat(['SYS_GROUP']))];
+    return gs.map((g, i) => {
+      const ss = S.db.sessions.filter(s => s.username && s.status === 'ACTIVE' && rmGroupOf(s) === g);
+      const lim = rmLimited(g); const n = ss.length;
+      return { ID: r.groupId(g), NAME: g, ACTIVE_SESSIONS: S.db.sessions.filter(s => s.username && rmGroupOf(s) === g).length, EXECUTION_WAITERS: lim ? Math.max(0, n - 1) : 0, REQUESTS: n * 40 + sec * (n ? 3 : 0) + i,
+        CPU_WAIT_TIME: lim ? n * sec * 620 : 0, CPU_WAITS: lim ? n * sec * 9 : 0, CONSUMED_CPU_TIME: n * sec * (lim ? 290 : 830) };
+    });
+  } };
+const RMW = () => RM() && RM().win;
+VIEWS['DBA_SCHEDULER_WINDOWS'] = { cols: [C('OWNER', 128), C('WINDOW_NAME', 128), C('RESOURCE_PLAN', 128), Dt('NEXT_START_DATE'), C('DURATION', 30), C('WINDOW_PRIORITY', 4), C('ENABLED', 5), C('ACTIVE', 5)],
+  rows: () => (RMW() || []).map(w => ({ OWNER: 'SYS', WINDOW_NAME: w.name, RESOURCE_PLAN: w.plan, NEXT_START_DATE: w.next, DURATION: `+000 ${p2(w.dur)}:00:00`, WINDOW_PRIORITY: 'LOW', ENABLED: w.enabled ? 'TRUE' : 'FALSE', ACTIVE: 'FALSE' })) };
+VIEWS['DBA_AUTOTASK_CLIENT'] = { cols: [C('CLIENT_NAME', 64), C('STATUS', 8), C('WINDOW_GROUP', 64)],
+  rows: () => RM() && RM().clients ? (unverified('at-space', "'auto space advisor'라는 이름은 이번에 확인한 19c 문서 예시에는 나오지 않았습니다. 'auto optimizer stats collection'과 'sql tuning advisor'는 문서 예시에 있습니다."), RM().clients.map(c => ({ CLIENT_NAME: c.name, STATUS: c.on ? 'ENABLED' : 'DISABLED', WINDOW_GROUP: 'ORA$AT_WGRP_' + c.wg }))) : [] };
+VIEWS['DBA_AUTOTASK_WINDOW_CLIENTS'] = { cols: [C('WINDOW_NAME', 128), Dt('WINDOW_NEXT_TIME'), C('WINDOW_ACTIVE', 5), C('AUTOTASK_STATUS', 8), C('OPTIMIZER_STATS', 8), C('SEGMENT_ADVISOR', 8), C('SQL_TUNE_ADVISOR', 8)],
+  rows: () => { const r = RM(); if (!r || !r.win) return []; const st = (n) => (r.clients.find(c => c.name === n) || {}).on ? 'ENABLED' : 'DISABLED';
+    return r.win.map(w => ({ WINDOW_NAME: w.name, WINDOW_NEXT_TIME: w.next, WINDOW_ACTIVE: 'FALSE', AUTOTASK_STATUS: w.enabled ? 'ENABLED' : 'DISABLED', OPTIMIZER_STATS: st('auto optimizer stats collection'), SEGMENT_ADVISOR: st('auto space advisor'), SQL_TUNE_ADVISOR: st('sql tuning advisor') })); } };
+VIEWS['DBA_AUTOTASK_JOB_HISTORY'] = { cols: [C('CLIENT_NAME', 64), C('WINDOW_NAME', 64), Dt('WINDOW_START_TIME'), C('WINDOW_DURATION', 30), C('JOB_NAME', 64), C('JOB_STATUS', 10), Dt('JOB_START_TIME'), C('JOB_DURATION', 30), C('JOB_ERROR', 10), C('JOB_INFO', 100)],
+  rows: () => RM() && RM().hist ? RM().hist.map(h => Object.assign({ WINDOW_DURATION: '+000 20:00:00', JOB_ERROR: '0', JOB_INFO: null }, h)) : [] };
+VIEWS['DBA_RSRC_PLAN_DIRECTIVES'] = { cols: [C('PLAN', 128), C('GROUP_OR_SUBPLAN', 128), C('TYPE', 14), N('MGMT_P1'), N('UTILIZATION_LIMIT'), C('STATUS', 7)],
+  rows: () => RM() ? RM().dirs.filter(d => !d.sys).map(d => ({ PLAN: d.plan, GROUP_OR_SUBPLAN: d.grp, TYPE: 'CONSUMER_GROUP', MGMT_P1: d.p1 == null ? null : d.p1, UTILIZATION_LIMIT: d.lim == null ? null : d.lim, STATUS: null })) : [] };
+
+/* PL/SQL 인자 나누기: 'a', 1, NULL, TRUE, X => 'b', NUMTODSINTERVAL(4, 'hour'), DBMS_RESOURCE_MANAGER.ORACLE_USER */
+function rmArgs(s) {
+  const out = []; let cur = '', dep = 0, q = false;
+  for (const ch of s) {
+    if (ch === "'") q = !q;
+    if (!q && ch === '(') dep++; if (!q && ch === ')') dep--;
+    if (!q && dep === 0 && ch === ',') { out.push(cur.trim()); cur = ''; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out.map(a => { const m = /^(\w+)\s*=>\s*([\s\S]+)$/.exec(a); return m ? { k: m[1].toUpperCase(), v: rmVal(m[2]) } : { k: null, v: rmVal(a) }; });
+}
+function rmVal(v) {
+  v = v.trim(); let m;
+  if ((m = /^'([^']*)'$/.exec(v))) return { s: m[1] };
+  if (/^-?\d+(\.\d+)?$/.test(v)) return { n: +v };
+  if (/^NULL$/i.test(v)) return { nul: true };
+  if (/^(TRUE|FALSE)$/i.test(v)) return { b: /^TRUE$/i.test(v) };
+  if ((m = /^NUMTODSINTERVAL\s*\(\s*(\d+)\s*,\s*'(HOUR|MINUTE|DAY)'\s*\)$/i.exec(v))) return { iv: m[2].toUpperCase() === 'HOUR' ? +m[1] : m[2].toUpperCase() === 'DAY' ? +m[1] * 24 : +m[1] / 60 };
+  if ((m = /^DBMS_RESOURCE_MANAGER\.(\w+)$/i.exec(v))) return { c: m[1].toUpperCase() };
+  return { raw: v };
+}
+function rmBind(args, names) { // 위치 인자와 이름 인자를 매개변수 이름으로 모은다
+  const o = {}; let i = 0;
+  for (const a of args) { if (a.k) { if (!names.includes(a.k)) throw new SqlErr(`PLS-00306: wrong number or types of arguments in call`, 0); o[a.k] = a.v; } else { if (i >= names.length) throw new SqlErr(`PLS-00306: wrong number or types of arguments in call`, 0); o[names[i++]] = a.v; } }
+  return o;
+}
+const rmStr = (v) => v && v.s != null ? v.s : null;
+const rmNum = (v) => v && v.n != null ? v.n : null;
+
+function rmCall(stmt) {
+  const r = RM(); const ev = S.ev; let m;
+  m = /^(DBMS_RESOURCE_MANAGER_PRIVS|DBMS_RESOURCE_MANAGER|DBMS_AUTO_TASK_ADMIN|DBMS_SCHEDULER)\.(\w+)\s*(?:\(([\s\S]*)\))?$/i.exec(stmt.trim());
+  if (!m) return false;
+  const pkg = m[1].toUpperCase(), proc = m[2].toUpperCase(); const args = rmArgs(m[3] || '');
+  needOpen(); needDba();
+  const P = r.pend;
+  const needPend = () => { if (!P) { unverified('rm-nopend', '보류 영역(pending area) 없이 계획·그룹·매핑을 바꾸면 ORA-29371이 납니다(Error Help: 보류 영역을 만들지 않고 바꾸려 했다). 먼저 DBMS_RESOURCE_MANAGER.CREATE_PENDING_AREA()를 실행하세요. 오류 아래의 ORA-06512 줄은 설명용 예시입니다.'); throw new SqlErr('ORA-29371: pending area is not active', 0); } };
+  if (pkg === 'DBMS_RESOURCE_MANAGER') {
+    if (proc === 'CREATE_PENDING_AREA') { r.pend = { groups: [], plans: [], dirs: [], maps: {} }; ev.rmPend = true; return true; }
+    if (proc === 'CLEAR_PENDING_AREA') { r.pend = null; ev.rmClear = true; return true; }
+    if (proc === 'CREATE_CONSUMER_GROUP') {
+      needPend(); const a = rmBind(args, ['CONSUMER_GROUP', 'COMMENT', 'MGMT_MTH', 'CATEGORY']); const g = (rmStr(a.CONSUMER_GROUP) || '').toUpperCase();
+      if (!g) throw new SqlErr('PLS-00306: wrong number or types of arguments in call', 0);
+      if (r.groups.includes(g) || P.groups.includes(g)) return rmSkip(`소비자 그룹 ${g}은(는) 이미 있습니다.`);
+      P.groups.push(g); return true;
+    }
+    if (proc === 'CREATE_PLAN') {
+      needPend(); const a = rmBind(args, ['PLAN', 'COMMENT', 'MGMT_MTH', 'ACTIVE_SESS_POOL_MTH', 'PARALLEL_DEGREE_LIMIT_MTH', 'QUEUEING_MTH', 'SUB_PLAN']); const p = (rmStr(a.PLAN) || '').toUpperCase();
+      if (!p) throw new SqlErr('PLS-00306: wrong number or types of arguments in call', 0);
+      if (r.plans.includes(p) || P.plans.includes(p)) return rmSkip(`계획 ${p}은(는) 이미 있습니다.`);
+      P.plans.push(p); return true;
+    }
+    if (proc === 'CREATE_PLAN_DIRECTIVE') {
+      needPend(); const a = rmBind(args, ['PLAN', 'GROUP_OR_SUBPLAN', 'COMMENT', 'MGMT_P1', 'MGMT_P2', 'MGMT_P3', 'MGMT_P4', 'MGMT_P5', 'MGMT_P6', 'MGMT_P7', 'MGMT_P8', 'ACTIVE_SESS_POOL_P1', 'QUEUEING_P1', 'PARALLEL_DEGREE_LIMIT_P1', 'SWITCH_GROUP', 'SWITCH_TIME', 'SWITCH_ESTIMATE', 'MAX_EST_EXEC_TIME', 'UNDO_POOL', 'MAX_IDLE_TIME', 'MAX_IDLE_BLOCKER_TIME', 'SWITCH_TIME_IN_CALL', 'MGMT_P1_DUMMY', 'UTILIZATION_LIMIT']);
+      const p = (rmStr(a.PLAN) || '').toUpperCase(), g = (rmStr(a.GROUP_OR_SUBPLAN) || '').toUpperCase();
+      if (!r.plans.includes(p) && !P.plans.includes(p)) return rmSkip(`계획 ${p}이(가) 없습니다.`);
+      if (!r.groups.includes(g) && !P.groups.includes(g) && !rmSysGroups.includes(g)) return rmSkip(`소비자 그룹 ${g}이(가) 없습니다.`);
+      if (r.dirs.concat(P.dirs).some(d => d.plan === p && d.grp === g)) return rmSkip(`계획 ${p}에 ${g} 지시어가 이미 있습니다.`);
+      P.dirs.push({ plan: p, grp: g, p1: rmNum(a.MGMT_P1), lim: rmNum(a.UTILIZATION_LIMIT) }); return true;
+    }
+    if (proc === 'SET_CONSUMER_GROUP_MAPPING') {
+      needPend(); const a = rmBind(args, ['ATTRIBUTE', 'VALUE', 'CONSUMER_GROUP']);
+      if (!a.ATTRIBUTE || a.ATTRIBUTE.c !== 'ORACLE_USER') { print(note('이 실습은 DBMS_RESOURCE_MANAGER.ORACLE_USER(DB 사용자 이름) 매핑만 흉내 냅니다.')); return 'skip'; }
+      const u = (rmStr(a.VALUE) || '').toUpperCase(), g = (rmStr(a.CONSUMER_GROUP) || '').toUpperCase();
+      if (!r.groups.includes(g) && !P.groups.includes(g) && !rmSysGroups.includes(g)) return rmSkip(`소비자 그룹 ${g}이(가) 없습니다.`);
+      P.maps[u] = g; return true;
+    }
+    if (proc === 'VALIDATE_PENDING_AREA' || proc === 'SUBMIT_PENDING_AREA') {
+      needPend();
+      for (const p of P.plans) if (!P.dirs.concat(r.dirs).some(d => d.plan === p && d.grp === 'OTHER_GROUPS')) {
+        ev.rmErr = 'ORA-29377'; unverified('rm-29377', 'Administrator\'s Guide 19c: 모든 계획에는 OTHER_GROUPS에 대한 지시어가 있어야 합니다. 오류 번호 ORA-29382, ORA-29377과 그 문구는 Error Help에서 확인했고, 두 줄이 이 순서로 함께 나오는 모양은 이번에 확인하지 못했습니다.');
+        throw new SqlErr('ORA-29382: validation of pending area failed', 0, `ORA-29377: consumer group OTHER_GROUPS is not part of top-plan ${p}`);
+      }
+      for (const p of P.plans) { const s = P.dirs.concat(r.dirs).filter(d => d.plan === p).reduce((a, d) => a + (d.p1 || 0), 0); if (s > 100) { ev.rmErr = 'sum'; unverified('rm-sum', '같은 수준(MGMT_P1)의 비율 합은 100을 넘을 수 없습니다. 이때의 오류 문구는 확인하지 못했습니다.'); throw new SqlErr('ORA-29382: validation of pending area failed', 0); } }
+      if (proc === 'VALIDATE_PENDING_AREA') { ev.rmValid = true; return true; }
+      r.groups.push(...P.groups); r.plans.push(...P.plans); r.dirs.push(...P.dirs); Object.assign(r.maps, P.maps); for (const u of Object.keys(P.maps)) r.mapAt[u] = new Date(); r.pend = null; ev.rmSubmit = true; return true;
+    }
+    if (proc === 'SWITCH_CONSUMER_GROUP_FOR_USER') {
+      const a = rmBind(args, ['USER', 'CONSUMER_GROUP']); const u = (rmStr(a.USER) || '').toUpperCase(), g = (rmStr(a.CONSUMER_GROUP) || '').toUpperCase();
+      if (!r.groups.includes(g) && !rmSysGroups.includes(g)) return rmSkip(`소비자 그룹 ${g}이(가) 없습니다.`);
+      for (const s of S.db.sessions) if (s.username === u) s.rmg = g;
+      ev.rmSwitch = { u, g }; return true;
+    }
+  }
+  if (pkg === 'DBMS_RESOURCE_MANAGER_PRIVS' && proc === 'GRANT_SWITCH_CONSUMER_GROUP') {
+    const a = rmBind(args, ['GRANTEE_NAME', 'CONSUMER_GROUP', 'GRANT_OPTION']); const u = (rmStr(a.GRANTEE_NAME) || '').toUpperCase(), g = (rmStr(a.CONSUMER_GROUP) || '').toUpperCase();
+    if (!r.groups.includes(g) && !rmSysGroups.includes(g)) return rmSkip(`소비자 그룹 ${g}이(가) 없습니다.`);
+    r.sw.add(u + ':' + g); ev.rmGrant = { u, g }; return true;
+  }
+  if (pkg === 'DBMS_AUTO_TASK_ADMIN' && (proc === 'DISABLE' || proc === 'ENABLE')) {
+    const a = rmBind(args, ['CLIENT_NAME', 'OPERATION', 'WINDOW_NAME']); const n = (rmStr(a.CLIENT_NAME) || '').toLowerCase();
+    const c = (r.clients || []).find(x => x.name === n);
+    if (!c) { print(note(`자동 작업 이름 '${n}'을 찾지 못했습니다. DBA_AUTOTASK_CLIENT의 CLIENT_NAME을 그대로 쓰세요. 이때의 실제 오류 문구는 확인하지 못했습니다.`)); return 'skip'; }
+    if (n === 'auto space advisor') unverified('at-space', "'auto space advisor'라는 이름은 이번에 확인한 19c 문서 예시에는 나오지 않았습니다. 'auto optimizer stats collection'과 'sql tuning advisor'는 문서 예시에 있습니다.");
+    c.on = proc === 'ENABLE'; ev.atask = { name: n, on: c.on }; return true;
+  }
+  if (pkg === 'DBMS_SCHEDULER' && r.win) {
+    const w0 = (v) => (rmStr(v) || '').toUpperCase().replace(/^SYS\./, '');
+    if (proc === 'DISABLE' || proc === 'ENABLE') {
+      const a = rmBind(args, ['NAME', 'FORCE', 'COMMIT_SEMANTICS']); const w = r.win.find(x => x.name === w0(a.NAME));
+      if (!w) return false;
+      w.enabled = proc === 'ENABLE'; ev.win = { name: w.name, enabled: w.enabled }; return true;
+    }
+    if (proc === 'SET_ATTRIBUTE') {
+      const a = rmBind(args, ['NAME', 'ATTRIBUTE', 'VALUE']); const w = r.win.find(x => x.name === w0(a.NAME));
+      if (!w) return false;
+      const at = (rmStr(a.ATTRIBUTE) || '').toUpperCase();
+      if (w.enabled) { ev.rmErr = 'win-enabled'; unverified('win-en', 'Administrator\'s Guide 19c: 유지 관리 창의 속성을 바꾸기 전에 DBMS_SCHEDULER.DISABLE로 창을 먼저 꺼야 합니다. 켜진 창을 바로 바꿀 때의 오류 문구는 이번에 확인하지 못했습니다.'); throw new SqlErr(`ORA-27478: window "SYS"."${w.name}" is enabled`, 0); }
+      if (at === 'DURATION' && a.VALUE && a.VALUE.iv) { w.dur = a.VALUE.iv; ev.winDur = { name: w.name, h: w.dur }; return true; }
+      if (at === 'RESOURCE_PLAN') { unverified('win-plan', "창을 만들 때 resource_plan을 정하는 예시는 문서에 있지만, SET_ATTRIBUTE로 'RESOURCE_PLAN'을 바꾸는 예시는 이번에 확인하지 못했습니다."); w.plan = (rmStr(a.VALUE) || '').toUpperCase() || null; ev.winPlan = { name: w.name, plan: w.plan }; return true; }
+      print(note("이 실습은 창의 'DURATION'(NUMTODSINTERVAL(시간, 'hour'))과 'RESOURCE_PLAN' 속성만 흉내 냅니다.")); return 'skip';
+    }
+  }
+  return false;
+}
+function rmSkip(msg) { print(note(msg + ' 이름 철자와 보류 영역에서 만든 순서를 확인하세요. 실제 DB의 오류 번호와 문구는 이번에 확인하지 못해 이 실습은 안내만 보여 줍니다.')); return 'skip'; }
+function note29(k) { unverified('rm-358-' + k, '이름이 없는 계획이나 소비자 그룹을 가리킬 때의 오류 번호와 문구는 이번에 문서로 확인하지 못했습니다. 이름 철자를 확인하세요.'); }
+
+{ const o6 = sql6; sql6 = function (t) {
+  if (!RM()) return o6(t);
+  const one = t.replace(/\s+/g, ' ').trim(); let m, stmts = null;
+  if ((m = /^EXEC(?:UTE)? (.+?);?$/i.exec(one))) stmts = [m[1]];
+  else if ((m = /^BEGIN (.+?) END;?$/i.exec(one))) { stmts = []; let cur = '', q = false; for (const ch of m[1]) { if (ch === "'") q = !q; if (ch === ';' && !q) { if (cur.trim()) stmts.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) stmts.push(cur.trim()); }
+  if (!stmts || !stmts.length || !stmts.every(s => /^(DBMS_RESOURCE_MANAGER_PRIVS|DBMS_RESOURCE_MANAGER|DBMS_AUTO_TASK_ADMIN|DBMS_SCHEDULER)\./i.test(s))) return o6(t);
+  if (!needConn()) return true;
+  const ev = S.ev; ev.type = 'sql';
+  try {
+    for (const s of stmts) { const x = rmCall(s); if (x === 'skip') return true; if (!x) return o6(t); }
+    print('\nPL/SQL procedure successfully completed.\n\n');
+  } catch (e) { if (!(e instanceof SqlErr)) throw e; ev.sqlErr = e.msg; print(`BEGIN ${stmts.join('; ')}; END;\n\n*\nERROR at line 1:\n${e.msg}${e.extra ? '\n' + e.extra : ''}\nORA-06512: at "SYS.DBMS_RMIN_SYS", line 4024\nORA-06512: at "SYS.DBMS_RESOURCE_MANAGER", line 809\nORA-06512: at line 1\n\n`); unverified('rm-06512', 'ORA-06512 줄의 패키지 이름과 줄 번호는 설명용 예시입니다.'); }
+  return true;
+}; }
+
+/* ALTER SYSTEM SET RESOURCE_MANAGER_PLAN */
+function sql29(sql, raw) {
+  const r = RM(); if (!r) return undefined;
+  const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const ev = S.ev; let m;
+  if ((m = /^ALTER SYSTEM SET RESOURCE_MANAGER_PLAN ?= ?'([^']*)'(?: SCOPE ?= ?(SPFILE|MEMORY|BOTH))?$/i.exec(one))) {
+    needOpen(); needDba(); const p = m[1].toUpperCase().replace(/^FORCE:/, '');
+    if (p && !r.plans.includes(p) && !['DEFAULT_PLAN', 'DEFAULT_MAINTENANCE_PLAN'].includes(p)) { return '\n' + note(`계획 ${p}이(가) 없습니다. SUBMIT_PENDING_AREA로 제출했는지, 이름이 맞는지 보세요. 실제 DB의 오류 문구는 이번에 확인하지 못해 이 실습은 안내만 보여 줍니다.`); }
+    const scope = (m[2] || 'BOTH').toUpperCase();
+    if (scope !== 'SPFILE') { r.active = p; r.actAt = Date.now(); }
+    if (scope !== 'MEMORY') r.spfile = p;
+    S.db.params.resource_manager_plan[1] = m[1].toUpperCase();
+    ev.rmPlan = { p, scope };
+    return '\nSystem altered.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql29(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+
+function makeWorld29(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall';
+  db.params.resource_manager_plan = ['string', ''];
+  let ids = 12000; const idm = {};
+  const idOf = (n) => idm[n] || (idm[n] = (ids += 7));
+  S.rm = { groups: [], plans: [], dirs: [], maps: {}, mapAt: {}, sw: new Set(), pend: null, active: '', actAt: Date.now(), planId: idOf, groupId: idOf, win: null, clients: null, hist: null };
+  ['SYS_GROUP', 'OTHER_GROUPS', 'ORA$AUTOTASK'].forEach(idOf);
+  for (const s of db.sessions) { s.rmg = null; }
+  const mk = (u, n, prog, mach, cpu, sid0) => { for (let i = 0; i < n; i++) { const s = addSession({ sid: sid0 + i * 6, username: u, status: cpu ? 'ACTIVE' : 'INACTIVE', program: prog, machine: mach, osuser: u === 'APP' ? 'tomcat' : 'batch', terminal: 'unknown', remote: true, logon: ago(0, 13, 2 + i), sqlId: cpu ? (u === 'APP' ? 'g1x7p0z3kq2bv' : '5ab3rt9hc2m1d') : null, lastCall: cpu ? 400 + i * 37 : 3 }); if (cpu) { s.onCpu = true; const p = S.procs.find(x => x.pid === s.spid); if (p) p.cpu = 97 - i; } } };
+  if (lid === 1) {
+    db.users.BATCH_RPT = Object.assign({}, db.users.APP_BATCH, { id: 121, pass: 'Batch#2026', created: ago(200, 10, 0), privs: new Set(['CREATE SESSION']), roles: new Set(), obj: [], quota: {} });
+    mk('BATCH_RPT', 6, 'sqlplus@batchsvr01 (TNS V1-V3)', 'batchsvr01', true, 141);
+    mk('APP', 8, 'JDBC Thin Client', 'websvr01', true, 32);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[장애 접수] 14:05 주문팀\n- 오후 1시쯤부터 주문 화면이 느립니다. 서버 CPU 사용률이 100%에 가깝다고 모니터링에서 알람이 왔습니다.\n- 같은 시간에 마케팅팀의 집계 배치(BATCH_RPT 계정, batchsvr01)가 돌고 있습니다. 배치는 오늘 오후 안에만 끝나면 된다고 합니다.\n- 팀장 지시: 배치를 죽이지 말고, 낮에는 주문 화면(APP 계정)이 CPU를 먼저 쓰게 Resource Manager로 나눠 주세요.\n    계획 이름: DAYTIME_PLAN   배치용 소비자 그룹: BATCH_GROUP\n    나누는 비율: BATCH_GROUP 20, 나머지(OTHER_GROUPS) 80\n- 결과는 ~/rsrc_plan.txt 에 남겨 주세요.\n`));
+  }
+  if (lid === 2) {
+    const sat = new Date(NOW); sat.setHours(6, 0, 0, 0); while (sat.getDay() !== 6) sat.setDate(sat.getDate() - 1); if (sat >= NOW) sat.setDate(sat.getDate() - 7);
+    const nxt = (dow, h) => { const d = new Date(NOW); d.setHours(h, 0, 0, 0); while (d.getDay() !== dow || d <= NOW) d.setDate(d.getDate() + 1); return d; };
+    const names = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    S.rm.win = names.map((n, i) => ({ name: n + '_WINDOW', plan: 'DEFAULT_MAINTENANCE_PLAN', next: nxt(i, i === 0 || i === 6 ? 6 : 22), dur: i === 0 || i === 6 ? 20 : 4, enabled: true })).slice(1).concat([{ name: 'SUNDAY_WINDOW', plan: 'DEFAULT_MAINTENANCE_PLAN', next: nxt(0, 6), dur: 20, enabled: true }]);
+    S.rm.clients = [{ name: 'auto optimizer stats collection', on: true, wg: 'OSTATS' }, { name: 'auto space advisor', on: true, wg: 'SPACE' }, { name: 'sql tuning advisor', on: true, wg: 'SQL' }];
+    const at = (h, m) => new Date(sat.getTime() + ((h - 6) * 60 + m) * 60e3);
+    S.rm.hist = [
+      { CLIENT_NAME: 'auto optimizer stats collection', WINDOW_NAME: 'SATURDAY_WINDOW', WINDOW_START_TIME: sat, JOB_NAME: 'ORA$AT_OS_OPT_SY_8121', JOB_STATUS: 'SUCCEEDED', JOB_START_TIME: at(6, 0), JOB_DURATION: '+000 02:41:13' },
+      { CLIENT_NAME: 'auto space advisor', WINDOW_NAME: 'SATURDAY_WINDOW', WINDOW_START_TIME: sat, JOB_NAME: 'ORA$AT_SA_SPC_SY_8122', JOB_STATUS: 'SUCCEEDED', JOB_START_TIME: at(6, 1), JOB_DURATION: '+000 00:38:02' },
+      { CLIENT_NAME: 'sql tuning advisor', WINDOW_NAME: 'SATURDAY_WINDOW', WINDOW_START_TIME: sat, JOB_NAME: 'ORA$AT_SQ_SQL_SW_8123', JOB_STATUS: 'SUCCEEDED', JOB_START_TIME: at(6, 2), JOB_DURATION: '+000 01:05:47' },
+      { CLIENT_NAME: 'auto optimizer stats collection', WINDOW_NAME: 'SATURDAY_WINDOW', WINDOW_START_TIME: sat, JOB_NAME: 'ORA$AT_OS_OPT_SY_8131', JOB_STATUS: 'SUCCEEDED', JOB_START_TIME: at(10, 0), JOB_DURATION: '+000 02:12:40' },
+      { CLIENT_NAME: 'auto optimizer stats collection', WINDOW_NAME: 'SATURDAY_WINDOW', WINDOW_START_TIME: sat, JOB_NAME: 'ORA$AT_OS_OPT_SY_8140', JOB_STATUS: 'SUCCEEDED', JOB_START_TIME: at(14, 0), JOB_DURATION: '+000 02:20:05' },
+    ];
+    S.rm.plans.push('DEFAULT_MAINTENANCE_PLAN');
+    S.rm.dirs.push({ plan: 'DEFAULT_MAINTENANCE_PLAN', grp: 'SYS_GROUP', p1: 75, sys: true }, { plan: 'DEFAULT_MAINTENANCE_PLAN', grp: 'ORA$AUTOTASK', p1: 5, lim: 90, sys: true }, { plan: 'DEFAULT_MAINTENANCE_PLAN', grp: 'OTHER_GROUPS', p1: 20, sys: true });
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 정산팀 (금요일 오후)\n- 지난 토요일 아침 6시부터 정산 마감 배치가 평소보다 두 배 느렸습니다. 토요일은 아침 6시에 시작해 오전 10시까지 끝나야 합니다.\n- 같은 시간에 DB의 자동 유지 관리 작업이 돌았다는 말을 들었습니다.\n- 팀장 지시: 1) 토요일 유지 관리 창(SATURDAY_WINDOW)이 언제, 얼마나 열리는지, 그 사이 무엇이 돌았는지 확인\n            2) SQL 튜닝 어드바이저 결과는 아무도 보지 않으니 자동 작업에서 끄기\n            3) 토요일 창은 4시간만 열리게 줄이기 (통계 수집은 계속 돌아야 함)\n            4) 결과를 ~/autotask.txt 에 남기기\n`));
+  }
+  if (lid === 3) {
+    db.users.RPT_ADHOC = Object.assign({}, db.users.APP_BATCH, { id: 131, pass: 'Adhoc#2026', created: ago(90, 10, 0), privs: new Set(['CREATE SESSION']), roles: new Set(), obj: [['APP', 'ORDER_HIST', 'SELECT']], quota: {} });
+    mk('RPT_ADHOC', 5, 'SQL Developer', 'anl-pc03', true, 201);
+    mk('APP', 8, 'JDBC Thin Client', 'websvr01', true, 32);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[인수인계] 10:10\n- 분석팀이 SQL Developer로 RPT_ADHOC 계정에 접속해 큰 조회를 동시에 여러 개 돌립니다. 그때마다 CPU가 꽉 차서 주문 화면이 느려집니다.\n- 팀장 지시: 분석팀 조회는 CPU가 남아 돌 때도 전체의 30%를 넘지 못하게 막아 주세요. 계정은 그대로 둡니다.\n    계획 이름: OLTP_PLAN   분석용 소비자 그룹: ADHOC_GROUP (utilization_limit 30)\n- 어제 김대리가 써 둔 스크립트(아래)를 그대로 돌렸더니 오류가 났다고 합니다. 고쳐서 적용해 주세요.\n    exec dbms_resource_manager.create_pending_area();\n    exec dbms_resource_manager.create_consumer_group(consumer_group => 'ADHOC_GROUP', comment => 'ad hoc analytics');\n    exec dbms_resource_manager.create_plan(plan => 'OLTP_PLAN', comment => 'protect OLTP');\n    exec dbms_resource_manager.create_plan_directive(plan => 'OLTP_PLAN', group_or_subplan => 'ADHOC_GROUP', comment => 'cap', utilization_limit => 30);\n    exec dbms_resource_manager.set_consumer_group_mapping(dbms_resource_manager.oracle_user, 'RPT_ADHOC', 'ADHOC_GROUP');\n    exec dbms_resource_manager.submit_pending_area();\n- DB를 다시 시작해도 계획이 유지되어야 합니다. 결과는 ~/rsrc_adhoc.txt 에 남겨 주세요.\n`));
+  }
+}
+Object.assign(SRC, {
+  rmadm: ['Administrator\'s Guide 19c · Managing Resources with Oracle Database Resource Manager', D19 + 'admin/managing-resources-with-oracle-database-resource-manager.html'],
+  rmpkg: ['PL/SQL Packages and Types Reference 19c · DBMS_RESOURCE_MANAGER', D19 + 'arpls/DBMS_RESOURCE_MANAGER.html'],
+  rmpriv: ['PL/SQL Packages and Types Reference 19c · DBMS_RESOURCE_MANAGER_PRIVS', D19 + 'arpls/DBMS_RESOURCE_MANAGER_PRIVS.html'],
+  rmplanv: ['Database Reference 19c · V$RSRC_PLAN', D19 + 'refrn/V-RSRC_PLAN.html'],
+  rmcgv: ['Database Reference 19c · V$RSRC_CONSUMER_GROUP', D19 + 'refrn/V-RSRC_CONSUMER_GROUP.html'],
+  rmparam: ['Database Reference 19c · RESOURCE_MANAGER_PLAN', D19 + 'refrn/RESOURCE_MANAGER_PLAN.html'],
+  autotask: ['Administrator\'s Guide 19c · Managing Automated Database Maintenance Tasks', D19 + 'admin/managing-automated-database-maintenance-tasks.html'],
+  atadmin: ['PL/SQL Packages and Types Reference 19c · DBMS_AUTO_TASK_ADMIN', D19 + 'arpls/DBMS_AUTO_TASK_ADMIN.html'],
+  atclient: ['Database Reference 19c · DBA_AUTOTASK_CLIENT', D19 + 'refrn/DBA_AUTOTASK_CLIENT.html'],
+  atwin: ['Database Reference 19c · DBA_AUTOTASK_WINDOW_CLIENTS', D19 + 'refrn/DBA_AUTOTASK_WINDOW_CLIENTS.html'],
+  athist: ['Database Reference 19c · DBA_AUTOTASK_JOB_HISTORY', D19 + 'refrn/DBA_AUTOTASK_JOB_HISTORY.html'],
+  schwin: ['Database Reference 19c · ALL_SCHEDULER_WINDOWS', D19 + 'refrn/ALL_SCHEDULER_WINDOWS.html'],
+  e29382: ['Oracle Error Help · ORA-29382', 'https://docs.oracle.com/en/error-help/db/ora-29382/'],
+  e29377: ['Oracle Error Help · ORA-29377', 'https://docs.oracle.com/en/error-help/db/ora-29377/'],
+});
+const sessQ29 = "col username format a10\ncol event format a28\ncol resource_consumer_group format a14\nselect sid, username, state, event, resource_consumer_group from v$session where username in ('APP', 'BATCH_RPT');";
+const cgQ29 = 'col name format a14\nselect name, active_sessions, execution_waiters, cpu_wait_time, consumed_cpu_time from v$rsrc_consumer_group;';
+LESSONS.push(
+  { id: 281, stage: 29, title: '배치가 CPU를 다 써서 주문 화면이 느릴 때 (Resource Manager)', short: '자원 계획 만들기', start: 'oracle',
+    who: '장애 접수 (주문팀)',
+    situation: '오후 1시쯤부터 주문 화면이 느리고 DB 서버 CPU가 100%에 가깝습니다. 같은 시간에 마케팅팀 집계 배치가 돌고 있습니다. 배치를 죽이지 않고, Resource Manager로 낮 시간에는 주문 화면이 CPU를 먼저 쓰게 나눕니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 누가 일하고 있는지 보기', hint: 'sqlplus / as sysdba\nset linesize 150\nset pagesize 100\n' + sessQ29, done: ev => qsel(ev, 'V$SESSION') && ev.select.cols.includes('RESOURCE_CONSUMER_GROUP'),
+        why: 'STATE가 <code>WAITED SHORT TIME</code>이면 지금 무엇을 기다리는 중이 아니라 CPU에서 일하는 중이고, EVENT는 마지막으로 기다렸던 이벤트입니다(Database Reference 19c V$SESSION). 배치 6개와 주문 화면 8개가 모두 CPU를 다투고 있습니다. 소비자 그룹이 정해지지 않은 세션은 OTHER_GROUPS에 들어갑니다(Administrator\'s Guide 19c). 다만 계획이 꺼져 있을 때 이 열에 무엇이 보이는지는 문서에 없어, 실습은 OTHER_GROUPS로 보여 줍니다(ⓘ 미확인).' },
+      { text: '지금 켜진 자원 계획이 있는지 보기', hint: 'show parameter resource_manager_plan\ncol name format a14\nselect name, is_top_plan, cpu_managed from v$rsrc_plan;', done: ev => qsel(ev, 'V$RSRC_PLAN'),
+        why: 'RESOURCE_MANAGER_PLAN 매개변수가 비어 있습니다. Database Reference 19c: 이 매개변수를 정하지 않으면 Resource Manager가 꺼져 있습니다. 그래서 배치와 주문 화면이 CPU를 똑같이 다툽니다. V$RSRC_PLAN은 지금 켜진 계획을 보여 주는 뷰이고, 꺼져 있을 때 행이 없는 것은 실습의 표현입니다(문서에 명시 없음).' },
+      { text: '보류 영역을 열고 소비자 그룹과 계획 만들기', hint: "exec dbms_resource_manager.create_pending_area();\nexec dbms_resource_manager.create_consumer_group(consumer_group => 'BATCH_GROUP', comment => 'marketing batch');\nexec dbms_resource_manager.create_plan(plan => 'DAYTIME_PLAN', comment => 'OLTP first in daytime');", done: () => !!(RM().pend && RM().pend.plans.includes('DAYTIME_PLAN') && RM().pend.groups.includes('BATCH_GROUP')),
+        why: 'Administrator\'s Guide 19c: 계획과 그룹은 먼저 보류 영역(pending area)에서 만들고, 검증한 뒤 한꺼번에 제출합니다. 제출 전에는 아무것도 적용되지 않습니다.' },
+      { text: '계획 지시어 두 개 만들기 (배치 20, 나머지 80)', hint: "exec dbms_resource_manager.create_plan_directive(plan => 'DAYTIME_PLAN', group_or_subplan => 'BATCH_GROUP', comment => 'batch', mgmt_p1 => 20);\nexec dbms_resource_manager.create_plan_directive(plan => 'DAYTIME_PLAN', group_or_subplan => 'OTHER_GROUPS', comment => 'everyone else', mgmt_p1 => 80);", done: () => !!(RM().pend && RM().pend.dirs.filter(d => d.plan === 'DAYTIME_PLAN').length >= 2 && RM().pend.dirs.some(d => d.grp === 'OTHER_GROUPS')),
+        why: 'MGMT_P1은 CPU가 모자랄 때 수준 1에서 나눠 주는 비율입니다. CPU가 남으면 배치도 더 쓸 수 있습니다. 모든 계획에는 OTHER_GROUPS 지시어가 있어야 합니다(Administrator\'s Guide 19c).' },
+      { text: 'BATCH_RPT 사용자를 BATCH_GROUP에 매핑하고 제출하기', hint: "exec dbms_resource_manager.set_consumer_group_mapping(dbms_resource_manager.oracle_user, 'BATCH_RPT', 'BATCH_GROUP');\nexec dbms_resource_manager.validate_pending_area();\nexec dbms_resource_manager.submit_pending_area();", done: () => RM().plans.includes('DAYTIME_PLAN') && RM().maps.BATCH_RPT === 'BATCH_GROUP',
+        why: 'ORACLE_USER 매핑은 "이 DB 사용자로 접속한 세션은 이 그룹"이라는 규칙입니다. 매핑도 보류 영역 안에서 정하고, SUBMIT_PENDING_AREA가 검증까지 한 뒤 저장합니다. 매핑 규칙으로 그룹에 들어갈 때는 따로 전환 권한(GRANT_SWITCH_CONSUMER_GROUP)이 필요 없습니다(Administrator\'s Guide 19c).' },
+      { text: '계획 켜기 (재시작해도 유지)', hint: "alter system set resource_manager_plan = 'DAYTIME_PLAN' scope=both;\nselect name, is_top_plan, cpu_managed from v$rsrc_plan;", done: ev => RM().active === 'DAYTIME_PLAN' && RM().spfile === 'DAYTIME_PLAN',
+        why: 'SCOPE=BOTH는 지금 바로 켜고 spfile에도 적습니다. V$RSRC_PLAN에 DAYTIME_PLAN이 IS_TOP_PLAN=TRUE로 보이면 켜진 것입니다.' },
+      { text: '이미 접속해 있는 배치 세션도 그룹으로 옮기기', hint: "exec dbms_resource_manager.switch_consumer_group_for_user('BATCH_RPT', 'BATCH_GROUP');\n" + sessQ29, done: ev => qsel(ev, 'V$SESSION') && rowsHave(ev, 'RESOURCE_CONSUMER_GROUP', 'BATCH_GROUP'),
+        why: 'Administrator\'s Guide 19c: 세션이 처음 접속할 때 매핑 규칙으로 첫 그룹이 정해집니다. 이미 돌고 있는 배치 세션은 SWITCH_CONSUMER_GROUP_FOR_USER로 바로 옮깁니다(PL/SQL Packages 19c: 세션을 즉시 옮기며, 지속되지 않음). 이제 배치 세션의 EVENT가 <code>resmgr:cpu quantum</code>입니다. Resource Manager가 CPU 차례를 기다리게 하고 있다는 뜻입니다.' },
+      { text: '그룹별 CPU 사용과 대기 보기', hint: cgQ29, done: ev => qsel(ev, 'V$RSRC_CONSUMER_GROUP'),
+        why: 'BATCH_GROUP에 EXECUTION_WAITERS와 CPU_WAIT_TIME(밀리초)이 쌓이고, OTHER_GROUPS는 거의 기다리지 않습니다. 배치는 느려졌지만 멈추지 않고 돌고 있습니다.' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "원인: BATCH_RPT 배치 6세션과 주문 화면이 CPU 경합, Resource Manager 꺼져 있음. 조치: DAYTIME_PLAN(BATCH_GROUP 20 / OTHER_GROUPS 80), BATCH_RPT 매핑, scope=both로 켬, 기존 세션 전환. 배치 세션은 resmgr:cpu quantum 대기." > ~/rsrc_plan.txt', done: () => !!lookup('/home/oracle/rsrc_plan.txt').node },
+    ],
+    field: 'Resource Manager가 꺼져 있으면 CPU가 모자랄 때 OS가 프로세스를 똑같이 다룹니다. 켜 두면 중요한 일을 먼저 처리하게 할 수 있고, 그 대가로 밀린 세션에 <code>resmgr:cpu quantum</code> 대기가 보입니다. AWR에서 이 대기가 많으면 "CPU가 모자라 Resource Manager가 줄을 세웠다"는 뜻이므로, 계획이 의도대로인지 함께 봅니다. 주의: 밤 10시(평일)와 주말 아침 6시에 유지 관리 창이 열리면 창에 정해진 계획(DEFAULT_MAINTENANCE_PLAN)으로 바뀝니다(Administrator\'s Guide 19c). 다음 레슨에서 이 창을 봅니다.',
+    sources: ['rmadm', 'rmpkg', 'rmpriv', 'rmplanv', 'rmcgv', 'rmparam'] },
+
+  { id: 282, stage: 29, title: '주말 아침 배치가 느린 이유: 자동 유지 관리 창', short: '유지 관리 창', start: 'oracle',
+    who: '정산팀 요청',
+    situation: '지난 토요일 아침 6시부터 정산 마감 배치가 평소보다 두 배 느렸습니다. 같은 시간에 DB의 자동 유지 관리 작업이 돌았다고 합니다. 유지 관리 창과 자동 작업을 확인하고, 팀장 지시대로 고칩니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 유지 관리 창 보기', hint: "sqlplus / as sysdba\nset linesize 160\nset pagesize 100\ncol window_name format a17\ncol resource_plan format a25\ncol duration format a15\nselect window_name, resource_plan, next_start_date, duration, enabled from dba_scheduler_windows;", done: ev => qsel(ev, 'DBA_SCHEDULER_WINDOWS'),
+        why: 'Administrator\'s Guide 19c: 평일 창(MONDAY~FRIDAY_WINDOW)은 밤 10시에 4시간, 주말 창(SATURDAY·SUNDAY_WINDOW)은 아침 6시에 20시간 열립니다. 창이 열리면 RESOURCE_PLAN 열의 DEFAULT_MAINTENANCE_PLAN이 켜집니다. 토요일 배치 시간(06:00~10:00)이 창과 그대로 겹칩니다.' },
+      { text: '창마다 어떤 자동 작업이 켜져 있는지 보기', hint: "col client_name format a32\nselect client_name, status from dba_autotask_client;\nselect window_name, optimizer_stats, segment_advisor, sql_tune_advisor from dba_autotask_window_clients;", done: ev => qsel(ev, 'DBA_AUTOTASK_WINDOW_CLIENTS'),
+        why: '자동 작업은 옵티마이저 통계 수집, 세그먼트 어드바이저, SQL 튜닝 어드바이저 세 가지이고, 모두 유지 관리 창마다 돕니다(Administrator\'s Guide 19c).' },
+      { text: '지난 토요일에 무엇이 얼마나 돌았는지 보기', hint: "col job_name format a24\ncol job_duration format a15\nselect client_name, job_name, job_status, job_start_time, job_duration from dba_autotask_job_history where window_name = 'SATURDAY_WINDOW' order by job_start_time;", done: ev => qsel(ev, 'DBA_AUTOTASK_JOB_HISTORY'),
+        why: '06:00에 세 작업이 함께 시작했고, 통계 수집은 창이 열려 있는 동안 몇 번 더 돌았습니다. 배치가 도는 06:00~10:00에 통계 수집 2시간 41분, SQL 튜닝 어드바이저 1시간 5분이 겹쳤습니다(작업 이름, 시각, 걸린 시간은 실습 예시).' },
+      { text: 'SQL 튜닝 어드바이저 자동 작업 끄기', hint: "exec dbms_auto_task_admin.disable(client_name => 'sql tuning advisor', operation => NULL, window_name => NULL);\nselect client_name, status from dba_autotask_client;", done: () => RM().clients.find(c => c.name === 'sql tuning advisor').on === false,
+        why: 'window_name => NULL이면 모든 창에서 끕니다. 이 예시는 Administrator\'s Guide 19c에 그대로 나옵니다. 통계 수집은 계속 켜 둡니다. 통계가 오래되면 실행 계획이 나빠질 수 있기 때문입니다.' },
+      { text: '토요일 창을 4시간으로 줄이기', hint: "exec dbms_scheduler.disable(name => 'SATURDAY_WINDOW');\nexec dbms_scheduler.set_attribute(name => 'SATURDAY_WINDOW', attribute => 'DURATION', value => numtodsinterval(4, 'hour'));\nexec dbms_scheduler.enable(name => 'SATURDAY_WINDOW');", done: () => { const w = RM().win.find(x => x.name === 'SATURDAY_WINDOW'); return w.dur === 4 && w.enabled; },
+        why: 'Administrator\'s Guide 19c: 창의 속성을 바꾸기 전에 DBMS_SCHEDULER.DISABLE로 끄고, 바꾼 뒤 다시 ENABLE합니다. 이 세 줄도 문서 예시 그대로입니다. 바꾼 값은 다음에 창이 열릴 때부터 적용됩니다.' },
+      { text: '바뀐 창과 자동 작업을 다시 보기', hint: "select window_name, resource_plan, next_start_date, duration, enabled from dba_scheduler_windows;\nselect window_name, optimizer_stats, segment_advisor, sql_tune_advisor from dba_autotask_window_clients;", done: ev => qsel(ev, 'DBA_AUTOTASK_WINDOW_CLIENTS') && RM().win.find(x => x.name === 'SATURDAY_WINDOW').dur === 4 },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "원인: SATURDAY_WINDOW(06:00, 20시간, DEFAULT_MAINTENANCE_PLAN)와 정산 배치 시간이 겹침. 통계 수집·SQL 튜닝 어드바이저가 06:00에 함께 시작. 조치: sql tuning advisor 자동 작업 끔, SATURDAY_WINDOW DURATION 4시간으로 줄임. 다음 토요일 배치 시간 확인 예정." > ~/autotask.txt', done: () => !!lookup('/home/oracle/autotask.txt').node },
+    ],
+    field: '토요일 창을 줄여도 06:00~10:00는 여전히 창 안입니다. 배치와 완전히 떼려면 창이 여는 시각 자체를 옮겨야 하는데, 창의 REPEAT_INTERVAL 문자열은 이번에 문서 예시로 확인하지 못해 이 레슨에서는 다루지 않았습니다. 앞 레슨처럼 낮 시간용 자원 계획을 켜 두었다면, 창이 열릴 때 창의 계획(DEFAULT_MAINTENANCE_PLAN)으로 바뀐다는 점도 기억합니다. 이 기본 계획은 자동 작업(ORA$AUTOTASK)에 수준 1의 5%를 주고 최대 90%로 묶습니다(Administrator\'s Guide 19c).',
+    sources: ['autotask', 'atadmin', 'atclient', 'atwin', 'athist', 'schwin'] },
+
+  { id: 283, stage: 29, title: '졸업 미션: 분석팀 조회를 CPU 30%로 묶기', short: '졸업 미션', start: 'oracle',
+    who: '인수인계 메모 (10:10)',
+    situation: '분석팀이 큰 조회를 동시에 여러 개 돌릴 때마다 주문 화면이 느려집니다. 분석팀 조회는 CPU가 남을 때도 30%를 넘지 못하게 묶어야 합니다. 어제 동료가 써 둔 스크립트를 그대로 돌리면 오류가 납니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 메모의 스크립트를 그대로 돌려 보기', hint: "sqlplus / as sysdba\nexec dbms_resource_manager.create_pending_area();\nexec dbms_resource_manager.create_consumer_group(consumer_group => 'ADHOC_GROUP', comment => 'ad hoc analytics');\nexec dbms_resource_manager.create_plan(plan => 'OLTP_PLAN', comment => 'protect OLTP');\nexec dbms_resource_manager.create_plan_directive(plan => 'OLTP_PLAN', group_or_subplan => 'ADHOC_GROUP', comment => 'cap', utilization_limit => 30);\nexec dbms_resource_manager.set_consumer_group_mapping(dbms_resource_manager.oracle_user, 'RPT_ADHOC', 'ADHOC_GROUP');\nexec dbms_resource_manager.submit_pending_area();", done: ev => ev.rmErr === 'ORA-29377',
+        why: '<code>ORA-29377: consumer group OTHER_GROUPS is not part of top-plan OLTP_PLAN</code>. Error Help: 최상위 계획에 OTHER_GROUPS가 빠졌다는 뜻입니다. 모든 계획에는 OTHER_GROUPS 지시어가 있어야 합니다(Administrator\'s Guide 19c).' },
+      { text: '빠진 OTHER_GROUPS 지시어를 넣고 다시 제출하기', hint: "exec dbms_resource_manager.create_plan_directive(plan => 'OLTP_PLAN', group_or_subplan => 'OTHER_GROUPS', comment => 'everyone else', mgmt_p1 => 100);\nexec dbms_resource_manager.validate_pending_area();\nexec dbms_resource_manager.submit_pending_area();", done: () => RM().plans.includes('OLTP_PLAN') && RM().maps.RPT_ADHOC === 'ADHOC_GROUP',
+        why: 'PL/SQL Packages 19c(CREATE_PENDING_AREA 사용 참고): 검증에서 문제가 나오면 고친 뒤 VALIDATE나 SUBMIT을 다시 실행하면 됩니다. 실습은 실패한 제출 뒤에도 보류 영역이 남아 있는 것으로 보여 줍니다(문서에 직접 적혀 있지는 않음).' },
+      { text: '계획이 저장되었는지 지시어 보기', hint: "col plan format a10\ncol group_or_subplan format a14\nselect plan, group_or_subplan, mgmt_p1, utilization_limit from dba_rsrc_plan_directives where plan = 'OLTP_PLAN';", done: ev => qsel(ev, 'DBA_RSRC_PLAN_DIRECTIVES'),
+        why: 'UTILIZATION_LIMIT 30은 CPU가 남아 있어도 이 그룹이 30%를 넘지 못하게 합니다. MGMT_P1 같은 수준별 비율보다 우선합니다(Administrator\'s Guide 19c).' },
+      { text: '재시작해도 유지되게 계획 켜기', hint: "alter system set resource_manager_plan = 'OLTP_PLAN' scope=both;\nshow parameter resource_manager_plan", done: () => RM().active === 'OLTP_PLAN' && RM().spfile === 'OLTP_PLAN' },
+      { text: '이미 접속해 있는 분석팀 세션 옮기기', hint: "exec dbms_resource_manager.switch_consumer_group_for_user('RPT_ADHOC', 'ADHOC_GROUP');\nset linesize 150\nset pagesize 100\ncol username format a10\ncol event format a28\ncol resource_consumer_group format a14\nselect sid, username, state, event, resource_consumer_group from v$session where username in ('APP', 'RPT_ADHOC');", done: ev => qsel(ev, 'V$SESSION') && rowsHave(ev, 'RESOURCE_CONSUMER_GROUP', 'ADHOC_GROUP') && rowsHave(ev, 'EVENT', 'resmgr:cpu quantum'),
+        why: '분석팀 세션은 ADHOC_GROUP으로 옮겨졌고 <code>resmgr:cpu quantum</code>을 기다립니다. Database Reference 19c: CPU 할당 몫(quantum)을 기다리는 대기입니다. 주문 화면(APP) 세션은 OTHER_GROUPS에서 계속 CPU를 씁니다.' },
+      { text: '그룹별 CPU 사용과 대기 보기', hint: cgQ29, done: ev => qsel(ev, 'V$RSRC_CONSUMER_GROUP') && rowsHave(ev, 'NAME', 'ADHOC_GROUP') },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "원인: 동료 스크립트에 OTHER_GROUPS 지시어 누락 → ORA-29382/ORA-29377. 조치: OTHER_GROUPS mgmt_p1 100 추가 후 제출, OLTP_PLAN(ADHOC_GROUP utilization_limit 30) scope=both로 켬, RPT_ADHOC 매핑과 기존 세션 전환. 분석팀 세션은 resmgr:cpu quantum 대기." > ~/rsrc_adhoc.txt', done: () => !!lookup('/home/oracle/rsrc_adhoc.txt').node },
+    ],
+    field: '자원 계획을 바꿀 때는 보류 영역에서 만들고, VALIDATE로 먼저 검사한 뒤 SUBMIT하는 순서를 지킵니다. 계획을 켠 뒤에는 V$RSRC_CONSUMER_GROUP과 AWR의 resmgr:cpu quantum 대기로 효과를 확인합니다. 분석팀에는 "느려진 것은 제한 때문"이라고 미리 알려 둡니다. 계획을 끄려면 RESOURCE_MANAGER_PLAN을 빈 값으로 바꿉니다. 평일 밤과 주말의 유지 관리 창이 열리면 창의 계획으로 바뀐다는 점도 함께 기록해 둡니다.',
+    sources: ['rmadm', 'rmpkg', 'rmcgv', 'e29382', 'e29377'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -11071,8 +11416,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null;
-  if (S.stage === 28) { makeWorld28(L.id - 270); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null;
+  if (S.stage === 29) { makeWorld29(L.id - 280); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 28) { makeWorld28(L.id - 270); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 27) { makeWorld27(L.id - 260); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 25) { makeWorld25(L.id - 240); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -11138,7 +11484,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' }, 28: { name: '28단계 · 파티셔닝 운영', sub: '28단계 · 파티션 추가, 파티션 프루닝, 파티션 삭제와 전역 인덱스' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' }, 28: { name: '28단계 · 파티셔닝 운영', sub: '28단계 · 파티션 추가, 파티션 프루닝, 파티션 삭제와 전역 인덱스' }, 29: { name: '29단계 · Resource Manager와 자동 유지 관리', sub: '29단계 · 자원 계획, 소비자 그룹, 유지 관리 창과 자동 작업' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
