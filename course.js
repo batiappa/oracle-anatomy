@@ -37,6 +37,7 @@
     { st: 28, part: 'dba', group: 'DBA', name: '파티셔닝 운영', ids: range(271, 273) },
     { st: 29, part: 'dba', group: 'DBA', name: 'Resource Manager와 자동 유지 관리', ids: range(281, 283) },
     { st: 30, part: 'dba', group: 'DBA', name: 'ASM 운영', ids: range(291, 293) },
+    { st: 31, part: 'dba', group: 'DBA', name: 'RAC 글로벌 캐시 대기', ids: range(301, 303) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
