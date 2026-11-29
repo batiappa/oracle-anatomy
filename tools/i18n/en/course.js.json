@@ -133,5 +133,6 @@
 "세션 정리": "Clear session",
 "데이터 이관": "Data migration",
 "멀티테넌트 기초": "Multitenant basics",
-"Data Guard 장애 전환": "Data Guard failover"
+"Data Guard 장애 전환": "Data Guard failover",
+"셸 자동화와 스케줄러": "Shell automation and scheduler"
 }
