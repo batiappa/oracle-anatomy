@@ -353,7 +353,7 @@ const LESSON = {
       console: { title: 'Java (JDBC)', lines: ['for (long id : orderIds) {', '  ps.setLong(1, id);', "  ps.executeUpdate();   // UPDATE orders SET status = 'PAID' ...", '  conn.commit();        // every row|warn', '}'] },
     },
     {
-      short: 'Summary', chapter: 'recap',
+      short: 'Recap', chapter: 'recap',
       title: 'Summary: a commit is the moment Redo reaches disk',
       body: [
         'UPDATE changes the block in the Buffer Cache and records the change in Undo and Redo.',

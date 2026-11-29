@@ -146,12 +146,11 @@
 "디스크 가득": "Disk full",
 "사례: /u01이 가득 찬 밤": "Case: the night /u01 filled up",
 "밤사이 덤프 파일이 쌓여 <code>/u01</code>이 100%가 됐습니다. 리눅스는 빈자리가 없으면 쓰기를 거절합니다(<code>No space left on device</code>). 오라클이 alert log, 트레이스, 아카이브 로그를 쓰지 못하게 됩니다.": "Dump files piled up overnight and <code>/u01</code> reached 100%. When there is no free space, Linux refuses writes (<code>No space left on device</code>). Oracle can no longer write the alert log, trace files, or archived logs.",
-"아카이브 로그를 보관하지 못하면 오라클은 <code>ORA-00257: Archiver error. Connect AS SYSDBA only until resolved.</code>를 내고, 풀리지 않으면 트랜잭션을 멈춥니다. 대응 순서는 <code>df -h</code>로 어디가 찼는지, <code>du</code>로 무엇이 큰지 찾고, 지워도 되는 것만 지우는 것입니다.": "If it cannot archive logs, Oracle raises <code>ORA-00257: Archiver error. Connect AS SYSDBA only until resolved.</code>, and if that is not cleared, transactions stop. The response is to find where it is full with <code>df -h</code>, find what is large with <code>du</code>, and delete only what is safe to delete.",
 "급하다고 <code>rm</code>으로 아카이브 로그나 데이터 파일을 지우면 안 됩니다. 아카이브 로그는 RMAN으로 정리해야 RMAN 기록과 맞습니다. 무엇을 지워도 되는지는 인수인계 메모와 보관 정책이 정합니다.": "Even in a hurry, do not delete archived logs or data files with <code>rm</code>. Archived logs must be cleaned up with RMAN so they match RMAN's records. What is safe to delete is decided by the handover notes and the retention policy.",
 "× /u01 사용률 100%": "× /u01 usage 100%",
 "× 쓰기 실패: No space left on device": "× Write failed: No space left on device",
 "-- 큰 것을 찾되, 지워도 되는지는 메모로 확인": "-- Find the large items, but check the notes before deleting",
-"정리": "Summary",
+"정리": "Recap",
 "정리: 오라클이 기대는 리눅스 다섯 기둥": "Summary: the five pillars of Linux that Oracle relies on",
 "계정과 그룹이 누가 무엇을 할지 정하고, 셸과 환경 변수가 명령을 찾게 합니다.": "Accounts and groups decide who may do what, and the shell and environment variables let commands be found.",
 "프로그램은 프로세스로 돌고, SGA는 공유 메모리에 올라갑니다. 커널 파라미터와 limits가 그 상한선입니다.": "Programs run as processes, and the SGA lives in shared memory. Kernel parameters and limits are their ceilings.",
@@ -167,5 +166,6 @@
 "만든 사람: 미스터오라클(김영조) · <a href=\"mailto:ambrokim@gmail.com\">ambrokim@gmail.com</a> · <a href=\"https://github.com/batiappa/oracle-anatomy\" target=\"_blank\" rel=\"noopener\">GitHub 저장소</a>": "Created by: Mr.Oracle (Kim Youngjo) · <a href=\"mailto:ambrokim@gmail.com\">ambrokim@gmail.com</a> · <a href=\"https://github.com/batiappa/oracle-anatomy\" target=\"_blank\" rel=\"noopener\">GitHub repository</a>",
 "이 사이트는 Oracle Corporation 및 그 계열사와 관련이 없으며, 후원이나 승인을 받지 않았습니다. Oracle과 Java는 Oracle 및 그 계열사의 등록상표입니다. ‘미스터오라클’은 만든 사람의 필명이며 Oracle 제품이나 서비스 이름이 아닙니다. 그 밖의 이름은 각 소유자의 상표일 수 있습니다.": "This site is not affiliated with, sponsored by, or endorsed by Oracle Corporation or its affiliates. Oracle and Java are registered trademarks of Oracle and/or its affiliates. 'Mr.Oracle' is the creator's pen name, not the name of an Oracle product or service. Other names may be trademarks of their respective owners.",
 "인스턴스와 데이터베이스": "Instance and database",
-"그다음": "After that"
+"그다음": "After that",
+"아카이브 로그를 보관하지 못하면 오라클은 <code>ORA-00257</code>(Archiver error. Connect AS SYSDBA only until resolved.)을 내고, 풀리지 않으면 트랜잭션을 멈춥니다. 대응 순서는 <code>df -h</code>로 어디가 찼는지, <code>du</code>로 무엇이 큰지 찾고, 지워도 되는 것만 지우는 것입니다.": "If it cannot archive logs, Oracle raises <code>ORA-00257</code> (Archiver error. Connect AS SYSDBA only until resolved.), and if that is not cleared, transactions stop. The response is to find where it is full with <code>df -h</code>, find what is large with <code>du</code>, and delete only what is safe to delete."
 }

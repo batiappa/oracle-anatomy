@@ -37,7 +37,7 @@
 "Archivelog와 RMAN": "Archivelog and RMAN",
 "RAC와 Cache Fusion": "RAC and Cache Fusion",
 "문제": "Problem",
-"정리": "Summary",
+"정리": "Recap",
 "인스턴스와 데이터베이스 · Oracle 해부도": "Instance and Database · Oracle Anatomy",
 "Oracle Database 19c의 STARTUP이 NOMOUNT, MOUNT, OPEN을 거치며 파라미터 파일, SGA, 백그라운드 프로세스, 컨트롤 파일, 데이터 파일, 온라인 리두 로그를 차례로 여는 과정을 10단계 애니메이션으로 따라가는 레슨. ORA-00205, ORA-01157 같은 시작 장애가 어느 단계에서 나는지 함께 봅니다.": "A 10-step animated lesson that follows how STARTUP in Oracle Database 19c goes through NOMOUNT, MOUNT and OPEN, opening the parameter file, SGA, background processes, control files, data files and online redo logs in turn. It also shows at which stage startup failures such as ORA-00205 and ORA-01157 occur.",
 "STARTUP 한 번이 NOMOUNT, MOUNT, OPEN을 거치며 무엇을 여는지 10단계로 따라가고, 시작 장애가 어느 단계에서 나는지 봅니다.": "Follow in 10 steps what a single STARTUP opens as it goes through NOMOUNT, MOUNT and OPEN, and see at which stage startup failures occur.",

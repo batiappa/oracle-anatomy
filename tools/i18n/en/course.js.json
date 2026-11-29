@@ -24,7 +24,7 @@
 "커널 한도": "Kernel limits",
 "디스크": "Disk",
 "디스크 가득": "Disk full",
-"정리": "Summary",
+"정리": "Recap",
 "블록 읽기": "Block read",
 "LGWR 쓰기": "LGWR write",
 "정전": "Power loss",
@@ -129,5 +129,6 @@
 "졸업 미션: 노드 장애 뒤 서비스 되돌리기": "Graduation mission: restore services after a node failure",
 "노드 정비: 인스턴스 비우고 Clusterware 내렸다 올리기": "Node maintenance: empty the instance, then stop and restart Clusterware",
 "OS 원인 장애": "OS-caused failures",
-"현장 업무 흐름": "Field workflow"
+"현장 업무 흐름": "Field workflow",
+"세션 정리": "Clear session"
 }

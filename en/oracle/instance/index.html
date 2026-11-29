@@ -340,7 +340,7 @@ const LESSON = {
       console: { title: 'SQL*Plus', lines: ['SQL> startup', 'ORACLE instance started.', '', ...SGA, 'Database mounted.', 'ORA-01157: cannot identify/lock data file 1 - see DBWR trace file|warn', "ORA-01110: data file 1: '/u02/app/oracle/oradata/ORCL/system01.dbf'|warn"] },
     },
     {
-      short: 'Summary', chapter: 'recap',
+      short: 'Recap', chapter: 'recap',
       title: 'Recap: shutting down closes in reverse',
       body: [
         'Starting up went parameter file → instance (NOMOUNT) → control files (MOUNT) → data files and redo logs (OPEN). Shutting down goes in reverse, as in the guide\'s table: close the database (Database closed), release the control files (Database dismounted), and shut down the instance (ORACLE instance shut down).',

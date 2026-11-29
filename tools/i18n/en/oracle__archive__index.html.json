@@ -42,7 +42,7 @@
 "컨트롤 파일": "Control file",
 "문제": "Problem",
 "없음": "Nobody",
-"정리": "Summary",
+"정리": "Recap",
 "Archivelog와 RMAN · Oracle 해부도": "Archivelog and RMAN · Oracle Anatomy",
 "Oracle Database 19c에서 온라인 리두 로그가 ARCn을 거쳐 아카이브 로그가 되고, 빠른 복구 영역(FRA)에 쌓여 RMAN 백업 세트와 컨트롤 파일 자동 백업으로 보호되는 과정을 10단계 애니메이션으로 따라가는 레슨. RESTORE와 RECOVER의 차이, FRA가 가득 찼을 때(ORA-19809, ORA-00257) DB가 멈추는 이유를 함께 봅니다.": "A 10-step animated lesson that follows how, in Oracle Database 19c, online redo logs become archived logs through ARCn, collect in the fast recovery area (FRA), and are protected by RMAN backup sets and control file autobackups. It also covers the difference between RESTORE and RECOVER, and why the database stops when the FRA is full (ORA-19809, ORA-00257).",
 "리두가 온라인 리두 로그 → 아카이브 로그 → RMAN 백업으로 옮겨 가는 길을 10단계로 따라가고, 백업 뒤의 변경까지 되살리는 원리를 봅니다.": "Follow in 10 steps how redo moves from online redo logs → archived logs → RMAN backups, and see how changes made after a backup can be recovered too.",

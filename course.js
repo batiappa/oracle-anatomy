@@ -1,4 +1,4 @@
-/* 실습 과정 공용 내비게이션: 리눅스 실습실(lab/)과 DBA 실습(dba/)을 1~11단계 한 과정으로 보여 준다.
+/* 실습 과정 공용 내비게이션: 리눅스 실습실(lab/)과 DBA 실습(dba/)을 1~13단계 한 과정으로 보여 준다.
    st는 페이지 안에서 쓰는 단계 키이고, 화면에 보이는 단계 번호(no)는 이 배열의 순서로 매긴다.
    (SQL 기초는 나중에 만들어 키가 10이지만 3단계 뒤에 두어 4단계로 보인다. RAC 기초는 키 11, 11단계. 레슨 104~108은 나중에 넣었지만 졸업 미션 103 앞에 둔다.)
    각 페이지는 이 파일을 불러 Course.render()로 단계 메뉴를 그린다. 진행 상황은 두 페이지가 각자 저장한
@@ -144,7 +144,7 @@
     { page: 'lock', step: 1, t: '문제', lessons: [27, 53] },
     { page: 'lock', step: 5, t: '쓰기 줄 서기', lessons: [27] },
     { page: 'lock', step: 7, t: '찾기', lessons: [27, 51] },
-    { page: 'lock', step: 8, t: '정리', lessons: [27, 53] },
+    { page: 'lock', step: 8, t: '세션 정리', lessons: [27, 53] },
     { page: 'lock', step: 10, t: '정리', lessons: [53] },
     { page: 'checkpoint', step: 1, t: '문제', lessons: [51] },
     { page: 'checkpoint', step: 6, t: '못 따라잡음', lessons: [51] },

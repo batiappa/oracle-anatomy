@@ -166,5 +166,6 @@
 "B-tree 인덱스": "B-tree indexes",
 "파트 4 · 가용성": "Part 4 · Availability",
 "Archivelog와 RMAN": "Archivelog and RMAN",
-"RAC와 Cache Fusion": "RAC and Cache Fusion"
+"RAC와 Cache Fusion": "RAC and Cache Fusion",
+"세션 정리": "Clear session"
 }
