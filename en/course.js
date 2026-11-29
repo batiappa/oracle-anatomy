@@ -25,6 +25,7 @@
     { st: 16, part: 'dba', group: 'DBA', name: 'Data Guard failover', ids: range(151, 153) },
     { st: 17, part: 'dba', group: 'DBA', name: 'Shell automation and scheduler', ids: range(161, 163) },
     { st: 18, part: 'dba', group: 'DBA', name: 'Account security and auditing', ids: range(171, 173) },
+    { st: 19, part: 'dba', group: 'DBA', name: 'Undo and Temp space errors', ids: range(181, 183) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
