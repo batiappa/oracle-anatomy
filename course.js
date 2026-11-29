@@ -33,6 +33,7 @@
     { st: 24, part: 'dba', group: 'DBA', name: '공간 회수', ids: range(231, 233) },
     { st: 25, part: 'dba', group: 'DBA', name: '증분 백업과 복구 카탈로그', ids: range(241, 243) },
     { st: 26, part: 'dba', group: 'DBA', name: 'Data Guard 보호 모드와 Active DG', ids: range(251, 253) },
+    { st: 27, part: 'dba', group: 'DBA', name: 'DB 링크와 구체화 뷰', ids: range(261, 263) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };

@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -10905,6 +10905,241 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   27단계. DB 링크와 구체화 뷰 (레슨 261~263)
+   근거: SQL Language Reference 19c(CREATE DATABASE LINK, CREATE MATERIALIZED VIEW, CREATE MATERIALIZED VIEW LOG),
+   Administrator's Guide 19c(Managing a Distributed Database, Read-Only Materialized Views), Database Reference 19c(ALL_DB_LINKS, ALL_MVIEWS, ALL_MVIEW_LOGS),
+   PL/SQL Packages and Types Reference 19c(DBMS_MVIEW), Error Help(ORA-02019, ORA-02063, ORA-23413, ORA-12004).
+   원격 DB는 dbserver05의 SALESDB(서비스 salesdb)이고, 그 안의 SALES.ORDERS 테이블만 흉내 낸다.
+   ===================================================================== */
+const L27 = () => S.l27;
+const REM27 = 'SALES$R.ORDERS';
+APP_TABLES[REM27] = [N('ORDER_ID'), N('CUST_ID'), Dt('ORDER_DATE'), N('AMOUNT'), C('CHANNEL', 10)];
+TABLE_SAMPLES[REM27] = () => [[77001201, 10233, ago(0, 2, 11), 54000, 'WEB'], [77001202, 48211, ago(0, 2, 9), 12900, 'STORE'], [77001203, 31877, ago(0, 1, 58), 230000, 'WEB'], [77001204, 10233, ago(0, 1, 40), 8800, 'APP']];
+{ const o = getView; getView = function (name, pos) {
+  if (L27() && name === REM27) { const tb = { count: 2384112 }; const cols = APP_TABLES[REM27]; return { cols, rows: TABLE_SAMPLES[REM27]().map(r => Object.fromEntries(cols.map((c, i) => [c[0], r[i]]))), count: tb.count }; }
+  return o(name, pos);
+}; }
+const me27 = () => S.sql && (S.sql.priv ? 'SYS' : S.sql.user);
+VIEWS['DBA_DB_LINKS'] = { cols: [C('OWNER', 128), C('DB_LINK', 128), C('USERNAME', 128), C('HOST', 2000), Dt('CREATED'), C('HIDDEN', 3), C('SHARD_INTERNAL', 3), C('VALID', 3), C('INTRA_CDB', 3)],
+  rows: () => ((L27() && L27().links) || []).map(l => ({ OWNER: l.owner, DB_LINK: l.name, USERNAME: l.user, HOST: l.host, CREATED: l.created, HIDDEN: 'NO', SHARD_INTERNAL: 'NO', VALID: 'YES', INTRA_CDB: 'NO' })) };
+VIEWS['USER_DB_LINKS'] = { pub: true, cols: VIEWS['DBA_DB_LINKS'].cols.filter(c => c[0] !== 'OWNER'), rows: () => VIEWS['DBA_DB_LINKS'].rows().filter(r => r.OWNER === me27()).map(r => { const x = Object.assign({}, r); delete x.OWNER; return x; }) };
+const mvRow = (v) => ({ OWNER: v.owner, MVIEW_NAME: v.name, MASTER_LINK: null, REFRESH_MODE: 'DEMAND', REFRESH_METHOD: v.method, BUILD_MODE: 'IMMEDIATE', FAST_REFRESHABLE: L27().mlog ? 'DIRLOAD_DML' : 'NO', LAST_REFRESH_TYPE: v.lastType, LAST_REFRESH_DATE: v.lastDate, STALENESS: v.stale ? 'STALE' : 'FRESH', COMPILE_STATE: 'VALID' });
+VIEWS['DBA_MVIEWS'] = { cols: [C('OWNER', 128), C('MVIEW_NAME', 128), C('MASTER_LINK', 128), C('REFRESH_MODE', 9), C('REFRESH_METHOD', 8), C('BUILD_MODE', 9), C('FAST_REFRESHABLE', 18), C('LAST_REFRESH_TYPE', 8), Dt('LAST_REFRESH_DATE'), C('STALENESS', 19), C('COMPILE_STATE', 19)],
+  rows: () => ((L27() && L27().mvs) || []).map(mvRow) };
+VIEWS['USER_MVIEWS'] = { pub: true, cols: VIEWS['DBA_MVIEWS'].cols, rows: () => VIEWS['DBA_MVIEWS'].rows().filter(r => r.OWNER === me27()) };
+VIEWS['DBA_MVIEW_LOGS'] = { cols: [C('LOG_OWNER', 128), C('MASTER', 128), C('LOG_TABLE', 128), C('LOG_TRIGGER', 128), C('ROWIDS', 3), C('PRIMARY_KEY', 3), C('OBJECT_ID', 3), C('FILTER_COLUMNS', 3), C('SEQUENCE', 3), C('INCLUDE_NEW_VALUES', 3)],
+  rows: () => { const g = L27(); if (!g || !g.mlog) return []; return [{ LOG_OWNER: 'APP', MASTER: 'CUSTOMER', LOG_TABLE: 'MLOG$_CUSTOMER', LOG_TRIGGER: null, ROWIDS: g.mlog.rowid ? 'YES' : 'NO', PRIMARY_KEY: 'YES', OBJECT_ID: 'NO', FILTER_COLUMNS: 'NO', SEQUENCE: 'NO', INCLUDE_NEW_VALUES: 'NO' }]; } };
+function link27(name) { const g = L27(); const u = me27(); return g.links.find(l => l.name === name && l.owner === u) || g.links.find(l => l.name === name && l.owner === 'PUBLIC'); }
+function sql27(sql, raw) {
+  const g = L27(); if (!g) return undefined;
+  const U = sql.replace(/\s+/g, ' ').trim().toUpperCase().replace(/;$/, ''); const ev = S.ev; const me = S.sql; let m;
+  if ((m = /^CREATE (PUBLIC )?DATABASE LINK (\w+) CONNECT TO (\w+) IDENTIFIED BY ("[^"]+"|\S+) USING '([^']+)'$/i.exec(sql.replace(/\s+/g, ' ').trim().replace(/;$/, '')))) {
+    needOpen();
+    const pub = !!m[1]; const need = pub ? 'CREATE PUBLIC DATABASE LINK' : 'CREATE DATABASE LINK';
+    if (!me.priv && !userHas(me.user, need)) throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    const owner = pub ? 'PUBLIC' : me27(); const name = m[2].toUpperCase();
+    if (g.links.some(l => l.owner === owner && l.name === name)) { unverified('dl27-dup', 'The error wording when a link with the same name already exists was not verified this time. Drop it with DROP DATABASE LINK and create it again.'); throw new SqlErr('ORA-02011: duplicate database link name', 0); }
+    g.links.push({ owner, name, user: m[3].toUpperCase(), pass: m[4].replace(/^"|"$/g, ''), host: m[5], created: new Date() });
+    ev.dl27 = { kind: 'create', name, owner };
+    return '\nDatabase link created.\n\n';
+  }
+  if ((m = /^DROP (PUBLIC )?DATABASE LINK (\w+)$/.exec(U))) {
+    needOpen(); const owner = m[1] ? 'PUBLIC' : me27(); const i = g.links.findIndex(l => l.owner === owner && l.name === m[2]);
+    if (i < 0) { unverified('dl27-nf', 'The error wording when dropping a link that does not exist was not verified this time.'); throw new SqlErr('ORA-02024: database link not found', 0); }
+    g.links.splice(i, 1); ev.dl27 = { kind: 'drop', name: m[2] };
+    return '\nDatabase link dropped.\n\n';
+  }
+  if (/@\w+/.test(sql) && /^SELECT\b/.test(U)) {
+    needOpen();
+    let rewritten = raw || sql; const re = /([\w$#]+(?:\.[\w$#]+)?)@(\w+)/g; let x; const seen = [];
+    while ((x = re.exec(sql))) seen.push([x[0], x[1].toUpperCase(), x[2].toUpperCase()]);
+    for (const [all, obj, ln] of seen) {
+      const l = link27(ln); ev.dlUse = ln;
+      if (!l) { ev.dl27err = 'ORA-02019'; throw new SqlErr('ORA-02019: connection description for remote database not found', 0); }
+      const r = resolveSvc(l.host);
+      if (!r || r.err) { ev.dl27err = 'ORA-12154'; throw new SqlErr('ORA-12154: TNS:could not resolve the connect identifier specified', 0); }
+      if (l.user !== 'LINK_RO' || l.pass !== g.remotePass) { ev.dl27err = 'ORA-01017'; unverified('dl27-2063', 'ORA-02063 means "an error received from a remote database link" (Error Help). The line right above it is the actual error returned by the remote database. No 19c documentation example showing the ORA-02063 line exactly in this form (preceding line from link name) was found; it follows the message template in Error Help.'); throw new SqlErr('ORA-01017: invalid username/password; logon denied', 0, `ORA-02063: preceding line from ${ln}`); }
+      if (obj !== 'SALES.ORDERS') { ev.dl27err = 'ORA-00942'; throw new SqlErr('ORA-00942: table or view does not exist', 0, `ORA-02063: preceding line from ${ln}`); }
+      rewritten = rewritten.split(all).join(REM27);
+    }
+    ev.dlOk = seen.map(s => s[2]);
+    return undefined === g ? undefined : { rewrite: rewritten };
+  }
+  if ((m = /^CREATE MATERIALIZED VIEW LOG ON (?:APP\.)?CUSTOMER(?: WITH (PRIMARY KEY|ROWID)(?: ?, ?(PRIMARY KEY|ROWID))?)?$/.exec(U))) {
+    needOpen(); if (!me.priv && me.user !== 'APP') throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    if (g.mlog) throw new SqlErr('ORA-12000: materialized view log already exists on table \'CUSTOMER\'', 0);
+    g.mlog = { rows: 0, rowid: /ROWID/.test(U) }; ev.mlog27 = true;
+    APP_TABLES['APP.MLOG$_CUSTOMER'] = [N('CUST_ID'), Dt('SNAPTIME$$'), C('DMLTYPE$$', 1), C('OLD_NEW$$', 1)];
+    TABLE_SAMPLES['APP.MLOG$_CUSTOMER'] = () => (L27() && L27().mlog ? L27().mlog.list : []).slice(0, 5);
+    g.mlog.list = [];
+    S.db.tables['APP.MLOG$_CUSTOMER'] = { count: 0, cols: [['CUST_ID', 'NUMBER'], ['SNAPTIME$$', 'DATE'], ['DMLTYPE$$', 'VARCHAR2(1)'], ['OLD_NEW$$', 'VARCHAR2(1)']] };
+    unverified('mv27-logmsg', 'The output "Materialized view log created." and the log table name MLOG$_CUSTOMER follow the example output in the 19c documentation (MLOG$_COUNTRIES); no sentence stating the naming rule was found. The columns of the log table are also an example.');
+    return '\nMaterialized view log created.\n\n';
+  }
+  if ((m = /^CREATE MATERIALIZED VIEW (?:(\w+)\.)?(\w+)(?: BUILD IMMEDIATE)? REFRESH (FAST|COMPLETE|FORCE) ON DEMAND AS SELECT \* FROM APP\.CUSTOMER$/.exec(U))) {
+    needOpen(); const owner = m[1] || me27(); const name = m[2];
+    if (!me.priv && !userHas(me.user, 'CREATE MATERIALIZED VIEW')) throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    if (g.mvs.some(v => v.owner === owner && v.name === name)) throw new SqlErr('ORA-00955: name is already used by an existing object', 0);
+    if (m[3] === 'FAST' && !g.mlog) { ev.mv27err = 'ORA-23413'; unverified('mv27-23413', 'SQL Language Reference 19c: if you specify REFRESH FAST, the CREATE statement fails when there is no materialized view log. The wording and meaning of ORA-23413 ("the master table has no materialized view log, so fast refresh cannot be done") match Error Help, but whether exactly this number is raised at CREATE time was not verified.'); throw new SqlErr('ORA-23413: table "APP"."CUSTOMER" does not have a materialized view log', 0); }
+    const full = owner + '.' + name;
+    g.mvs.push({ owner, name, method: m[3], lastType: 'COMPLETE', lastDate: new Date(), stale: false, seen: 0 });
+    APP_TABLES[full] = APP_TABLES['APP.CUSTOMER']; if (TABLE_SAMPLES['APP.CUSTOMER']) TABLE_SAMPLES[full] = TABLE_SAMPLES['APP.CUSTOMER'];
+    S.db.tables[full] = { count: S.db.tables['APP.CUSTOMER'].count, cols: S.db.tables['APP.CUSTOMER'].cols };
+    ev.mv27 = { kind: 'create', name: full };
+    return '\nMaterialized view created.\n\n';
+  }
+  if ((m = /^UPDATE (?:APP\.)?CUSTOMER SET GRADE ?= ?'(\w+)' WHERE CUST_ID ?= ?(\d+)$/.exec(U)) && (me.priv || me.user === 'APP')) {
+    needOpen(); g.pend = (g.pend || []).concat([+m[2]]); ev.upd27 = true;
+    return '\n1 row updated.\n\n';
+  }
+  if (/^COMMIT( WORK)?$/.test(U) && g.pend && g.pend.length) {
+    if (g.mlog) { for (const id of g.pend) g.mlog.list.push([id, new Date(4000, 0, 1), 'U', 'U']); g.mlog.rows += g.pend.length; S.db.tables['APP.MLOG$_CUSTOMER'].count = g.mlog.rows; for (const v of g.mvs) v.stale = true; }
+    g.pend = []; ev.commit27 = true;
+    return '\nCommit complete.\n\n';
+  }
+  if ((m = /^(?:EXEC(?:UTE)? |BEGIN )DBMS_MVIEW\.REFRESH ?\( ?'(\w+)\.?(\w+)?' ?(?:, ?'([CFA?])')? ?\)(?:; END)?$/i.exec(sql.replace(/\s+/g, ' ').trim().replace(/;$/, '')))) {
+    needOpen();
+    const owner = (m[2] ? m[1] : me27()).toUpperCase(), name = (m[2] || m[1]).toUpperCase(); const meth = (m[3] || '').toUpperCase();
+    const v = g.mvs.find(x => x.owner === owner && x.name === name);
+    if (!v) { unverified('mv27-nf', 'The actual error wording when refreshing a materialized view that does not exist was not verified.'); throw new SqlErr(`ORA-23401: materialized view "${owner}"."${name}" does not exist`, 0); }
+    const kind = meth === 'F' ? 'FAST' : meth === 'C' || meth === 'A' ? 'COMPLETE' : (v.method === 'COMPLETE' ? 'COMPLETE' : 'FAST');
+    if (kind === 'FAST' && !g.mlog) throw new SqlErr(`ORA-12004: REFRESH FAST cannot be used for materialized view "${owner}"."${name}"`, 0);
+    v.lastType = kind; v.lastDate = new Date(); v.stale = false; v.applied = (v.applied || 0) + (g.mlog ? g.mlog.rows : 0);
+    if (g.mlog) { g.mlog.rows = 0; g.mlog.list = []; S.db.tables['APP.MLOG$_CUSTOMER'].count = 0; }
+    ev.mv27 = { kind: 'refresh', type: kind, name: owner + '.' + name };
+    unverified('plsql-ok', '"PL/SQL procedure successfully completed." is what SQL*Plus shows after running PL/SQL, but it is not in the 19c documentation examples checked this time.');
+    return '\nPL/SQL procedure successfully completed.\n\n';
+  }
+  return undefined;
+}
+{ const o6 = sql6; sql6 = function (t) {
+  if (L27() && /^EXEC(?:UTE)? DBMS_MVIEW\./i.test(t.trim())) {
+    if (!needConn()) return true;
+    const body = t.trim().replace(/;$/, '').replace(/^EXEC(?:UTE)? /i, '');
+    try { const r = sql27(t.trim()); print(r === undefined ? note('In this lab only DBMS_MVIEW.REFRESH(\'owner.name\', \'F|C|?\') is simulated.') : r); }
+    catch (e) { if (!(e instanceof SqlErr)) throw e; S.ev.sqlErr = e.msg; print(`BEGIN ${body}; END;\n\n*\nERROR at line 1:\n${e.msg}\n\n`); unverified('mv27-stack', 'In reality more ORA-06512 lines follow below this, showing where in PL/SQL the error happened; their content was not verified, so they are left out.'); }
+    return true;
+  }
+  return o6(t);
+}; }
+{ const old = execSql; execSql = function (sql, raw) {
+  const x = sql27(sql, raw);
+  if (x && typeof x === 'object' && x.rewrite) { const r = x.rewrite.replace(/\s+/g, ' ').trim(); return old(r.replace(/;$/, ''), r.replace(/;$/, '')); }
+  if (x !== undefined) return x; return old(sql, raw);
+}; }
+
+function makeWorld27(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall';
+  S.l27 = { links: [], mvs: [], mlog: null, remotePass: lid === 2 ? 'Link#2026Q4' : 'Link#2026', pend: [] };
+  db.users.RPT = Object.assign({}, db.users.APP_BATCH, { id: 112, pass: 'Rpt#2026', created: ago(30, 10, 0), privs: new Set(['CREATE SESSION', 'CREATE TABLE', 'CREATE VIEW', 'CREATE MATERIALIZED VIEW']), roles: new Set(), obj: [['APP', 'CUSTOMER', 'SELECT']], quota: { USERS: -1 } });
+  for (const k of ['APP.MLOG$_CUSTOMER', 'RPT.CUSTOMER_MV']) { delete APP_TABLES[k]; delete TABLE_SAMPLES[k]; delete db.tables[k]; }
+  const tns = lookup(OH + '/network/admin/tnsnames.ora').node;
+  if (!/SALESDB/.test(tns.txt)) tns.txt += `\nSALESDB =\n  (DESCRIPTION =\n    (ADDRESS = (PROTOCOL = TCP)(HOST = dbserver05.example.com)(PORT = 1521))\n    (CONNECT_DATA =\n      (SERVER = DEDICATED)\n      (SERVICE_NAME = salesdb)\n    )\n  )\n`;
+  const hosts = lookup('/etc/hosts').node; if (!/dbserver05/.test(hosts.txt)) hosts.txt += '10.0.1.15   dbserver05.example.com dbserver05\n';
+  if (lid >= 2) db.users.RPT.privs.add('CREATE DATABASE LINK');
+  if (lid >= 2) S.l27.links.push({ owner: 'RPT', name: 'SALESDB', user: 'LINK_RO', pass: 'Link#2026', host: 'SALESDB', created: ago(21, 14, 2) });
+  if (lid === 1) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] Settlement team → DBA team
+- The settlement report (RPT account) needs to look at the order count of SALES.ORDERS in the sales database (SALESDB, dbserver05) every day.
+- The sales DB owner created a query-only account for us: link_ro / Link#2026 (SELECT on SALES.ORDERS only)
+- The network team added a SALESDB entry to tnsnames.ora.
+- Request: please create the database link salesdb for the RPT account to use. RPT account password: Rpt#2026
+`));
+  if (lid === 2) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Incident] 08:40 Settlement team
+- This morning the settlement report failed with "ORA-01017". It worked until yesterday.
+- Reply from the sales DB owner (08:55): we changed the link_ro password last night for the quarterly security review. New password: Link#2026Q4
+- RPT account password: Rpt#2026
+- To do: confirm the cause and fix the link so the report runs again.
+`));
+  if (lid === 3) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Work order] Team lead (email)
+- The settlement report reads the whole APP.CUSTOMER several times during the day and collides with order processing.
+- Put a copy of the customer table (a materialized view) rpt.customer_mv in the RPT account, kept up to date with fast refresh (FAST), which applies only changed rows.
+- Order: materialized view log on the master table (APP.CUSTOMER) → create the materialized view in the RPT account → check the refresh after a change.
+- Test change: as the APP account, update app.customer set grade = 'GOLD' where cust_id = 10233; commit;
+- RPT account password: Rpt#2026, APP account password: App#2026
+- Leave the result in ~/mview_setup.txt.
+`));
+}
+Object.assign(SRC, {
+  dblink: ['SQL Language Reference 19c · CREATE DATABASE LINK (required privileges, GLOBAL_NAMES, referring to remote objects with @dblink)', D19 + 'sqlrf/CREATE-DATABASE-LINK.html'],
+  dist: ['Administrator\'s Guide 19c · Managing a Distributed Database (link creation examples, listing links)', D19 + 'admin/managing-a-distributed-database.html'],
+  alldbl: ['Database Reference 19c · ALL_DB_LINKS (columns of DBA_DB_LINKS and USER_DB_LINKS)', D19 + 'refrn/ALL_DB_LINKS.html'],
+  e2019: ['Oracle Error Help · ORA-02019', 'https://docs.oracle.com/en/error-help/db/ora-02019/'],
+  e2063: ['Oracle Error Help · ORA-02063', 'https://docs.oracle.com/en/error-help/db/ora-02063/'],
+  crmv: ['SQL Language Reference 19c · CREATE MATERIALIZED VIEW (BUILD IMMEDIATE, REFRESH FAST/COMPLETE/FORCE, ON DEMAND)', D19 + 'sqlrf/CREATE-MATERIALIZED-VIEW.html'],
+  crmvl: ['SQL Language Reference 19c · CREATE MATERIALIZED VIEW LOG', D19 + 'sqlrf/CREATE-MATERIALIZED-VIEW-LOG.html'],
+  allmv: ['Database Reference 19c · ALL_MVIEWS (REFRESH_METHOD, LAST_REFRESH_TYPE, STALENESS)', D19 + 'refrn/ALL_MVIEWS.html'],
+  dbmsmv: ['PL/SQL Packages and Types Reference 19c · DBMS_MVIEW (REFRESH method: F, C, ?, A)', D19 + 'arpls/DBMS_MVIEW.html'],
+  mvtrb: ['Administrator\'s Guide 19c · Troubleshooting Problems with Read-Only Materialized Views (when the log grows too large)', D19 + 'admin/troubleshooting-problems-with-read-only-materialized-views.html'],
+});
+LESSONS.push(
+  { id: 261, stage: 27, title: 'Read a table in another database: create a database link', short: 'Database link', start: 'oracle',
+    who: 'Settlement team request',
+    situation: 'The settlement report (RPT account) needs to also read the order table in the sales database (SALESDB) on another server. The query-only account on the sales DB and the tnsnames.ora entry are ready. Create the database link the RPT account will use. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Check that the sales DB name resolves on this server', hint: 'tnsping salesdb', done: ev => /tnsping/i.test(ev.line || '') && /salesdb/i.test(ev.line || ''),
+        why: 'The name after USING in a database link is looked up in the tnsnames.ora of "this database server". It is the database server process, not the user\'s PC, that connects to the remote database (the action for ORA-12154 in Error Help says the same).' },
+      { text: 'Connect as RPT and try to create the link', hint: 'sqlplus rpt/Rpt#2026\ncreate database link salesdb connect to link_ro identified by "Link#2026" using \'SALESDB\';', done: ev => /ORA-01031/.test(ev.sqlErr || '') && S.sql && S.sql.user === 'RPT',
+        why: '<code>ORA-01031</code>. To create your own (private) link you need the <code>CREATE DATABASE LINK</code> system privilege. A PUBLIC link used by everyone needs <code>CREATE PUBLIC DATABASE LINK</code> (SQL Language Reference 19c).' },
+      { text: 'Grant the privilege to RPT as SYSDBA', hint: 'conn / as sysdba\ngrant create database link to rpt;', done: () => S.db.users.RPT.privs.has('CREATE DATABASE LINK'),
+        why: 'Give the private link privilege only to users who need it. Avoid PUBLIC links, because then anyone in this database connects as that remote account.' },
+      { text: 'Connect as RPT again and create the link', hint: 'conn rpt/Rpt#2026\ncreate database link salesdb connect to link_ro identified by "Link#2026" using \'SALESDB\';', done: () => L27().links.some(l => l.owner === 'RPT' && l.name === 'SALESDB'),
+        why: '<code>CONNECT TO ... IDENTIFIED BY</code> is the account used to connect to the remote database. The remote account must have the <code>CREATE SESSION</code> privilege (SQL Language Reference 19c). The password contains #, so it is wrapped in double quotes.' },
+      { text: 'Read the remote table through the link', hint: 'select count(*) from sales.orders@salesdb;', done: ev => !!(ev.dlOk && ev.dlOk.includes('SALESDB')) && !!ev.select,
+        why: 'Remote objects are referred to by appending <code>@link_name</code> to the name (SQL Language Reference 19c). A link connects to the remote database when first used, not when created, so always run one query right after creating it.' },
+      { text: 'Check the link you created', hint: 'col db_link format a12\ncol username format a10\ncol host format a10\nselect db_link, username, host, created from user_db_links;', done: ev => qsel(ev, 'USER_DB_LINKS') || qsel(ev, 'DBA_DB_LINKS'),
+        why: 'USERNAME is the remote account and HOST is the connect string given in USING. The password is not shown. A DBA sees every user\'s links with <code>DBA_DB_LINKS</code> (Database Reference 19c).' },
+    ],
+    field: 'Database links are convenient, but they store the remote account\'s password inside this database. So get a dedicated remote account that has only SELECT on the needed tables, and create private, not PUBLIC, links. When the remote password changes the link must be fixed too, so keep the list of links (which account goes where) in the operations documents. In a database where GLOBAL_NAMES is TRUE, the link name must match the remote database name, otherwise ORA-02085 is raised (SQL Language Reference 19c, Error Help).',
+    sources: ['dblink', 'dist', 'alldbl'] },
+
+  { id: 262, stage: 27, title: 'When a database link that worked yesterday fails with ORA-01017', short: 'Link failure', start: 'oracle',
+    who: 'Incident (settlement team)',
+    situation: 'This morning the settlement report failed. It ran fine through the same database link until yesterday. The note (~/handover.txt) includes the reply from the sales DB owner. Find the cause and fix the link.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as RPT and run the report query as is', hint: 'sqlplus rpt/Rpt#2026\nselect count(*) from sales.orders@salesdb;', done: ev => ev.dl27err === 'ORA-01017',
+        why: 'Two lines appear. <code>ORA-02063</code> means "an error received from a remote database link", and the line right above it is the actual error returned by the remote database (Error Help ORA-02063: see the preceding error). So it was the sales database, not this one, that rejected the login.' },
+      { text: 'See what happens with a wrong link name', hint: 'select count(*) from sales.orders@sales;', done: ev => ev.dl27err === 'ORA-02019',
+        why: '<code>ORA-02019: connection description for remote database not found</code>. It means there is no link with that name (Error Help). Today\'s failure is not this error, so the link exists and only the remote login failed.' },
+      { text: 'See which remote account the link uses', hint: 'col db_link format a12\ncol username format a10\ncol host format a10\nselect db_link, username, host, created from user_db_links;', done: ev => qsel(ev, 'USER_DB_LINKS') || qsel(ev, 'DBA_DB_LINKS'),
+        why: 'USERNAME is LINK_RO. The password stored in the link is still the old one, so it was rejected.' },
+      { text: 'Drop the link and create it again with the new password', hint: 'drop database link salesdb;\ncreate database link salesdb connect to link_ro identified by "Link#2026Q4" using \'SALESDB\';', done: () => L27().links.some(l => l.owner === 'RPT' && l.name === 'SALESDB' && l.pass === 'Link#2026Q4'),
+        why: 'A private link is dropped and recreated by connecting as the account that owns it (RPT). Only the remote password changed, so the connect string after USING stays the same.' },
+      { text: 'Check that the report query works again', hint: 'select count(*) from sales.orders@salesdb;', done: ev => !!(ev.dlOk && ev.dlOk.includes('SALESDB')) && !!ev.select && L27().links.some(l => l.pass === 'Link#2026Q4') },
+    ],
+    field: 'This kind of failure happens often when the people who change the remote password (sales DB) and the people who own the link (this DB) are different. Agree on a procedure so the link owners are told about password changes in advance, and include the list of links (DBA_DB_LINKS) in security reviews. When reading errors, remember that the line right above ORA-02063 is the remote database\'s error; that tells you quickly which side has the problem.',
+    sources: ['e2063', 'e2019', 'dblink', 'alldbl'] },
+
+  { id: 263, stage: 27, title: 'Graduation mission: materialized view log and fast refresh', short: 'Graduation mission', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'The settlement report reads the whole customer table several times during the day and collides with order processing. Put a copy of the customer table (a materialized view) in the RPT account and keep it up to date with fast refresh, which applies only changed rows. The instructions are in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the work order', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'First try creating a fast-refresh materialized view as RPT', hint: 'sqlplus rpt/Rpt#2026\ncreate materialized view customer_mv refresh fast on demand as select * from app.customer;', done: ev => ev.mv27err === 'ORA-23413',
+        why: 'It is rejected. SQL Language Reference 19c: with REFRESH FAST, the CREATE statement fails when the master table has no materialized view log. Fast refresh takes only the "changed rows" accumulated in the log.' },
+      { text: 'Create a materialized view log on the master table', hint: 'conn / as sysdba\ncreate materialized view log on app.customer with primary key;', done: () => !!L27().mlog,
+        why: 'The log is created in the database where the master table (APP.CUSTOMER) is. From now on, every change to APP.CUSTOMER adds the primary key of the changed row to the log table. That adds a small cost to DML on the master table.' },
+      { text: 'Create the materialized view as RPT', hint: 'conn rpt/Rpt#2026\ncreate materialized view customer_mv refresh fast on demand as select * from app.customer;', done: () => L27().mvs.some(v => v.name === 'CUSTOMER_MV'),
+        why: 'BUILD IMMEDIATE is the default, so it is filled with all rows right away. ON DEMAND means it does not change until someone runs a refresh (SQL Language Reference 19c).' },
+      { text: 'Look at the materialized view status', hint: 'col mview_name format a12\nselect mview_name, refresh_method, refresh_mode, last_refresh_type, staleness from user_mviews;', done: ev => qsel(ev, 'USER_MVIEWS') || qsel(ev, 'DBA_MVIEWS'),
+        why: 'REFRESH_METHOD FAST, REFRESH_MODE DEMAND, LAST_REFRESH_TYPE COMPLETE (how it was first filled), STALENESS FRESH (values from ALL_MVIEWS in Database Reference 19c).' },
+      { text: 'Make a test change as APP and commit', hint: "conn app/App#2026\nupdate app.customer set grade = 'GOLD' where cust_id = 10233;\ncommit;", done: () => L27().mlog && L27().mlog.rows > 0,
+        why: 'At commit the changed row is added to the log, and the materialized view now differs from the master.' },
+      { text: 'Look at the rows in the log and the materialized view status', hint: "conn / as sysdba\ncol owner format a6\ncol mview_name format a12\nselect count(*) from app.mlog$_customer;\nselect owner, mview_name, last_refresh_type, staleness from dba_mviews;", done: ev => (qsel(ev, 'DBA_MVIEWS') || qsel(ev, 'USER_MVIEWS')) && L27().mvs.some(v => v.stale),
+        why: 'The log has 1 row and STALENESS is STALE. Until it is refreshed, the report sees the old values.' },
+      { text: 'Do a fast refresh', hint: "exec dbms_mview.refresh('RPT.CUSTOMER_MV', 'F');", done: ev => !!(ev.mv27 && ev.mv27.kind === 'refresh' && ev.mv27.type === 'FAST'),
+        why: 'method <code>F</code> is fast, <code>C</code> is complete, and <code>?</code> is force (fast if possible, otherwise complete) (DBMS_MVIEW). Fast refresh applies only the changed rows in the log.' },
+      { text: 'Check that the log is empty and the materialized view is up to date', hint: "select count(*) from app.mlog$_customer;\nselect owner, mview_name, last_refresh_type, staleness from dba_mviews;", done: ev => (qsel(ev, 'DBA_MVIEWS') || qsel(ev, 'USER_MVIEWS')) && L27().mvs.some(v => v.lastType === 'FAST' && !v.stale),
+        why: 'LAST_REFRESH_TYPE FAST, STALENESS FRESH, 0 rows in the log. Log rows are removed after every materialized view using that log has taken them. This lab has only one materialized view, so it went to 0 rows right away.' },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "Created MV log on APP.CUSTOMER (WITH PRIMARY KEY) and RPT.CUSTOMER_MV (REFRESH FAST ON DEMAND). After 1 change STALE → after DBMS_MVIEW.REFRESH(F) FRESH, log 0 rows. Nightly refresh job to be scheduled." > ~/mview_setup.txt', done: () => !!lookup('/home/oracle/mview_setup.txt').node },
+    ],
+    field: 'A materialized view log is emptied only when the materialized views using it refresh. If a materialized view was dropped but the master side does not know, or some materialized view is not refreshed for a long time, the log keeps growing (Administrator\'s Guide 19c troubleshooting chapter). In that case clean it up with DBMS_MVIEW.PURGE_LOG or PURGE_MVIEW_FROM_LOG, but a materialized view whose rows were purged from the log needs a complete refresh next time (DBMS_MVIEW). A materialized view that copies a master in another database through a database link shows STALENESS as UNDEFINED (Database Reference 19c).',
+    sources: ['crmv', 'crmvl', 'allmv', 'dbmsmv', 'mvtrb'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -10918,8 +11153,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null;
-  if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null;
+  if (S.stage === 27) { makeWorld27(L.id - 260); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 25) { makeWorld25(L.id - 240); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 23) { makeWorld23(L.id - 220); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -10984,7 +11220,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
