@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -8758,6 +8758,200 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   19단계. Undo·Temp 공간 오류: ORA-01652, ORA-30036, ORA-01555 (레슨 181~183)
+   근거: Administrator's Guide 19c 16장 Managing Undo, 15장 Managing Data Files and Temp Files,
+   Database Reference 19c(V$UNDOSTAT, DBA_UNDO_EXTENTS, V$TEMPSEG_USAGE, DBA_TEMP_FREE_SPACE, UNDO_RETENTION),
+   SQL Language Reference 19c(ALTER TABLESPACE, ALTER DATABASE), Error Help(ORA-01652, ORA-30036, ORA-01555).
+   ===================================================================== */
+const saddrOf = (sid) => '0000000' + (0x7A3B0000 + sid * 0x1A8).toString(16).toUpperCase().padStart(9, '0');
+{ const V = VIEWS['V$SESSION']; const r0 = V.rows; VIEWS['V$SESSION'] = Object.assign({}, V, { cols: V.cols.concat([C('SADDR', 16), C('TADDR', 16)]), rows: () => r0().map(r => Object.assign(r, { SADDR: saddrOf(r.SID), TADDR: (S.db.txns || []).some(t => t.sid === r.SID) ? '00000000' + (0x6C1F0000 + r.SID * 0x210).toString(16).toUpperCase() : null })) }); }
+VIEWS['V$TEMPSEG_USAGE'] = { fixed: true, cols: [C('USERNAME', 128), C('USER', 128), C('SESSION_ADDR', 16), N('SESSION_NUM'), C('SQL_ID', 13), C('TABLESPACE', 31), C('CONTENTS', 9), C('SEGTYPE', 9), N('EXTENTS'), N('BLOCKS')],
+  rows: () => (S.db.tempUse || []).map(t => { const s = S.db.sessions.find(x => x.sid === t.sid) || {}; return { USERNAME: s.username, USER: s.username, SESSION_ADDR: saddrOf(t.sid), SESSION_NUM: s.serial, SQL_ID: t.sqlId, TABLESPACE: 'TEMP', CONTENTS: 'TEMPORARY', SEGTYPE: t.seg, EXTENTS: Math.ceil(t.blocks / 128), BLOCKS: t.blocks }; }) };
+const tempUsed = () => (S.db.tempUse || []).reduce((a, t) => a + t.blocks * 8192, 0);
+VIEWS['DBA_TEMP_FREE_SPACE'] = { cols: [C('TABLESPACE_NAME', 128), N('TABLESPACE_SIZE'), N('ALLOCATED_SPACE'), N('FREE_SPACE'), C('SHARED', 13), N('INST_ID')],
+  rows: () => { const size = S.db.temps.filter(f => f.ts === 'TEMP').reduce((a, f) => a + f.bytes, 0); const alloc = Math.min(size, S.db.tempHw || tempUsed()); return [{ TABLESPACE_NAME: 'TEMP', TABLESPACE_SIZE: size, ALLOCATED_SPACE: alloc, FREE_SPACE: size - tempUsed(), SHARED: 'SHARED', INST_ID: null }]; } };
+VIEWS['V$TRANSACTION'] = { fixed: true, cols: [C('ADDR', 16), N('XIDUSN'), N('XIDSLOT'), N('XIDSQN'), C('STATUS', 16), C('START_TIME', 20), N('USED_UBLK'), N('USED_UREC'), C('SES_ADDR', 16)],
+  rows: () => (S.db.txns || []).map(t => ({ ADDR: '00000000' + (0x6C1F0000 + t.sid * 0x210).toString(16).toUpperCase(), XIDUSN: t.usn, XIDSLOT: t.slot, XIDSQN: t.sqn, STATUS: 'ACTIVE', START_TIME: `${p2(t.start.getMonth() + 1)}/${p2(t.start.getDate())}/${String(t.start.getFullYear()).slice(2)} ${p2(t.start.getHours())}:${p2(t.start.getMinutes())}:${p2(t.start.getSeconds())}`, USED_UBLK: t.ublk, USED_UREC: t.urec, SES_ADDR: saddrOf(t.sid) })) };
+VIEWS['DBA_UNDO_EXTENTS'] = { cols: [C('OWNER', 3), C('SEGMENT_NAME', 128), C('TABLESPACE_NAME', 30), N('EXTENT_ID'), N('FILE_ID'), N('BLOCK_ID'), N('BYTES'), N('BLOCKS'), N('RELATIVE_FNO'), C('STATUS', 9)],
+  rows: () => (S.db.undoExt || []).map((e, i) => ({ OWNER: 'SYS', SEGMENT_NAME: `_SYSSMU${e.seg}_1325479482$`, TABLESPACE_NAME: 'UNDOTBS1', EXTENT_ID: e.ext, FILE_ID: 4, BLOCK_ID: 128 + i * 1024, BYTES: e.bytes, BLOCKS: e.bytes / 8192, RELATIVE_FNO: 4, STATUS: e.st })) };
+VIEWS['V$UNDOSTAT'] = { fixed: true, cols: [Dt('BEGIN_TIME'), Dt('END_TIME'), N('UNDOTSN'), N('UNDOBLKS'), N('TXNCOUNT'), N('MAXQUERYLEN'), C('MAXQUERYID', 13), N('MAXCONCURRENCY'), N('UNXPSTEALCNT'), N('SSOLDERRCNT'), N('NOSPACEERRCNT'), N('ACTIVEBLKS'), N('UNEXPIREDBLKS'), N('EXPIREDBLKS'), N('TUNED_UNDORETENTION'), N('CON_ID')],
+  rows: () => (S.db.undoStat || []).map(u => ({ BEGIN_TIME: u.b, END_TIME: new Date(u.b.getTime() + 600e3), UNDOTSN: 2, UNDOBLKS: u.ub, TXNCOUNT: u.tx, MAXQUERYLEN: u.mq, MAXQUERYID: u.mqid, MAXCONCURRENCY: u.mc, UNXPSTEALCNT: u.steal || 0, SSOLDERRCNT: u.sso || 0, NOSPACEERRCNT: u.nsp || 0, ACTIVEBLKS: u.ab, UNEXPIREDBLKS: u.ueb, EXPIREDBLKS: u.eb, TUNED_UNDORETENTION: u.tr, CON_ID: 0 })) };
+/* 10분 간격 576줄(4일)을 만든다(V$UNDOSTAT 문서) */
+function makeUndoStat(tweak) {
+  const now = new Date(); const b0 = new Date(Math.floor(now.getTime() / 600e3) * 600e3); const r = [];
+  for (let i = 0; i < 576; i++) {
+    const b = new Date(b0.getTime() - i * 600e3); const h = b.getHours(); const busy = h >= 9 && h < 19;
+    const u = { b, ub: (busy ? 900 : 260) + ((i * 37) % 211), tx: (busy ? 4100 : 900) + ((i * 53) % 700), mq: (busy ? 420 : 900) + ((i * 29) % 600), mqid: busy ? '8wzq2k1ptm6c4' : 'b3k9p2m7x1q4d', mc: busy ? 14 : 4, ab: 160, ueb: 5200 + ((i * 17) % 900), eb: 30000, tr: 2400 + ((i * 13) % 600) };
+    if (tweak) tweak(u, i);
+    r.push(u);
+  }
+  return r;
+}
+function sql19(sql, raw) {
+  const db = S.db, ev = S.ev; if (!db.undoStat) return undefined; let m;
+  if ((m = /^ALTER TABLESPACE (\w+) ADD TEMPFILE '([^']+)' SIZE (\d+)([KMGT]?)(?: REUSE)?(?: AUTOEXTEND (ON|OFF)(?: NEXT (\d+)([KMGT]?))?(?: MAXSIZE (?:(\d+)([KMGT]?)|(UNLIMITED)))?)?$/i.exec(sql))) {
+    needOpen(); needDba(); const ts = m[1].toUpperCase();
+    if (!db.tbs[ts]) throw new SqlErr(`ORA-00959: tablespace '${ts}' does not exist`, raw.toUpperCase().indexOf(ts));
+    if (db.tbs[ts].contents !== 'TEMPORARY') { unverified('tmp-err', 'The error number and wording for ADD TEMPFILE on a permanent tablespace were not verified. The lab shows ORA-00922.'); throw new SqlErr('ORA-00922: missing or invalid option', raw.toUpperCase().indexOf('TEMPFILE')); }
+    const path = m[2]; const pos = raw.indexOf("'");
+    if (db.files.concat(db.temps).some(f => f.name === path) || (lookup(path) || {}).node) throw new SqlErr(`ORA-01537: cannot add file '${path}' - file already part of database`, pos);
+    const d = lookup(dirOf(path)); if (!d || !d.node || d.node.t !== 'd') throw new SqlErr(`ORA-01119: error in creating database file '${path}'`, pos, 'ORA-27040: file create error, unable to create file\nLinux-x86_64 Error: 2: No such file or directory\nAdditional information: 1');
+    const bytes = sizeOfSpec(m[3], m[4]); const f = { id: Math.max(0, ...db.temps.map(x => x.id)) + 1, name: path, ts, bytes, auto: !!(m[5] && m[5].toUpperCase() === 'ON'), max: 0, inc: 0 };
+    if (f.auto) { f.inc = m[6] ? sizeOfSpec(m[6], m[7]) / 8192 : 1; f.max = m[10] ? 34359721984 : m[8] ? sizeOfSpec(m[8], m[9]) : 34359721984; }
+    db.temps.push(f); putFile(path, dbfNode(bytes));
+    ev.ddl = { kind: 'add-tempfile', ts, path, bytes }; return '\nTablespace altered.\n\n';
+  }
+  if ((m = /^ALTER DATABASE TEMPFILE '([^']+)' (RESIZE (\d+)([KMGT]?)|AUTOEXTEND (ON|OFF)(?: NEXT (\d+)([KMGT]?))?(?: MAXSIZE (?:(\d+)([KMGT]?)|(UNLIMITED)))?)$/i.exec(sql))) {
+    needOpen(); needDba(); const f = db.temps.find(x => x.name === m[1]);
+    if (!f) throw new SqlErr(`ORA-01516: nonexistent log file, data file, or temporary file "${m[1]}"`, sql.indexOf("'"));
+    if (m[3]) { f.bytes = sizeOfSpec(m[3], m[4]); ev.ddl = { kind: 'resize-temp', path: f.name }; }
+    else { f.auto = m[5].toUpperCase() === 'ON'; if (f.auto) { f.inc = m[6] ? sizeOfSpec(m[6], m[7]) / 8192 : 1; f.max = m[10] ? 34359721984 : m[8] ? sizeOfSpec(m[8], m[9]) : 34359721984; } else { f.inc = 0; f.max = 0; } ev.ddl = { kind: 'autoext-temp', path: f.name }; }
+    return '\nDatabase altered.\n\n';
+  }
+  if ((m = /^ALTER TABLESPACE (\w+) RETENTION (GUARANTEE|NOGUARANTEE)$/i.exec(sql))) {
+    needOpen(); needDba(); const ts = m[1].toUpperCase(); if (!db.tbs[ts]) throw new SqlErr(`ORA-00959: tablespace '${ts}' does not exist`, raw.toUpperCase().indexOf(ts));
+    return note('The lab does not change RETENTION GUARANTEE. Administrator\'s Guide 19c warning: with the guarantee on, unexpired undo is never overwritten, so multiple DML operations can fail when space runs short.');
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql19(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+
+function makeWorld19(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall', db = S.db; const now = new Date();
+  const past = (dd, h, m) => { const x = ago(dd, h, m); return x <= now ? x : ago(dd + 1, h, m); };
+  Object.assign(db.params, { undo_management: ['string', 'AUTO'], undo_retention: ['integer', '900'] });
+  const undo = db.files.find(f => f.ts === 'UNDOTBS1');
+  db.undoExt = []; db.txns = []; db.tempUse = [];
+  const ext = (st, n, mb) => { for (let i = 0; i < n; i++) db.undoExt.push({ seg: 1 + (db.undoExt.length % 10), ext: db.undoExt.length, bytes: mb * MB, st }); };
+  if (lid === 1) {
+    const t = db.temps[0]; Object.assign(t, { bytes: 2 * GB, auto: false, max: 0, inc: 0 });
+    addSession({ sid: 214, serial: 40917, username: 'APP_BATCH', osuser: 'batch', machine: 'batch01', terminal: 'unknown', program: 'JDBC Thin Client', status: 'ACTIVE', event: 'direct path write temp', sqlId: '4hq9m2xv8c1ta', logon: new Date(now.getTime() - 22 * 60e3), lastCall: 1290, remote: true });
+    db.tempUse = [{ sid: 214, sqlId: '4hq9m2xv8c1ta', seg: 'SORT', blocks: 236544 }, { sid: 214, sqlId: '4hq9m2xv8c1ta', seg: 'HASH', blocks: 18432 }, { sid: 58, sqlId: 'c7d2kq9x4m1pz', seg: 'SORT', blocks: 256 }];
+    db.tempHw = 2 * GB;
+    PERF.sql = [{ id: '4hq9m2xv8c1ta', text: "SELECT C.CUST_ID, C.CUST_NAME, O.ORDER_ID, O.ORDER_DATE, O.AMOUNT FROM CUSTOMER C, ORDER_HIST O WHERE O.ORDER_DATE >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -1) AND O.ORDER_DATE < TRUNC(SYSDATE, 'MM') ORDER BY C.CUST_NAME, O.ORDER_DATE", exec: 2, ela: 2580e6, cpu: 1460e6, disk: 912004, gets: 1840221, rows: 0, module: 'JDBC Thin Client' },
+      { id: 'c7d2kq9x4m1pz', text: 'SELECT ORDER_ID, ORDER_DATE, AMOUNT, STATUS FROM ORDER_HIST WHERE CUST_ID = :B1 ORDER BY ORDER_DATE DESC', exec: 8812, ela: 2211.4e6, cpu: 498.1e6, disk: 28761, gets: 2877200, rows: 301122, module: 'JDBC Thin Client' }];
+    db.undoStat = makeUndoStat();
+    const fail = past(0, 1, 30);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Incident] Mr. Han, settlement team (messenger)
+- The month-end settlement report (a JDBC program on batch01) failed around ${p2(fail.getHours())}:${p2(fail.getMinutes())}. Last line of the job log:
+    ORA-01652: unable to extend temp segment by 128 in tablespace TEMP
+- It was fine until last month. We re-ran it 20 minutes ago and it is taking long again.
+- We must have the result by 9 a.m. today.
+`, { mt: new Date(now.getTime() - 15 * 60e3) }));
+  }
+  if (lid === 2) {
+    Object.assign(undo, { bytes: 2 * GB, used: 2040 * MB, auto: false, max: 0, inc: 0 });
+    ext('ACTIVE', 29, 64); ext('UNEXPIRED', 16, 8); ext('EXPIRED', 7, 8);
+    addSession({ sid: 177, serial: 5512, username: 'APP_BATCH', osuser: 'batch', machine: 'batch01', terminal: 'unknown', program: 'JDBC Thin Client', status: 'ACTIVE', event: 'db file sequential read', sqlId: '9mz1x4c8v2bqa', logon: new Date(now.getTime() - 48 * 60e3), lastCall: 2730, remote: true });
+    db.txns = [{ sid: 177, usn: 7, slot: 21, sqn: 88412, start: new Date(now.getTime() - 46 * 60e3), ublk: 237568, urec: 9812331 }, { sid: 37, usn: 3, slot: 4, sqn: 120933, start: new Date(now.getTime() - 3e3), ublk: 2, urec: 3 }];
+    PERF.sql = [{ id: '9mz1x4c8v2bqa', text: "UPDATE ORDER_HIST SET STATUS = 'CLOSED' WHERE ORDER_DATE < TRUNC(SYSDATE, 'MM') AND STATUS <> 'CLOSED'", exec: 2, ela: 4310e6, cpu: 1900e6, disk: 1704551, gets: 30200114, rows: 0, module: 'JDBC Thin Client' }];
+    db.undoStat = makeUndoStat((u, i) => { if (i < 4) { u.ub = 42000 - i * 8000; u.ab = 237000 - i * 45000; u.ueb = 16384; u.eb = 7168 + i * 5000; u.tr = 900; } if (i === 4) { u.ub = 39000; u.ab = 240000; u.ueb = 12000; u.eb = 0; u.tr = 900; u.nsp = 1; } });
+    const fail = new Date(db.undoStat[4].b.getTime() + 7 * 60e3);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Incident] Mr. Choi, batch operations (phone note)
+- The month-end order closing batch (an UPDATE that sets ORDER_HIST status to CLOSED in one go) failed around ${p2(fail.getHours())}:${p2(fail.getMinutes())}:
+    ORA-30036: unable to extend segment by 8 in undo tablespace 'UNDOTBS1'
+- We re-ran it right away and it is running now. We are worried it will fail again.
+- There are about three times as many rows to process as last month (year-end sale orders).
+`, { mt: new Date(now.getTime() - 10 * 60e3) }));
+  }
+  if (lid === 3) {
+    Object.assign(undo, { bytes: 1 * GB, used: 1000 * MB, auto: false, max: 0, inc: 0 });
+    const failAt = past(0, 3, 40); const k = Math.floor((Math.floor(now.getTime() / 600e3) * 600e3 - failAt.getTime()) / 600e3);
+    PERF.sql = [{ id: 'f2r8k1m9w3zxp', text: "SELECT C.GRADE, TRUNC(O.ORDER_DATE, 'MM') MON, COUNT(*), SUM(O.AMOUNT) FROM ORDER_HIST O, CUSTOMER C WHERE O.CUST_ID = C.CUST_ID GROUP BY C.GRADE, TRUNC(O.ORDER_DATE, 'MM') ORDER BY 1, 2", exec: 1, ela: 5980e6, cpu: 2100e6, disk: 41820311, gets: 42998214, rows: 0, module: 'sqlplus@batch01 (TNS V1-V3)' }];
+    db.undoStat = makeUndoStat((u, i) => { if (i >= k && i <= k + 10) { u.mq = 5980 - (i - k) * 600; u.mqid = 'f2r8k1m9w3zxp'; u.ub = 3900 + ((i * 7) % 300); u.tr = 1630 + ((i * 11) % 200); u.ueb = 118000; u.eb = 0; u.steal = i === k ? 6 : 0; } if (i === k) u.sso = 1; });
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Incident] Mr. Yoon, data team (email)
+- The monthly sales-by-grade aggregation (a sqlplus script on batch01) that starts at 2 a.m. failed at ${p2(failAt.getHours())}:${p2(failAt.getMinutes())}.
+    ORA-01555: snapshot too old: rollback segment number 7 with name "_SYSSMU7_1325479482$" too small
+- Other batches that modify the order table run at the same time.
+- This aggregation takes about an hour and a half. Please make sure this does not happen again next month.
+`, { mt: new Date(now.getTime() - 30 * 60e3) }));
+  }
+}
+Object.assign(SRC, {
+  adundo: ['Administrator\'s Guide 19c · 16 Managing Undo (automatic retention tuning, RETENTION GUARANTEE, sizing with V$UNDOSTAT)', D19 + 'admin/managing-undo.html'],
+  adtemp: ['Administrator\'s Guide 19c · 15 Managing Data Files and Temp Files', D19 + 'admin/managing-data-files-and-temp-files.html'],
+  altts: ['SQL Language Reference 19c · ALTER TABLESPACE (ADD TEMPFILE, SHRINK SPACE, RETENTION)', D19 + 'sqlrf/ALTER-TABLESPACE.html'],
+  vundostat: ['Database Reference 19c · V$UNDOSTAT (10-minute intervals, 576 rows / 4 days)', D19 + 'refrn/V-UNDOSTAT.html'],
+  undoext: ['Database Reference 19c · DBA_UNDO_EXTENTS (STATUS: ACTIVE, EXPIRED, UNEXPIRED)', D19 + 'refrn/DBA_UNDO_EXTENTS.html'],
+  tempseg: ['Database Reference 19c · V$TEMPSEG_USAGE (SEGTYPE: SORT, HASH, etc.)', D19 + 'refrn/V-TEMPSEG_USAGE.html'],
+  tempfree: ['Database Reference 19c · DBA_TEMP_FREE_SPACE (in bytes)', D19 + 'refrn/DBA_TEMP_FREE_SPACE.html'],
+  undoret: ['Database Reference 19c · UNDO_RETENTION (default 900)', D19 + 'refrn/UNDO_RETENTION.html'],
+  err1652: ['Oracle Error Help · ORA-01652', 'https://docs.oracle.com/en/error-help/db/ora-01652/'],
+  err30036: ['Oracle Error Help · ORA-30036', 'https://docs.oracle.com/en/error-help/db/ora-30036/'],
+  err1555: ['Oracle Error Help · ORA-01555', 'https://docs.oracle.com/en/error-help/db/ora-01555/'],
+});
+const undoFiles = () => S.db.files.filter(f => f.ts === 'UNDOTBS1');
+LESSONS.push(
+  { id: 181, stage: 19, title: 'ORA-01652: the settlement report used up Temp', short: 'Temp shortage', start: 'oracle',
+    who: 'Mr. Han, settlement team (messenger)',
+    situation: 'The month-end settlement report failed with ORA-01652, and the re-run is taking long too. The note is in ~/handover.txt. Growing Temp is easy, but first find out why it ran short only this month.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'ORA-01652 means "the temporary segment in the TEMP tablespace could not be extended" (Error Help: failed to allocate an extent of the required number of blocks for a temporary segment). Work that does not fit in memory (PGA), such as sorts (ORDER BY, GROUP BY) and hash joins, uses TEMP.' },
+      { text: 'Connect as SYSDBA and look at the size and free space of TEMP', hint: 'sqlplus / as sysdba\ncol tablespace_name format a10\nselect tablespace_name, round(tablespace_size/1024/1024) size_mb, round(allocated_space/1024/1024) alloc_mb, round(free_space/1024/1024) free_mb from dba_temp_free_space;', done: ev => qsel(ev, 'DBA_TEMP_FREE_SPACE'),
+        why: 'The size columns of DBA_TEMP_FREE_SPACE are in bytes (Database Reference 19c). Almost nothing is left of the 2 GB. FREE_SPACE also includes space that is allocated but available for reuse.' },
+      { text: 'Check whether the temp file grows automatically', hint: 'col file_name format a45\nselect file_name, round(bytes/1024/1024) mb, autoextensible, maxbytes from dba_temp_files;', done: ev => qsel(ev, 'DBA_TEMP_FILES'),
+        why: '<code>AUTOEXTENSIBLE NO</code>, fixed at 2 GB. Once full it cannot grow, and ORA-01652 occurs.' },
+      { text: 'Find who is using TEMP right now and with which SQL', hint: 'set linesize 160\ncol username format a10\ncol machine format a10\ncol program format a18\nselect s.sid, s.username, s.machine, s.program, u.sql_id, u.segtype, round(u.blocks*8192/1024/1024) mb from v$tempseg_usage u, v$session s where u.session_addr = s.saddr order by u.blocks desc;', done: ev => qsel(ev, 'V$TEMPSEG_USAGE') && qsel(ev, 'V$SESSION'),
+        why: 'Joining SESSION_ADDR in V$TEMPSEG_USAGE to SADDR in V$SESSION gives the session. One settlement report on batch01 (SID 214) is using more than 1.9 GB for SORT and HASH. SEGTYPE is one of SORT, HASH, DATA, INDEX, LOB_DATA, LOB_INDEX (Database Reference 19c).' },
+      { text: 'Look at the text of that SQL', hint: "col sql_text format a100\nselect sql_text from v$sql where sql_id = '4hq9m2xv8c1ta';", done: ev => qsel(ev, 'V$SQL'),
+        why: 'The FROM clause has two tables, CUSTOMER and ORDER_HIST, but the WHERE clause has no condition joining them (C.CUST_ID = O.CUST_ID). Without a join condition every combination of rows from both tables (a Cartesian product) is produced, and sorting that result needs endless TEMP. The condition was most likely dropped in this month\'s program deployment.' },
+      { text: 'Check whether there is disk space for another temp file', hint: 'host df -h /u02', done: ev => has(ev, 'df'),
+        why: 'Before adding space, always check the file system first. /u02, where the data files are, has room.' },
+      { text: 'Add one more temp file for this morning\'s deadline (temporary measure)', hint: "alter tablespace temp add tempfile '/u02/app/oracle/oradata/ORCL/temp02.dbf' size 2g autoextend on next 256m maxsize 8g;", done: () => S.db.temps.length >= 2,
+        why: '<code>ALTER TABLESPACE ... ADD TEMPFILE</code> creates and adds a temp file to a temporary tablespace (Administrator\'s Guide 19c). But a SQL with a missing join condition gives wrong results and may never finish no matter how much space you add. This measure keeps other normal work from being caught by ORA-01652; the report itself needs its SQL fixed.' },
+      { text: 'Leave SQL*Plus and write a note to the settlement team', hint: 'exit\necho "The settlement report (sql_id 4hq9m2xv8c1ta) has no join condition between CUSTOMER and ORDER_HIST (C.CUST_ID = O.CUST_ID), so it uses more than 2 GB of TEMP. The running session (SID 214) may never finish; please fix the SQL and run it again. TEMP has been enlarged temporarily." > ~/to_report.txt', done: () => /4hq9m2xv8c1ta/.test((node('/home/oracle/to_report.txt') || {}).txt || '') },
+    ],
+    field: 'Because enlarging TEMP makes the error stop "for now", it is common to keep enlarging it without looking at the cause until the disk is full. When ORA-01652 occurs, first check who is using it with V$TEMPSEG_USAGE and which SQL with V$SQL. If the SQL is wrong (missing join condition, unnecessary sort), fix the SQL; if the data has grown normally, then decide the size. Enlarged TEMP can later be reduced with ALTER TABLESPACE temp SHRINK SPACE (a clause only for temporary tablespaces).',
+    sources: ['err1652', 'tempfree', 'tempseg', 'adtemp', 'altts'] },
+
+  { id: 182, stage: 19, title: 'ORA-30036: a mass UPDATE cannot extend Undo', short: 'Undo shortage', start: 'oracle',
+    who: 'Mr. Choi, batch operations (phone)',
+    situation: 'The month-end closing batch failed with ORA-30036, and the re-run batch is running now. The note is in ~/handover.txt. Check undo space before it fails again.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'ORA-30036 means the undo tablespace has no more space (Error Help action: add more space to the undo tablespace before retrying). Undo is used to roll back uncommitted changes, and for other sessions to read the values before the change (read consistency).' },
+      { text: 'Connect as SYSDBA and look at the undo tablespace files', hint: "sqlplus / as sysdba\ncol file_name format a45\nselect file_name, round(bytes/1024/1024) mb, autoextensible from dba_data_files where tablespace_name = 'UNDOTBS1';", done: ev => qsel(ev, 'DBA_DATA_FILES'),
+        why: 'It is fixed at 2 GB (AUTOEXTENSIBLE NO).' },
+      { text: 'Break undo extents down by status', hint: 'select status, round(sum(bytes)/1024/1024) mb from dba_undo_extents group by status;', done: ev => qsel(ev, 'DBA_UNDO_EXTENTS'),
+        why: 'STATUS is one of ACTIVE, UNEXPIRED, EXPIRED (Database Reference 19c). ACTIVE is in use by a transaction that has not finished, so it cannot be reused elsewhere. The Administrator\'s Guide calls committed undo older than the retention period expired. Right now almost all of it is ACTIVE, meaning one transaction is using up the undo.' },
+      { text: 'Find the transaction and session using a lot of undo', hint: 'set linesize 160\ncol username format a10\ncol machine format a10\ncol program format a18\nselect s.sid, s.username, s.machine, s.program, t.start_time, round(t.used_ublk*8192/1024/1024) undo_mb, t.used_urec from v$transaction t, v$session s where t.ses_addr = s.saddr;', done: ev => qsel(ev, 'V$TRANSACTION'),
+        why: 'SID 177, a batch on batch01, has been using about 1.8 GB of undo in one transaction for more than 45 minutes (USED_UBLK 237568 blocks × 8 KB = 1,946,157,056 bytes ≈ 1856 MB). This undo is not released until it commits.' },
+      { text: 'Look at recent undo usage and out-of-space counts in V$UNDOSTAT', hint: "select to_char(begin_time, 'HH24:MI') t, undoblks, txncount, activeblks, expiredblks, nospaceerrcnt from v$undostat where begin_time > sysdate - 1/24 order by begin_time;", done: ev => qsel(ev, 'V$UNDOSTAT'),
+        why: 'V$UNDOSTAT keeps one row per 10-minute interval, 4 days\' worth (576 rows) (Database Reference 19c). The interval with NOSPACEERRCNT 1 is when the first failure happened. Comparing UNDOBLKS with normal intervals shows how big this batch is.' },
+      { text: 'Add an undo data file so the running batch does not fail', hint: "alter tablespace undotbs1 add datafile '/u02/app/oracle/oradata/ORCL/undotbs02.dbf' size 2g autoextend on next 256m maxsize 16g;", done: () => undoFiles().length >= 2,
+        why: 'Same syntax as the Administrator\'s Guide 19c example of adding a data file to an undo tablespace. Running transactions can use the new space right away.' },
+      { text: 'Check the enlarged undo size', hint: "select file_name, round(bytes/1024/1024) mb, autoextensible from dba_data_files where tablespace_name = 'UNDOTBS1';", done: ev => qsel(ev, 'DBA_DATA_FILES') && undoFiles().length >= 2 },
+    ],
+    field: 'When millions of rows are changed in one statement and one transaction, all their before-images must stay in undo. So for a big batch, first count how many rows it will process and check whether undo can hold it. Ask the batch side to also consider processing in pieces (for example by month, or committing every certain number of rows). But if another job reads the same table for a long time, frequent commits can raise that job\'s ORA-01555 risk (next lesson), so look at both together.',
+    sources: ['err30036', 'adundo', 'undoext', 'vundostat'] },
+
+  { id: 183, stage: 19, title: 'Graduation mission: the early-morning aggregation fails with ORA-01555', short: 'Graduation mission', start: 'oracle',
+    who: 'Mr. Yoon, data team (email)',
+    situation: 'The early-morning aggregation that takes an hour and a half failed with "snapshot too old". The email is in ~/handover.txt. Confirm the cause with numbers, and fix the undo settings so it does not happen again next month.',
+    tasks: [
+      { text: 'Read the email', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'ORA-01555 occurs when undo that a long query needs for read consistency has been overwritten by other writers (Error Help cause). To show values as of the moment the query started, the old values of rows changed after that must still be in undo.' },
+      { text: 'Connect as SYSDBA and look at the undo parameters', hint: 'sqlplus / as sysdba\nshow parameter undo', done: ev => /SHOW PARAMETER UNDO/.test(ev.plus || ''),
+        why: 'UNDO_MANAGEMENT AUTO (automatic undo management), UNDO_RETENTION 900 (seconds, the default; Database Reference 19c), UNDO_TABLESPACE UNDOTBS1.' },
+      { text: 'Look at the undo file size and whether it autoextends', hint: "col file_name format a45\nselect file_name, round(bytes/1024/1024) mb, autoextensible from dba_data_files where tablespace_name = 'UNDOTBS1';", done: ev => qsel(ev, 'DBA_DATA_FILES'),
+        why: 'Fixed at 1 GB. Administrator\'s Guide 19c: with a fixed-size undo tablespace the database tunes the retention period as well as it can for that size and load; with autoextend it tunes it to be somewhat longer than the longest-running query.' },
+      { text: 'In V$UNDOSTAT, compare query length and retention around the failure time', hint: "set linesize 150\nselect to_char(begin_time, 'MM-DD HH24:MI') t, maxquerylen, maxqueryid, ssolderrcnt, tuned_undoretention, unxpstealcnt from v$undostat where maxquerylen > 3000 or ssolderrcnt > 0 order by begin_time;", done: ev => qsel(ev, 'V$UNDOSTAT') && rowsHave(ev, 'SSOLDERRCNT', 1),
+        why: 'MAXQUERYLEN (longest query, seconds) is 5980, while TUNED_UNDORETENTION (automatically tuned retention, seconds) is around 1700. The query ran more than three times longer than the retention period; meanwhile other batches\' changes overwrote the undo it needed, and SSOLDERRCNT (number of ORA-01555 errors) became 1. UNXPSTEALCNT is the number of times unexpired undo was taken for reuse.' },
+      { text: 'Confirm the failed SQL from MAXQUERYID', hint: "col sql_text format a100\nselect sql_text from v$sql where sql_id = 'f2r8k1m9w3zxp';", done: ev => qsel(ev, 'V$SQL'),
+        why: 'It is the monthly sales-by-grade aggregation from the email. It reads all orders, so it takes long.' },
+      { text: 'Turn on autoextend so the undo file grows when needed', hint: "alter database datafile '/u02/app/oracle/oradata/ORCL/undotbs01.dbf' autoextend on next 256m maxsize 16g;", done: () => undoFiles().some(f => f.auto),
+        why: 'With autoextend on, the database tunes retention to be somewhat longer than the longest-running query (Administrator\'s Guide 19c 16.2.2.2). Set MAXSIZE so it cannot fill the disk.' },
+      { text: 'Raise the retention target to 2 hours', hint: 'alter system set undo_retention = 7200 scope=both;', done: () => S.db.params.undo_retention[1] === '7200',
+        why: 'The aggregation takes an hour and a half, so use 7200 seconds for some margin. Note: the 19c Administrator\'s Guide says UNDO_RETENTION is ignored for a fixed-size undo tablespace, while the UNDO_RETENTION entry in the Database Reference says that from RU 19.7 both cases honor this value. That is why you change both the space (autoextend) and this value.' },
+      { text: 'Check the changed settings', hint: "show parameter undo_retention\nselect file_name, autoextensible, round(maxbytes/1024/1024) max_mb from dba_data_files where tablespace_name = 'UNDOTBS1';", done: ev => qsel(ev, 'DBA_DATA_FILES') && undoFiles().some(f => f.auto) && S.db.params.undo_retention[1] === '7200' },
+    ],
+    field: 'ORA-01555 is not only "undo is too small" but also a scheduling problem: "a long query and many changes run at the same time". So besides growing space and retention, consider running long aggregations at a different time from change batches, or on a replica for reporting (for example Active Data Guard). RETENTION GUARANTEE never overwrites unexpired undo, but when space runs short DML fails instead (Administrator\'s Guide warning), so use it with care. Size undo using the Undo Advisor or the numbers in V$UNDOSTAT.',
+    sources: ['err1555', 'adundo', 'vundostat', 'undoret', 'altts'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -8772,7 +8966,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 18) { makeWorld18(L.id - 170); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 19) { makeWorld19(L.id - 180); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 18) { makeWorld18(L.id - 170); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 17) { makeWorld17(L.id - 160); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; S.lastBatch = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 16) { makeWorld16(L.id - 150); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 15) { makeWorld15(L.id - 140); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -8829,7 +9024,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

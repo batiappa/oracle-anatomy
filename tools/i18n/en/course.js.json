@@ -135,5 +135,6 @@
 "멀티테넌트 기초": "Multitenant basics",
 "Data Guard 장애 전환": "Data Guard failover",
 "셸 자동화와 스케줄러": "Shell automation and scheduler",
-"계정 보안과 감사": "Account security and auditing"
+"계정 보안과 감사": "Account security and auditing",
+"Undo·Temp 공간 오류": "Undo and Temp space errors"
 }
