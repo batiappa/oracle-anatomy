@@ -145,7 +145,7 @@
 "100만 번 씀": "Written a million times",
 "쓰기 × 1,000,000": "Writes × 1,000,000",
 "  conn.commit();        // 한 건마다|warn": "  conn.commit();        // every row|warn",
-"정리": "Summary",
+"정리": "Recap",
 "정리: 커밋은 Redo가 디스크에 닿는 순간": "Summary: a commit is the moment Redo reaches disk",
 "UPDATE는 Buffer Cache의 블록을 고치고, 그 변경을 Undo와 Redo로 남깁니다.": "UPDATE changes the block in the Buffer Cache and records the change in Undo and Redo.",
 "COMMIT은 Redo만 디스크에 쓰고 돌아옵니다. LGWR이 파일 끝에 이어 쓰는 빠른 순차 쓰기입니다.": "COMMIT writes only Redo to disk and returns. It is a fast sequential write that LGWR appends to the end of the file.",

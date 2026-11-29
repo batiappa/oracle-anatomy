@@ -205,7 +205,7 @@ LESSON = {
             'console': {'title': 'SQL*Plus', 'lines': ['SQL> select sid, username, blocking_session, event from v$session', '  2  where blocking_session is not null;', '  SID USERNAME   BLOCKING_SESSION EVENT', '----- ---------- ---------------- ------------------------------', '  201 APP                     142 enq: TX - row lock contention', '  207 APP                     142 enq: TX - row lock contention', '  215 APP                     142 enq: TX - row lock contention|warn', "SQL> select sid, serial#, username, status, program, last_call_et", '  2  from v$session where sid = 142;', '  SID SERIAL# USERNAME   STATUS   PROGRAM          LAST_CALL_ET', '----- ------- ---------- -------- ---------------- ------------', '  142   31175 APP_BATCH  INACTIVE sqlplus@batch01          1214']},
         },
         {
-            'short': T('정리', 'Clear'), 'chapter': 'case',
+            'short': T('세션 정리', 'Clear session'), 'chapter': 'case',
             'title': T('사례: 확인받고 정리하면 줄이 한 번에 풀린다', 'Case: clear it after confirming, and the queue drains at once'),
             'body': [
                 T('가장 좋은 해결은 배치 담당자가 돌아와 COMMIT이나 ROLLBACK을 하는 것입니다. 연락이 닿지 않고 업무가 멈춰 있으면, 담당자나 팀장의 확인을 받은 뒤 DBA가 <code>ALTER SYSTEM KILL SESSION \'142,31175\'</code>로 세션을 끊습니다. SID와 SERIAL#을 함께 적어야 엉뚱한 세션을 끊지 않습니다.',

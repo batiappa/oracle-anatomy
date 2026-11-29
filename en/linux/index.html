@@ -366,7 +366,7 @@ const LESSON = {
       title: 'Case: the night /u01 filled up',
       body: [
         'Dump files piled up overnight and <code>/u01</code> reached 100%. When there is no free space, Linux refuses writes (<code>No space left on device</code>). Oracle can no longer write the alert log, trace files, or archived logs.',
-        'If it cannot archive logs, Oracle raises <code>ORA-00257: Archiver error. Connect AS SYSDBA only until resolved.</code>, and if that is not cleared, transactions stop. The response is to find where it is full with <code>df -h</code>, find what is large with <code>du</code>, and delete only what is safe to delete.',
+        'If it cannot archive logs, Oracle raises <code>ORA-00257</code> (Archiver error. Connect AS SYSDBA only until resolved.), and if that is not cleared, transactions stop. The response is to find where it is full with <code>df -h</code>, find what is large with <code>du</code>, and delete only what is safe to delete.',
       ],
       callout: { kind: 'warn', text: 'Even in a hurry, do not delete archived logs or data files with <code>rm</code>. Archived logs must be cleaned up with RMAN so they match RMAN\'s records. What is safe to delete is decided by the handover notes and the retention policy.' },
       changes: ['× /u01 usage 100%', '× Write failed: No space left on device', '× ORA-00257'],
@@ -379,7 +379,7 @@ const LESSON = {
       console: { title: 'bash', lines: ['$ df -h /u01', 'Filesystem                 Size  Used Avail Use% Mounted on', '/dev/mapper/vg_u01-lv_u01  200G  200G     0 100% /u01|warn', '$ du -sh /u01/backup/*', '-- Find the large items, but check the notes before deleting'] },
     },
     {
-      short: 'Summary', chapter: 'recap',
+      short: 'Recap', chapter: 'recap',
       title: 'Summary: the five pillars of Linux that Oracle relies on',
       body: [
         'Accounts and groups decide who may do what, and the shell and environment variables let commands be found.',

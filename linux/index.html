@@ -366,7 +366,7 @@ const LESSON = {
       title: '사례: /u01이 가득 찬 밤',
       body: [
         '밤사이 덤프 파일이 쌓여 <code>/u01</code>이 100%가 됐습니다. 리눅스는 빈자리가 없으면 쓰기를 거절합니다(<code>No space left on device</code>). 오라클이 alert log, 트레이스, 아카이브 로그를 쓰지 못하게 됩니다.',
-        '아카이브 로그를 보관하지 못하면 오라클은 <code>ORA-00257: Archiver error. Connect AS SYSDBA only until resolved.</code>를 내고, 풀리지 않으면 트랜잭션을 멈춥니다. 대응 순서는 <code>df -h</code>로 어디가 찼는지, <code>du</code>로 무엇이 큰지 찾고, 지워도 되는 것만 지우는 것입니다.',
+        '아카이브 로그를 보관하지 못하면 오라클은 <code>ORA-00257</code>(Archiver error. Connect AS SYSDBA only until resolved.)을 내고, 풀리지 않으면 트랜잭션을 멈춥니다. 대응 순서는 <code>df -h</code>로 어디가 찼는지, <code>du</code>로 무엇이 큰지 찾고, 지워도 되는 것만 지우는 것입니다.',
       ],
       callout: { kind: 'warn', text: '급하다고 <code>rm</code>으로 아카이브 로그나 데이터 파일을 지우면 안 됩니다. 아카이브 로그는 RMAN으로 정리해야 RMAN 기록과 맞습니다. 무엇을 지워도 되는지는 인수인계 메모와 보관 정책이 정합니다.' },
       changes: ['× /u01 사용률 100%', '× 쓰기 실패: No space left on device', '× ORA-00257'],
