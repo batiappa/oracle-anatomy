@@ -26,6 +26,7 @@
     { st: 17, part: 'dba', group: 'DBA', name: 'Shell automation and scheduler', ids: range(161, 163) },
     { st: 18, part: 'dba', group: 'DBA', name: 'Account security and auditing', ids: range(171, 173) },
     { st: 19, part: 'dba', group: 'DBA', name: 'Undo and Temp space errors', ids: range(181, 183) },
+    { st: 20, part: 'dba', group: 'DBA', name: 'ASH and ADDM performance diagnosis', ids: range(191, 193) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
