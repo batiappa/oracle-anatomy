@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 35) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE name COMPILE [BODY]  SHOW ERRORS [type name]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 35) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE name COMPILE [BODY]  SHOW ERRORS [type name]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (stage 36) DEST_ID, APPLIED in V$ARCHIVED_LOG  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -13549,6 +13549,272 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   36단계. Data Recovery Advisor와 Data Guard 환경의 아카이브 로그 삭제 정책 (레슨 351~353)
+   근거: Backup and Recovery User's Guide 19c Changes(DRA 폐기 예정), 12.2 Diagnosing and Repairing Failures with DRA,
+   Backup and Recovery Reference 19c(LIST/ADVISE/REPAIR FAILURE, CONFIGURE의 archivelogDeletionPolicy, SHOW, DELETE),
+   Database Reference 19c V$ARCHIVED_LOG, Error Help RMAN-08120, Data Guard Concepts and Administration 19c 12장.
+   고장 번호, 수리 스크립트 이름과 내용, 시퀀스 번호, SCN은 설명용 예시다.
+   ===================================================================== */
+const D36 = () => S.d36;
+const D36_HM = OB + '/diag/rdbms/orcl/ORCL/hm/reco_3107215489.hm';
+const D36_POL = { NONE: 'NONE', APPLIED: 'APPLIED ON ALL STANDBY' };
+function d36Arcs() { // FRA의 아카이브 로그 파일(지운 것 포함 기록)
+  const g = D36(); if (!g || !g.arcs) return [];
+  for (const a of g.arcs) if (!a.deleted && !(lookup(a.path) || {}).node) a.deleted = true;
+  return g.arcs;
+}
+function d36Eligible(a) { // 삭제 정책상 지워도 되는가(정책 NONE이면 null)
+  const g = D36(); const p = g.policy;
+  if (/^APPLIED/.test(p)) return a.seq <= g.applied;
+  if (/^SHIPPED/.test(p)) return true;
+  if (/^BACKED UP/.test(p)) return a.seq < S.db.archSeqFirstToday;
+  return null;
+}
+function d36Sync() { // 적용을 다시 켜면 밀린 로그가 적용되고, FRA가 차 있으면 지워도 되는 오래된 로그부터 지운다
+  const g = D36(); if (!g || !g.arcs || !S.dg) return;
+  if (S.dg.applyOn) g.applied = Math.max(g.applied, ...g.arcs.map(a => a.seq));
+  if (!/^APPLIED/.test(g.policy) || S.db !== S.dg.local) return;
+  if (fraUsed() < fraLimit()) return;
+  const target = fraLimit() - 2 * GB; let n = 0;
+  for (const a of d36Arcs().filter(x => !x.deleted && d36Eligible(x)).sort((x, y) => x.seq - y.seq)) {
+    if (fraUsed() <= target) break;
+    const r = lookup(a.path); if (r && r.node) delete r.parent.c[baseOf(a.path)]; a.deleted = true; a.auto = true; n++;
+  }
+  if (n) { g.autoDeleted = (g.autoDeleted || 0) + n; for (const s of S.db.sessions.filter(x => x.username === 'APP')) Object.assign(s, { status: 'INACTIVE', event: 'SQL*Net message from client', lastCall: 5 }); }
+}
+{ const o = fraStuck; fraStuck = function () { d36Sync(); return o(); }; }
+{ const o = obsoleteSet; obsoleteSet = function () {
+  const r = o(); const g = D36(); if (!g || !g.arcs || g.policy === 'NONE') return r;
+  const arcs = d36Arcs().filter(a => !a.deleted && d36Eligible(a)).map(a => ({ path: a.path, size: a.size, mt: a.mt, seq: a.seq }));
+  return { backups: r.backups, arcs };
+}; }
+{ const v = VIEWS['V$RECOVERY_FILE_DEST']; const o = v.rows; v.rows = () => { d36Sync(); return o(); }; }
+{ const v = VIEWS['V$ARCHIVED_LOG']; v.cols.push(N('DEST_ID'), C('APPLIED', 9)); const o = v.rows;
+  v.rows = () => {
+    const g = D36(); if (!g || !g.arcs) return o().map(r => Object.assign({ DEST_ID: 1, APPLIED: 'NO' }, r));
+    d36Sync(); const out = [];
+    for (const a of d36Arcs()) {
+      const base = { 'THREAD#': 1, 'SEQUENCE#': a.seq, 'FIRST_CHANGE#': 2400000 + a.seq * 1000, FIRST_TIME: new Date(a.mt.getTime() - 1800000), 'NEXT_CHANGE#': 2401000 + a.seq * 1000, NEXT_TIME: a.mt };
+      out.push(Object.assign({ NAME: a.deleted ? null : a.path, DELETED: a.deleted ? 'YES' : 'NO', STATUS: a.deleted ? 'D' : 'A', DEST_ID: 1, APPLIED: 'NO' }, base));
+      out.push(Object.assign({ NAME: 'orclstby', DELETED: 'NO', STATUS: 'A', DEST_ID: 2, APPLIED: a.seq <= g.applied ? 'YES' : 'NO' }, base));
+    }
+    return out;
+  }; }
+
+/* RMAN: 고장 진단(DRA)과 아카이브 로그 삭제 정책 */
+function d36Failure() { const f = S.db.files.find(x => x.id === 2); return f && (isMissing(f) || f.needRec || f.offline) ? f : null; }
+function d36List(g) {
+  const f = d36Failure(); if (!f) return 'no failures found that match specification\n';
+  return `List of Database Failures\n=========================\n\nFailure ID Priority Status    Time Detected Summary\n---------- -------- --------- ------------- -------\n1042       HIGH     OPEN      ${oDate(g.detected).padEnd(13)} One or more non-system datafiles are missing\n`;
+}
+const D36_SCRIPT = ['# restore and recover datafile', "sql 'alter database datafile 2 offline';", 'restore ( datafile 2 );', 'recover datafile 2;', "sql 'alter database datafile 2 online';"];
+function d36Rman(cmd, U, ctx, orig) {
+  const g = D36(); const db = S.db, ev = S.ev; let m;
+  if (!g) return undefined;
+  if (g.kind === 'dra' && /^LIST FAILURE( \d+)?( DETAIL)?$/.test(U)) {
+    ctx.d36Listed = true; ev.d36 = 'LIST'; ev.d36Clean = !d36Failure();
+    unverified('d36-list', '"List of Database Failures" and the column headings Failure ID, Priority, Status, Time Detected and Summary match the LIST FAILURE example in the Backup and Recovery User\'s Guide 12.2. The failure number, the Summary sentence and the line shown when there are no failures are this lab\'s examples and were not verified in the 19c documentation.');
+    return d36List(g) + '\n';
+  }
+  if (g.kind === 'dra' && /^ADVISE FAILURE( ALL)?$/.test(U)) {
+    if (!ctx.d36Listed) return note('Backup and Recovery Reference 19c: to use ADVISE FAILURE without options, you must first run LIST FAILURE in the same RMAN session. Start with list failure;. The real RMAN error wording was not verified.');
+    const f = d36Failure(); if (!f) return d36List(g) + '\n';
+    ctx.d36Advised = true; ev.d36 = 'ADVISE';
+    if (!lookup(dirOf(D36_HM)).node) lookup(dirOf(dirOf(D36_HM))).node.c.hm = D('oracle', 'oinstall', 0o750);
+    putFile(D36_HM, F('oracle', 'oinstall', 0o640, '   ' + D36_SCRIPT.join('\n   ') + '\n', { mt: new Date() }));
+    unverified('d36-advise', 'The lines "analyzing automatic repair options; this may take some time", "analyzing automatic repair options complete", Mandatory/Optional Manual Actions, "no manual actions available", Automated Repair Options, "Option Repair Description", "Strategy: The repair includes complete media recovery with no data loss" and "Repair script:" follow the shape of the ADVISE FAILURE example in the Backup and Recovery User\'s Guide 12.2. The manual action sentence, the repair description and the script file name are this lab\'s examples.');
+    return d36List(g) + `\nanalyzing automatic repair options; this may take some time\n${rmanChannel()}analyzing automatic repair options complete\n\nMandatory Manual Actions\n========================\nno manual actions available\n\nOptional Manual Actions\n=======================\n1. If file ${f.name} was unintentionally renamed or moved, restore it\n\nAutomated Repair Options\n========================\nOption Repair Description\n------ ------------------\n1      Restore and recover datafile 2\n  Strategy: The repair includes complete media recovery with no data loss\n  Repair script: ${D36_HM}\n\n`;
+  }
+  if (g.kind === 'dra' && (m = /^REPAIR FAILURE( USING ADVISE OPTION 1)?( PREVIEW| NOPROMPT)?$/.exec(U))) {
+    if (!ctx.d36Advised) return note('Backup and Recovery Reference 19c: you must run ADVISE FAILURE in the same RMAN session before REPAIR FAILURE. The real RMAN error wording was not verified.');
+    if (!d36Failure()) return 'no failures found that match specification\n\n';
+    const head = `Strategy: The repair includes complete media recovery with no data loss\nRepair script: ${D36_HM}\n\ncontents of repair script:\n   ${D36_SCRIPT.join('\n   ')}\n`;
+    unverified('d36-repair', 'Backup and Recovery Reference 19c: PREVIEW shows the repair script without repairing, and NOPROMPT repairs without asking for confirmation. "executing repair script" and "repair failure complete" are wording from the 12.2 user\'s guide example. The "contents of repair script:" line and the script contents are this lab\'s examples.');
+    if (m[2] === ' PREVIEW') { ev.d36 = 'PREVIEW'; return head + '\n'; }
+    if (!m[2]) { ev.d36 = 'ASK'; return head + '\n' + note('Here the real RMAN asks "Do you really want to execute the above repair (enter YES or NO)?". In the lab, to repair without being asked, use REPAIR FAILURE NOPROMPT;. Nothing was done this time.'); }
+    let o = head + '\nexecuting repair script\n';
+    for (const c of ['sql \'alter database datafile 2 offline\'', 'restore datafile 2', 'recover datafile 2', 'sql \'alter database datafile 2 online\'']) {
+      const r = orig(c, ctx); o += '\n' + r.replace(/\u0001NOTE[^\n]*\n?/g, ''); if (/RMAN-00571/.test(r)) return o;
+    }
+    ev.d36 = 'REPAIRED'; g.repaired = true;
+    return o + 'repair failure complete\n\n';
+  }
+  if (/^(LIST|ADVISE|REPAIR|CHANGE) FAILURE\b/.test(U)) return note('This lab\'s Data Recovery Advisor simulates only LIST FAILURE, ADVISE FAILURE and REPAIR FAILURE [PREVIEW | NOPROMPT] (stage 36, lesson 351). In 19c, DRA is a deprecated feature.');
+  if (/^SHOW ARCHIVELOG DELETION POLICY$/.test(U)) {
+    ev.d36 = 'SHOWPOL'; ev.d36Pol = g.policy;
+    return `RMAN configuration parameters for database with db_unique_name ORCL are:\nCONFIGURE ARCHIVELOG DELETION POLICY TO ${g.policy};${g.policy === 'NONE' ? ' # default' : ''}\n\n`;
+  }
+  if ((m = /^CONFIGURE ARCHIVELOG DELETION POLICY (TO (APPLIED ON (ALL )?STANDBY|SHIPPED TO (ALL )?STANDBY|NONE|BACKED UP \d+ TIMES TO DEVICE TYPE (DISK|SBT))|CLEAR)$/.exec(U))) {
+    const old = g.policy; const nw = m[1] === 'CLEAR' ? 'NONE' : m[2];
+    g.policy = nw; ev.d36 = 'CFGPOL'; ev.d36Pol = nw;
+    unverified('d36-cfg', 'The old/new RMAN configuration parameters lines follow the same shape as the other CONFIGURE commands on this site. Policy values in the documentation: APPLIED ON [ALL] STANDBY, SHIPPED TO [ALL] STANDBY, BACKED UP n TIMES TO DEVICE TYPE, NONE (the default). APPLIED and SHIPPED cannot be used together.');
+    return (old !== 'NONE' ? `old RMAN configuration parameters:\nCONFIGURE ARCHIVELOG DELETION POLICY TO ${old};\n` : '') + `new RMAN configuration parameters:\nCONFIGURE ARCHIVELOG DELETION POLICY TO ${nw};\nnew RMAN configuration parameters are successfully stored\n\n`;
+  }
+  if (/^SHOW ALL$/.test(U) && g.policy !== 'NONE') { const r = orig(cmd, ctx); return r.replace('CONFIGURE ARCHIVELOG DELETION POLICY TO NONE; # default', `CONFIGURE ARCHIVELOG DELETION POLICY TO ${g.policy};`); }
+  if (g.arcs && (m = /^DELETE( NOPROMPT)? ARCHIVELOG ALL( FORCE)?$/.exec(U))) {
+    if (m[2]) return note('Backup and Recovery Reference 19c (CONFIGURE): with FORCE, the deletion commands ignore the archived log deletion policy. That can delete logs the standby has not used yet, so this lab did not run it.');
+    if (g.policy === 'NONE') { ev.d36 = 'DELNONE'; return note('The deletion policy is now NONE (no policy). CONFIGURE documentation: NONE is the default and disables the archived log deletion policy. Deleting now could remove logs the standby has not applied yet and leave a gap on the standby side. The lab did not delete anything. First look at the policy with SHOW ARCHIVELOG DELETION POLICY; and set it.'); }
+    const live = d36Arcs().filter(a => !a.deleted).sort((a, b) => a.seq - b.seq);
+    const del = live.filter(d36Eligible), keep = live.filter(a => !d36Eligible(a));
+    let o = rmanChannel(); const SHOW = 3;
+    if (!m[1]) { o += 'List of Archived Log Copies for database with db_unique_name ORCL\n=====================================================================\n\nKey     Thrd Seq     S Low Time\n------- ---- ------- - ---------\n'; del.slice(0, SHOW).forEach(a => o += `${String(a.seq).padEnd(7)} 1    ${String(a.seq).padEnd(7)} A ${oDate(a.mt)}\n        Name: ${a.path}\n\n`); if (del.length > SHOW) o += note(`${del.length - SHOW} more lines of the same shape were left out.`); return o + '\n' + note('Here the real RMAN asks "Do you really want to delete the above objects (enter YES or NO)?". In the lab, to delete without being asked, use DELETE NOPROMPT ARCHIVELOG ALL;. Nothing was deleted this time.'); }
+    let k = 0;
+    for (const a of keep) o += `RMAN-08120: warning: archived log not deleted, not yet applied by standby\narchived log file name=${a.path} thread=1 sequence=${a.seq}\n`;
+    for (const a of del) { const r = lookup(a.path); if (r && r.node) delete r.parent.c[baseOf(a.path)]; a.deleted = true; if (k++ < SHOW) o += `deleted archived log\narchived log file name=${a.path} RECID=${a.seq} STAMP=${stampOf(a.mt)}\n`; }
+    if (del.length > SHOW) o += note(`${del.length - SHOW} more deleted archived log lines of the same shape were left out.`);
+    o += `Deleted ${del.length} objects\n`;
+    ev.d36 = 'DEL'; ev.d36Del = { n: del.length, kept: keep.map(a => a.seq) }; g.del = ev.d36Del;
+    unverified('d36-del', 'Error Help RMAN-08120: "warning: archived log not deleted, not yet applied by standby" says the log was not deleted because it has not been applied to the standby yet, and the next line identifies the log. The exact shape of that next line and the list table (when run without NOPROMPT) were not verified in official examples. "deleted archived log" and "Deleted n objects" follow the DELETE example.');
+    return o + '\n';
+  }
+  return undefined;
+}
+{ const o = rmanCmd; rmanCmd = function (cmd, ctx) {
+  if (!D36() || !ctx.conn || !S.db || S.db.state === 'DOWN' || S.db.state === 'STARTED') return o(cmd, ctx);
+  const U = cmd.toUpperCase();
+  let pre = ''; const first = ctx.first;
+  RMAN_CH = !!ctx.chan;
+  const x = d36Rman(cmd, U, ctx, o);
+  if (x === undefined) return o(cmd, ctx);
+  ctx.chan = RMAN_CH;
+  if (first && ctx.first) { pre = 'using target database control file instead of recovery catalog\n'; ctx.first = false; }
+  return pre + x;
+}; }
+
+function makeWorld36(lid) {
+  const O = 'oracle', OI = 'oinstall';
+  if (lid === 1) {
+    makeWorld4(1);
+    S.d36 = { kind: 'dra', detected: ago(0, 2, 12), repaired: false };
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Night handover] 07:40
+- Since about 02:10, order history queries fail with ORA-01116 and ORA-01110 (data file 2). The DB is open.
+- The 01:30 RMAN backup completed normally.
+- Request (also as new-hire training): this time, diagnose and repair with RMAN's Data Recovery Advisor (LIST/ADVISE/REPAIR FAILURE),
+  and write in ~/dra_note.txt which script fixed it. Check the script before repairing.
+`, { mt: ago(0, 7, 40) }));
+    return;
+  }
+  makeWorld9(0);
+  const prim = S.db;
+  const arcs = []; const base = lookup(FRAD + '/archivelog');
+  for (const day of Object.keys(base.node.c)) for (const [fn, n] of Object.entries(base.node.c[day].c)) arcs.push({ seq: n.seq, path: `${FRAD}/archivelog/${day}/${fn}`, mt: n.mt, size: n.size, deleted: false });
+  arcs.sort((a, b) => a.seq - b.seq);
+  const lastSeq = arcs[arcs.length - 1].seq;
+  if (lid === 2) {
+    const stopAt = lastSeq - 2; // 오늘 아카이브 3개는 아직 적용 전
+    S.d36 = { kind: 'pol', arcs, policy: 'NONE', applied: stopAt - 1 };
+    S.dg.applyOn = false; S.dg.applyOffAt = arcs.find(a => a.seq === stopAt).mt.getTime() - 20 * 60000;
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] team lead
+- Many archived logs have piled up in the FRA of the primary (orcl). From today we want to clean them up every night with cron by running
+    delete noprompt archivelog all;  in rman target /
+  Run it once by hand first.
+- Note: the standby (orclstby) had redo apply (APPLY) turned off for a while early this morning for server maintenance. The standby owner will turn it back on when the maintenance is done.
+- Write the result in ~/archdel_note.txt.
+`, { mt: ago(0, 0, 30) }));
+    return;
+  }
+  // lid 3: 삭제 정책은 APPLIED ON ALL STANDBY인데 대기 DB 적용이 70시간 넘게 꺼져 있어 FRA가 가득 참
+  const stopAt = arcs[2].seq;
+  S.d36 = { kind: 'full', arcs, policy: D36_POL.APPLIED, applied: stopAt - 1 };
+  S.dg.applyOn = false; S.dg.applyOffAt = arcs[2].mt.getTime() - 10 * 60000;
+  { // 지워도 되는 파일은 FRA가 이미 지운 상태(오래된 백업, 대기 DB에 적용된 로그)
+    const ob = obsoleteSet();
+    for (const b of ob.backups) { const r = lookup(b.piece); if (r && r.node) delete r.parent.c[baseOf(b.piece)]; b.status = 'DELETED'; }
+    prim.backups = prim.backups.filter(b => b.status !== 'DELETED');
+    for (const x of ob.arcs) { const r = lookup(x.path); if (r && r.node) delete r.parent.c[baseOf(x.path)]; }
+  }
+  const used = fraUsed(); const limG = Math.floor(used / GB);
+  prim.params.db_recovery_file_dest_size[1] = limG + 'G';
+  const lim = limG * GB;
+  alertAdd(`ORA-19815: WARNING: db_recovery_file_dest_size of ${lim} bytes is 85.03% used, and has ${Math.round(lim * 0.1497)} remaining bytes available.`);
+  alertAdd(`ORA-19815: WARNING: db_recovery_file_dest_size of ${lim} bytes is 100.00% used, and has 0 remaining bytes available.`, 'ORA-19809: limit exceeded for recovery files', 'ORA-00257: Archiver error. Connect AS SYSDBA only until resolved.');
+  for (const s of prim.sessions.filter(x => x.username === 'APP')) Object.assign(s, { status: 'ACTIVE', event: 'log file switch (archiving needed)', lastCall: 300 + s.sid });
+  putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Urgent] call from the order team
+- Orders cannot be saved, and new connections get ORA-00257.
+- Some time ago this DB (orcl) had its archived log deletion policy changed to APPLIED ON ALL STANDBY. Since then the FRA has been cleaning itself up.
+- The standby is orclstby (dbserver03). There was standby server maintenance three days ago.
+- Find the cause, bring things back to normal and write it in ~/fra_dg_note.txt.
+`, { mt: ago(0, 0, 3) }));
+}
+
+Object.assign(SRC, {
+  dra19: ['Backup and Recovery User\'s Guide 19c · Changes in This Release (Data Recovery Advisor deprecated)', D19 + 'bradv/release-changes.html'],
+  dra122: ['Backup and Recovery User\'s Guide 12.2 · Diagnosing and Repairing Failures with Data Recovery Advisor', 'https://docs.oracle.com/database/122/BRADV/diagnosing-repairing-failures-dra.htm'],
+  rmrepair: ['Backup and Recovery Reference 19c · REPAIR FAILURE', D19 + 'rcmrf/REPAIR-FAILURE.html'],
+  rmadvise: ['Backup and Recovery Reference 21c · ADVISE FAILURE', 'https://docs.oracle.com/en/database/oracle/oracle-database/21/rcmrf/ADVISE-FAILURE.html'],
+  rmcfg19: ['Backup and Recovery Reference 19c · CONFIGURE (archivelogDeletionPolicy)', D19 + 'rcmrf/CONFIGURE.html'],
+  rmshow19: ['Backup and Recovery Reference 19c · SHOW', D19 + 'rcmrf/SHOW.html'],
+  varclog: ['Database Reference 19c · V$ARCHIVED_LOG (DEST_ID, APPLIED, DELETED)', D19 + 'refrn/V-ARCHIVED_LOG.html'],
+  r8120: ['Error Help · RMAN-08120', 'https://docs.oracle.com/en/error-help/db/rman-08120/'],
+  dgrman: ['Data Guard Concepts and Administration 19c · Using RMAN to Back Up and Restore Files (chapter 12, deletion policy)', D19 + 'sbydb/using-RMAN-in-oracle-data-guard-configurations.html'],
+});
+const d36ArcQ = 'select dest_id, sequence#, applied from v$archived_log where sequence# >= 120 order by 1, 2;';
+const d36FraQ = 'select space_limit/1024/1024/1024 limit_gb, round(space_used/1024/1024/1024,1) used_gb, round(space_reclaimable/1024/1024/1024,1) reclaim_gb, number_of_files from v$recovery_file_dest;';
+LESSONS.push(
+  { id: 351, stage: 36, title: 'Diagnosing and repairing with Data Recovery Advisor', short: 'DRA', start: 'oracle',
+    who: 'Night handover note (07:40)',
+    situation: 'This is the same failure as lesson 31. Data file 2 (users02.dbf) is gone and the DB is open. This time, ask RMAN\'s Data Recovery Advisor (DRA) how to diagnose and repair it. Check the script before repairing. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect with RMAN and look at the failure list', hint: 'rman target /\nlist failure;', done: ev => ev.d36 === 'LIST' && !ev.d36Clean,
+        why: 'You see the failure number, priority (HIGH), status (OPEN), time detected and summary. 12.2 user\'s guide: when an error occurs, DRA finds failures with health checks and records them in the ADR, and LIST FAILURE shows the list. To get advice, run LIST FAILURE first in the same session before ADVISE FAILURE.' },
+      { text: 'Ask how to repair it', hint: 'advise failure;', done: ev => ev.d36 === 'ADVISE',
+        why: 'There are no mandatory manual actions (no manual actions available), and the optional manual action is "if the file was renamed or moved by mistake, put it back". The automated repair is to restore and recover data file 2, and the Strategy line says it is "complete media recovery with no data loss". The repair script is left as a file in the ADR hm directory.' },
+      { text: 'Preview only the script without repairing', hint: 'repair failure preview;', done: ev => ev.d36 === 'PREVIEW',
+        why: 'Backup and Recovery Reference 19c: PREVIEW shows the repair script without repairing. Take file 2 OFFLINE, RESTORE, RECOVER, then ONLINE again. It is the same order you did by hand in lesson 31 (then by tablespace, now one file). On a production DB, read what will be done like this first and get it approved.' },
+      { text: 'Run the repair', hint: 'repair failure noprompt;', done: () => !d36Failure(),
+        why: 'After "executing repair script", the script\'s commands run one by one and it ends with "repair failure complete". Without NOPROMPT the real RMAN asks YES/NO. Documentation: REPAIR FAILURE can be used only on a single instance and not on a physical standby.' },
+      { text: 'Check again that the failure is closed', hint: 'list failure;', done: ev => ev.d36 === 'LIST' && ev.d36Clean,
+        why: 'There are no more failures. 12.2 user\'s guide: when the repair is done, DRA changes the failure to CLOSED, so LIST FAILURE no longer shows it.' },
+      { text: 'Leave RMAN and query with the app account', hint: 'exit\nsqlplus app/App#2026@ORCL\nselect count(*) from order_hist;', done: ev => asUser('APP') && qtab(ev, 'APP.ORDER_HIST') },
+      { text: 'Leave SQL*Plus and write a record', hint: 'exit\necho "02:10 data file 2 (users02.dbf) missing. DRA: LIST FAILURE 1042 (HIGH) -> ADVISE: automated repair (RESTORE/RECOVER data file 2, no loss) -> script checked with PREVIEW -> repaired with REPAIR FAILURE. App query OK. Note: DRA is deprecated in 19c, also learn the manual procedure (lesson 31)." > ~/dra_note.txt', done: () => !S.sql && !mode && /\S/.test((node('/home/oracle/dra_note.txt') || {}).txt || '') },
+    ],
+    field: 'Changes in the 19c user\'s guide: "Starting in Oracle Database 19c, the Data Recovery Advisor (DRA) feature is deprecated." The LIST/ADVISE/REPAIR/CHANGE FAILURE commands are deprecated along with it, and there is no replacement. So use DRA only as a helper for diagnosis, and learn the manual procedures of lessons 31, 41 and 42 for the recovery itself. DRA cannot be used with RAC, a physical standby or a PDB (12.2 documentation).',
+    sources: ['dra19', 'dra122', 'rmadvise', 'rmrepair'] },
+
+  { id: 352, stage: 36, title: 'The archived log deletion policy on a Data Guard primary', short: 'Deletion policy', start: 'oracle',
+    who: 'Team lead request',
+    situation: 'This is the Data Guard configuration from stage 10 (primary orcl, standby orclstby). The team lead wants to set up a nightly cron job that deletes all archived logs. But the standby has redo apply turned off for a while right now. Check whether it is safe to delete as is, set a deletion policy that protects the standby, and then delete. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and see whether the standby has applied the archived logs', hint: 'sqlplus / as sysdba\nset pagesize 100\n' + d36ArcQ, done: ev => inSysdba() && qsel(ev, 'V$ARCHIVED_LOG') && rowsHave(ev, 'DEST_ID', 2),
+        why: 'Database Reference 19c: DEST_ID is the destination the log was generated from, and APPLIED is whether it "has been applied to the corresponding physical standby database"; it is always NO for local destinations. For DEST_ID 2 (the standby side) the last three are NO. These are logs the standby received but has not applied yet.' },
+      { text: 'Leave SQL*Plus and look at the RMAN deletion policy', hint: 'exit\nrman target /\nshow archivelog deletion policy;', done: ev => ev.d36 === 'SHOWPOL',
+        why: '<code>CONFIGURE ARCHIVELOG DELETION POLICY TO NONE; # default</code>. CONFIGURE documentation: NONE is the default and disables the deletion policy. Running DELETE ARCHIVELOG ALL in this state risks deleting logs the standby has not applied yet.' },
+      { text: 'Set a policy that deletes only logs applied on the standby', hint: 'configure archivelog deletion policy to applied on all standby;', done: () => /^APPLIED/.test(D36().policy),
+        why: 'CONFIGURE documentation: with APPLIED ON [ALL] STANDBY, only archived logs applied on all required remote destinations can be deleted. Chapter 12 of Data Guard Concepts and Administration also recommends this policy (or SHIPPED TO ALL STANDBY) for the primary. The policy applies to DELETE ARCHIVELOG, DELETE OBSOLETE, BACKUP ... DELETE INPUT and automatic deletion in the FRA, and FORCE ignores it.' },
+      { text: 'Delete the archived logs', hint: 'delete noprompt archivelog all;', done: ev => ev.d36 === 'DEL' && ev.d36Del.kept.length === 3,
+        why: 'The applied logs are deleted, and the last three stay with <code>RMAN-08120: warning: archived log not deleted, not yet applied by standby</code>. Error Help: an informational message that the log can be deleted after it has been applied to the standby. Once the standby turns apply back on and catches up, the next nightly run deletes them.' },
+      { text: 'Leave RMAN and write a record', hint: 'exit\necho "Primary orcl: deletion policy NONE -> APPLIED ON ALL STANDBY. delete noprompt archivelog all deleted the applied logs; 3 not yet applied on orclstby kept with RMAN-08120. Run the cron job only with this policy set (no FORCE)." > ~/archdel_note.txt', done: () => !mode && /\S/.test((node('/home/oracle/archdel_note.txt') || {}).txt || '') },
+    ],
+    field: 'Recommendations in chapter 12 of Data Guard Concepts and Administration: on the primary, APPLIED ON ALL STANDBY (or SHIPPED TO ALL STANDBY); on a standby that takes backups, BACKED UP n TIMES TO DEVICE TYPE SBT; on a standby that takes no backups, APPLIED ON ALL STANDBY. Backups taken on a physical standby can be used to recover the primary, but using another server\'s backups needs a recovery catalog (stage 25). The policy does not apply to archived logs inside backup sets.',
+    sources: ['rmshow19', 'rmcfg19', 'varclog', 'r8120', 'dgrman'] },
+
+  { id: 353, stage: 36, title: 'Graduation mission: an FRA filled because of the standby', short: 'Graduation mission', start: 'oracle',
+    who: 'Order team (phone)',
+    situation: 'ORA-00257 occurred on the primary (orcl). This DB has its archived log deletion policy set to APPLIED ON ALL STANDBY, so logs applied on the standby have been deleted by the FRA on its own when space was needed. But this time there is nothing to delete. Find the cause and bring things back to normal. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Check the symptom with the app account', hint: 'sqlplus app/App#2026@ORCL\n(check the error, then Ctrl+C)', done: ev => failed(ev, 'ORA-00257'),
+        why: '<code>ORA-00257: Archiver error. Connect AS SYSDBA only until resolved.</code> The same symptom as lesson 34. The place that stores archived logs (the FRA) is full.' },
+      { text: 'Connect as SYSDBA and look at FRA usage and the reclaimable amount', hint: 'sqlplus / as sysdba\n' + d36FraQ, done: ev => inSysdba() && qsel(ev, 'V$RECOVERY_FILE_DEST') && fraStuck(),
+        why: 'Usage has reached the limit, and RECLAIMABLE (the amount that may be deleted) is 0. In lesson 34 this value was large and deleting was enough, but this time there are no files that may be deleted. CONFIGURE documentation: the FRA keeps logs that are eligible for deletion as long as possible and deletes the oldest ones first when space is needed. You need to find why nothing can be deleted.' },
+      { text: 'Count the logs not applied on the standby', hint: 'select dest_id, applied, count(*) from v$archived_log group by dest_id, applied order by 1, 2;', done: ev => qsel(ev, 'V$ARCHIVED_LOG') && rowsHave(ev, 'DEST_ID', 2) && fraStuck(),
+        why: 'For DEST_ID 2, almost all are APPLIED NO. The standby has only been receiving logs and has not applied them for nearly three days (more than 70 hours).' },
+      { text: 'Leave SQL*Plus and check the RMAN deletion policy', hint: 'exit\nrman target /\nshow archivelog deletion policy;', done: ev => ev.d36 === 'SHOWPOL',
+        why: '<code>APPLIED ON ALL STANDBY</code>. The policy is doing its job. Logs not applied on the standby cannot be deleted, so they stay even when the FRA is full. Changing the policy to NONE or deleting with FORCE would make the standby lose logs it needs.' },
+      { text: 'Leave RMAN and look at the standby with the broker', hint: 'exit\ndgmgrl /\nshow database orclstby', done: ev => ev.dgShow === 'DATABASE ORCLSTBY',
+        why: 'Intended State is APPLY-OFF and Apply Lag is over 70 hours. Apply was turned off during the standby server maintenance three days ago and never turned back on (the same cause as lesson 92).' },
+      { text: 'Turn apply back on for the standby', hint: "edit database orclstby set state='APPLY-ON';", done: () => S.dg.applyOn && !fraStuck(),
+        why: 'Once the standby applies the backlog, those logs become eligible for deletion under the policy. In this lab it catches up at once, but in reality applying the backlog takes time. If it is urgent, raise DB_RECOVERY_FILE_DEST_SIZE for a while as in lesson 34.' },
+      { text: 'Leave DGMGRL and check that the app can connect', hint: 'exit\nsqlplus app/App#2026@ORCL', done: () => asUser('APP'),
+        why: 'It connects. The FRA needed space, so it deleted the oldest eligible logs on its own. If you look at v$recovery_file_dest again as SYSDBA, usage is still high but RECLAIMABLE has grown. That is normal.' },
+      { text: 'Leave SQL*Plus and write a record', hint: 'exit\necho "ORA-00257: FRA 100%, reclaimable 0. Deletion policy APPLIED ON ALL STANDBY, but orclstby was left APPLY-OFF after maintenance three days ago and did not apply logs. Resumed with APPLY-ON -> FRA deleted the applied logs automatically, app connections OK. Prevention: check APPLY-ON after maintenance, monitor apply lag." > ~/fra_dg_note.txt', done: () => !mode && /\S/.test((node('/home/oracle/fra_dg_note.txt') || {}).txt || '') },
+    ],
+    field: 'For FRA alerts, do not look at the usage percentage alone; use (SPACE_USED - SPACE_RECLAIMABLE) / SPACE_LIMIT. On a primary with a deletion policy, apply lag on the standby turns directly into an FRA space problem, so monitor Apply Lag as well. If the standby must be disconnected for a long time, calculate in advance how much will pile up in the FRA meanwhile.',
+    sources: ['e00257', 'rmcfg19', 'varclog', 'dgrman'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -13562,8 +13828,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null;
-  if (S.stage === 35) { makeWorld35(L.id - 340); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null;
+  if (S.stage === 36) { makeWorld36(L.id - 350); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 35) { makeWorld35(L.id - 340); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 34) { makeWorld34(L.id - 330); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 33) { makeWorld33(L.id - 320); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 32) { makeWorld32(L.id - 310); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -13640,7 +13907,8 @@ function checkLesson(ev) {
 const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' }, 29: { name: 'Stage 29 · Resource Manager and automated maintenance', sub: 'Stage 29 · Resource plans, consumer groups, maintenance windows and automated tasks' }, 30: { name: 'Stage 30 · ASM operations', sub: 'Stage 30 · Disk group space, adding disks and rebalance, OFFLINE disks, asmcmd' }, 31: { name: 'Stage 31 · RAC global cache waits', sub: 'Stage 31 · gc buffer busy, sequences and reverse key indexes, gc block lost and the interconnect' }, 32: { name: 'Stage 32 · Creating databases and Oracle Restart', sub: 'Stage 32 · CREATE DATABASE, DBCA silent mode, registering automatic startup with srvctl' },
   33: { name: 'Stage 33 · Performance comparison and memory', sub: 'Stage 33 · AWR compare periods, real-time SQL monitoring, PGA limit' },
   34: { name: 'Stage 34 · SQL*Loader and LogMiner', sub: 'Stage 34 · File loads and rejected rows, the ERRORS limit, finding who deleted rows from the redo' },
-  35: { name: 'Stage 35 · Running PL/SQL objects', sub: 'Stage 35 · INVALID objects and SHOW ERRORS, package state and ORA-04068, checking release impact' } };
+  35: { name: 'Stage 35 · Running PL/SQL objects', sub: 'Stage 35 · INVALID objects and SHOW ERRORS, package state and ORA-04068, checking release impact'  },
+  36: { name: 'Stage 36 · Recovery advice and archive deletion policy', sub: 'Stage 36 · Data Recovery Advisor, the archived log deletion policy on a Data Guard primary, an FRA filled because of the standby' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
