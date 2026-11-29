@@ -14601,13 +14601,30 @@ LESSONS.push(
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
+/* 당직 모드: 장애 레슨 하나를 제목을 감춘 채 무작위로 받아 처리한다. 기록은 이 브라우저에만 남긴다. */
+let ONCALL_NEXT = null, ONCALL_TIMER = null;
+const ONCALL_EXTRA = [111, 112, 113, 151, 181, 182, 183, 211, 221, 222, 232, 262, 271, 291, 292, 301, 302, 331, 341, 351, 372];
+function oncallPool() { return LESSONS.filter(l => (l.short === 'Graduation mission' && stageOf(l) !== 10) || ONCALL_EXTRA.includes(l.id)).map(l => l.id); }
+function oncallLoad() { try { return JSON.parse(localStorage.getItem('ohb:dba:oncall') || '{}') || {}; } catch (e) { return {}; } }
+function oncallSave(o) { try { localStorage.setItem('ohb:dba:oncall', JSON.stringify(o)); } catch (e) {} }
+function startOncall(resumeId) {
+  const st = oncallLoad();
+  if (resumeId == null || !st.cur || st.cur.id !== resumeId) {
+    const pool = oncallPool(), recent = st.recent || []; let cand = pool.filter(x => !recent.includes(x)); if (!cand.length) cand = pool;
+    const id = cand[Math.floor(Math.random() * cand.length)];
+    st.cur = { id, start: Date.now(), peeks: 0, hints: 0, seen: {}, hinted: {} }; st.recent = [id].concat(recent).slice(0, 12); oncallSave(st);
+  }
+  ONCALL_NEXT = st.cur; startLesson(st.cur.id);
+}
+const mmss = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(t / 60)}:${p2(t % 60)}`; };
 try { prog = JSON.parse(localStorage.getItem('ohb:dba:done') || '{}') || {}; } catch (e) { prog = {}; }
 function saveProg() { try { localStorage.setItem('ohb:dba:done', JSON.stringify(prog)); } catch (e) {} }
 
 function startLesson(id) {
   const L = LESSONS.find(l => l.id === id) || LESSONS[0];
   Sess.begin(L.id, NOW.getTime());
-  cur = { L, idx: 0, hints: {}, done: false };
+  cur = { L, idx: 0, hints: {}, done: false, oncall: ONCALL_NEXT && ONCALL_NEXT.id === L.id ? ONCALL_NEXT : null }; ONCALL_NEXT = null;
+  if (ONCALL_TIMER) { clearInterval(ONCALL_TIMER); ONCALL_TIMER = null; }
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
@@ -14653,14 +14670,15 @@ function startLesson(id) {
   mode = null;
   termEl.innerHTML = ''; buildInput();
   document.getElementById('termTitle').textContent = S.host === 'laptop' ? 'laptop — my laptop' : `${S.hn} — ssh ${S.user}@${S.hn}`;
-  document.getElementById('brandSub').textContent = STAGES[S.stage].sub;
+  document.getElementById('brandSub').textContent = cur.oncall ? 'On-call mode · handling a random incident' : STAGES[S.stage].sub;
   if (S.host === 'db') print(`Last login: ${lastLogin()} from 10.0.1.25\n`);
-  print(note(`Stage ${dno(S.stage)}, lesson ${lessonNo(L)}. ${L.title}
+  print(note(cur.oncall ? 'An on-call page has come in. You are not told what the incident is. Read the note and the symptoms, find the cause yourself and fix it. Tasks appear only when you press "Show task", and the number of tasks shown, hints and the time taken are recorded.' : `Stage ${dno(S.stage)}, lesson ${lessonNo(L)}. ${L.title}
 Work through the task list from the top. If you are unsure, press "Hint". Type help to see the available commands.`));
   setPrompt(prompt());
   renderTabs(); renderMission(); renderNotes();
-  document.title = `${dno(S.stage)}-${lessonNo(L)}. ${L.title} · DBA Lab`;
-  if (location.hash !== '#lesson-' + L.id) history.replaceState(null, '', '#lesson-' + L.id);
+  document.title = cur.oncall ? 'On-call mode · DBA practice' : `${dno(S.stage)}-${lessonNo(L)}. ${L.title} · DBA Lab`;
+  { const h = (cur.oncall ? '#oncall-' : '#lesson-') + L.id; if (location.hash !== h) history.replaceState(null, '', h); }
+  if (cur.oncall) ONCALL_TIMER = setInterval(() => { const e = document.getElementById('ocTime'); if (e && cur && cur.oncall && !cur.done) e.textContent = mmss(Date.now() - cur.oncall.start); }, 1000);
   if (matchMedia('(min-width: 961px)').matches) inputEl.focus({ preventScroll: true });
   Sess.end(REPLAY);
 }
@@ -14687,7 +14705,7 @@ function checkLesson(ev) {
     cur.idx++; moved = true;
     // 한 명령이 다음 할 일까지 충족하면(예: grep -n ORA-) 함께 체크한다.
   }
-  if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
+  if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); if (cur.oncall) { oncallFinish(); renderNotes(); } renderTabs(); }
   if (moved) renderMission();
 }
 const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' }, 29: { name: 'Stage 29 · Resource Manager and automated maintenance', sub: 'Stage 29 · Resource plans, consumer groups, maintenance windows and automated tasks' }, 30: { name: 'Stage 30 · ASM operations', sub: 'Stage 30 · Disk group space, adding disks and rebalance, OFFLINE disks, asmcmd' }, 31: { name: 'Stage 31 · RAC global cache waits', sub: 'Stage 31 · gc buffer busy, sequences and reverse key indexes, gc block lost and the interconnect' }, 32: { name: 'Stage 32 · Creating databases and Oracle Restart', sub: 'Stage 32 · CREATE DATABASE, DBCA silent mode, registering automatic startup with srvctl' },
@@ -14706,8 +14724,9 @@ const stageLessons = (st) => LESSONS.filter(l => stageOf(l) === st);
 const lessonNo = (L) => stageLessons(stageOf(L)).indexOf(L) + 1;
 function renderTabs() {
   const st = stageOf(cur.L);
-  Course.render(document.getElementById('course'), { here: 'dba', stage: st, prog, onLocal: (k) => { const ls = stageLessons(k); startLesson((ls.find(l => !prog[l.id]) || ls[0]).id); } });
+  Course.render(document.getElementById('course'), { here: 'dba', stage: cur.oncall ? null : st, prog, onLocal: (k) => { const ls = stageLessons(k); startLesson((ls.find(l => !prog[l.id]) || ls[0]).id); } });
   const el = document.getElementById('tabs');
+  if (cur.oncall) { el.innerHTML = ''; return; }
   el.innerHTML = stageLessons(st).map((l, i) => `<button class="tab${prog[l.id] ? ' done' : ''}" type="button" data-id="${l.id}" aria-current="${cur && cur.L.id === l.id}"><span class="n">${prog[l.id] ? '✓' : i + 1}</span>${l.short}</button>`).join('');
   el.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => startLesson(+b.dataset.id)));
   const a = el.querySelector('[aria-current="true"]'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -14715,6 +14734,7 @@ function renderTabs() {
 function whyOf(t) { return typeof t.why === 'function' ? t.why() : t.why; }
 function hintBody(t) { const h = typeof t.hint === 'function' ? t.hint() : t.hint; return esc(h) + (window.Tips ? Tips.html(h, esc) : ''); }
 function renderMission() {
+  if (cur.oncall) return renderOncall();
   const L = cur.L; const el = document.getElementById('mission');
   if (cur.peek != null && cur.peek <= cur.idx) cur.peek = null;
   const items = L.tasks.map((t, i) => {
@@ -14731,18 +14751,51 @@ function renderMission() {
     <p class="situation"><span class="who">${L.who}</span>${typeof L.situation === 'function' ? L.situation() : L.situation}</p>
     <div><h2>Tasks (${cur.idx}/${L.tasks.length})</h2>${cur.done ? '' : '<p class="task-guide">Tasks open one at a time from the top. You do not click the list; you <b>type commands in the terminal</b>, and when you finish the current task (the one with the bold border) it is checked ✓ automatically and the next one opens. If you get stuck, press "Hint".</p>'}<ol class="tasks">${items}</ol></div>
     ${cur.done ? `<div class="lesson-done"><b>Lesson complete!</b> ${sameStage ? `Next is "${next.title}".` : next ? `You have finished all of stage ${dno(st)}. Next is ${STAGES[stageOf(next)].name}.` : away ? `You have finished all of stage ${dno(st)}. Next is stage ${away.stage} · ${away.name}.` : `You have finished all of stage ${dno(st)}.`}</div>` : ''}
-    <div class="row-btns">${cur.done && next ? `<button class="btn primary" type="button" id="nextBtn">${sameStage ? 'Next lesson →' : `Start stage ${dno(stageOf(next))} →`}</button>` : cur.done && away ? `<a class="btn primary" href="${away.href}">Start stage ${away.stage} →</a>` : ''}<button class="btn" type="button" id="resetBtn">Restart lesson</button></div>
+    <div class="row-btns">${cur.done && next ? `<button class="btn primary" type="button" id="nextBtn">${sameStage ? 'Next lesson →' : `Start stage ${dno(stageOf(next))} →`}</button>` : cur.done && away ? `<a class="btn primary" href="${away.href}">Start stage ${away.stage} →</a>` : ''}<button class="btn" type="button" id="resetBtn">Restart lesson</button><button class="btn" type="button" id="oncallBtn">🔔 On-call mode: take a random incident</button></div>
     <p class="autosave">Your work is saved automatically in this browser and continues after a refresh. A hard refresh (Ctrl+F5; Cmd+Shift+R in Chrome on Mac; Option+Cmd+R in Safari on Mac) or pressing "Restart lesson" starts over from the beginning.</p>`;
   const ct = document.getElementById('curTask'); const t = L.tasks[cur.idx];
   ct.innerHTML = cur.done ? `<b>Done</b>You have finished lesson ${lessonNo(L)}. Move on to the next lesson below.` : `<b>Task ${cur.idx + 1}/${L.tasks.length}</b>${t.text}<button class="hint-btn" type="button" data-i="${cur.idx}">${cur.hints[cur.idx] ? 'Hide hint' : 'Hint'}</button>${cur.hints[cur.idx] ? `<div class="hint">${hintBody(t)}</div>` : ''}`;
   document.querySelectorAll('#mission .hint-btn, #curTask .hint-btn').forEach(b => b.addEventListener('click', () => { cur.hints[b.dataset.i] = !cur.hints[b.dataset.i]; Sess.hints(cur.hints); renderMission(); }));
   const nb = document.getElementById('nextBtn'); if (nb) nb.addEventListener('click', () => { startLesson(next.id); window.scrollTo({ top: 0 }); });
   document.getElementById('resetBtn').addEventListener('click', () => startLesson(L.id));
+  document.getElementById('oncallBtn').addEventListener('click', () => { startOncall(); window.scrollTo({ top: 0 }); });
   el.querySelectorAll('.task.todo').forEach(li => { const tog = (e) => { if (e.target.closest('[data-goto]')) return; cur.peek = cur.peek === +li.dataset.i ? null : +li.dataset.i; renderMission(); const n = el.querySelector(`.task.todo[data-i="${li.dataset.i}"]`); if (n) n.focus({ preventScroll: true }); }; li.addEventListener('click', tog); li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(e); } }); });
   el.querySelectorAll('[data-goto="term"]').forEach(b => b.addEventListener('click', () => { cur.peek = null; renderMission(); const tc = document.querySelector('.term-card'); if (tc) tc.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (inputEl && !inputEl.closest('[hidden]')) inputEl.focus({ preventScroll: true }); }));
 }
+function oncallFinish() {
+  const o = cur.oncall; o.end = Date.now(); const st = oncallLoad();
+  st.log = [{ id: cur.L.id, ms: o.end - o.start, peeks: o.peeks, hints: o.hints, at: o.end }].concat(st.log || []).slice(0, 30); st.cur = null; oncallSave(st);
+}
+function renderOncall() {
+  const L = cur.L, o = cur.oncall; const el = document.getElementById('mission');
+  const save = () => { const st = oncallLoad(); if (st.cur && st.cur.id === L.id && !cur.done) { st.cur = o; oncallSave(st); } };
+  const items = L.tasks.map((t, i) => {
+    const stt = i < cur.idx ? 'done' : i === cur.idx ? 'cur' : 'todo';
+    if (stt === 'todo') return `<li class="task todo"><div class="task-row"><span class="box" aria-hidden="true">${i + 1}</span><span class="txt">Task ${i + 1}</span><span class="lock">🔒 Locked</span></div></li>`;
+    if (stt === 'done') return `<li class="task done"><div class="task-row"><span class="box" aria-hidden="true">✓</span><span class="txt">${t.text}</span></div>${t.why && i === cur.idx - 1 ? `<div class="explain">${whyOf(t)}</div>` : t.why ? `<details class="explain"><summary>Show explanation again</summary>${whyOf(t)}</details>` : ''}</li>`;
+    const shown = o.seen[i];
+    return `<li class="task cur"><div class="task-row"><span class="box" aria-hidden="true"></span><span class="txt">${shown ? t.text : `Task ${i + 1}: first try to work out what needs to be done.`}</span>${shown ? `<button class="hint-btn" type="button" data-i="${i}">${cur.hints[i] ? 'Hide hint' : 'Hint'}</button>` : `<button class="hint-btn" type="button" data-show="${i}">Show task</button>`}</div>${shown && cur.hints[i] ? `<div class="hint">${hintBody(t)}</div>` : ''}</li>`;
+  }).join('');
+  const where = `Stage ${dno(stageOf(L))} lesson ${lessonNo(L)}`;
+  const log = (oncallLoad().log || []);
+  const best = log.filter(x => x.id === L.id).sort((a, b) => a.ms - b.ms)[0];
+  el.innerHTML = `<div class="eyebrow"><b>🔔 On-call mode</b> / elapsed <span id="ocTime">${mmss((o.end || Date.now()) - o.start)}</span> / tasks shown ${o.peeks} · hints ${o.hints}</div>
+    <h1>${cur.done ? `Resolved: ${L.title}` : 'An on-call page has come in'}</h1>
+    <p class="situation"><span class="who">${L.who}</span>${typeof L.situation === 'function' ? L.situation() : L.situation}</p>
+    <div><h2>Tasks (${cur.idx}/${L.tasks.length})</h2>${cur.done ? '' : '<p class="task-guide">In on-call mode the task text is hidden. Read the note and the symptoms and check things yourself in the terminal. When you handle a step correctly it is ticked ✓ automatically. If you get stuck, press "Show task", then "Hint".</p>'}<ol class="tasks">${items}</ol></div>
+    ${cur.done ? `<div class="lesson-done"><b>Incident resolved!</b> Time taken ${mmss(o.end - o.start)}, tasks shown ${o.peeks}, hints ${o.hints}. This page was ${where} "${L.title}".${best && log.filter(x => x.id === L.id).length > 1 ? ` Your best time for this incident is ${mmss(best.ms)}.` : ''}</div>` : ''}
+    <div class="row-btns"><button class="btn primary" type="button" id="ocNext">${cur.done ? 'Take another page →' : 'Switch to another page'}</button>${cur.done ? `<a class="btn" href="#lesson-${L.id}">Open ${where} as a lesson</a>` : '<button class="btn" type="button" id="ocQuit">Stop on-call and go to the lesson</button>'}</div>
+    <p class="autosave">On-call mode shows a randomly chosen incident lesson (each stage's graduation mission and incident lessons) with its title hidden. Records (time taken, tasks shown and hints) are kept only in this browser.</p>`;
+  const ct = document.getElementById('curTask'); const t = L.tasks[cur.idx];
+  ct.innerHTML = cur.done ? `<b>Done</b>You handled the page. Take another one below.` : o.seen[cur.idx] ? `<b>Task ${cur.idx + 1}/${L.tasks.length}</b>${t.text}<button class="hint-btn" type="button" data-i="${cur.idx}">${cur.hints[cur.idx] ? 'Hide hint' : 'Hint'}</button>${cur.hints[cur.idx] ? `<div class="hint">${hintBody(t)}</div>` : ''}` : `<b>Task ${cur.idx + 1}/${L.tasks.length}</b>Work it out yourself.<button class="hint-btn" type="button" data-show="${cur.idx}">Show task</button>`;
+  document.querySelectorAll('#mission [data-show], #curTask [data-show]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.show; if (!o.seen[i]) { o.seen[i] = true; o.peeks++; save(); } renderMission(); }));
+  document.querySelectorAll('#mission [data-i].hint-btn, #curTask [data-i].hint-btn').forEach(b => b.addEventListener('click', () => { const i = b.dataset.i; cur.hints[i] = !cur.hints[i]; if (cur.hints[i] && !o.hinted[i]) { o.hinted[i] = true; o.hints++; save(); } Sess.hints(cur.hints); renderMission(); }));
+  document.getElementById('ocNext').addEventListener('click', () => { startOncall(); window.scrollTo({ top: 0 }); });
+  const q = document.getElementById('ocQuit'); if (q) q.addEventListener('click', () => { const st = oncallLoad(); st.cur = null; oncallSave(st); startLesson(L.id); });
+}
 function renderNotes() {
   const L = cur.L;
+  if (cur.oncall && !cur.done) { document.getElementById('fieldNote').innerHTML = '<h2>Field notes</h2><p>In on-call mode the field notes and sources are shown after you finish.</p>'; document.getElementById('sources').innerHTML = ''; return; }
   document.getElementById('fieldNote').innerHTML = `<h2>Field notes</h2><p>${L.field}</p>`;
   const src = L.sources.map(k => SRC[k]).filter(Boolean);
   document.getElementById('sources').innerHTML = `<h2>Evidence and sources</h2>${src.length ? `<ul>${src.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul>` : '<p>This lesson covers basic Linux commands, so no document is cited. For the output format of commands, see the notes below.</p>'}`;
@@ -14753,9 +14806,11 @@ document.getElementById('themeBtn').addEventListener('click', () => {
   const r = document.documentElement; const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('ohb:theme', JSON.stringify(r.dataset.theme)); } catch (e) {}
 });
-window.addEventListener('hashchange', () => { const m = /^#lesson-(\d+)$/.exec(location.hash); if (m && LESSONS.some(l => l.id === +m[1]) && (!cur || +m[1] !== cur.L.id)) startLesson(+m[1]); });
+window.addEventListener('hashchange', () => { if (location.hash === '#oncall') { startOncall(); return; } const m = /^#lesson-(\d+)$/.exec(location.hash); if (m && LESSONS.some(l => l.id === +m[1]) && (!cur || +m[1] !== cur.L.id || cur.oncall)) startLesson(+m[1]); });
 const m0 = /^#lesson-(\d+)$/.exec(location.hash);
-{ const hid = m0 && LESSONS.some(l => l.id === +m0[1]) ? +m0[1] : null; const rid = Sess.lessonToResume(hid); startLesson(rid != null && LESSONS.some(l => l.id === rid) ? rid : hid != null ? hid : LESSONS[0].id); }
+const oc0 = /^#oncall(?:-(\d+))?$/.exec(location.hash);
+if (oc0) startOncall(oc0[1] ? +oc0[1] : null);
+else { const hid = m0 && LESSONS.some(l => l.id === +m0[1]) ? +m0[1] : null; const rid = Sess.lessonToResume(hid); startLesson(rid != null && LESSONS.some(l => l.id === rid) ? rid : hid != null ? hid : LESSONS[0].id); }
 </script>
 </body>
 </html>

@@ -60,7 +60,8 @@
 .course-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
 .course-head b { color: var(--ink); font-weight: 600; font-size: 12.5px; }
 .course-head .all { font-family: var(--font-mono); font-size: 11.5px; }
-.course-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(${STAGES.length}, minmax(0, 1fr)); gap: 6px; }
+.course-steps { list-style: none; margin: 0; padding: 0 0 6px; display: grid; grid-auto-flow: column; grid-auto-columns: 138px; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.course-steps > li { scroll-snap-align: start; }
 .course-step { display: grid; grid-template-rows: auto 1fr auto; gap: 3px; height: 100%; box-sizing: border-box; padding: 7px 10px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--muted); text-decoration: none; text-align: left; font: inherit; cursor: pointer; width: 100%; }
 .course-step:hover { border-color: var(--muted); color: var(--ink); }
 .course-step[aria-current="step"] { background: var(--panel); border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -71,9 +72,8 @@
 .course-step .bar i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
 .course-step .cnt { font-family: var(--font-mono); font-size: 11px; }
 .course-step.complete .cnt { color: var(--ok); }
-@media (max-width: 900px) and (min-width: 561px) { .course-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
-  .course-steps { gap: 4px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .course-steps { gap: 4px; grid-auto-columns: 112px; }
   .course-step { padding: 6px 7px 7px; }
   .course-step .nm { font-size: 12px; }
   .course-step .grp { display: none; }
@@ -104,6 +104,9 @@
     });
     el.innerHTML = `<div class="course-head"><b>Lab course</b><span class="all">${doneAll}/${total} done overall</span></div><ol class="course-steps">${items.join('')}</ol>`;
     el.querySelectorAll('button.course-step').forEach(b => b.addEventListener('click', () => { if (+b.dataset.stage !== opts.stage) opts.onLocal(+b.dataset.stage); }));
+    /* 단계가 많아 가로로 넘겨 보므로, 지금 단계가 보이게 목록만 옮긴다(페이지는 움직이지 않음). */
+    const ol = el.querySelector('.course-steps'), on = el.querySelector('[aria-current="step"]');
+    if (ol && on) { const li = on.parentElement; ol.scrollLeft = Math.max(0, li.offsetLeft - ol.offsetLeft - (ol.clientWidth - li.offsetWidth) / 2); }
   }
 
   /* 이 페이지의 마지막 단계를 마쳤을 때 이어지는 다른 페이지 단계 */

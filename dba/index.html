@@ -14140,13 +14140,30 @@ LESSONS.push(
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
+/* 당직 모드: 장애 레슨 하나를 제목을 감춘 채 무작위로 받아 처리한다. 기록은 이 브라우저에만 남긴다. */
+let ONCALL_NEXT = null, ONCALL_TIMER = null;
+const ONCALL_EXTRA = [111, 112, 113, 151, 181, 182, 183, 211, 221, 222, 232, 262, 271, 291, 292, 301, 302, 331, 341, 351, 372];
+function oncallPool() { return LESSONS.filter(l => (l.short === '졸업 미션' && stageOf(l) !== 10) || ONCALL_EXTRA.includes(l.id)).map(l => l.id); }
+function oncallLoad() { try { return JSON.parse(localStorage.getItem('ohb:dba:oncall') || '{}') || {}; } catch (e) { return {}; } }
+function oncallSave(o) { try { localStorage.setItem('ohb:dba:oncall', JSON.stringify(o)); } catch (e) {} }
+function startOncall(resumeId) {
+  const st = oncallLoad();
+  if (resumeId == null || !st.cur || st.cur.id !== resumeId) {
+    const pool = oncallPool(), recent = st.recent || []; let cand = pool.filter(x => !recent.includes(x)); if (!cand.length) cand = pool;
+    const id = cand[Math.floor(Math.random() * cand.length)];
+    st.cur = { id, start: Date.now(), peeks: 0, hints: 0, seen: {}, hinted: {} }; st.recent = [id].concat(recent).slice(0, 12); oncallSave(st);
+  }
+  ONCALL_NEXT = st.cur; startLesson(st.cur.id);
+}
+const mmss = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(t / 60)}:${p2(t % 60)}`; };
 try { prog = JSON.parse(localStorage.getItem('ohb:dba:done') || '{}') || {}; } catch (e) { prog = {}; }
 function saveProg() { try { localStorage.setItem('ohb:dba:done', JSON.stringify(prog)); } catch (e) {} }
 
 function startLesson(id) {
   const L = LESSONS.find(l => l.id === id) || LESSONS[0];
   Sess.begin(L.id, NOW.getTime());
-  cur = { L, idx: 0, hints: {}, done: false };
+  cur = { L, idx: 0, hints: {}, done: false, oncall: ONCALL_NEXT && ONCALL_NEXT.id === L.id ? ONCALL_NEXT : null }; ONCALL_NEXT = null;
+  if (ONCALL_TIMER) { clearInterval(ONCALL_TIMER); ONCALL_TIMER = null; }
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
@@ -14192,13 +14209,14 @@ function startLesson(id) {
   mode = null;
   termEl.innerHTML = ''; buildInput();
   document.getElementById('termTitle').textContent = S.host === 'laptop' ? 'laptop — 내 노트북' : `${S.hn} — ssh ${S.user}@${S.hn}`;
-  document.getElementById('brandSub').textContent = STAGES[S.stage].sub;
+  document.getElementById('brandSub').textContent = cur.oncall ? '당직 모드 · 무작위 장애 처리' : STAGES[S.stage].sub;
   if (S.host === 'db') print(`Last login: ${lastLogin()} from 10.0.1.25\n`);
-  print(note(`${dno(S.stage)}단계 레슨 ${lessonNo(L)}. ${L.title}\n할 일 목록을 위에서부터 차례로 해 보세요. 모르면 "힌트"를 누르세요. help 를 치면 쓸 수 있는 명령이 나옵니다.`));
+  print(note(cur.oncall ? '당직 호출이 왔습니다. 무슨 장애인지는 알려 주지 않습니다. 메모와 증상을 보고 직접 원인을 찾아 처리하세요. 할 일은 "할 일 보기"를 눌러야 보이고, 본 횟수와 힌트 횟수, 걸린 시간이 기록됩니다.' : `${dno(S.stage)}단계 레슨 ${lessonNo(L)}. ${L.title}\n할 일 목록을 위에서부터 차례로 해 보세요. 모르면 "힌트"를 누르세요. help 를 치면 쓸 수 있는 명령이 나옵니다.`));
   setPrompt(prompt());
   renderTabs(); renderMission(); renderNotes();
-  document.title = `${dno(S.stage)}-${lessonNo(L)}. ${L.title} · DBA 실습`;
-  if (location.hash !== '#lesson-' + L.id) history.replaceState(null, '', '#lesson-' + L.id);
+  document.title = cur.oncall ? '당직 모드 · DBA 실습' : `${dno(S.stage)}-${lessonNo(L)}. ${L.title} · DBA 실습`;
+  { const h = (cur.oncall ? '#oncall-' : '#lesson-') + L.id; if (location.hash !== h) history.replaceState(null, '', h); }
+  if (cur.oncall) ONCALL_TIMER = setInterval(() => { const e = document.getElementById('ocTime'); if (e && cur && cur.oncall && !cur.done) e.textContent = mmss(Date.now() - cur.oncall.start); }, 1000);
   if (matchMedia('(min-width: 961px)').matches) inputEl.focus({ preventScroll: true });
   Sess.end(REPLAY);
 }
@@ -14225,7 +14243,7 @@ function checkLesson(ev) {
     cur.idx++; moved = true;
     // 한 명령이 다음 할 일까지 충족하면(예: grep -n ORA-) 함께 체크한다.
   }
-  if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
+  if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); if (cur.oncall) { oncallFinish(); renderNotes(); } renderTabs(); }
   if (moved) renderMission();
 }
 const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' }, 28: { name: '28단계 · 파티셔닝 운영', sub: '28단계 · 파티션 추가, 파티션 프루닝, 파티션 삭제와 전역 인덱스' }, 29: { name: '29단계 · Resource Manager와 자동 유지 관리', sub: '29단계 · 자원 계획, 소비자 그룹, 유지 관리 창과 자동 작업' }, 30: { name: '30단계 · ASM 운영', sub: '30단계 · 디스크 그룹 공간, 디스크 추가와 재배치, OFFLINE 디스크, asmcmd' }, 31: { name: '31단계 · RAC 글로벌 캐시 대기', sub: '31단계 · gc buffer busy, 시퀀스와 역 키 인덱스, gc block lost와 인터커넥트' }, 32: { name: '32단계 · DB 만들기와 Oracle Restart', sub: '32단계 · CREATE DATABASE, DBCA 조용한 모드, srvctl로 자동 시작 등록' },
@@ -14244,8 +14262,9 @@ const stageLessons = (st) => LESSONS.filter(l => stageOf(l) === st);
 const lessonNo = (L) => stageLessons(stageOf(L)).indexOf(L) + 1;
 function renderTabs() {
   const st = stageOf(cur.L);
-  Course.render(document.getElementById('course'), { here: 'dba', stage: st, prog, onLocal: (k) => { const ls = stageLessons(k); startLesson((ls.find(l => !prog[l.id]) || ls[0]).id); } });
+  Course.render(document.getElementById('course'), { here: 'dba', stage: cur.oncall ? null : st, prog, onLocal: (k) => { const ls = stageLessons(k); startLesson((ls.find(l => !prog[l.id]) || ls[0]).id); } });
   const el = document.getElementById('tabs');
+  if (cur.oncall) { el.innerHTML = ''; return; }
   el.innerHTML = stageLessons(st).map((l, i) => `<button class="tab${prog[l.id] ? ' done' : ''}" type="button" data-id="${l.id}" aria-current="${cur && cur.L.id === l.id}"><span class="n">${prog[l.id] ? '✓' : i + 1}</span>${l.short}</button>`).join('');
   el.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => startLesson(+b.dataset.id)));
   const a = el.querySelector('[aria-current="true"]'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -14253,6 +14272,7 @@ function renderTabs() {
 function whyOf(t) { return typeof t.why === 'function' ? t.why() : t.why; }
 function hintBody(t) { const h = typeof t.hint === 'function' ? t.hint() : t.hint; return esc(h) + (window.Tips ? Tips.html(h, esc) : ''); }
 function renderMission() {
+  if (cur.oncall) return renderOncall();
   const L = cur.L; const el = document.getElementById('mission');
   if (cur.peek != null && cur.peek <= cur.idx) cur.peek = null;
   const items = L.tasks.map((t, i) => {
@@ -14269,18 +14289,51 @@ function renderMission() {
     <p class="situation"><span class="who">${L.who}</span>${typeof L.situation === 'function' ? L.situation() : L.situation}</p>
     <div><h2>할 일 (${cur.idx}/${L.tasks.length})</h2>${cur.done ? '' : '<p class="task-guide">할 일은 위에서부터 하나씩 열립니다. 목록을 누르는 것이 아니라 <b>터미널에 명령을 입력</b>해서, 테두리가 진한 지금 할 일을 마치면 자동으로 ✓ 표시가 되고 다음 할 일이 열립니다. 막히면 "힌트"를 누르세요.</p>'}<ol class="tasks">${items}</ol></div>
     ${cur.done ? `<div class="lesson-done"><b>레슨 완료!</b> ${sameStage ? `다음은 "${next.title}"입니다.` : next ? `${dno(st)}단계를 모두 마쳤습니다. 다음은 ${STAGES[stageOf(next)].name}입니다.` : away ? `${dno(st)}단계를 모두 마쳤습니다. 다음은 ${away.stage}단계 · ${away.name}입니다.` : `${dno(st)}단계를 모두 마쳤습니다.`}</div>` : ''}
-    <div class="row-btns">${cur.done && next ? `<button class="btn primary" type="button" id="nextBtn">${sameStage ? '다음 레슨 →' : `${dno(stageOf(next))}단계 시작 →`}</button>` : cur.done && away ? `<a class="btn primary" href="${away.href}">${away.stage}단계 시작 →</a>` : ''}<button class="btn" type="button" id="resetBtn">레슨 다시 시작</button></div>
+    <div class="row-btns">${cur.done && next ? `<button class="btn primary" type="button" id="nextBtn">${sameStage ? '다음 레슨 →' : `${dno(stageOf(next))}단계 시작 →`}</button>` : cur.done && away ? `<a class="btn primary" href="${away.href}">${away.stage}단계 시작 →</a>` : ''}<button class="btn" type="button" id="resetBtn">레슨 다시 시작</button><button class="btn" type="button" id="oncallBtn">🔔 당직 모드: 무작위 장애 받기</button></div>
     <p class="autosave">작업은 이 브라우저에 자동 저장되어 새로고침해도 이어집니다. 강력 새로고침(Ctrl+F5, 맥 크롬은 Cmd+Shift+R, 맥 사파리는 Option+Cmd+R)을 하거나 "레슨 다시 시작"을 누르면 처음부터 시작합니다.</p>`;
   const ct = document.getElementById('curTask'); const t = L.tasks[cur.idx];
   ct.innerHTML = cur.done ? `<b>완료</b>레슨 ${lessonNo(L)}을 마쳤습니다. 아래에서 다음 레슨으로 넘어가세요.` : `<b>할 일 ${cur.idx + 1}/${L.tasks.length}</b>${t.text}<button class="hint-btn" type="button" data-i="${cur.idx}">${cur.hints[cur.idx] ? '힌트 닫기' : '힌트'}</button>${cur.hints[cur.idx] ? `<div class="hint">${hintBody(t)}</div>` : ''}`;
   document.querySelectorAll('#mission .hint-btn, #curTask .hint-btn').forEach(b => b.addEventListener('click', () => { cur.hints[b.dataset.i] = !cur.hints[b.dataset.i]; Sess.hints(cur.hints); renderMission(); }));
   const nb = document.getElementById('nextBtn'); if (nb) nb.addEventListener('click', () => { startLesson(next.id); window.scrollTo({ top: 0 }); });
   document.getElementById('resetBtn').addEventListener('click', () => startLesson(L.id));
+  document.getElementById('oncallBtn').addEventListener('click', () => { startOncall(); window.scrollTo({ top: 0 }); });
   el.querySelectorAll('.task.todo').forEach(li => { const tog = (e) => { if (e.target.closest('[data-goto]')) return; cur.peek = cur.peek === +li.dataset.i ? null : +li.dataset.i; renderMission(); const n = el.querySelector(`.task.todo[data-i="${li.dataset.i}"]`); if (n) n.focus({ preventScroll: true }); }; li.addEventListener('click', tog); li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(e); } }); });
   el.querySelectorAll('[data-goto="term"]').forEach(b => b.addEventListener('click', () => { cur.peek = null; renderMission(); const tc = document.querySelector('.term-card'); if (tc) tc.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (inputEl && !inputEl.closest('[hidden]')) inputEl.focus({ preventScroll: true }); }));
 }
+function oncallFinish() {
+  const o = cur.oncall; o.end = Date.now(); const st = oncallLoad();
+  st.log = [{ id: cur.L.id, ms: o.end - o.start, peeks: o.peeks, hints: o.hints, at: o.end }].concat(st.log || []).slice(0, 30); st.cur = null; oncallSave(st);
+}
+function renderOncall() {
+  const L = cur.L, o = cur.oncall; const el = document.getElementById('mission');
+  const save = () => { const st = oncallLoad(); if (st.cur && st.cur.id === L.id && !cur.done) { st.cur = o; oncallSave(st); } };
+  const items = L.tasks.map((t, i) => {
+    const stt = i < cur.idx ? 'done' : i === cur.idx ? 'cur' : 'todo';
+    if (stt === 'todo') return `<li class="task todo"><div class="task-row"><span class="box" aria-hidden="true">${i + 1}</span><span class="txt">할 일 ${i + 1}</span><span class="lock">🔒 잠김</span></div></li>`;
+    if (stt === 'done') return `<li class="task done"><div class="task-row"><span class="box" aria-hidden="true">✓</span><span class="txt">${t.text}</span></div>${t.why && i === cur.idx - 1 ? `<div class="explain">${whyOf(t)}</div>` : t.why ? `<details class="explain"><summary>해설 다시 보기</summary>${whyOf(t)}</details>` : ''}</li>`;
+    const shown = o.seen[i];
+    return `<li class="task cur"><div class="task-row"><span class="box" aria-hidden="true"></span><span class="txt">${shown ? t.text : `할 일 ${i + 1}: 무엇을 해야 할지 먼저 스스로 찾아보세요.`}</span>${shown ? `<button class="hint-btn" type="button" data-i="${i}">${cur.hints[i] ? '힌트 닫기' : '힌트'}</button>` : `<button class="hint-btn" type="button" data-show="${i}">할 일 보기</button>`}</div>${shown && cur.hints[i] ? `<div class="hint">${hintBody(t)}</div>` : ''}</li>`;
+  }).join('');
+  const where = `${dno(stageOf(L))}단계 레슨 ${lessonNo(L)}`;
+  const log = (oncallLoad().log || []);
+  const best = log.filter(x => x.id === L.id).sort((a, b) => a.ms - b.ms)[0];
+  el.innerHTML = `<div class="eyebrow"><b>🔔 당직 모드</b> / 경과 <span id="ocTime">${mmss((o.end || Date.now()) - o.start)}</span> / 할 일 보기 ${o.peeks}번 · 힌트 ${o.hints}번</div>
+    <h1>${cur.done ? `처리 완료: ${L.title}` : '당직 호출이 왔습니다'}</h1>
+    <p class="situation"><span class="who">${L.who}</span>${typeof L.situation === 'function' ? L.situation() : L.situation}</p>
+    <div><h2>할 일 (${cur.idx}/${L.tasks.length})</h2>${cur.done ? '' : '<p class="task-guide">당직 모드에서는 할 일 내용이 가려져 있습니다. 메모와 증상을 보고 터미널에서 직접 확인해 보세요. 맞게 처리하면 할 일이 저절로 ✓ 표시됩니다. 막히면 "할 일 보기", 그다음 "힌트"를 누르세요.</p>'}<ol class="tasks">${items}</ol></div>
+    ${cur.done ? `<div class="lesson-done"><b>장애 처리 완료!</b> 걸린 시간 ${mmss(o.end - o.start)}, 할 일 보기 ${o.peeks}번, 힌트 ${o.hints}번. 이 호출은 ${where} "${L.title}"이었습니다.${best && log.filter(x => x.id === L.id).length > 1 ? ` 이 장애의 최고 기록은 ${mmss(best.ms)}입니다.` : ''}</div>` : ''}
+    <div class="row-btns"><button class="btn primary" type="button" id="ocNext">${cur.done ? '다른 호출 받기 →' : '다른 호출로 바꾸기'}</button>${cur.done ? `<a class="btn" href="#lesson-${L.id}">${where}로 다시 보기</a>` : '<button class="btn" type="button" id="ocQuit">당직 그만하고 레슨으로</button>'}</div>
+    <p class="autosave">당직 모드는 무작위로 고른 장애 레슨(각 단계의 졸업 미션과 장애 레슨)을 제목을 감춘 채 보여 줍니다. 기록(걸린 시간, 할 일 보기·힌트 횟수)은 이 브라우저에만 저장됩니다.</p>`;
+  const ct = document.getElementById('curTask'); const t = L.tasks[cur.idx];
+  ct.innerHTML = cur.done ? `<b>완료</b>당직 호출을 처리했습니다. 아래에서 다른 호출을 받으세요.` : o.seen[cur.idx] ? `<b>할 일 ${cur.idx + 1}/${L.tasks.length}</b>${t.text}<button class="hint-btn" type="button" data-i="${cur.idx}">${cur.hints[cur.idx] ? '힌트 닫기' : '힌트'}</button>${cur.hints[cur.idx] ? `<div class="hint">${hintBody(t)}</div>` : ''}` : `<b>할 일 ${cur.idx + 1}/${L.tasks.length}</b>스스로 찾아보세요.<button class="hint-btn" type="button" data-show="${cur.idx}">할 일 보기</button>`;
+  document.querySelectorAll('#mission [data-show], #curTask [data-show]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.show; if (!o.seen[i]) { o.seen[i] = true; o.peeks++; save(); } renderMission(); }));
+  document.querySelectorAll('#mission [data-i].hint-btn, #curTask [data-i].hint-btn').forEach(b => b.addEventListener('click', () => { const i = b.dataset.i; cur.hints[i] = !cur.hints[i]; if (cur.hints[i] && !o.hinted[i]) { o.hinted[i] = true; o.hints++; save(); } Sess.hints(cur.hints); renderMission(); }));
+  document.getElementById('ocNext').addEventListener('click', () => { startOncall(); window.scrollTo({ top: 0 }); });
+  const q = document.getElementById('ocQuit'); if (q) q.addEventListener('click', () => { const st = oncallLoad(); st.cur = null; oncallSave(st); startLesson(L.id); });
+}
 function renderNotes() {
   const L = cur.L;
+  if (cur.oncall && !cur.done) { document.getElementById('fieldNote').innerHTML = '<h2>현장 메모</h2><p>당직 모드에서는 처리를 마친 뒤에 현장 메모와 출처를 보여 줍니다.</p>'; document.getElementById('sources').innerHTML = ''; return; }
   document.getElementById('fieldNote').innerHTML = `<h2>현장 메모</h2><p>${L.field}</p>`;
   const src = L.sources.map(k => SRC[k]).filter(Boolean);
   document.getElementById('sources').innerHTML = `<h2>근거와 출처</h2>${src.length ? `<ul>${src.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul>` : '<p>이 레슨은 리눅스 기본 명령 사용법이라 따로 인용한 문서가 없습니다. 명령 출력 형식은 아래 참고 사항을 보세요.</p>'}`;
@@ -14291,9 +14344,11 @@ document.getElementById('themeBtn').addEventListener('click', () => {
   const r = document.documentElement; const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('ohb:theme', JSON.stringify(r.dataset.theme)); } catch (e) {}
 });
-window.addEventListener('hashchange', () => { const m = /^#lesson-(\d+)$/.exec(location.hash); if (m && LESSONS.some(l => l.id === +m[1]) && (!cur || +m[1] !== cur.L.id)) startLesson(+m[1]); });
+window.addEventListener('hashchange', () => { if (location.hash === '#oncall') { startOncall(); return; } const m = /^#lesson-(\d+)$/.exec(location.hash); if (m && LESSONS.some(l => l.id === +m[1]) && (!cur || +m[1] !== cur.L.id || cur.oncall)) startLesson(+m[1]); });
 const m0 = /^#lesson-(\d+)$/.exec(location.hash);
-{ const hid = m0 && LESSONS.some(l => l.id === +m0[1]) ? +m0[1] : null; const rid = Sess.lessonToResume(hid); startLesson(rid != null && LESSONS.some(l => l.id === rid) ? rid : hid != null ? hid : LESSONS[0].id); }
+const oc0 = /^#oncall(?:-(\d+))?$/.exec(location.hash);
+if (oc0) startOncall(oc0[1] ? +oc0[1] : null);
+else { const hid = m0 && LESSONS.some(l => l.id === +m0[1]) ? +m0[1] : null; const rid = Sess.lessonToResume(hid); startLesson(rid != null && LESSONS.some(l => l.id === rid) ? rid : hid != null ? hid : LESSONS[0].id); }
 </script>
 </body>
 </html>
