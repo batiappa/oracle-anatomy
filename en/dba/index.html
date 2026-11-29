@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 35) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE name COMPILE [BODY]  SHOW ERRORS [type name]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (stage 36) DEST_ID, APPLIED in V$ARCHIVED_LOG  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (stage 37 RAC) GV$PARAMETER  THREAD# in V$ARCHIVED_LOG  ALTER SYSTEM SET LOG_ARCHIVE_DEST_1=\'LOCATION=...\' SID=\'*\'  GRANT KEEP DATE TIME|SYSGUID TO user\n  (stage 38) DICTIONARY (DICT)  DICT_COLUMNS  V$IOSTAT_FILE  V$SYSTEM_EVENT  V$SQL  GRANT SELECT_CATALOG_ROLE TO user  (in the shell: iostat -x)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 35) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE name COMPILE [BODY]  SHOW ERRORS [type name]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (stage 36) DEST_ID, APPLIED in V$ARCHIVED_LOG  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (stage 37 RAC) GV$PARAMETER  THREAD# in V$ARCHIVED_LOG  ALTER SYSTEM SET LOG_ARCHIVE_DEST_1=\'LOCATION=...\' SID=\'*\'  GRANT KEEP DATE TIME|SYSGUID TO user\n  (stage 38) DICTIONARY (DICT)  DICT_COLUMNS  V$IOSTAT_FILE  V$SYSTEM_EVENT  V$SQL  GRANT SELECT_CATALOG_ROLE TO user  (in the shell: iostat -x)\n  (stage 39) V$THREAD  GV$INSTANCE  ALTER DATABASE DISABLE THREAD n  (in the shell: olsnodes, cluvfy, srvctl, dbca -silent -addInstance/-deleteInstance)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -14196,6 +14196,408 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   39단계. RAC 노드 추가와 삭제 (레슨 381~383)
+   근거: Clusterware Administration and Deployment Guide 19c 6장 Adding and Deleting Cluster Nodes,
+   RAC Administration and Deployment Guide 19c 11장 Adding and Deleting Oracle RAC from Nodes on Linux and UNIX Systems,
+   Grid Infrastructure Installation and Upgrade Guide for Linux 19c(설치 마법사, orainstRoot.sh·root.sh 위치, 19c에서 Grid용 addnode 스크립트 폐기 예정),
+   OLSNODES Command Reference, Cluster Verification Utility Reference, PRKO-03145·PRKO-03146 오류 도움말.
+   cluvfy·gridSetup.sh·addnode.sh·dbca·deinstall의 출력 문구는 문서 예시가 없어 실습용으로 줄여 쓰고 ⓘ로 알린다.
+   노드 이름, IP 주소, 인스턴스 이름은 설명용 예시다.
+   ===================================================================== */
+const C39 = () => S.c39;
+const C39_INV = '/u01/app/oraInventory';
+Object.assign(SRC, {
+  cwnode: ['Clusterware Administration and Deployment Guide 19c · Adding and Deleting Cluster Nodes', D19 + 'cwadd/adding-and-deleting-cluster-nodes.html'],
+  racnode: ['RAC Administration and Deployment Guide 19c · Adding and Deleting Oracle RAC from Nodes on Linux and UNIX Systems', D19 + 'racad/adding-and-deleting-oracle-rac-from-nodes-on-linux-and-unix-systems.html'],
+  cvuref: ['Clusterware Administration and Deployment Guide 19c · Cluster Verification Utility Reference', D19 + 'cwadd/cluster-verification-utility-reference.html'],
+  gilin: ['Grid Infrastructure Installation and Upgrade Guide for Linux 19c · Installing Oracle Standalone Cluster (orainstRoot.sh, root.sh)', D19 + 'cwlin/installing-oracle-standalone-cluster.html'],
+  prko3145: ['Database Error Messages · PRKO-03145 (-preferred requires -modifyconfig)', 'https://docs.oracle.com/en/error-help/db/prko-03145/'],
+});
+VIEWS['V$THREAD'] = { fixed: true, cols: [N('THREAD#'), C('STATUS', 6), C('ENABLED', 8), N('GROUPS'), C('INSTANCE', 80), Dt('OPEN_TIME')],
+  rows: () => { const g = C39(); if (!g) throw new SqlErr('ORA-00942: table or view does not exist', 0);
+    unverified('c39-thread', 'The V$THREAD columns (THREAD#, STATUS, ENABLED, INSTANCE) follow Database Reference 19c. STATUS is OPEN/CLOSED, and ENABLED is DISABLED/PRIVATE/PUBLIC. The group count and times are this lab\'s examples.');
+    return g.threads.map(t => ({ 'THREAD#': t.no, STATUS: t.open ? 'OPEN' : 'CLOSED', ENABLED: t.en ? 'PUBLIC' : 'DISABLED', GROUPS: 2, INSTANCE: t.inst, OPEN_TIME: t.open ? S.db.startTime : null })); } };
+
+/* 노드·인스턴스 목록에서 빠진 것을 걸러 본다 */
+const c39Insts = () => S.rac.insts.filter(i => !i.gone);
+function c39Note(f) { return () => !S.sql && !mode && S.hn === 'racnode1' && /\S/.test((node('/home/oracle/' + f) || {}).txt || ''); }
+
+/* ---------- ssh: 다른 노드로 들어가고 exit로 돌아온다 ---------- */
+{ const o = INTERACTIVE.ssh; INTERACTIVE.ssh = function (argv, done) {
+  const g = C39(); if (!g) return o(argv, done);
+  const tgt = argv.slice(1).find(a => !a.startsWith('-')) || ''; const m = /^(?:([^@]+)@)?([\w.-]+)$/.exec(tgt);
+  if (!m) { print(note('Format: ssh node_name (for example ssh racnode3). In this lab you go into another node, run commands, and come back with exit.')); done(); return; }
+  const user = m[1] || S.user, host = m[2].replace(/\.example\.com$/, '');
+  if (argv.slice(1).filter(a => !a.startsWith('-')).length > 1) { print(note('In this lab, go in with ssh node_name first, then type the commands separately.')); done(); return; }
+  if (!['racnode1', 'racnode2', 'racnode3'].includes(host)) { print(`ssh: Could not resolve hostname ${host}: Name or service not known\n`); S.lastCode = 255; done(); return; }
+  if (host === S.hn) { print(note(`You are already on ${host}.`)); done(); return; }
+  if (g.gone && g.gone[host]) { print(note(`${host} has already been removed from the cluster and handed over to the server team.`)); done(); return; }
+  if (user !== S.user) { print(note('In this lab you go in as the current user (ssh node_name). To be another user, switch with su after you go in.')); done(); return; }
+  const go = () => {
+    S.stack.push({ user: S.user, cwd: S.cwd, env: Object.assign({}, S.env), umask: S.umask, lim: S.lim, hn: S.hn, ssh: true });
+    S.hn = host; S.env.HOSTNAME = host; S.cwd = USERS[S.user].home; S.ev.type = 'ssh'; S.ev.ssh = host; S.lastCode = 0;
+    print(`Last login: ${new Date(Date.now() - 86400000 * 3).toString().slice(0, 24)} from 10.0.3.11\n`); done();
+  };
+  if (S.user === 'root') {
+    mode = { type: 'password', onSubmit(v) { if (v === USERS.root.pass) go(); else { print('Permission denied, please try again.\n'); S.lastCode = 255; done(); } }, cancel() { done(); } };
+    setPrompt(`root@${host}'s password: `, true); return;
+  }
+  unverified('c39-ssh', 'Clusterware chapter 6 prerequisites: SSH is configured when Clusterware is installed (installation users connect without a password). In this lab too, oracle and grid go into other nodes without a password. root is simulated as asking for a password.');
+  go();
+}; }
+{ const o = INTERACTIVE.exit; INTERACTIVE.exit = function (argv, done) {
+  const top = S.stack[S.stack.length - 1];
+  if (C39() && top && top.ssh) { const from = S.hn; S.stack.pop(); print(`logout\nConnection to ${from} closed.\n`); S.user = top.user; S.cwd = top.cwd; S.env = top.env; S.umask = top.umask; S.lim = top.lim; S.hn = top.hn; S.ev.type = 'ssh-exit'; done(); return; }
+  return o(argv, done);
+}; INTERACTIVE.logout = function (argv, done) { INTERACTIVE.exit(argv, done); }; }
+{ const o = loginEnv; loginEnv = function (user) { o(user); if (C39() && user === 'grid') { S.env.ORACLE_HOME = GH; S.env.ORACLE_BASE = '/u01/app/grid'; S.env.PATH = S.env.PATH + ':' + GH + '/bin'; } if (C39()) S.env.HOSTNAME = S.hn; }; }
+
+/* ---------- cluvfy (Grid 홈 bin) ---------- */
+function c39Cvu(op, body, ok2) {
+  const d = new Date(); const L = [`CVU operation performed:      ${op}`, `Date:                         ${d.toString().slice(4, 24)}`, 'CVU home:                     ' + GH + '/', `User:                         ${S.user}`];
+  return body.join('\n') + '\n\n' + L.join('\n') + '\n' + racNote('c39-cvu', 'The cluvfy output is shortened for the lab. The "Verifying ... ...PASSED/FAILED" lines and the last sentence could not be verified against documentation examples, and the summary block at the end (CVU operation performed, Date, User) follows the shape of another command\'s example in the CVU reference. Documentation: run CVU as the user who will do the installation; it cannot be run as root.');
+}
+CMDS.cluvfy = function (argv) {
+  const g = C39(); if (!g) return fail('-bash: cluvfy: command not found\n', 127);
+  if (S.user === 'root') return fail(note('CVU reference 19c: run it as the user account that will do the installation; it cannot be run as root. Switch with su - grid.'), 1);
+  if (S.user !== 'grid') return fail(note('Grid Infrastructure on this cluster was installed by the grid user. Switch with su - grid and run it again.'), 1);
+  const a = argv.slice(1).map(x => x.toLowerCase()); const t = a.join(' '); const ev = S.ev;
+  const nIdx = a.indexOf('-n'); const nodes = nIdx >= 0 ? String(argv[nIdx + 2] || '').toLowerCase().split(',').filter(Boolean) : [];
+  const verbose = a.includes('-verbose');
+  if (/^stage -pre nodeadd\b/.test(t)) {
+    if (!nodes.length) return fail(note('Format: cluvfy stage -pre nodeadd -n node_to_add [-fixup] [-verbose] (example in Clusterware 19c chapter 6)'), 1);
+    if (nodes.some(n => n !== 'racnode3')) return fail(note('The node to add in this lab is racnode3.'), 1);
+    const hosts = (node('/etc/hosts') || {}).txt || ''; const vipOk = /^\s*10\.0\.3\.23\s+.*racnode3-vip/m.test(hosts);
+    ev.c39cvu = vipOk ? 'pre-ok' : 'pre-fail'; if (vipOk) g.preOk = true;
+    const body = ['Verifying Physical Memory ...PASSED', 'Verifying Swap Size ...PASSED', 'Verifying Free Space: racnode3:/u01/app/19.0.0/grid ...PASSED',
+      'Verifying User Existence: grid ...PASSED', 'Verifying User Existence: oracle ...PASSED', 'Verifying Group Existence: asmadmin ...PASSED',
+      'Verifying Users With Same UID: 54331 ...PASSED', 'Verifying Node Connectivity ...PASSED', 'Verifying Shared Storage Accessibility:/dev/oracleasm/disks/DATA01 ...PASSED',
+      vipOk ? 'Verifying Node VIP name resolution: racnode3-vip ...PASSED' : 'Verifying Node VIP name resolution: racnode3-vip ...FAILED\n  racnode3-vip: name could not be resolved on node racnode1',
+      '', vipOk ? 'Pre-check for node addition was successful.' : 'Pre-check for node addition was unsuccessful on all the nodes.'];
+    if (!verbose) body.splice(0, 9);
+    return { out: c39Cvu('stage -pre nodeadd', body), err: '', code: vipOk ? 0 : 1 };
+  }
+  if (/^stage -post nodeadd\b/.test(t)) {
+    if (!nodes.includes('racnode3')) return fail(note('Format: cluvfy stage -post nodeadd -n racnode3 [-verbose] (Clusterware 19c chapter 6, step 9)'), 1);
+    const okk = g.grid3 === 'root'; ev.c39cvu = okk ? 'post-ok' : 'post-fail';
+    return { out: c39Cvu('stage -post nodeadd', okk ? ['Verifying Node Connectivity ...PASSED', 'Verifying Cluster Integrity ...PASSED', 'Verifying Node Addition ...PASSED', 'Verifying Clusterware Version Consistency ...PASSED', '', 'Post-check for node addition was successful.'] : ['Verifying Node Addition ...FAILED\n  racnode3: Oracle Clusterware is not running on the node', '', 'Post-check for node addition was unsuccessful.']), err: '', code: okk ? 0 : 1 };
+  }
+  if (/^stage -post nodedel\b/.test(t)) {
+    if (!nodes.includes('racnode2')) return fail(note('Format: cluvfy stage -post nodedel -n deleted_node [-verbose] (Clusterware 19c chapter 6, step 6)'), 1);
+    const okk = !S.rac.nodes.some(n => n.name === 'racnode2'); ev.c39cvu = okk ? 'del-ok' : 'del-fail';
+    return { out: c39Cvu('stage -post nodedel', okk ? ['Verifying Node Removal ...PASSED', 'Verifying CRS Integrity ...PASSED', '', 'Post-check for node removal was successful.'] : ['Verifying Node Removal ...FAILED\n  racnode2 is still a member of the cluster', '', 'Post-check for node removal was unsuccessful.']), err: '', code: okk ? 0 : 1 };
+  }
+  if (/^comp peer\b/.test(t)) return ok(note('cluvfy comp peer -n node [-refnode reference_node] compares the new node\'s OS settings with an existing node (Clusterware 19c chapter 6, prerequisite step 5). This lab uses stage -pre nodeadd.'));
+  return ok(note('cluvfy in this lab: cluvfy stage -pre nodeadd -n node [-fixup] [-verbose], cluvfy stage -post nodeadd -n node [-verbose], cluvfy stage -post nodedel -n node [-verbose]'));
+};
+
+/* ---------- Grid 설치 마법사(노드 추가), root 스크립트, DB 홈 addnode.sh, deinstall ---------- */
+CMDS.c39gridsetup = function (argv) {
+  const g = C39(); if (!g) return ok();
+  if (S.user !== 'grid') return fail(note('Run gridSetup.sh as the Grid home owner (grid).'), 1);
+  if (S.hn !== 'racnode1') return fail(note('Run it on the existing node (racnode1).'), 1);
+  if (g.grid3 !== 'none') return fail(note('Adding racnode3 has already been started. Run the remaining root scripts on racnode3.'), 1);
+  if (!g.preOk) return fail(note('First pass the prerequisite check with cluvfy stage -pre nodeadd -n racnode3. The real wizard does the same check on the Perform Prerequisite Checks screen.'), 1);
+  g.grid3 = 'setup'; S.ev.c39grid = 'setup';
+  return ok(`Launching Oracle Grid Infrastructure Setup Wizard...\n\n` + note(`Lab: instead of the graphical wizard, the steps from Clusterware 19c chapter 6 are shown as text.
+  1) Select Configuration Option → "Add more nodes to the cluster"
+  2) Cluster Node Information → Add... → Public Hostname racnode3, Virtual Hostname racnode3-vip (no domain)
+  3) Perform Prerequisite Checks → check the summary → Install
+  4) As prompted, run ${C39_INV}/orainstRoot.sh as root on racnode3
+  5) Run ${GH}/root.sh as root on racnode3
+The Grid home has been copied to racnode3. Now run the root scripts on racnode3.
+Documentation: you can also run it without screens (silent) with a response file (gridSetup.rsp). In 19c the addnode script of the Grid home is deprecated, so the installer wizard is used (Grid Installation Guide 19c).`));
+};
+CMDS.c39orainst = function () {
+  const g = C39(); if (!g) return ok(); if (S.user !== 'root') return fail('-bash: Permission denied\n', 126);
+  if (S.hn !== 'racnode3') return fail(note('Run this script as root on the new node (racnode3). Go in with ssh racnode3.'), 1);
+  if (g.grid3 === 'none') return fail(note('First start adding the node with gridSetup.sh on racnode1.'), 1);
+  g.inv3 = true; S.ev.c39orainst = true;
+  return ok(`Changing permissions of ${C39_INV}.\nAdding read,write permissions for group.\nRemoving read,write,execute permissions for world.\n\nChanging groupname of ${C39_INV} to oinstall.\nThe execution of the script is complete.\n` + racNote('c39-orainst', 'The orainstRoot.sh output could not be verified against documentation examples. This script sets the permissions and group of the Oracle inventory directory.'));
+};
+CMDS.c39gridroot = function () {
+  const g = C39(); if (!g) return ok(); if (S.user !== 'root') return fail('-bash: Permission denied\n', 126);
+  if (S.hn === 'racnode1' || S.hn === 'racnode2') return fail(note(`Grid on ${S.hn} is already configured. This time run it on the new node racnode3.`), 1);
+  if (g.grid3 === 'none') return fail(note('First start adding the node with gridSetup.sh on racnode1.'), 1);
+  if (!g.inv3) return fail(note(`Documented order: run orainstRoot.sh (${C39_INV}/orainstRoot.sh) first.`), 1);
+  if (g.grid3 === 'root') return fail(note('Already run.'), 1);
+  g.grid3 = 'root'; S.rac.nodes.push({ name: 'racnode3', no: 3, up: true, crs: true, asm: true, lsnr: true }); if (S.rac.vipOn) S.rac.vipOn.racnode3 = 'racnode3';
+  S.ev.c39gridroot = true;
+  return ok(`Performing root user operation.\n\nThe following environment variables are set as:\n    ORACLE_OWNER= grid\n    ORACLE_HOME=  ${GH}\n...\n` + racNote('c39-root', 'The root.sh output is heavily shortened and could not be verified against documentation examples. In reality many step messages follow and it takes several minutes. When this script finishes, the Clusterware stack starts on racnode3 and it joins the cluster.'));
+};
+CMDS.c39addnode = function (argv) {
+  const g = C39(); if (!g) return ok();
+  if (S.user !== 'oracle') return fail(note('Run addnode.sh of the DB home as the user who installed Oracle RAC (oracle).'), 1);
+  if (S.hn !== 'racnode1') return fail(note('Run it in $ORACLE_HOME/addnode on the existing node (racnode1).'), 1);
+  const t = argv.slice(1).join(' ');
+  if (!/-silent/.test(t)) return fail(note('This lab has no screens, so only -silent is simulated. RAC 19c chapter 11: ./addnode.sh -silent "CLUSTER_NEW_NODES={node3}"'), 1);
+  const m = /CLUSTER_NEW_NODES='?\{([^}]*)\}'?/.exec(t); if (!m) return fail(note('Add "CLUSTER_NEW_NODES={racnode3}" including the quotes (RAC 19c chapter 11).'), 1);
+  const ns = m[1].split(',').map(x => x.trim().toLowerCase());
+  if (ns.join() !== 'racnode3') return fail(note('The node to extend the DB home to this time is racnode3.'), 1);
+  if (!S.rac.nodes.some(n => n.name === 'racnode3')) return fail(note('racnode3 is not in the cluster yet. Clusterware (Grid) must be extended first.'), 1);
+  if (g.oh3) return fail(note('racnode3 already has the DB home.'), 1);
+  g.oh3 = 'copied'; S.ev.c39addnode = true;
+  return ok(`Prepare Configuration in progress.\nCopy Files to Remote Nodes in progress.\nCopy Files to Remote Nodes successful.\n\nAs a root user, execute the following script(s):\n\t1. ${OH}/root.sh\n\nExecute ${OH}/root.sh on the following nodes:\n[racnode3]\n\nSuccessfully Setup Software.\n` + racNote('c39-addnode', 'The addnode.sh output is shortened for the lab and could not be verified against documentation examples. Documented order: addnode.sh on racnode1 → $ORACLE_HOME/root.sh as root on racnode3.'));
+};
+CMDS.c39ohroot = function () {
+  const g = C39(); if (!g) return ok(); if (S.user !== 'root') return fail('-bash: Permission denied\n', 126);
+  if (S.hn !== 'racnode3') return fail(note('Run this root.sh as root on the new node (racnode3).'), 1);
+  if (g.oh3 !== 'copied') return fail(note(g.oh3 ? 'Already run.' : 'First run $ORACLE_HOME/addnode/addnode.sh as oracle on racnode1.'), 1);
+  g.oh3 = 'root'; S.ev.c39ohroot = true;
+  return ok(`Performing root user operation.\n\nThe following environment variables are set as:\n    ORACLE_OWNER= oracle\n    ORACLE_HOME=  ${OH}\n\nEntries will be added to the /etc/oratab file as needed by\nDatabase Configuration Assistant when a database is created\nFinished running generic part of root script.\nNow product-specific root actions will be performed.\n` + racNote('c39-ohroot', 'The DB home root.sh output could not be verified against documentation examples.'));
+};
+CMDS.c39deinstoh = function (argv) {
+  const g = C39(); if (!g) return ok();
+  if (!argv.slice(1).includes('-local')) return fail(note('RAC 19c chapter 11: run deinstall -local on the node to delete. Without -local it tries to delete the home on every node, so be careful.'), 1);
+  if (S.user !== 'oracle') return fail(note('Delete the DB home as the oracle user.'), 1);
+  if (S.hn !== 'racnode2') return fail(note('Run it on the node to delete (racnode2). Go in with ssh racnode2.'), 1);
+  if (c39Insts().some(i => i.node === 'racnode2')) return fail(note('RAC 19c chapter 11: before deleting the DB home from a node, first delete that node\'s instance (dbca -deleteInstance).'), 1);
+  if (g.ohDel2) return fail(note('Already deleted.'), 1);
+  g.ohDel2 = true; S.ev.c39deinst = 'oh';
+  return ok(note(`Lab: in reality deinstall asks several questions (listeners to remove, y/n confirmation) and tells you the log location. Those messages could not be verified against documentation examples, so only the result is shown.
+Deleted the DB home (${OH}) on racnode2 and updated the inventories on the remaining nodes (RAC 19c chapter 11: deinstall -local updates inventories on the remaining nodes).`));
+};
+CMDS.c39deinstgh = function (argv) {
+  const g = C39(); if (!g) return ok();
+  if (!argv.slice(1).includes('-local')) return fail(note('Clusterware 19c chapter 6: without -local it deletes the Grid home on every node. Run deinstall -local on the node to delete.'), 1);
+  if (S.user !== 'grid') return fail(note('Clusterware 19c chapter 6, step 4: run it on the node to delete as the user who installed Clusterware (grid).'), 1);
+  if (S.hn !== 'racnode2') return fail(note('Run it on the node to delete (racnode2).'), 1);
+  if (!g.ohDel2) return fail(note('Order in RAC 19c chapter 11: delete the instance → DB home → Clusterware. Delete the DB home on racnode2 first.'), 1);
+  if (g.ghDel2) return fail(note('Already deleted.'), 1);
+  g.ghDel2 = true; const n = S.rac.nodes.find(x => x.name === 'racnode2'); if (n) n.up = false; S.ev.c39deinst = 'gh';
+  return ok(note(`Lab: in reality deinstall -local of the Grid home asks questions and, partway through, tells you a script to run as root. Those messages could not be verified, so only the result is shown.
+Clusterware on racnode2 is down and its configuration is removed. Now run crsctl delete node as root on a remaining node.`));
+};
+PATHBIN.add('cluvfy');
+for (const b of ['c39gridsetup', 'c39orainst', 'c39gridroot', 'c39addnode', 'c39ohroot', 'c39deinstoh', 'c39deinstgh']) PATHBIN.add(b);
+
+/* crsctl delete node, olsnodes는 그대로 */
+{ const old = CMDS.crsctl; CMDS.crsctl = function (argv) {
+  const g = C39(); if (!g) return old(argv);
+  const a = argv.slice(1).map(x => x.toLowerCase()); const t = a.join(' ');
+  if (/^delete node -n \S+$/.test(t)) {
+    const nm = a[3];
+    if (S.user !== 'root') return fail(note('Clusterware 19c chapter 6, step 5: run it as root on a node you are not deleting.'), 1);
+    if (nm === S.hn) return fail(note('Run it on a node you are not deleting (a remaining node).'), 1);
+    const n = S.rac.nodes.find(x => x.name === nm); if (!n) return fail(note(`${nm} is not a cluster node. Check with olsnodes.`), 1);
+    if (n.up) return fail(note(`Clusterware is still running on ${nm}. Documented order: first clean up the Grid home on the node to delete with deinstall -local. The real error message could not be verified.`), 1);
+    S.rac.nodes = S.rac.nodes.filter(x => x !== n); g.gone = Object.assign(g.gone || {}, { [nm]: true }); S.ev.c39del = nm;
+    return ok(racNote('c39-del', `Deleted ${nm} from the cluster configuration. In reality one CRS- message reporting success appears, but its wording could not be verified against documentation examples, so it is not shown.`));
+  }
+  if (/^unpin css/.test(t)) return ok(note('Clusterware 19c chapter 6, step 2: if olsnodes -s -t shows the node to delete is pinned, run crsctl unpin css. All nodes in this cluster are Unpinned, so it is not needed.'));
+  return old(argv);
+}; }
+
+/* ---------- srvctl: 인스턴스 목록, 서비스 구성 바꾸기 ---------- */
+{ const old = CMDS.srvctl; CMDS.srvctl = function (argv) {
+  const g = C39(); if (!g) return old(argv);
+  const verb = (argv[1] || '').toLowerCase(), obj = (argv[2] || '').toLowerCase(); const o = srvArgs(argv); const R = S.rac, ev = S.ev;
+  const dbOk = () => String(o.db || '').toLowerCase() === 'paydb';
+  if (['database', 'service', 'instance', 'inst'].includes(obj) && !dbOk()) return fail(note('Add -db paydb.'));
+  if (verb === 'status' && obj === 'database') { ev.srv = { verb, obj, n: c39Insts().length };
+    return ok(c39Insts().map(i => `Instance ${i.name} is running on node ${i.node}`).join('\n') + '\n'); }
+  if (verb === 'config' && obj === 'database') { ev.srv = { verb, obj, n: c39Insts().length };
+    return ok(`Database unique name: paydb\nDatabase name: PAYDB\nOracle home: ${OH}\nOracle user: oracle\nSpfile: ${S.db.params.spfile[1]}\nDatabase instances: ${c39Insts().map(i => i.name).join(',')}\nConfigured nodes: ${c39Insts().map(i => i.node).join(',')}\nDatabase is administrator managed\n` + racNote('srv-cfgdb39', 'The srvctl config database lines are a few picked from the real output, and their shape could not be verified against 19c documentation examples.')); }
+  if (verb === 'modify' && obj === 'service') {
+    const s = racSvc(o.service); if (!s) return fail(note('Give -service service_name (pay_oltp, pay_batch).'));
+    if (o.preferred && !o.modifyconfig) return fail(`PRKO-3145 : Option '-preferred' requires '-modifyconfig' option to be specified\n` + racNote('c39-prko', 'The PRKO-03145 wording is the same as the error help page. The number format on screen (PRKO-3145) could not be verified.'), 1);
+    if ((o.available || o.modifyconfig) && !o.preferred) return fail(`PRKO-3146 : Missing required '-preferred' option\n`, 1);
+    if (!o.preferred) return old(argv);
+    const list = (v) => v === true ? [] : String(v).toUpperCase().split(',').filter(Boolean);
+    const pref = list(o.preferred), avail = o.available ? list(o.available) : [];
+    const names = c39Insts().map(i => i.name);
+    const bad = pref.concat(avail).find(x => !names.includes(x)); if (bad) return fail(note(`${bad} is not an instance of this DB. Current instances: ${names.join(', ')}`));
+    s.pref = pref; s.avail = avail; ev.srv = { verb, obj, service: s.name };
+    return ok(racNote('c39-mod', 'Documentation: -modifyconfig is used together with -preferred to replace the service\'s preferred and available lists with the given values (PRKO-03145, PRKO-03146 error help). The lab assumes only the configuration changes and where it runs now stays the same, so starting and moving are done separately (the real behavior could not be verified).'));
+  }
+  if (verb === 'start' && obj === 'service') {
+    const s = racSvc(o.service); if (!s) return fail(note('Give -service service_name.'));
+    const targets = o.instance ? [String(o.instance).toUpperCase()] : s.pref;
+    for (const x of targets) { if (!s.pref.concat(s.avail).includes(x)) return fail(note(`${x} is not in the preferred/available list of ${s.name}. First add it to the configuration with srvctl modify service.`)); }
+    const add = targets.filter(x => !s.on.includes(x)); if (!add.length) return fail(note(`${s.name} is already running on that instance.`));
+    s.on = s.on.concat(add); ev.srv = { verb, obj, service: s.name, inst: add.join() };
+    return ok(racNote('c39-start', 'Used the form srvctl start service -db -service [-instance]. On success it may print nothing.'));
+  }
+  if (verb === 'status' && obj === 'service') { const r = old(argv); return r; }
+  return old(argv);
+}; }
+
+/* ---------- DBCA: 인스턴스 추가·삭제 (RAC 19c 11장, 조용한 모드) ---------- */
+{ const oDbca = INTERACTIVE.dbca; INTERACTIVE.dbca = function (argv, done) {
+  const g = C39(); if (!g) return oDbca(argv, done);
+  const end = (t) => { if (t) print(t); done(); };
+  const a = argv.slice(1); const o = {}; for (let i = 0; i < a.length; i++) { const m = /^-(\w+)$/.exec(a[i]); if (!m) continue; const v = a[i + 1] && !/^-/.test(a[i + 1]) ? a[++i] : true; o[m[1].toLowerCase()] = v; }
+  if (!o.silent) return end(note('This lab has no screens, so only -silent is simulated. RAC 19c chapter 11: dbca -silent -addInstance -nodeName node -gdbName global_db_name [-instanceName name -sysDBAUserName sys -sysDBAPassword password]'));
+  if (S.user !== 'oracle' || S.hn !== 'racnode1') return end(note('Run DBCA as the oracle user on racnode1.'));
+  if (String(o.gdbname || '').toUpperCase() !== 'PAYDB') return end(note('Give -gdbName PAYDB (global database name).'));
+  if (o.sysdbapassword && o.sysdbapassword !== 'Oracle#19c') return end(note('The SYSDBA password is wrong (the lab password is in the note). The real error message could not be verified.'));
+  if (!o.sysdbausername || !o.sysdbapassword) return end(note('In this lab, give -sysDBAUserName sys -sysDBAPassword password together (RAC 19c chapter 11, Table 11-1).'));
+  const R = S.rac;
+  if (o.addinstance) {
+    const nd = String(o.nodename || '').toLowerCase(); const nm = String(o.instancename || 'PAYDB3').toUpperCase();
+    if (nd !== 'racnode3') return end(note('-nodeName racnode3 (the node to add the instance on)'));
+    if (g.oh3 !== 'root') return end(note('racnode3 has no DB home yet. First finish addnode.sh and root.sh on racnode3 (order in RAC 19c chapter 11).'));
+    if (c39Insts().some(i => i.name === nm)) return end(note(`Instance ${nm} already exists.`));
+    const no = 3; R.insts.push({ name: nm, no, node: 'racnode3', up: true, start: new Date(), en: true, st: 'Open' });
+    g.threads.push({ no, open: true, en: true, inst: nm }); g.added = nm; S.ev.c39dbca = 'add';
+    print(`Adding instance\n${[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(p => p + '% complete').join('\n')}\nLook at the log file "${OB}/cfgtoollogs/dbca/PAYDB/PAYDB.log" for further details.\n`);
+    return end(racNote('c39-dbca-add', `The DBCA progress messages and log path could not be verified against documentation examples. Lab: DBCA is assumed to create instance ${nm} on racnode3, adding redo thread 3 and an UNDO tablespace, and to register the instance in the Clusterware configuration (srvctl). The documentation does not describe this part separately for administrator-managed databases.`));
+  }
+  if (o.deleteinstance) {
+    const nm = String(o.instancename || '').toUpperCase(); const i = c39Insts().find(x => x.name === nm);
+    if (!i) return end(note('Give -instanceName instance_to_delete (RAC 19c chapter 11: -instanceName is required).'));
+    if (o.nodelist && String(o.nodelist).toLowerCase() !== i.node) return end(note(`${nm} is on ${i.node}. -nodeList ${i.node}`));
+    if (!o.nodelist) return end(note(`When deleting an instance on another node (${i.node}), give -nodeList ${i.node} (RAC 19c chapter 11).`));
+    const used = R.svcs.filter(s => s.pref.includes(nm) || s.avail.includes(nm));
+    if (used.length) return end(note(`RAC 19c chapter 11: the instance to delete must be neither a preferred nor an available instance of any service. ${used.map(s => s.name).join(', ')} still uses ${nm}. First take it out with srvctl modify service ... -modifyconfig, and move running services. How the real DBCA refuses could not be verified.`));
+    i.gone = true; i.up = false; R.svcs.forEach(s => { s.on = s.on.filter(x => x !== nm); }); R.sess2 = R.sess2.filter(() => false);
+    const th = g.threads.find(t => t.inst === nm); if (th) { th.open = false; }
+    S.ev.c39dbca = 'del';
+    print(`Deleting instance\n${[20, 40, 60, 80, 100].map(p => p + '% complete').join('\n')}\nLook at the log file "${OB}/cfgtoollogs/dbca/PAYDB/PAYDB0.log" for further details.\n`);
+    return end(racNote('c39-dbca-del', 'The DBCA progress messages could not be verified against documentation examples. RAC 19c chapter 11: DBCA deregisters the instance from the listeners, and deletes the instance on that node, its Oracle Net configuration, and the OFA directory structure.'));
+  }
+  return end(note('DBCA in this lesson: -addInstance or -deleteInstance (RAC 19c chapter 11)'));
+}; }
+/* GV$INSTANCE에서 지운 인스턴스를 빼고, ALTER DATABASE DISABLE THREAD */
+{ const v = VIEWS['GV$INSTANCE']; const o = v.rows; v.rows = () => { const r = o(); if (!C39()) return r; return r.filter(x => c39Insts().some(i => i.no === x.INST_ID)); }; }
+{ const old = execSql; execSql = function (sql, raw) {
+  const g = C39(); if (g) { const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const m = /^ALTER DATABASE DISABLE (?:PUBLIC )?THREAD (\d+)$/i.exec(one);
+    if (m) { needOpen(); needDba(); const t = g.threads.find(x => x.no === +m[1]); if (!t) throw new SqlErr('ORA-01516: nonexistent log file, data file, or temporary file', 0);
+      if (t.open) return note(`Thread ${t.no} is still open (its instance is running). The real error message could not be verified.`);
+      t.en = false; S.ev.c39thread = t.no; return '\nDatabase altered.\n\n'; } }
+  return old(sql, raw);
+}; }
+
+/* ---------- 세계 ---------- */
+function makeWorld39(lid) {
+  makeWorld11(1);
+  const O = 'oracle', OI = 'oinstall'; const R = S.rac;
+  USERS.root.pass = 'Root#2026'; USERS.grid.pass = 'Grid#2026'; if (!(lookup('/home/grid') || {}).node) lookup('/home').node.c.grid = D('grid', OI, 0o700, {});
+  S.c39 = { kind: lid, grid3: 'none', inv3: false, oh3: null, preOk: false, threads: [{ no: 1, open: true, en: true, inst: 'PAYDB1' }, { no: 2, open: true, en: true, inst: 'PAYDB2' }], gone: {} };
+  const g = S.c39;
+  // 파일: Grid·DB 홈의 스크립트, 인벤토리
+  const gh = lookup(GH).node.c; gh['gridSetup.sh'] = F('grid', OI, 0o755, 3 * KB, { bin: 'c39gridsetup' }); gh['root.sh'] = F('root', OI, 0o755, 1 * KB, { bin: 'c39gridroot' });
+  gh.deinstall = D('grid', OI, 0o755, { deinstall: F('grid', OI, 0o755, 9 * KB, { bin: 'c39deinstgh' }) }); gh.bin.c.cluvfy = F('grid', OI, 0o755, 9 * KB, { bin: 'cluvfy' });
+  const ua = lookup('/u01/app').node.c; ua.oraInventory = D('grid', OI, 0o770, { 'orainstRoot.sh': F('grid', OI, 0o770, 1 * KB, { bin: 'c39orainst' }), 'oraInst.loc': F('grid', OI, 0o644, 'inventory_loc=/u01/app/oraInventory\ninst_group=oinstall\n') });
+  const oh = lookup(OH).node.c; oh['root.sh'] = F(O, OI, 0o755, 1 * KB, { bin: 'c39ohroot' });
+  oh.addnode = D(O, OI, 0o755, { 'addnode.sh': F(O, OI, 0o755, 3 * KB, { bin: 'c39addnode' }) }); oh.deinstall = D(O, OI, 0o755, { deinstall: F(O, OI, 0o755, 9 * KB, { bin: 'c39deinstoh' }) });
+  oh.bin.c.dbca = F(O, OI, 0o755, 7 * KB);
+  const etc = lookup('/etc').node.c;
+  const hosts = etc.hosts.txt.replace('10.0.3.12   racnode2.example.com racnode2\n', '10.0.3.12   racnode2.example.com racnode2\n10.0.3.13   racnode3.example.com racnode3\n')
+    .replace('192.168.10.12   racnode2-priv\n', '192.168.10.12   racnode2-priv\n192.168.10.13   racnode3-priv\n');
+  etc.hosts.txt = lid === 1 ? hosts : hosts.replace('10.0.3.22   racnode2-vip.example.com racnode2-vip\n', '10.0.3.22   racnode2-vip.example.com racnode2-vip\n10.0.3.23   racnode3-vip.example.com racnode3-vip\n');
+  const home = lookup('/home/oracle').node.c; delete home['rac_handover.txt'];
+  if (lid >= 2) { g.grid3 = 'root'; g.inv3 = true; g.preOk = true; R.nodes.push({ name: 'racnode3', no: 3, up: true, crs: true, asm: true, lsnr: true }); if (R.vipOn) R.vipOn.racnode3 = 'racnode3'; }
+  if (lid === 3) {
+    g.oh3 = 'root'; R.insts.push({ name: 'PAYDB3', no: 3, node: 'racnode3', up: true, start: ago(14, 21, 40), en: true, st: 'Open' }); g.threads.push({ no: 3, open: true, en: true, inst: 'PAYDB3' });
+    racSvc('pay_oltp').pref = ['PAYDB1', 'PAYDB2', 'PAYDB3']; racSvc('pay_oltp').on = ['PAYDB1', 'PAYDB2', 'PAYDB3'];
+  }
+  const memo = {
+    1: `[Request] infrastructure team 09:10
+- Payment volume has grown, so we decided to add a new server racnode3 to the cluster. Today we only extend Clusterware (Grid).
+- The server team says they finished preparing the OS on racnode3 (packages, kernel parameters, grid and oracle users and groups with the same UID/GID as existing nodes, ASM disks attached, SSH).
+- racnode3 addresses: public 10.0.3.13, VIP 10.0.3.23 (racnode3-vip), private 192.168.10.13
+- Lab passwords: grid Grid#2026, root Root#2026 (in real operations never write them in a file like this.)
+- When done, write the result in ~/node_add_note.txt.
+`,
+    2: `[Request] infrastructure team 10:00
+- Yesterday we added racnode3 to Clusterware (3 nodes in olsnodes). Today we extend the DB side.
+- Copy the DB home to racnode3, add a third instance PAYDB3 to PAYDB, and make the payment service pay_oltp run on PAYDB3 too.
+- Lab passwords: SYS Oracle#19c, root Root#2026
+- When done, write it in ~/instance_add_note.txt.
+`,
+    3: `[Request] infrastructure team lead 14:00
+- racnode2 is an old server whose warranty has ended, and it is returned this week. Now that racnode3 is in, take racnode2 out of the cluster cleanly.
+- The settlement batch pay_batch now runs on racnode2 (PAYDB2). Move it to PAYDB3 so the batch is not interrupted.
+- Lab passwords: SYS Oracle#19c, grid Grid#2026, root Root#2026
+- When done, write it in ~/node_remove_note.txt.
+`,
+  };
+  home['handover.txt'] = F(O, OI, 0o644, memo[lid], { mt: ago(0, lid === 3 ? 14 : 9, 10) });
+}
+
+/* ---------- 레슨 ---------- */
+const c39Ols = 'olsnodes -n -s -t';
+LESSONS.push(
+  { id: 381, stage: 39, title: 'Adding a new server to the cluster: extending Clusterware', short: 'Add node (Grid)', start: 'oracle',
+    who: 'Infrastructure team request (09:10)',
+    situation: 'Payment volume has grown, so a new server racnode3 joins the 2-node cluster. The order is Clusterware (Grid) first, then the DB home and instance. Today you extend Grid. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Look at the current cluster nodes', hint: c39Ols, done: ev => ev.olsnodes && ev.olsnodes.n && ev.olsnodes.s,
+        why: 'OLSNODES 19c: -n is the node number, -s the status (active/inactive), and -t whether the node is pinned. root, the Clusterware installation user and the database installation user can all run it.' },
+      { text: 'Switch to the grid user and run the node-addition prerequisite check', hint: 'su - grid\n(password is Grid#2026 from the note)\ncluvfy stage -pre nodeadd -n racnode3 -verbose', done: ev => ev.c39cvu === 'pre-fail' || C39().preOk,
+        why: 'Clusterware 19c chapter 6: before adding a node, use CVU to check that the new node is prepared to match the existing cluster. CVU is run as the user who will do the installation (grid), not as root. It failed because the name racnode3-vip could not be resolved. The note has the VIP address, but the line is missing from /etc/hosts.' },
+      { text: 'Switch to root and add racnode3-vip to /etc/hosts', hint: 'exit\nsu -\n(password is Root#2026 from the note)\necho "10.0.3.23   racnode3-vip.example.com racnode3-vip" >> /etc/hosts\ngrep racnode3 /etc/hosts', done: () => /^\s*10\.0\.3\.23\s+.*racnode3-vip/m.test((node('/etc/hosts') || {}).txt || ''),
+        why: 'In practice the same line must be in /etc/hosts (or DNS) on every node. This lab fixes only racnode1\'s file. The VIP is an address Clusterware brings up and manages, so it is not configured on the server beforehand; only the name is registered.' },
+      { text: 'Go back to grid and run the prerequisite check again', hint: 'exit\nsu - grid\n(password is Grid#2026 from the note)\ncluvfy stage -pre nodeadd -n racnode3', done: ev => ev.c39cvu === 'pre-ok' },
+      { text: 'Add the node with the Grid installer wizard', hint: '$ORACLE_HOME/gridSetup.sh', done: () => C39().grid3 !== 'none',
+        why: 'Clusterware 19c chapter 6: run gridSetup.sh on an existing node, choose "Add more nodes to the cluster", and enter the new node and VIP names. Grid Installation Guide 19c: the addnode script of the Grid home is deprecated in 19c and the installer wizard is used. The grid user\'s ORACLE_HOME is the Grid home.' },
+      { text: 'Go into racnode3 as root and run the two root scripts', hint: 'exit\nsu -\n(password is Root#2026 from the note)\nssh racnode3\n(root password Root#2026)\n/u01/app/oraInventory/orainstRoot.sh\n/u01/app/19.0.0/grid/root.sh', done: () => C39().grid3 === 'root',
+        why: 'Documented order: first orainstRoot.sh in the inventory directory, then root.sh in the Grid home, as root on the new node. When root.sh finishes, Clusterware starts on racnode3 and it joins the cluster.' },
+      { text: 'Return to racnode1 and run the post check as grid', hint: 'exit\nexit\nsu - grid\n(password is Grid#2026 from the note)\ncluvfy stage -post nodeadd -n racnode3 -verbose', done: ev => ev.c39cvu === 'post-ok' && S.hn === 'racnode1',
+        why: 'Clusterware 19c chapter 6, step 9: after adding the node, confirm with cluvfy stage -post nodeadd that it joined the cluster properly.' },
+      { text: 'Check the node list and cluster status', hint: 'olsnodes -n -s\ncrsctl check cluster -all', done: ev => ev.crs === 'check-all' && S.rac.nodes.length === 3 },
+      { text: 'Go back to oracle and write a record', hint: 'exit\necho "racnode3 Clusterware added: cluvfy pre nodeadd failed (racnode3-vip missing in hosts) -> added to /etc/hosts -> passed. gridSetup.sh Add more nodes, orainstRoot.sh and root.sh on racnode3. cluvfy post nodeadd passed, 3 nodes in olsnodes. Next: DB home addnode.sh, add instance." > ~/node_add_note.txt', done: ev => S.user === 'oracle' && c39Note('node_add_note.txt')() },
+    ],
+    field: 'Prerequisites in Clusterware 19c chapter 6: prepare the new node\'s OS following the installation guide, but do not install Clusterware. Create the grid and oracle users and groups with the same UID/GID as existing nodes, and you can compare with an existing node using cluvfy comp peer -n new_node -refnode existing_node. If you use the Grid Infrastructure Management Repository (GIMR), each node above four needs at least 500 MB more (oclumon manage -get repsize). After adding nodes, backing up the OCR is recommended.',
+    sources: ['cwnode', 'cvuref', 'gilin', 'olsnodes'] },
+
+  { id: 382, stage: 39, title: 'Extending the DB home and an instance to the new node', short: 'Add instance', start: 'oracle',
+    who: 'Infrastructure team request (10:00)',
+    situation: 'racnode3 joined Clusterware yesterday. Today you copy the DB home to racnode3, add a third instance PAYDB3 to PAYDB, and make the payment service run on that instance too. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note and look at nodes and instances', hint: 'cat ~/handover.txt\nolsnodes -n -s\nsrvctl status database -db paydb', done: ev => ev.srv && ev.srv.obj === 'database' && ev.srv.n === 2,
+        why: 'There are 3 nodes but 2 instances. Only Clusterware was extended, and the DB is not on racnode3 yet.' },
+      { text: 'Extend the DB home from racnode1 to racnode3', hint: 'cd $ORACLE_HOME/addnode\n./addnode.sh -silent "CLUSTER_NEW_NODES={racnode3}"', done: () => !!C39().oh3,
+        why: 'RAC 19c chapter 11: run addnode.sh in Oracle_home/addnode on an existing node as the user who installed Oracle RAC. To do it without screens, use -silent and "CLUSTER_NEW_NODES={node3}" (for a local home). This script is for the DB home; the Grid home uses the installer wizard as in the previous lesson.' },
+      { text: 'Run the DB home\'s root.sh as root on racnode3', hint: 'cd\nsu -\n(password is Root#2026 from the note)\nssh racnode3\n(root password Root#2026)\n/u01/app/oracle/product/19.0.0/dbhome_1/root.sh', done: () => C39().oh3 === 'root' },
+      { text: 'Return to oracle on racnode1 and add the instance with DBCA', hint: 'exit\nexit\ndbca -silent -addInstance -nodeName racnode3 -gdbName PAYDB -instanceName PAYDB3 -sysDBAUserName sys -sysDBAPassword Oracle#19c', done: () => C39().added === 'PAYDB3',
+        why: 'RAC 19c chapter 11 "Using DBCA in Silent Mode to Add Database Instances": -nodeName is the node to add the instance on, -gdbName the global database name, and -instanceName is needed only to override Oracle\'s naming convention. DBCA runs on an existing node.' },
+      { text: 'Check there are three instances', hint: 'srvctl status database -db paydb', done: ev => ev.srv && ev.srv.obj === 'database' && ev.srv.n === 3 },
+      { text: 'Connect as SYSDBA and look at the instances and redo threads', hint: 'sqlplus / as sysdba\nset linesize 120\ncol host_name format a25\nselect inst_id, instance_name, host_name from gv$instance order by 1;\ncol instance format a10\nselect thread#, status, enabled, instance from v$thread;', done: ev => qsel(ev, 'V$THREAD') && C39().threads.length === 3,
+        why: 'In RAC each instance has its own redo thread and UNDO tablespace. PAYDB3 uses thread 3 (PUBLIC means an enabled thread that any instance can use).' },
+      { text: 'Leave SQL*Plus and see where the payment service runs', hint: 'exit\nsrvctl status service -db paydb -service pay_oltp', done: ev => ev.srv && ev.srv.verb === 'status' && ev.srv.service === 'pay_oltp' && !racSvc('pay_oltp').pref.includes('PAYDB3'),
+        why: 'Adding an instance does not make existing services follow by themselves. RAC 19c chapter 11 says to do "any necessary service configuration" after adding the instance.' },
+      { text: 'Add PAYDB3 to the service\'s preferred list', hint: 'srvctl modify service -db paydb -service pay_oltp -modifyconfig -preferred "PAYDB1,PAYDB2,PAYDB3"', done: () => racSvc('pay_oltp').pref.includes('PAYDB3'),
+        why: 'PRKO-03145 error help: -preferred must be used with -modifyconfig. Write the list with commas and no spaces (SRVCTL 19c usage rules).' },
+      { text: 'Start the service on PAYDB3 and check', hint: 'srvctl start service -db paydb -service pay_oltp -instance PAYDB3\nsrvctl status service -db paydb -service pay_oltp', done: ev => racSvc('pay_oltp').on.includes('PAYDB3') && ev.srv && ev.srv.verb === 'status' },
+      { text: 'Write a record', hint: 'echo "racnode3 DB home addnode.sh -silent, racnode3 root.sh. dbca -silent -addInstance PAYDB3@racnode3 (redo thread 3). pay_oltp preferred PAYDB1,PAYDB2,PAYDB3 (-modifyconfig), started on PAYDB3." > ~/instance_add_note.txt', done: c39Note('instance_add_note.txt') },
+    ],
+    field: 'RAC 19c chapter 11: if the home is shared (ACFS and so on), use addnode.sh -noCopy and runInstaller -attachHome. If there are PDBs, open them on the new instance with ALTER PLUGGABLE DATABASE name OPEN. For a policy-managed DB, Clusterware adds the instance automatically if the server pool has room, and without ASM and OMF you must add undo and redo by hand. After adding a node, watch whether application connections also spread evenly to the new instance (counts per INST_ID in GV$SESSION).',
+    sources: ['racnode', 'prko3145', 'srvref19'] },
+
+  { id: 383, stage: 39, title: 'Graduation mission: taking old node racnode2 out of the cluster cleanly', short: 'Graduation mission', start: 'oracle',
+    who: 'Infrastructure team lead (14:00)',
+    situation: 'racnode2, whose warranty has ended, is being returned. The order in RAC 19c chapter 11 is: tidy up services → delete the instance → delete the DB home → delete the node from Clusterware. Move the settlement batch pay_batch to PAYDB3 first so it is not interrupted. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note and look at the service configuration', hint: 'cat ~/handover.txt\nsrvctl config service -db paydb', done: ev => ev.srv && ev.srv.verb === 'config' && ev.srv.obj === 'service',
+        why: 'pay_oltp has PAYDB2 as preferred, and pay_batch has PAYDB2 as preferred. RAC 19c chapter 11: the instance to delete must be neither a preferred nor an available instance of any service.' },
+      { text: 'Change pay_batch to PAYDB3 (preferred) and PAYDB1 (available) and move it', hint: 'srvctl modify service -db paydb -service pay_batch -modifyconfig -preferred "PAYDB2,PAYDB3" -available "PAYDB1"\nsrvctl relocate service -db paydb -service pay_batch -oldinst PAYDB2 -newinst PAYDB3\nsrvctl modify service -db paydb -service pay_batch -modifyconfig -preferred "PAYDB3" -available "PAYDB1"', done: () => { const s = racSvc('pay_batch'); return s.on.includes('PAYDB3') && !s.pref.includes('PAYDB2') && !s.avail.includes('PAYDB2'); },
+        why: 'PAYDB3 must be in the list first to be a target of relocate (for administrator-managed, you move only to a preferred or available instance). After moving, take PAYDB2 out of the list. Documented order: relocate the services, then modify them so they can run on the remaining instances.' },
+      { text: 'Take PAYDB2 out of pay_oltp too', hint: 'srvctl modify service -db paydb -service pay_oltp -modifyconfig -preferred "PAYDB1,PAYDB3"', done: () => !racSvc('pay_oltp').pref.includes('PAYDB2') && !racSvc('pay_oltp').avail.includes('PAYDB2') },
+      { text: 'Delete the PAYDB2 instance with DBCA on racnode1', hint: 'dbca -silent -deleteInstance -nodeList racnode2 -gdbName PAYDB -instanceName PAYDB2 -sysDBAUserName sys -sysDBAPassword Oracle#19c', done: () => S.rac.insts.find(i => i.name === 'PAYDB2').gone,
+        why: 'RAC 19c chapter 11: dbca -silent -deleteInstance [-nodeList node] -gdbName name -instanceName instance. Give -nodeList when deleting an instance on a node other than the one where DBCA runs.' },
+      { text: 'Check it left the configuration, and look at the redo threads as SYSDBA', hint: 'srvctl config database -db paydb\nsqlplus / as sysdba\ncol instance format a10\nselect thread#, status, enabled, instance from v$thread;', done: ev => qsel(ev, 'V$THREAD') && C39().threads.find(t => t.no === 2) && !C39().threads.find(t => t.no === 2).open,
+        why: 'Thread 2 is CLOSED but still PUBLIC (enabled). RAC 19c chapter 11 (after deleting an instance with DBCA): if the redo thread is not disabled, disable it with ALTER DATABASE DISABLE THREAD.' },
+      { text: 'Disable thread 2', hint: 'alter database disable thread 2;\nselect thread#, status, enabled from v$thread;', done: () => !C39().threads.find(t => t.no === 2).en },
+      { text: 'Leave SQL*Plus and delete the DB home on racnode2', hint: 'exit\nssh racnode2\n$ORACLE_HOME/deinstall/deinstall -local\nexit', done: () => C39().ohDel2 && S.hn === 'racnode1',
+        why: 'RAC 19c chapter 11: delete the DB home on the node to delete with deinstall -local (not if the home is shared). Without -local it tries to delete it on every node, so be careful. If there is a listener in that node\'s DB home, first stop it with srvctl disable/stop listener. This cluster\'s listener is in the Grid home.' },
+      { text: 'Look at node status and pinning', hint: c39Ols, done: ev => ev.olsnodes && ev.olsnodes.s && C39().ohDel2,
+        why: 'Clusterware 19c chapter 6, step 2: if the node to delete is pinned, run crsctl unpin css first. All are Unpinned, so skip it.' },
+      { text: 'Go into racnode2 as grid and delete the Grid home', hint: 'su - grid\n(password is Grid#2026 from the note)\nssh racnode2\n/u01/app/19.0.0/grid/deinstall/deinstall -local\nexit\nexit', done: () => C39().ghDel2 && S.hn === 'racnode1' && S.user === 'oracle',
+        why: 'Clusterware 19c chapter 6, step 4: on the node to delete, run Grid_home/deinstall/deinstall -local as the Clusterware installation user (grid). Without -local it deletes the Grid home on every node.' },
+      { text: 'Delete the cluster node as root on a remaining node', hint: 'su -\n(password is Root#2026 from the note)\n/u01/app/19.0.0/grid/bin/crsctl delete node -n racnode2\nexit', done: () => !S.rac.nodes.some(n => n.name === 'racnode2') && S.user === 'oracle',
+        why: 'Clusterware 19c chapter 6, step 5: on a node you are not deleting, run crsctl delete node -n node_to_delete as root.' },
+      { text: 'Run the post check as grid and look at the node list', hint: 'su - grid\n(password is Grid#2026 from the note)\ncluvfy stage -post nodedel -n racnode2 -verbose\nolsnodes -n -s\nexit', done: () => C39().postDel && S.user === 'oracle' },
+      { text: 'Write a record', hint: 'echo "racnode2 returned: pay_batch relocated PAYDB2->PAYDB3, then PAYDB2 removed from the configuration (pay_oltp too). dbca -deleteInstance PAYDB2, thread 2 DISABLE. racnode2 DB home deinstall -local, Grid deinstall -local, root crsctl delete node -n racnode2 on racnode1, cluvfy post nodedel passed. Remaining nodes racnode1, racnode3." > ~/node_remove_note.txt', done: c39Note('node_remove_note.txt') },
+    ],
+    field: 'Clusterware 19c chapter 6: if you deleted a node while its Clusterware was not down, find its VIP with srvctl config vip -node deleted_node and clean up with srvctl stop vip and srvctl remove vip. If the deleted node was the last one using GNS, delete its GNS entries too. Voting files are backed up in the OCR automatically after changes. Removing a node puts more load on the remaining nodes, so review the services\' preferred lists and connection counts again, and keep an OCR backup (ocrconfig -manualbackup).',
+    sources: ['racnode', 'cwnode', 'cvuref', 'olsnodes', 'prko3145'] },
+);
+{ const o = CMDS.cluvfy; CMDS.cluvfy = function (argv) { const r = o(argv); if (C39() && S.ev.c39cvu === 'del-ok') C39().postDel = true; return r; }; }
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -14209,8 +14611,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null; S.r37 = null; S.x38 = null;
-  if (S.stage === 38) { makeWorld38(L.id - 370); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null; S.r37 = null; S.x38 = null; S.c39 = null;
+  if (S.stage === 39) { makeWorld39(L.id - 380); S.user='oracle'; loginEnv('oracle'); S.cwd='/home/oracle'; S.sql=null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 38) { makeWorld38(L.id - 370); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 37) { makeWorld37(L.id - 360); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 36) { makeWorld36(L.id - 350); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 35) { makeWorld35(L.id - 340); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -14293,7 +14696,8 @@ const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stag
   35: { name: 'Stage 35 · Running PL/SQL objects', sub: 'Stage 35 · INVALID objects and SHOW ERRORS, package state and ORA-04068, checking release impact'  },
   36: { name: 'Stage 36 · Recovery advice and archive deletion policy', sub: 'Stage 36 · Data Recovery Advisor, the archived log deletion policy on a Data Guard primary, an FRA filled because of the standby' },
   37: { name: 'Stage 37 · Advanced RAC operations', sub: 'Stage 37 · RAC archiving and RMAN configuration, RAC One Node online relocation, Application Continuity' },
-  38: { name: 'Stage 38 · Dictionary and I/O diagnosis', sub: 'Stage 38 · Finding views with DICTIONARY and privileges to query them, telling a slow disk from too many reads' } };
+  38: { name: 'Stage 38 · Dictionary and I/O diagnosis', sub: 'Stage 38 · Finding views with DICTIONARY and privileges to query them, telling a slow disk from too many reads' },
+  39: { name: 'Stage 39 · Adding and deleting RAC nodes', sub: 'Stage 39 · Adding a new server to the cluster and extending an instance, removing an old node in order' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
