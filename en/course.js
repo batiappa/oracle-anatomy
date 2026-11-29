@@ -41,6 +41,7 @@
     { st: 32, part: 'dba', group: 'DBA', name: 'Creating databases and Oracle Restart', ids: range(311, 313) },
     { st: 33, part: 'dba', group: 'DBA', name: 'Performance comparison and memory', ids: range(321, 323) },
     { st: 34, part: 'dba', group: 'DBA', name: 'SQL*Loader and LogMiner', ids: range(331, 333) },
+    { st: 35, part: 'dba', group: 'DBA', name: 'Running PL/SQL objects', ids: range(341, 343) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
