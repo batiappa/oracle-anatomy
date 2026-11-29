@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -9518,6 +9518,406 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   23단계. Redo 로그 관리와 ADRCI (레슨 221~223)
+   근거: Administrator's Guide 19c 11장(Managing the Redo Log: 그룹·멤버 추가와 삭제, 다중화, INVALID·STALE, 크기),
+   Database Reference 19c(V$LOG, V$LOGFILE, V$LOG_HISTORY), Error Help(ORA-01623, 01624, 01567, 01609, 00359, 01184, 00301,
+   00312, 00313, 27037, 00600, DIA-48447, DIA-48448), Administrator's Guide 19c 9장(문제·인시던트, ADR 구조),
+   Utilities 19c 21장(ADRCI: SHOW HOMES, SET HOMEPATH, SHOW ALERT, SHOW INCIDENT, IPS, EXEC=).
+   ===================================================================== */
+const LOG_TICK_MS = 30000; // 실습: 로그 전환 30초 뒤 체크포인트가 끝난 것으로 본다
+function logTick() {
+  const db = S.db; if (!db || !db.logs) return;
+  for (const g of db.logs) if (g.status === 'ACTIVE' && Date.now() - g.actAt > LOG_TICK_MS) g.status = 'INACTIVE';
+}
+const logCur = () => S.db.logs.find(g => g.status === 'CURRENT');
+const scnAt = (d) => 9100000 + Math.floor((d.getTime() / 1000) % 1000000) * 7;
+{ const oldRows = VIEWS['V$LOG'].rows;
+  VIEWS['V$LOG'] = { fixed: true, cf: true, cols: [N('GROUP#'), N('THREAD#'), N('SEQUENCE#'), N('BYTES'), N('BLOCKSIZE'), N('MEMBERS'), C('ARCHIVED', 3), C('STATUS', 16), N('FIRST_CHANGE#'), Dt('FIRST_TIME'), N('NEXT_CHANGE#'), Dt('NEXT_TIME'), N('CON_ID')],
+    rows: () => {
+      if (!S.db.logs) return oldRows().map(r => Object.assign({ BLOCKSIZE: 512, CON_ID: 0 }, r));
+      logTick();
+      return S.db.logs.slice().sort((a, b) => a.g - b.g).map(g => ({ 'GROUP#': g.g, 'THREAD#': 1, 'SEQUENCE#': g.seq, BYTES: g.bytes, BLOCKSIZE: 512, MEMBERS: g.members.length,
+        ARCHIVED: g.status === 'CURRENT' ? 'NO' : 'YES', STATUS: g.status, 'FIRST_CHANGE#': g.first ? scnAt(g.first) : 0, FIRST_TIME: g.first || null,
+        'NEXT_CHANGE#': g.status === 'CURRENT' ? 18446744073709551615 : g.next ? scnAt(g.next) : 0, NEXT_TIME: g.status === 'CURRENT' ? null : g.next || null, CON_ID: 0 }));
+    } };
+}
+VIEWS['V$LOGFILE'] = { fixed: true, cf: true, cols: [N('GROUP#'), C('STATUS', 7), C('TYPE', 7), C('MEMBER', 513), C('IS_RECOVERY_DEST_FILE', 3), N('CON_ID')],
+  rows: () => {
+    const db = S.db; logTick();
+    const gs = db.logs || [1, 2, 3].map(g => ({ g, members: [{ path: `${DBH}/redo0${g}.log`, st: '' }] }));
+    const r = []; for (const g of gs.slice().sort((a, b) => a.g - b.g)) for (const m of g.members) r.push({ 'GROUP#': g.g, STATUS: m.st || null, TYPE: 'ONLINE', MEMBER: m.path, IS_RECOVERY_DEST_FILE: 'NO', CON_ID: 0 });
+    return r;
+  } };
+VIEWS['V$LOG_HISTORY'] = { fixed: true, cf: true, cols: [N('RECID'), N('STAMP'), N('THREAD#'), N('SEQUENCE#'), N('FIRST_CHANGE#'), Dt('FIRST_TIME'), N('NEXT_CHANGE#'), N('RESETLOGS_CHANGE#'), Dt('RESETLOGS_TIME'), N('CON_ID')],
+  rows: () => (S.db.lh || []).map((h, i) => ({ RECID: i + 1, STAMP: 1100000000 + Math.floor(h.first.getTime() / 1000) % 100000000, 'THREAD#': 1, 'SEQUENCE#': h.seq, 'FIRST_CHANGE#': scnAt(h.first), FIRST_TIME: h.first, 'NEXT_CHANGE#': scnAt(h.next), 'RESETLOGS_CHANGE#': 1920977, RESETLOGS_TIME: S.db.created, CON_ID: 0 })) };
+VIEWS['V$DIAG_INFO'] = { fixed: true, nomount: true, cols: [N('INST_ID'), C('NAME', 64), C('VALUE', 512), N('CON_ID')],
+  rows: () => { const H = OB + '/diag/rdbms/orcl/ORCL'; const a = S.adr; const nInc = a ? a.incidents.length : 0, nProb = a ? new Set(a.incidents.map(i => i.prob)).size : 0;
+    return [['Diag Enabled', 'TRUE'], ['ADR Base', OB], ['ADR Home', H], ['Diag Trace', H + '/trace'], ['Diag Alert', H + '/alert'], ['Diag Incident', H + '/incident'], ['Diag Cdump', H + '/cdump'], ['Active Problem Count', String(nProb)], ['Active Incident Count', String(nInc)]].map(([n, v]) => ({ INST_ID: 1, NAME: n, VALUE: v, CON_ID: 0 })); } };
+
+/* 로그 전환: db.logs가 있는 세계에서는 그룹 순서대로 돈다 */
+{ const old = logSwitch; logSwitch = function () {
+  const db = S.db; if (!db.logs) return old();
+  logTick();
+  const gs = db.logs.slice().sort((a, b) => a.g - b.g); const cur = logCur(); const now = new Date();
+  const nx = gs[(gs.indexOf(cur) + 1) % gs.length];
+  if (nx.status === 'ACTIVE') { alertAdd(`Thread 1 cannot allocate new log, sequence ${db.seq + 1}`, 'Checkpoint not complete', `  Current log# ${cur.g} seq# ${cur.seq} mem# 0: ${cur.members[0].path}`); }
+  cur.status = 'ACTIVE'; cur.actAt = Date.now(); cur.next = now;
+  db.lh = db.lh || []; db.lh.push({ seq: cur.seq, first: cur.first, next: now });
+  db.seq++; nx.status = 'CURRENT'; nx.seq = db.seq; nx.first = now; nx.next = null;
+  for (const m of nx.members) if (m.st === 'INVALID' || m.st === 'STALE') { if (!m.lost) m.st = ''; }
+  if (db.logMode === 'ARCHIVELOG') { const dir = fraDir('archivelog', now); putFile(`${dir}/o1_mf_1_${db.seq - 1}_${omfId()}_.arc`, F('oracle', 'oinstall', 0o640, Math.min(cur.bytes, 38 * MB) + 1536, { mt: now })); }
+  alertAdd(`Thread 1 advanced to log sequence ${db.seq} (LGWR switch)`, ...nx.members.filter(m => !m.lost).map((m, i) => `  Current log# ${nx.g} seq# ${db.seq} mem# ${i}: ${m.path}`));
+}; }
+const ORA312 = (g, p) => `ORA-00312: online log ${g} thread 1: '${p}'`;
+const redoBytes = (n, u) => +n * ({ K: KB, M: MB, G: GB }[(u || '').toUpperCase()] || 1);
+function sql23(sql, raw) {
+  const db = S.db, ev = S.ev; if (!db.logs) return undefined; let m;
+  const mountedOk = () => { needDba(); if (db.state === 'DOWN' || db.state === 'STARTED') throw new SqlErr('ORA-01507: database not mounted', 0); };
+  if (/^ALTER SYSTEM CHECKPOINT$/i.test(sql)) { needDba(); needOpen(); for (const g of db.logs) if (g.status === 'ACTIVE') g.status = 'INACTIVE'; ev.ckpt = true; return '\nSystem altered.\n\n'; }
+  if ((m = /^ALTER DATABASE ADD LOGFILE(?: GROUP (\d+))?\s*(\(.*\)|'[^']*')\s*SIZE (\d+)\s*([KMG])?(?: BLOCKSIZE \d+)?$/i.exec(sql))) {
+    mountedOk();
+    const paths = [...m[2].matchAll(/'([^']*)'/g)].map(x => x[1]); const bytes = redoBytes(m[3], m[4]);
+    const g = m[1] ? +m[1] : Math.max(...db.logs.map(x => x.g)) + 1;
+    if (db.logs.some(x => x.g === g)) throw new SqlErr(`ORA-01184: logfile group ${g} already exists`, raw.toUpperCase().indexOf('GROUP'));
+    if (bytes < 4 * MB) { unverified('redo-min', '문서: 리두 로그 파일의 최소 크기는 4MB입니다(Administrator\'s Guide 19c). 더 작게 줄 때의 오류 문구는 확인하지 못했습니다.'); throw new SqlErr('ORA-00336: log file size too small', 0); }
+    for (const p of paths) { const d = lookup(dirOf(p)); if (!d || !d.node || d.node.t !== 'd' || (lookup(p) || {}).node) throw new SqlErr(`ORA-00301: error in adding log file '${p}' - file cannot be created`, raw.indexOf(p)); }
+    for (const p of paths) putFile(p, F('oracle', 'oinstall', 0o640, bytes + 512, { mt: new Date() }));
+    db.logs.push({ g, bytes, seq: 0, status: 'UNUSED', members: paths.map(p => ({ path: p, st: '' })) });
+    ev.logAdd = (ev.logAdd || []).concat(g); alertAdd(`Completed: ${raw.replace(/;\s*$/, '')}`);
+    return '\nDatabase altered.\n\n';
+  }
+  if ((m = /^ALTER DATABASE ADD LOGFILE MEMBER\s*((?:'[^']*'\s*,?\s*)+)\s*TO GROUP (\d+)$/i.exec(sql))) {
+    mountedOk(); const g = db.logs.find(x => x.g === +m[2]);
+    if (!g) throw new SqlErr(`ORA-00359: logfile group ${m[2]} does not exist`, raw.toUpperCase().lastIndexOf('GROUP'));
+    const paths = [...m[1].matchAll(/'([^']*)'/g)].map(x => x[1]);
+    for (const p of paths) { const d = lookup(dirOf(p)); if (!d || !d.node || d.node.t !== 'd' || (lookup(p) || {}).node) throw new SqlErr(`ORA-00301: error in adding log file '${p}' - file cannot be created`, raw.indexOf(p)); }
+    for (const p of paths) { putFile(p, F('oracle', 'oinstall', 0o640, g.bytes + 512, { mt: new Date() })); g.members = g.members.filter(x => x.path !== p); g.members.push({ path: p, st: 'INVALID' }); }
+    ev.memberAdd = paths; return '\nDatabase altered.\n\n';
+  }
+  if ((m = /^ALTER DATABASE DROP LOGFILE MEMBER\s*'([^']*)'$/i.exec(sql))) {
+    mountedOk(); logTick(); const p = m[1]; const g = db.logs.find(x => x.members.some(y => y.path === p));
+    if (!g) { unverified('redo-nomem', '없는 멤버 이름을 줄 때의 오류 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-00362: member is required to form a valid logfile in group`, raw.indexOf(p)); }
+    if (g.status === 'CURRENT') throw new SqlErr(`ORA-01609: log ${g.g} is the current log for thread 1 - cannot drop members`, 0, ORA312(g.g, p));
+    if (g.status === 'ACTIVE') { unverified('redo-actmem', '문서: 멤버는 ACTIVE나 CURRENT 그룹에 속하지 않을 때만 지울 수 있습니다(Administrator\'s Guide 19c). ACTIVE 그룹의 멤버를 지울 때 실제로 어떤 오류 번호가 나오는지는 확인하지 못했습니다. 여기서는 ORA-01624(인스턴스 복구에 필요)로 보여 줍니다.'); throw new SqlErr(`ORA-01624: log ${g.g} needed for crash recovery of instance ORCL (thread 1)`, 0, ORA312(g.g, p)); }
+    if (g.members.length === 1) { unverified('redo-lastmem', '그룹의 마지막 멤버를 지울 때의 오류 문구는 확인하지 못했습니다. 그룹을 통째로 지우려면 DROP LOGFILE GROUP을 씁니다.'); throw new SqlErr('ORA-00361: cannot remove last log member ' + p + ' for group ' + g.g, 0); }
+    g.members = g.members.filter(x => x.path !== p); ev.memberDrop = p;
+    return '\nDatabase altered.\n\n';
+  }
+  if ((m = /^ALTER DATABASE DROP LOGFILE (GROUP \d+(?:\s*,\s*GROUP \d+)*)$/i.exec(sql))) {
+    mountedOk(); logTick(); const ids = [...m[1].matchAll(/\d+/g)].map(x => +x[0]);
+    for (const id of ids) {
+      const g = db.logs.find(x => x.g === id);
+      if (!g) throw new SqlErr(`ORA-00359: logfile group ${id} does not exist`, 0);
+      if (g.status === 'CURRENT') throw new SqlErr(`ORA-01623: log ${id} is current log for instance ORCL (thread 1) - cannot drop`, 0, ORA312(id, g.members[0].path));
+      if (g.status === 'ACTIVE') throw new SqlErr(`ORA-01624: log ${id} needed for crash recovery of instance ORCL (thread 1)`, 0, ORA312(id, g.members[0].path));
+      if (db.logs.length - 1 < 2) throw new SqlErr(`ORA-01567: dropping log ${id} would leave less than 2 log files for instance ORCL (thread 1)`, 0, ORA312(id, g.members[0].path));
+      db.logs = db.logs.filter(x => x !== g); ev.logDrop = (ev.logDrop || []).concat(id);
+    }
+    return '\nDatabase altered.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql23(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+
+/* alert log 항목을 시각 순서에 맞게 끼워 넣기 */
+function alertInsert(d, ...lines) {
+  const r = lookup(ALERT); if (!r || !r.node) return;
+  const T = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}[+-]\d\d:\d\d$/;
+  const ent = []; let cur = null;
+  for (const l of r.node.txt.split('\n')) { if (T.test(l)) { cur = { t: l, l: [] }; ent.push(cur); } else if (cur) cur.l.push(l); else { cur = { t: '', l: [l] }; ent.push(cur); } }
+  const t = ts(d, 100000 + Math.floor(Math.random() * 800000)); const e = { t, l: lines.concat(['']) };
+  for (const x of ent) if (x.l.length && x.l[x.l.length - 1] !== '') x.l.push('');
+  let i = ent.findIndex(x => x.t && x.t > t); if (i < 0) i = ent.length; ent.splice(i, 0, e);
+  r.node.txt = ent.map(x => (x.t ? x.t + '\n' : '') + x.l.join('\n')).join('\n').replace(/\n{2,}/g, '\n').replace(/^\n/, '');
+  if (!r.node.txt.endsWith('\n')) r.node.txt += '\n';
+}
+function alertKeep(pred) {
+  const r = lookup(ALERT); if (!r || !r.node) return;
+  const T = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.\d{6}([+-]\d\d:\d\d)$/; const ent = []; let cur = { t: null, l: [] }; ent.push(cur);
+  for (const l of r.node.txt.split('\n')) { const m = T.exec(l); if (m) { cur = { t: l, at: new Date(m[1] + m[2]), l: [] }; ent.push(cur); } else cur.l.push(l); }
+  r.node.txt = ent.filter(e => !e.t || pred(e)).map(e => (e.t ? e.t + '\n' : '') + e.l.join('\n')).join('\n').replace(/\n{2,}/g, '\n').replace(/^\n/, '');
+  if (!r.node.txt.endsWith('\n')) r.node.txt += '\n';
+}
+function alertEntries() {
+  const r = lookup(ALERT); if (!r || !r.node) return [];
+  const T = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d\.\d{6})([+-]\d\d:\d\d)$/; const ent = []; let cur = null;
+  for (const l of r.node.txt.split('\n')) { const m = T.exec(l); if (m) { cur = { t: `${m[1]} ${m[2]} ${m[3]}`, l: [] }; ent.push(cur); } else if (cur && l !== '') cur.l.push(l); }
+  return ent;
+}
+
+/* ADRCI */
+const ADR_HOMES = () => ['diag/rdbms/orcl/ORCL', 'diag/tnslsnr/dbserver02/listener'];
+const adrTs = (d) => ts(d, 512000).replace('T', ' ').replace(/([+-]\d\d:\d\d)$/, ' $1');
+const STARS = '*************************************************************************';
+function adrCmd(line, ctx) {
+  const a = S.adr, ev = S.ev; const t = line.trim().replace(/;\s*$/, ''); if (!t) return '';
+  const U = t.toUpperCase().replace(/\s+/g, ' '); let m;
+  ev.adr = ev.adr || []; const mark = (k) => ev.adr.push(k);
+  const fmt = () => unverified('adrci-fmt', 'ADRCI 출력에서 "ADR Homes:", "ADR Home = ...:", SHOW INCIDENT의 머리글(INCIDENT_ID, PROBLEM_KEY, CREATE_TIME)과 "n rows fetched"는 Utilities 19c 21장 예시와 같습니다. 별표 줄과 칸 너비, 시각 표기는 그 예시 모양을 따라 만든 것이고, SHOW PROBLEM의 머리글과 -MODE DETAIL의 항목 이름은 문서에서 확인하지 못했습니다.');
+  const homes = () => a.cur ? [a.cur] : ADR_HOMES();
+  const one = () => { if (homes().length > 1) return 'DIA-48448: This command does not support multiple ADR homes\n'; return null; };
+  if (/^(HELP|\?)$/.test(U)) return 'HELP [topic]\n  이 실습의 ADRCI에서 쓸 수 있는 것:\n  SHOW HOMES | SHOW HOMEPATH | SET HOMEPATH 경로\n  SHOW ALERT -TAIL [n] | SHOW ALERT -P "MESSAGE_TEXT LIKE \'%...%\'"\n  SHOW PROBLEM | SHOW INCIDENT [-MODE BRIEF|DETAIL] [-P "INCIDENT_ID=n"]\n  IPS CREATE PACKAGE PROBLEM n | INCIDENT n [CORRELATE BASIC|TYPICAL|ALL]\n  IPS GENERATE PACKAGE n [IN 경로] [COMPLETE|INCREMENTAL]\n  IPS PACK PROBLEM n | INCIDENT n [IN 경로]\n  EXIT | QUIT\n';
+  if (U === 'SHOW HOMES' || U === 'SHOW HOME') { mark('SHOW HOMES'); fmt(); return 'ADR Homes: \n' + ADR_HOMES().join('\n') + '\n'; }
+  if (U === 'SHOW HOMEPATH') { mark('SHOW HOMEPATH'); return 'ADR Homes: \n' + homes().join('\n') + '\n'; }
+  if ((m = /^SET HOMEPATH\s+(\S+)$/i.exec(t))) {
+    const p = m[1].replace(/^\/+/, '').replace(new RegExp('^' + OB.replace(/^\//, '') + '/'), '').replace(/\/+$/, '');
+    const hs = ADR_HOMES().filter(h => h === p || h.startsWith(p + '/'));
+    if (!hs.length) return `DIA-48447: The input path [${m[1]}] does not contain any ADR homes\n`;
+    a.cur = hs.length === 1 ? hs[0] : null; mark('SET HOMEPATH'); return '';
+  }
+  if (/^SHOW ALERT\b/.test(U)) {
+    mark('SHOW ALERT'); fmt(); let o = '';
+    const tail = /-TAIL(?:\s+(\d+))?/.exec(U); const pm = /-P\s+"([^"]*)"/i.exec(t);
+    if (!tail && !pm) return note('실제 ADRCI는 옵션 없이 SHOW ALERT를 실행하면 alert log를 편집기로 엽니다(ADR 홈이 여럿이면 먼저 고르게 합니다). 이 실습에서는 화면에 바로 보이도록 SHOW ALERT -TAIL 50 이나 SHOW ALERT -P "MESSAGE_TEXT LIKE \'%ORA-%\'" 처럼 써 주세요.');
+    let like = null; if (pm) { const lm = /^\s*MESSAGE_TEXT\s+LIKE\s+'%?([^%']*)%?'\s*$/i.exec(pm[1]); if (!lm) return note('이 실습의 -P 조건은 MESSAGE_TEXT LIKE \'%글자%\' 하나만 됩니다.'); like = lm[1].toUpperCase(); mark('SHOW ALERT P'); }
+    for (const h of homes()) {
+      o += `ADR Home = ${OB}/${h}:\n${STARS}\n`;
+      if (!/rdbms/.test(h)) continue;
+      let es = alertEntries(); if (like) es = es.filter(e => e.l.some(x => x.toUpperCase().includes(like)));
+      if (tail) es = es.slice(-(+(tail[1] || 10)));
+      for (const e of es) o += e.t + '\n' + e.l.join('\n') + '\n';
+      ev.adrAlert = (ev.adrAlert || 0) + es.length;
+    }
+    if (/-F\b/.test(U)) o += note('실제 ADRCI의 -TAIL -F는 새 메시지를 기다리며 계속 보여 주고 Ctrl+C로 멈춥니다. 이 실습에서는 바로 끝납니다.');
+    return o;
+  }
+  if (U === 'SHOW PROBLEM') {
+    mark('SHOW PROBLEM'); fmt(); let o = '';
+    for (const h of homes()) {
+      const ps = /rdbms/.test(h) ? a.problems : [];
+      o += `ADR Home = ${OB}/${h}:\n${STARS}\nPROBLEM_ID           PROBLEM_KEY                                                 LAST_INCIDENT        LASTINC_TIME\n-------------------- ----------------------------------------------------------- -------------------- ----------------------------------------\n`;
+      for (const p of ps) { const li = a.incidents.filter(i => i.prob === p.id).sort((x, y) => y.at - x.at)[0]; o += `${String(p.id).padEnd(21)}${p.key.padEnd(60)}${String(li.id).padEnd(21)}${adrTs(li.at)}\n`; }
+      o += `${ps.length} row${ps.length === 1 ? '' : 's'} fetched\n\n`;
+    }
+    return o;
+  }
+  if (/^SHOW INCIDENT\b/.test(U)) {
+    fmt(); const det = /-MODE DETAIL/.test(U); const pm = /-P\s+"\s*INCIDENT_ID\s*=\s*(\d+)\s*"/i.exec(t);
+    mark(det ? 'SHOW INCIDENT DETAIL' : 'SHOW INCIDENT'); let o = '';
+    for (const h of homes()) {
+      let is = /rdbms/.test(h) ? a.incidents.slice().sort((x, y) => x.id - y.id) : [];
+      if (pm) is = is.filter(i => i.id === +pm[1]);
+      o += `ADR Home = ${OB}/${h}:\n${STARS}\n`;
+      if (det) {
+        for (const i of is) { const p = a.problems.find(x => x.id === i.prob);
+          o += `\n**********************************************************\nINCIDENT INFO RECORD 1\n**********************************************************\n   INCIDENT_ID                   ${i.id}\n   STATUS                        ready\n   CREATE_TIME                   ${adrTs(i.at)}\n   PROBLEM_ID                    ${p.id}\n   PROBLEM_KEY                   ${p.key}\n   ERROR_FACILITY                ORA\n   ERROR_NUMBER                  ${p.num}\n   ERROR_ARG1                    ${p.arg || '<NULL>'}\n   FLOOD_CONTROLLED              none\n   SESSION_ID                    ${i.sid}\n   OS_PROCESS                    ${i.pid}\n   USER                          ${i.user}\n   MACHINE                       ${i.machine}\n   INCIDENT_FILE                 ${OB}/${h}/incident/incdir_${i.id}/ORCL_ora_${i.pid}_i${i.id}.trc\n`;
+          ev.adrDetail = i.id; }
+        o += `${is.length} row${is.length === 1 ? '' : 's'} fetched\n\n`;
+      } else {
+        o += 'INCIDENT_ID          PROBLEM_KEY                                                 CREATE_TIME\n-------------------- ----------------------------------------------------------- ----------------------------------------\n';
+        for (const i of is) o += `${String(i.id).padEnd(21)}${a.problems.find(x => x.id === i.prob).key.padEnd(60)}${adrTs(i.at)}\n`;
+        o += `${is.length} row${is.length === 1 ? '' : 's'} fetched\n\n`;
+      }
+    }
+    return o;
+  }
+  if ((m = /^IPS (CREATE PACKAGE|PACK)(?: (PROBLEM|INCIDENT) (\d+))?(?: CORRELATE (BASIC|TYPICAL|ALL))?(?: IN (\S+))?$/i.exec(t.replace(/\s+/g, ' ')))) {
+    const e = one(); if (e) return e;
+    const kind = (m[2] || '').toLowerCase(), id = m[3] ? +m[3] : null, corr = (m[4] || 'typical').toLowerCase();
+    if (kind === 'problem' && !a.problems.some(p => p.id === id) || kind === 'incident' && !a.incidents.some(i => i.id === id)) { unverified('ips-noid', '없는 문제·인시던트 번호를 줄 때의 오류 문구는 확인하지 못했습니다.'); return `DIA-49428: No such ${kind} [${id}]\n`; }
+    if (!/rdbms/.test(homes()[0])) return note('이 ADR 홈(리스너)에는 패키지로 묶을 인시던트가 없습니다. SET HOMEPATH diag/rdbms/orcl/ORCL 로 DB 홈을 고르세요.');
+    const n = a.pkgs.length + 1; const pk = { n, kind, id, corr, gen: 0 }; a.pkgs.push(pk);
+    let o = kind ? `Created package ${n} based on ${kind} id ${id}, correlation level ${corr}\n` : `Created package ${n} without any contents, correlation level ${corr}\n`;
+    S.ev.ipsCreate = pk; mark('IPS CREATE');
+    if (/^PACK$/i.test(m[1])) o += ipsGenerate(pk, m[5] || S.cwd, 'complete');
+    return o;
+  }
+  if ((m = /^IPS GENERATE PACKAGE (\d+)(?: IN (\S+))?(?: (COMPLETE|INCREMENTAL))?$/i.exec(t.replace(/\s+/g, ' ')))) {
+    const e = one(); if (e) return e;
+    const pk = a.pkgs.find(p => p.n === +m[1]); if (!pk) { unverified('ips-nopkg', '없는 패키지 번호를 줄 때의 오류 문구는 확인하지 못했습니다.'); return `DIA-49401: No such package [${m[1]}]\n`; }
+    return ipsGenerate(pk, m[2] || S.cwd, (m[3] || 'complete').toLowerCase());
+  }
+  if (/^(EXIT|QUIT)$/.test(U)) return '';
+  unverified('adrci-syn', 'ADRCI의 문법 오류 문구는 확인하지 못했습니다. HELP로 이 실습에서 되는 명령을 볼 수 있습니다.');
+  return `DIA-48415: Syntax error found in string [${t}] at column [${t.length}]\n`;
+}
+function ipsGenerate(pk, dir, mode) {
+  const a = S.adr; const p = normPath(dir.replace(/^~/, '/home/oracle'), S.cwd); const d = lookup(p);
+  if (!d || !d.node || d.node.t !== 'd') { unverified('ips-nodir', '없는 디렉터리를 줄 때의 오류 문구는 확인하지 못했습니다.'); return `DIA-48004: unable to create directory [${p}]\n`; }
+  const prob = pk.kind === 'problem' ? a.problems.find(x => x.id === pk.id) : pk.kind === 'incident' ? a.problems.find(x => x.id === a.incidents.find(i => i.id === pk.id).prob) : null;
+  const now = new Date(); const stamp = ymd(now, '') + p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds());
+  const base = (prob ? prob.key.split(' ').slice(0, 2).join('') : 'IPSPKG') + '_' + stamp;
+  pk.gen++; const file = `${p}/${base}_${mode === 'incremental' ? 'INC' : 'COM'}_${pk.gen}.zip`;
+  putFile(file, F(S.user, S.user === 'oracle' ? 'oinstall' : S.user, 0o644, 3 * MB + 412 * KB, { mt: now }));
+  unverified('ips-gen', 'IPS 패키지 파일 이름 규칙(패키지이름_모드_순번.zip, 모드는 COM 또는 INC)은 Utilities 19c 21장에 있습니다. 만든 뒤 나오는 "Generated package ..." 줄의 정확한 문구와 패키지 이름 앞부분은 문서에서 확인하지 못했습니다.');
+  S.ev.ipsGen = file; (S.ev.adr = S.ev.adr || []).push('IPS GENERATE');
+  return `Generated package ${pk.n} in file ${file}, mode ${mode}\n`;
+}
+INTERACTIVE.adrci = function (argv, done) {
+  if (!findInPath('adrci') || !S.adr || S.stage !== 23) { print('-bash: adrci: command not found\n'); S.lastCode = 127; done(); return; }
+  const a = argv.slice(1).join(' ');
+  const ex = /^exec\s*=\s*["']?(.*?)["']?$/i.exec(a);
+  const banner = () => { print(`\nADRCI: Release 19.0.0.0.0 - Production on ${dayName(new Date())}\n\nCopyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.\n\nADR base = "${OB}"\n`);
+    unverified('adrci-banner', 'ADRCI 시작 때 나오는 판 번호·저작권·ADR base 줄은 문서 예시로 확인하지 못했습니다. adrci> 프롬프트와 EXIT·QUIT로 끝내는 것은 Utilities 19c 21장과 같습니다.'); };
+  if (ex) {
+    S.ev.adrBatch = true;
+    for (const c of ex[1].split(';')) { const o = adrCmd(c, {}); if (o) print(o); }
+    checkLesson(S.ev); done(); return;
+  }
+  if (a.trim()) { print(note('이 실습의 adrci는 그냥 adrci, 또는 adrci exec="명령; 명령" 으로 실행합니다.')); done(); return; }
+  banner(); S.ev.type = 'adrci-start'; checkLesson(S.ev);
+  const next = () => { mode = { type: 'line', hist: S.sqlHist || (S.sqlHist = []), onSubmit(v) { onLine(v); }, cancel() { next(); return true; } }; setPrompt('adrci> '); };
+  const onLine = (v) => {
+    S.ev = newEv(v); S.ev.type = 'adrci';
+    const t = v.trim();
+    if (/^(exit|quit);?$/i.test(t)) { S.ev.type = 'adrci-exit'; checkLesson(S.ev); mode = null; done(); return; }
+    if (t) { const o = adrCmd(t, {}); if (o) print(o); }
+    checkLesson(S.ev); next();
+  };
+  next();
+};
+
+function makeWorld23(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall'; const now = Date.now(); const T = (min) => new Date(now - min * 60e3);
+  mkp('/u03/app/oracle/oradata/ORCL'); mkp(OB + '/diag/tnslsnr/dbserver02/listener/alert'); mkp(OB + '/diag/tnslsnr/dbserver02/listener/trace');
+  for (const d of ['incident', 'cdump']) mkp(OB + '/diag/rdbms/orcl/ORCL/' + d);
+  S.adr = { cur: null, pkgs: [], problems: [], incidents: [] };
+  const R = (g, s) => `${s === 'b' ? '/u03' : '/u02'}/app/oracle/oradata/ORCL/redo0${g}${s || ''}.log`;
+  const mkGroups = (defs, curG) => {
+    const dd = lookup(DBH).node; for (const k of Object.keys(dd.c)) if (/^redo\d/.test(k)) delete dd.c[k];
+    db.logs = defs.map(d => ({ g: d.g, bytes: d.bytes, seq: 0, status: 'INACTIVE', members: d.mem.map(p => ({ path: p, st: '' })) }));
+    for (const g of db.logs) for (const m of g.members) putFile(m.path, F(O, OI, 0o640, g.bytes + 512, { mt: T(5) }));
+    const gs = db.logs; const ci = gs.findIndex(g => g.g === curG);
+    for (let k = 0; k < gs.length; k++) { const g = gs[(ci - k + gs.length) % gs.length]; g.seq = db.seq - k; g.first = T(k * 3 + 1); g.next = k ? T((k - 1) * 3 + 1) : null; if (k === 0) g.status = 'CURRENT'; }
+  };
+  db.lh = [];
+  // 이 단계의 리두 그룹 구성과 맞지 않는 옛 로그 전환 기록과, 지금보다 뒤 시각의 기록은 alert log에서 뺀다
+  alertKeep(e => e.at.getTime() <= now && !e.l.some(x => /advanced to log sequence|Current log#/.test(x)));
+  const swAlert = () => { for (const g of db.logs.filter(x => x.first).sort((x, y) => x.first - y.first)) alertInsert(g.first, `Thread 1 advanced to log sequence ${g.seq} (LGWR switch)`, ...g.members.filter(m => !m.lost).map((m, i) => `  Current log# ${g.g} seq# ${g.seq} mem# ${i}: ${m.path}`)); };
+  if (lid === 1) {
+    mkGroups([1, 2, 3].map(g => ({ g, bytes: 50 * MB, mem: [R(g)] })), 3); swAlert();
+    // 지난 24시간: 평소엔 약 40분마다, 최근 2시간(배치)에는 2.5분마다 전환
+    const pts = []; for (let m = 120; m < 24 * 60; m += 40) pts.push(m); for (let m = 2.5; m < 120; m += 2.5) pts.push(m);
+    pts.sort((x, y) => y - x); let seq = db.seq - pts.length - 1;
+    for (let i = 0; i < pts.length; i++) { const first = T(pts[i] + (i ? pts[i - 1] - pts[i] : 40)); db.lh.push({ seq: seq++, first, next: T(pts[i]) }); }
+    for (const m of [97, 71, 44, 18, 6]) alertInsert(T(m), `Thread 1 cannot allocate new log, sequence ${db.seq - Math.floor(m / 2.5)}`, 'Checkpoint not complete', `  Current log# ${(db.seq - Math.floor(m / 2.5)) % 3 + 1} seq# ${db.seq - Math.floor(m / 2.5) - 1} mem# 0: ${R((db.seq - Math.floor(m / 2.5)) % 3 + 1)}`);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 정산팀 (메일)\n- 두 시간 전부터 돌고 있는 월말 정산 배치가 지난달보다 훨씬 느립니다. 화면 저장도 가끔 몇 초씩 멈춘다고 합니다.\n- alert log에 "Checkpoint not complete"가 여러 번 찍혀 있다고 운영팀이 알려 왔습니다.\n\n[팀장 지시]\n- 원인이 리두 로그 크기라면 오늘 바로 바꿉니다. 서비스는 그대로 두고 온라인으로 작업하세요.\n- 새 그룹은 1G, 멤버 두 개씩, 서로 다른 디스크(/u02, /u03)에 두세요. 파일 이름은 redo04.log(/u02)·redo04b.log(/u03)처럼.\n- 옛 그룹(1~3)은 다 쓰고 나서 지우고, OS 파일도 정리하세요.\n`, { mt: T(3) }));
+  }
+  if (lid === 2) {
+    mkGroups([1, 2, 3].map(g => ({ g, bytes: 1 * GB, mem: [R(g), R(g, 'b')] })), 2); swAlert();
+    mkp('/home/oracle/sr');
+    const P = S.adr; P.problems = [{ id: 1, key: 'ORA 4031', num: 4031, arg: null }, { id: 2, key: 'ORA 600 [4137]', num: 600, arg: '4137' }];
+    P.incidents = [{ id: 23540, prob: 1, at: T(5 * 1440 + 200), sid: 412, pid: 18221, user: 'APP', machine: 'was02' }, { id: 24081, prob: 2, at: T(52), sid: 233, pid: 30412, user: 'APP', machine: 'was01' }, { id: 24097, prob: 2, at: T(21), sid: 251, pid: 30988, user: 'APP', machine: 'was01' }];
+    for (const i of P.incidents) { const dir = mkp(OB + `/diag/rdbms/orcl/ORCL/incident/incdir_${i.id}`); dir.c[`ORCL_ora_${i.pid}_i${i.id}.trc`] = F(O, OI, 0o640, 1.8 * MB, { mt: i.at }); dir.c[`ORCL_ora_${i.pid}_i${i.id}.trm`] = F(O, OI, 0o640, 12 * KB, { mt: i.at });
+      const p = P.problems.find(x => x.id === i.prob); const tr = TRACE + `/ORCL_ora_${i.pid}.trc`; putFile(tr, F(O, OI, 0o640, 96 * KB, { mt: i.at }));
+      alertInsert(i.at, `Errors in file ${tr}  (incident=${i.id}):`, p.num === 600 ? 'ORA-00600: internal error code, arguments: [4137], [], [], [], [], [], [], [], [], [], [], []' : 'ORA-04031: unable to allocate 4160 bytes of shared memory ("shared pool","unknown object","sga heap(1,0)","KGLH0^9f2a1c4e")', `Incident details in: ${OB}/diag/rdbms/orcl/ORCL/incident/incdir_${i.id}/ORCL_ora_${i.pid}_i${i.id}.trc`, 'Use ADRCI or Support Workbench to package the incident.'); }
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[장애] 앱팀 (메신저)\n- 오늘 주문 확정 화면에서 ORA-00600 오류가 두 번 났습니다(${p2(T(52).getHours())}:${p2(T(52).getMinutes())}, ${p2(T(21).getHours())}:${p2(T(21).getMinutes())}쯤). 다시 누르면 됩니다.\n\n[팀장 지시]\n- ORA-00600은 오라클 내부 오류라 우리가 고칠 수 없습니다. Oracle Support에 서비스 요청(SR)을 올리세요.\n- SR에 붙일 진단 자료는 ADRCI로 묶어서 ~/sr 에 만들어 두세요. trace 파일을 하나씩 골라 복사하지 말고 IPS로 묶습니다.\n- SR 본문에 넣을 요약(오류 인자, 인시던트 번호, 시각, 패키지 파일 이름)을 ~/sr/sr_note.txt 에 적어 두세요.\n`, { mt: T(5) }));
+  }
+  if (lid === 3) {
+    mkGroups([4, 5, 6].map(g => ({ g, bytes: 1 * GB, mem: [R(g), R(g, 'b')] })), 5);
+    const g5 = db.logs.find(g => g.g === 5); const lost = g5.members.find(m => /redo05b/.test(m.path)); lost.st = 'INVALID'; lost.lost = true;
+    delete lookup('/u03/app/oracle/oradata/ORCL').node.c['redo05b.log']; swAlert();
+    const tr = TRACE + '/ORCL_lgwr_2061.trc';
+    for (const m of [190, 130, 64, 4]) alertInsert(T(m), `Errors in file ${tr}:`, 'ORA-00313: open failed for members of log group 5 of thread 1', ORA312(5, lost.path), 'ORA-27037: unable to obtain file status', 'Linux-x86_64 Error: 2: No such file or directory', 'Additional information: 7');
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[월요일 아침] 팀장 (메일)\n- 주말에 스토리지 팀이 /u03 쪽 디스크 작업을 했습니다. 끝나고 "파일 몇 개 정리했다"는 말이 있었는데 확인이 필요합니다.\n- DB는 정상 운영 중이지만, 리두 로그 다중화가 깨졌을 수 있습니다.\n1) alert log와 인시던트를 ADRCI로 확인하세요(대화형 말고 한 줄 명령으로: adrci exec="...").\n2) 다중화가 깨졌다면 온라인으로 고치세요.\n3) 결과를 ~/redo_fix.txt 에 남기세요.\n`, { mt: T(2) }));
+  }
+}
+Object.assign(SRC, {
+  redoadm: ['Administrator\'s Guide 19c · Managing the Redo Log (그룹·멤버 추가와 삭제, 다중화, 크기, INVALID·STALE)', D19 + 'admin/managing-the-redo-log.html'],
+  vlog: ['Database Reference 19c · V$LOG (STATUS: UNUSED, CURRENT, ACTIVE, CLEARING, CLEARING_CURRENT, INACTIVE)', D19 + 'refrn/V-LOG.html'],
+  vlogfile: ['Database Reference 19c · V$LOGFILE (STATUS: INVALID, STALE, DELETED, 빈 값=사용 중)', D19 + 'refrn/V-LOGFILE.html'],
+  vloghist: ['Database Reference 19c · V$LOG_HISTORY', D19 + 'refrn/V-LOG_HISTORY.html'],
+  e1623: ['Oracle Error Help · ORA-01623 (현재 로그는 지울 수 없음)', 'https://docs.oracle.com/en/error-help/db/ora-01623/'],
+  e1624: ['Oracle Error Help · ORA-01624 (인스턴스 복구에 필요한 로그)', 'https://docs.oracle.com/en/error-help/db/ora-01624/'],
+  e1609: ['Oracle Error Help · ORA-01609 (현재 로그의 멤버는 지울 수 없음)', 'https://docs.oracle.com/en/error-help/db/ora-01609/'],
+  e313: ['Oracle Error Help · ORA-00313 (로그 그룹 멤버 열기 실패)', 'https://docs.oracle.com/en/error-help/db/ora-00313/'],
+  adrdiag: ['Administrator\'s Guide 19c · Diagnosing and Resolving Problems (문제·인시던트, 홍수 제어, ADR 구조, V$DIAG_INFO)', D19 + 'admin/diagnosing-and-resolving-problems.html'],
+  adrci: ['Utilities 19c · ADRCI: ADR Command Interpreter (SHOW HOMES, SET HOMEPATH, SHOW ALERT, SHOW INCIDENT, IPS, EXEC=)', D19 + 'sutil/oracle-adr-command-interpreter-adrci.html'],
+  e600: ['Oracle Error Help · ORA-00600 (내부 오류, IPS·ADRCI로 인시던트 묶기)', 'https://docs.oracle.com/en/error-help/db/ora-00600/'],
+  e48448: ['Oracle Error Help · DIA-48448 (여러 ADR 홈에서는 안 되는 명령)', 'https://docs.oracle.com/en/error-help/db/dia-48448/'],
+});
+const hm23 = (g) => `alter database add logfile group ${g} ('/u02/app/oracle/oradata/ORCL/redo0${g}.log', '/u03/app/oracle/oradata/ORCL/redo0${g}b.log') size 1g;`;
+const vlogQ = "select group#, sequence#, bytes/1024/1024 mb, members, archived, status from v$log;";
+LESSONS.push(
+  { id: 221, stage: 23, title: '"Checkpoint not complete": 리두 로그가 너무 작을 때', short: '리두 로그 크기', start: 'oracle',
+    who: '정산팀 (메일)',
+    situation: '월말 정산 배치가 느리고 화면 저장이 가끔 멈춘다는 연락입니다. alert log에 "Checkpoint not complete"가 여러 번 찍혔습니다. 메모는 ~/handover.txt에 있습니다. 리두 로그 그룹을 서비스 중단 없이 크게 바꿔 봅니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'alert log에서 "Checkpoint not complete" 찾기', hint: 'grep -B2 "Checkpoint not complete" /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/alert_ORCL.log', done: ev => has(ev, 'grep') && ev.read.has(ALERT),
+        why: 'LGWR가 다음 그룹에 쓰려는데 그 그룹의 체크포인트가 아직 안 끝나 기다렸다는 기록입니다. 기다리는 동안에는 커밋이 멈춥니다. Administrator\'s Guide 19c는 "체크포인트가 안 끝나서 LGWR가 그룹을 자주 기다린다"는 메시지가 보이면 그룹을 늘리라고 합니다. (alert log의 "cannot allocate new log", "Checkpoint not complete" 문구 자체는 이번에 확인한 19c 문서에 그대로 나오지 않습니다.)' },
+      { text: 'SYSDBA로 접속해 리두 로그 그룹 보기', hint: 'sqlplus / as sysdba\n' + vlogQ, done: ev => qsel(ev, 'V$LOG'),
+        why: '그룹 3개, 각 50MB, 멤버 1개씩입니다. STATUS의 CURRENT는 지금 LGWR가 쓰는 그룹, ACTIVE는 아직 인스턴스 복구에 필요한 그룹, INACTIVE는 더는 필요 없는 그룹입니다(Database Reference 19c V$LOG).' },
+      { text: '멤버 파일 위치 보기', hint: 'col member format a50\nselect group#, status, member from v$logfile order by group#;', done: ev => qsel(ev, 'V$LOGFILE'),
+        why: '모든 그룹이 /u02 디스크 하나에 멤버 하나뿐입니다. 이 디스크가 망가지면 커밋된 데이터를 잃을 수 있습니다. 문서는 리두 로그를 다중화하고 멤버를 서로 다른 물리 디스크에 두라고 권합니다.' },
+      { text: '시간대별 로그 전환 횟수 세기', hint: "set pagesize 100\nselect to_char(first_time, 'MM-DD HH24') hr, count(*) switches from v$log_history where first_time > sysdate - 1 group by to_char(first_time, 'MM-DD HH24') order by 1;", done: ev => qsel(ev, 'V$LOG_HISTORY'),
+        why: '평소에는 한 시간에 1~2번인데 배치가 돈 최근 두 시간은 시간당 약 24번(2.5분마다)입니다. 계산: 24번 × 50MB = 시간당 약 1,200MB의 리두입니다. 1G 그룹이면 같은 부하에서 약 50분(1,024MB ÷ 1,200MB × 60분 ≈ 51분)에 한 번 전환됩니다. 문서는 "몇 분마다"라는 정답 대신 ARCHIVE_LAG_TARGET 1800초(30분)를 "흔한 값"의 예로 듭니다.' },
+      { text: '1G, 멤버 두 개짜리 새 그룹 4·5·6 만들기', hint: [4, 5, 6].map(hm23).join('\n'), done: () => [4, 5, 6].every(g => (S.db.logs.find(x => x.g === g) || { members: [] }).members.length >= 2 && S.db.logs.find(x => x.g === g).bytes >= GB),
+        why: 'Administrator\'s Guide 19c 예시와 같은 문법입니다. 그룹 번호를 정하고, 괄호 안에 멤버 파일 이름을 쉼표로 나열하고, SIZE로 크기를 줍니다. 멤버 두 개를 서로 다른 디스크(/u02, /u03)에 두어 한쪽이 망가져도 LGWR가 다른 쪽에 계속 씁니다. 서비스 중에 온라인으로 할 수 있습니다.' },
+      { text: '새 그룹이 UNUSED인지 확인하기', hint: vlogQ, done: ev => qsel(ev, 'V$LOG') && rowsHave(ev, 'STATUS', 'UNUSED'),
+        why: 'UNUSED는 한 번도 쓰지 않은 새 그룹입니다. 로그 전환이 되면 차례대로 쓰입니다.' },
+      { text: '로그를 전환해 새 그룹으로 넘어가기', hint: 'alter system switch logfile;\n' + vlogQ, done: () => logCur() && logCur().g >= 4,
+        why: '<code>ALTER SYSTEM SWITCH LOGFILE</code>은 지금 그룹을 닫고 다음 그룹으로 넘어가게 합니다(ALTER SYSTEM 권한 필요). 그룹 4가 CURRENT가 되고, 방금까지 쓰던 그룹 3은 ACTIVE가 됩니다.' },
+      { text: '옛 그룹 3을 바로 지워 보기', hint: 'alter database drop logfile group 3;', done: ev => /ORA-0162[34]/.test(ev.sqlErr || '') || (ev.logDrop || []).includes(3),
+        why: '그룹 3은 아직 ACTIVE라 ORA-01624(인스턴스 복구에 필요한 로그)로 거부됩니다. 문서: 그룹은 INACTIVE일 때만 지울 수 있고, 아카이브 모드라면 아카이브가 끝났는지도 확인해야 합니다. CURRENT 그룹은 ORA-01623으로 거부됩니다.' },
+      { text: '체크포인트를 일으키고 그룹 1~3이 INACTIVE인지 확인하기', hint: 'alter system checkpoint;\n' + vlogQ, done: ev => qsel(ev, 'V$LOG') && S.db.logs.filter(g => g.g <= 3).every(g => g.status === 'INACTIVE'),
+        why: 'ORA-01624의 조치에 나온 대로, DB가 열려 있으면 체크포인트를 일으켜 로그를 더는 필요 없게 만듭니다. 그냥 기다려도 DBWn이 체크포인트를 마치면 INACTIVE가 됩니다(이 실습에서는 30초).' },
+      { text: '옛 그룹 1·2·3 지우기', hint: 'alter database drop logfile group 1;\nalter database drop logfile group 2;\nalter database drop logfile group 3;\n' + vlogQ, done: () => !S.db.logs.some(g => g.g <= 3),
+        why: '인스턴스에는 그룹이 최소 둘 있어야 합니다(남는 그룹이 2개보다 적으면 ORA-01567). 새 그룹 셋이 있으니 옛 그룹은 모두 지울 수 있습니다.' },
+      { text: 'SQL*Plus에서 나와 옛 리두 로그 파일을 OS에서 지우기', hint: 'exit\nls -l /u02/app/oracle/oradata/ORCL/\nrm /u02/app/oracle/oradata/ORCL/redo01.log /u02/app/oracle/oradata/ORCL/redo02.log /u02/app/oracle/oradata/ORCL/redo03.log', done: () => [1, 2, 3].every(g => !(lookup(`${DBH}/redo0${g}.log`) || {}).node),
+        why: '문서: Oracle Managed Files를 쓰지 않으면 그룹을 지워도 OS 파일은 디스크에 남습니다. 지우기가 성공했는지 확인한 뒤 OS 명령으로 지웁니다. 순서를 바꿔 DB에서 쓰는 파일을 먼저 지우면 장애가 됩니다.' },
+    ],
+    field: '리두 로그 크기는 배치·월말 같은 가장 바쁜 시간대를 기준으로 정합니다. V$LOG_HISTORY로 시간당 전환 횟수를 세고, "전환 횟수 × 그룹 크기"로 시간당 리두 양을 계산합니다. 그룹 크기는 온라인으로 바꿀 수 없으므로 "새 그룹 추가 → 전환 → 옛 그룹이 INACTIVE가 되면 삭제" 순서로 바꿉니다. 이때 다중화도 함께 맞춥니다.',
+    sources: ['redoadm', 'vlog', 'vlogfile', 'vloghist', 'e1624', 'e1623'] },
+
+  { id: 222, stage: 23, title: 'ORA-00600: ADRCI로 인시던트를 찾고 SR 자료 묶기', short: 'ADRCI', start: 'oracle',
+    who: '앱팀 (메신저)·팀장',
+    situation: '주문 확정 화면에서 ORA-00600이 두 번 났습니다. 오라클 내부 오류라 우리가 고칠 수는 없고, Oracle Support에 SR을 올려야 합니다. ADRCI로 인시던트를 찾고 진단 자료를 한 파일로 묶습니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'ORA-00600은 오라클 프로그램 내부의 예외를 알리는 일반적인 내부 오류입니다. 첫 번째 인자가 내부 메시지 번호입니다. Error Help의 조치는 My Oracle Support에서 그 번호를 찾아보고, IPS나 ADRCI로 인시던트를 묶어 SR에 올리라는 것입니다.' },
+      { text: 'ADRCI를 시작해 ADR 홈 목록 보기', hint: 'adrci\nshow homes', done: ev => (ev.adr || []).includes('SHOW HOMES'),
+        why: 'ADR(자동 진단 저장소)은 DIAGNOSTIC_DEST 아래 diag/제품/제품ID/인스턴스ID 구조로 홈을 나눕니다. DB 홈(diag/rdbms/orcl/ORCL)과 리스너 홈(diag/tnslsnr/...)이 보입니다. 경로는 ADR base(/u01/app/oracle) 기준입니다.' },
+      { text: '홈을 고르지 않은 채 패키지를 만들어 보기', hint: 'ips create package problem 2', done: ev => (ev.adr || []).includes('IPS CREATE') || ev.line && /ips/i.test(ev.line) && !S.adr.cur,
+        why: 'DIA-48448: 이 명령은 여러 ADR 홈에서는 안 됩니다. 처음에는 HOMEPATH가 비어 있어 모든 홈이 "현재 홈"입니다. SHOW INCIDENT 같은 일부 명령은 여러 홈에서도 되지만, IPS는 홈이 하나여야 합니다(Utilities 19c).' },
+      { text: 'DB 홈을 현재 홈으로 정하기', hint: 'set homepath diag/rdbms/orcl/ORCL\nshow homepath', done: () => S.adr.cur === 'diag/rdbms/orcl/ORCL' },
+      { text: 'alert log에서 ORA-00600 기록만 골라 보기', hint: 'show alert -p "message_text like \'%ORA-00600%\'"', done: ev => (ev.adr || []).includes('SHOW ALERT P') && ev.adrAlert > 0,
+        why: '-P로 조건을 주면 맞는 메시지만 봅니다(문서 예시는 MESSAGE_TEXT LIKE \'%ORA-600%\'). 각 기록 옆에 incident=번호와 인시던트 trace 파일 위치가 있습니다. 메시지 뒤 "Use ADRCI or Support Workbench..." 줄의 정확한 문구는 확인하지 못했습니다.' },
+      { text: '문제(problem) 목록 보기', hint: 'show problem', done: ev => (ev.adr || []).includes('SHOW PROBLEM'),
+        why: '문서: 문제는 인스턴스의 심각한 오류이고, 문제 키(예: ORA 600 [4137])로 구분합니다. 인시던트는 그 문제가 한 번 일어난 것입니다. 같은 ORA-00600 [4137]이 두 번 났으므로 문제 하나, 인시던트 둘입니다. 5일 전 ORA-04031도 따로 보입니다.' },
+      { text: '인시던트 목록과 하나의 자세한 정보 보기', hint: 'show incident\nshow incident -mode detail -p "incident_id=24097"', done: ev => (ev.adr || []).includes('SHOW INCIDENT DETAIL'),
+        why: '자세히 보기에서 오류 인자, 세션, 프로세스, 인시던트 trace 파일 경로를 확인합니다. SR 본문에 이 값들을 적습니다. (-MODE DETAIL 출력의 항목 이름은 문서 예시로 확인하지 못했습니다.)' },
+      { text: '문제 2로 IPS 패키지 만들기', hint: 'ips create package problem 2 correlate typical', done: ev => !!ev.ipsCreate,
+        why: '문서 문법은 IPS CREATE PACKAGE PROBLEM 번호 [CORRELATE BASIC|TYPICAL|ALL]입니다. 기본값 TYPICAL은 인시던트 덤프와 프로세스 trace에 더해, 각 인시던트 앞뒤 5분 안에 바뀐 trace도 넣습니다. 출력 "Created package n based on problem id n, correlation level typical"은 문서 예시와 같습니다.' },
+      { text: '패키지를 zip 파일로 만들기', hint: 'ips generate package 1 in /home/oracle/sr', done: ev => !!ev.ipsGen,
+        why: '파일 이름은 "패키지이름_모드_순번.zip"이고 모드는 COM(전체) 또는 INC(증분)입니다. 나중에 자료를 더 보낼 때는 INCREMENTAL로 바뀐 것만 묶습니다.' },
+      { text: 'ADRCI를 끝내고 파일 확인하기', hint: 'exit\nls -l ~/sr', done: ev => ev.listed.some(x => /\/home\/oracle\/sr$/.test(x.path)) },
+      { text: 'SR 요약 남기기', hint: 'echo "ORA-00600 [4137] 2회(인시던트 24081, 24097), 문제 2, 주문 확정 화면(APP@was01). 진단 패키지: ~/sr의 zip 파일. 재현: 재시도 시 정상." > ~/sr/sr_note.txt', done: () => !!(lookup('/home/oracle/sr/sr_note.txt') || {}).node },
+    ],
+    field: 'ORA-00600·ORA-07445 같은 내부 오류는 DBA가 고치는 것이 아니라 Support와 함께 원인을 찾습니다. 그래서 첫 대응은 "자료를 빠짐없이 모으는 것"입니다. trace 파일을 손으로 고르지 말고 IPS로 묶으면 관련 trace, alert log 일부, 설정이 함께 들어갑니다. 같은 문제 키가 한 시간에 5번, 하루에 25번을 넘으면 덤프를 남기지 않는 홍수 제어(flood control)가 걸리므로, 첫 인시던트 자료가 가장 중요합니다. 오라클 문서는 대부분의 작업에 Support Workbench(Enterprise Manager)를 더 쉬운 방법으로 권하지만, 서버에서 바로 쓰는 것은 ADRCI입니다.',
+    sources: ['e600', 'adrdiag', 'adrci', 'e48448'] },
+
+  { id: 223, stage: 23, title: '졸업 미션: 사라진 리두 로그 멤버 되살리기', short: '졸업 미션', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: '주말에 /u03 디스크 작업이 있었습니다. DB는 정상 운영 중이지만 리두 로그 다중화가 깨졌을 수 있습니다. ADRCI로 alert log를 확인하고, 깨졌으면 온라인으로 고칩니다. 지시는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '지시 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'ADRCI 한 줄 명령으로 alert log 끝부분 보기', hint: 'adrci exec="set homepath diag/rdbms/orcl/ORCL; show alert -tail 20"', done: ev => !!ev.adrBatch && (ev.adr || []).includes('SHOW ALERT'),
+        why: '<code>adrci exec="명령; 명령"</code>은 대화형으로 들어가지 않고 명령을 차례로 실행하고 끝냅니다. 스크립트나 cron 점검에 씁니다(Utilities 19c). ORA-00313(그룹 5의 멤버 열기 실패), ORA-00312(그 파일 이름), ORA-27037(파일 상태를 못 읽음)이 반복됩니다.' },
+      { text: '인시던트가 생겼는지 확인하기', hint: 'adrci exec="set homepath diag/rdbms/orcl/ORCL; show incident"', done: ev => !!ev.adrBatch && (ev.adr || []).includes('SHOW INCIDENT'),
+        why: '0건입니다. 인시던트는 ORA-00600·ORA-07445·ORA-04031 같은 심각한 오류에서만 만들어집니다(Administrator\'s Guide 19c). 이번 일은 내부 오류가 아니라 파일 문제이므로 SR이 아니라 우리가 고칩니다.' },
+      { text: '/u03에 그 파일이 있는지 보기', hint: 'ls -l /u03/app/oracle/oradata/ORCL/', done: ev => ev.listed.some(x => x.path === '/u03/app/oracle/oradata/ORCL'),
+        why: 'redo05b.log가 없습니다. 다른 그룹의 b 멤버는 남아 있습니다. 주말 작업 중에 지워진 것으로 보입니다.' },
+      { text: 'SYSDBA로 접속해 멤버 상태 보기', hint: 'sqlplus / as sysdba\ncol member format a50\nselect group#, status, member from v$logfile order by group#;', done: ev => qsel(ev, 'V$LOGFILE') && rowsHave(ev, 'STATUS', 'INVALID'),
+        why: 'redo05b.log만 INVALID입니다. 문서: LGWR가 그룹의 한 멤버에 못 쓰면 그 멤버를 INVALID로 표시하고 나머지 멤버에 계속 씁니다. 그래서 DB는 멈추지 않았지만, 지금 그룹 5는 멤버가 하나뿐인 상태입니다.' },
+      { text: '어느 그룹이 CURRENT인지 보기', hint: vlogQ, done: ev => qsel(ev, 'V$LOG'),
+        why: '그룹 5가 CURRENT입니다. 현재 그룹의 멤버는 지울 수 없습니다(ORA-01609).' },
+      { text: '로그를 넘기고 체크포인트로 그룹 5를 INACTIVE로 만들기', hint: 'alter system switch logfile;\nalter system checkpoint;\n' + vlogQ, done: () => S.db.logs.find(g => g.g === 5).status === 'INACTIVE',
+        why: '문서: 멤버는 ACTIVE나 CURRENT 그룹에 속하지 않을 때만 지울 수 있습니다.' },
+      { text: '잃어버린 멤버를 그룹에서 빼기', hint: "alter database drop logfile member '/u03/app/oracle/oradata/ORCL/redo05b.log';", done: () => !S.db.logs.find(g => g.g === 5).members.some(m => /redo05b/.test(m.path)),
+        why: 'Administrator\'s Guide 19c 예시와 같은 문법입니다(DROP LOGFILE MEMBER \'파일\').' },
+      { text: '같은 이름으로 멤버 다시 추가하기', hint: "alter database add logfile member '/u03/app/oracle/oradata/ORCL/redo05b.log' to group 5;\nselect group#, status, member from v$logfile order by group#;", done: () => S.db.logs.find(g => g.g === 5).members.some(m => /redo05b/.test(m.path) && !m.lost),
+        why: '파일 이름만 주고 크기는 주지 않습니다(그룹 크기를 따름). 새 멤버가 INVALID로 보이는 것은 정상이고, 처음 쓰일 때 빈 값(사용 중)으로 바뀝니다(Administrator\'s Guide 19c).' },
+      { text: '그룹 5가 다시 쓰일 때까지 로그를 넘기고 상태 확인하기', hint: 'alter system switch logfile;\nalter system switch logfile;\nselect group#, status, member from v$logfile order by group#;', done: ev => qsel(ev, 'V$LOGFILE') && S.db.logs.find(g => g.g === 5).status === 'CURRENT' && S.db.logs.find(g => g.g === 5).members.every(m => !m.st),
+        why: '그룹 5가 CURRENT가 되면서 두 멤버 모두 STATUS가 빈 값이 됐습니다. 다중화가 다시 맞춰졌습니다.' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "주말 /u03 작업으로 redo05b.log 삭제됨(ORA-00313/00312/27037, 인시던트 없음). 그룹 5를 INACTIVE로 만든 뒤 멤버 DROP/ADD로 다중화 복구, 전환 후 상태 정상. 스토리지 팀에 삭제 경위 확인 요청." > ~/redo_fix.txt', done: () => !!(lookup('/home/oracle/redo_fix.txt') || {}).node },
+    ],
+    field: '리두 로그 멤버 하나를 잃어도 다중화 덕분에 DB는 멈추지 않습니다. 그래서 alert log를 보지 않으면 며칠이고 모른 채 지나갈 수 있고, 그사이 남은 멤버마저 잃으면 그때는 장애입니다. 매일 아침 점검에 <code>adrci exec="..."</code>나 V$LOGFILE의 STATUS 확인을 넣어 두면 이런 상태를 일찍 찾습니다. (alert log의 "Linux-x86_64 Error: 2", "Additional information" 줄은 실무에서 보는 모양을 따른 것으로, 이번에 문서에서 확인하지는 못했습니다.)',
+    sources: ['redoadm', 'vlogfile', 'e313', 'e1609', 'adrci', 'adrdiag'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -9532,7 +9932,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 22) { makeWorld22(L.id - 210); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 23) { makeWorld23(L.id - 220); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 22) { makeWorld22(L.id - 210); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 19) { makeWorld19(L.id - 180); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -9592,7 +9993,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

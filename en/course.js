@@ -29,6 +29,7 @@
     { st: 20, part: 'dba', group: 'DBA', name: 'ASH and ADDM performance diagnosis', ids: range(191, 193) },
     { st: 21, part: 'dba', group: 'DBA', name: 'Upgrading with AutoUpgrade', ids: range(201, 203) },
     { st: 22, part: 'dba', group: 'DBA', name: 'Block corruption and Flashback Database', ids: range(211, 213) },
+    { st: 23, part: 'dba', group: 'DBA', name: 'Redo logs and ADRCI', ids: range(221, 223) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
