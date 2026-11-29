@@ -331,7 +331,7 @@ python3 tools/i18n/i18n.py build en   # en/ 다시 만들기
 
 ## 만든 사람
 
-미스터오라클(김영조, 현업 때 쓰던 필명) · [ambrokim@gmail.com](mailto:ambrokim@gmail.com)
+미스터오라클 · [ambrokim@gmail.com](mailto:ambrokim@gmail.com)
 
 ## 참고
 
