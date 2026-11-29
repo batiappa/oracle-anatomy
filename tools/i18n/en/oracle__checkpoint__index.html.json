@@ -167,5 +167,12 @@
 "파트 4 · 가용성": "Part 4 · Availability",
 "Archivelog와 RMAN": "Archivelog and RMAN",
 "RAC와 Cache Fusion": "RAC and Cache Fusion",
-"리두를 만들지 않는 조회는 대부분 그대로 돌기 때문에, \"DB가 반쯤 멈췄다\"는 신고가 이 장애의 전형적인 모습입니다. DBA 실습 7단계의 대기 이벤트 조회로 바로 보입니다.": "Queries that generate no redo mostly keep running, so a report that \"the database is half frozen\" is typical of this incident. The wait event query in DBA labs stage 7 shows it at once."
+"리두를 만들지 않는 조회는 대부분 그대로 돌기 때문에, \"DB가 반쯤 멈췄다\"는 신고가 이 장애의 전형적인 모습입니다. DBA 실습 7단계의 대기 이벤트 조회로 바로 보입니다.": "Queries that generate no redo mostly keep running, so a report that \"the database is half frozen\" is typical of this incident. The wait event query in DBA labs stage 7 shows it at once.",
+"SELECT 문 읽기": "Reading a SELECT statement",
+"파트 5 · 운영": "Part 5 · Operations",
+"사용자와 권한": "Users and privileges",
+"휴지통과 Flashback Drop": "The recycle bin and Flashback Drop",
+"패치: 바이너리와 데이터 사전": "Patching: binaries and the data dictionary",
+"Clusterware 자원과 시간": "Clusterware resources and time",
+"장애 대응의 흐름": "How an incident is handled"
 }

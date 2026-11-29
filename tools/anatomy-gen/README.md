@@ -1,7 +1,7 @@
 # 해부도 레슨 생성 도구
 
 Oracle 해부도 레슨(`oracle/<key>/index.html`)을 파이썬 파일 하나로 적어 만들고 점검하는 도구입니다.
-레슨 9개(lock, undo, checkpoint, memory, parse, optimizer, btree, dataguard, rac)가 이 도구로 만들어졌습니다.
+레슨 15개(lock, undo, checkpoint, memory, parse, optimizer, btree, dataguard, rac, sql, privilege, recyclebin, patch, crs, incident)가 이 도구로 만들어졌습니다.
 instance, archive, COMMIT(루트 페이지), 리눅스 해부도는 손으로 만든 페이지라 `lessons/`에 원본이 없습니다.
 
 ## 파일

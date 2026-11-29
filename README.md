@@ -69,6 +69,30 @@ SGA를 8G에서 12G로 늘렸더니 인스턴스가 뜨지 않은 사례로 시�
 
 새벽에 racnode2가 재부팅된 뒤 정산 배치가 두 배 느려진 사례(DBA 실습 레슨 103과 같은 장애)로 시작합니다. DB 하나를 여러 인스턴스가 여는 구조(인스턴스별 SGA·redo thread·Undo), SCAN과 서비스(preferred·available), Cache Fusion과 GCS·GES·GRD, LMS·LMD·LMON, gc 대기, 노드 장애 때 VIP와 서비스가 옮겨 가는 과정을 따라갑니다. 사례는 자동으로 돌아오지 않은 서비스를 `srvctl relocate service`로 되돌리는 순서입니다.
 
+### Oracle 해부도 · SELECT 문 읽기 (10장면, `oracle/sql/`)
+
+인사팀의 질문 세 개(부서 이름, 부서별 인원·평균, 평균 이상 급여)를 SELECT 문 하나로 푸는 사례입니다. FROM·JOIN(내부 조인, 조인 조건이 빠진 카티션 곱), LEFT JOIN, WHERE와 NULL(UNKNOWN), GROUP BY와 집계 함수의 NULL 규칙, HAVING, SELECT 목록과 ORDER BY(순서 보장 없음), 서브쿼리를 절 단위로 따라갑니다. 절을 읽는 순서는 뜻을 이해하기 위한 것이며 실제 실행 순서는 옵티마이저가 정한다고 밝힙니다. DBA 실습 4단계(레슨 91~96)와 연결됩니다.
+
+### Oracle 해부도 · 사용자와 권한 (10장면, `oracle/privilege/`)
+
+읽기 전용 계정 app_ro를 만드는 사례(레슨 25)입니다. 권한 없이 태어나는 사용자, CREATE SESSION(ORA-01045), 객체 권한과 ANY 시스템 권한, 스키마와 소유자.테이블(ORA-00942), 롤과 기본 롤, 정의자 권한 PL/SQL에서 롤이 꺼지는 규칙, PUBLIC, 권한 딕셔너리 뷰를 Security Guide 19c 기준으로 따라갑니다.
+
+### Oracle 해부도 · 휴지통과 Flashback Drop (10장면, `oracle/recyclebin/`)
+
+운영 DB에서 DROP TABLE을 친 사례(레슨 35)입니다. 휴지통으로 옮겨져 공간과 할당량을 그대로 차지하는 테이블, SHOW RECYCLEBIN·USER_RECYCLEBIN, FLASHBACK TABLE ... TO BEFORE DROP, BIN$ 이름으로 돌아오는 인덱스와 돌아오지 않는 외래 키, RENAME TO, 공간 부족 때 인덱스부터 정리되는 휴지통(ORA-38305), PURGE와 RECYCLEBIN 파라미터를 따라갑니다.
+
+### Oracle 해부도 · 패치: 바이너리와 데이터 사전 (10장면, `oracle/patch/`)
+
+분기 RU를 적용하는 사례(레슨 61~63)입니다. RU가 바꾸는 두 곳(오라클 홈의 바이너리와 DB 안의 SQL), lsinventory·DBA_REGISTRY_SQLPATCH 기록, README와 충돌 검사, DB·리스너 중지, opatch apply, datapatch, 롤백, out-of-place 패치를 따라갑니다.
+
+### Oracle 해부도 · Clusterware 자원과 시간 (10장면, `oracle/crs/`)
+
+스토리지 작업 동안 PAYDB를 내려 두는 사례(레슨 107)와 CRS-2409 시계 경고 사례(레슨 113)입니다. 자원의 TARGET·STATE와 AUTO_START, 서비스 drain, srvctl stop과 disable의 차이, enable·start 뒤 따로 멈춘 서비스, CTSS observer 모드, chronyd의 start와 enable을 따라갑니다.
+
+### Oracle 해부도 · 장애 대응의 흐름 (10장면, `oracle/incident/`)
+
+장애 신고 하나가 접수, 사실 확인(alert log·ADR, ORA-01653), 1차 보고, 작업계획서와 사전 점검, 승인된 작업, 기록에서 모은 발생·인지·복구 시각, 장애보고서로 이어지는 흐름(레슨 121~123)입니다. 업무 흐름과 양식은 오라클 문서가 아니라 실습용 예시라고 밝힙니다.
+
 ## 무엇을 보여 주나
 
 첫 레슨 **COMMIT의 여정**은 `UPDATE` 한 문장과 `COMMIT` 한 번을 10단계로 따라갑니다. 주요 내용은 다음과 같습니다.

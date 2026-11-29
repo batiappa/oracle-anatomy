@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The recycle bin and Flashback Drop · Oracle Anatomy</title>
+<meta name="description" content="A 10-step animated lesson that follows how, in Oracle Database 19c, a table removed with DROP TABLE is not deleted but moved to the recycle bin, still holding its space, and comes back with FLASHBACK TABLE ... TO BEFORE DROP. It covers objects that do not come back, name conflicts and RENAME TO, automatic reclamation under space pressure, PURGE and the RECYCLEBIN parameter.">
+<meta name="theme-color" content="#e5e9ee">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- 링크 미리보기 -->
+<link rel="canonical" href="https://batiappa.github.io/oracle-anatomy/en/oracle/recyclebin/">
+<link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/recyclebin/">
+<link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/recyclebin/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://batiappa.github.io/oracle-anatomy/en/oracle/recyclebin/">
+<meta property="og:image" content="https://batiappa.github.io/oracle-anatomy/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Mr.Oracle">
+<meta property="og:title" content="The recycle bin and Flashback Drop · Oracle Anatomy">
+<meta property="og:description" content="A developer dropped a table in production. Follow in 10 steps where a dropped table goes and how it comes back.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // 저장된 테마를 첫 화면 그리기 전에 적용해 깜빡임을 막는다.
+  try { var t = JSON.parse(localStorage.getItem('ohb:theme')); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="../../lang.js"></script>
+<script src="../../stats.js" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../anatomy.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../../" aria-label="Mr.Oracle home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-word">Mr.<b>Oracle</b></span></a>
+    <div class="brand">
+      <span class="brand-name">Oracle Anatomy</span>
+      <span class="brand-sub">A step-by-step course on database internals</span>
+    </div>
+    <nav class="site-tabs" aria-label="Learning order: see the principles in the anatomy, then practice"><a class="site-tab" href="../../linux/"><span class="n">1</span>Linux Anatomy</a><a class="site-tab" href="../../lab/"><span class="n">2</span>Linux Lab</a><a class="site-tab" aria-current="page" href="../../"><span class="n">3</span>Oracle Anatomy</a><a class="site-tab" href="../../dba/"><span class="n">4</span>DBA Lab</a></nav>
+    <div class="top-spacer"></div>
+    <a class="top-link" id="githubLink" href="#" target="_blank" rel="noopener" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark theme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col-main">
+    <section class="lesson-head">
+      <div class="eyebrow"><b>Part 5 · Operations</b> / lesson 2 of 5</div>
+      <div class="head-row">
+        <h1>The recycle bin and Flashback Drop</h1>
+        <div class="badges"><span class="badge ver">Oracle Database 19c</span><span class="badge">10 min</span><span class="badge">Beginner</span><span class="badge" id="stepBadge">10 steps</span></div>
+      </div>
+      <p class="summary">DROP TABLE usually does not delete the table; it renames it and keeps it in the recycle bin. That is why it can come back, and why the space is not freed right away.</p>
+    </section>
+
+    <section class="card stage" aria-label="Scene">
+      <div class="metrics" id="metrics"></div>
+      <div class="scene-wrap"><svg id="scene" role="img" aria-label="Diagram of the CUST_MEMO table and its index inside the USERS tablespace becoming recycle bin objects with BIN$ names, coming back with FLASHBACK TABLE, and being purged when space runs short"></svg></div>
+      <div class="stage-foot">
+        <div class="console" aria-live="polite">
+          <div class="console-title"><i></i><span id="consoleTitle">SQL*Plus</span></div>
+          <pre id="consoleBody"></pre>
+        </div>
+        <div class="foot-side">
+          <ul class="legend">
+            <li><i style="background:var(--c-sql)"></i>Sessions · commands</li>
+            <li><i style="background:var(--c-data)"></i>Tables · rows</li>
+            <li><i style="background:var(--c-undo)"></i>Recycle bin objects (BIN$)</li>
+            <li><i style="background:var(--c-redo)"></i>Indexes · dependent objects</li>
+            <li><i style="background:var(--c-signal)"></i>Space pressure · errors</li>
+          </ul>
+          <div class="ctrls">
+            <button class="icon-btn" id="replayBtn" type="button" aria-label="Replay the animation from the start">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause the animation">
+              <svg id="pauseIc" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stepper" aria-label="Step list">
+      <div class="stepper-head"><b>Steps in this lesson</b><span id="stepperCount"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card step-card" id="stepCard" aria-live="polite"></section>
+    <section class="card side-card">
+      <h2>What you will learn</h2>
+      <ul class="goals" id="goals"></ul>
+    </section>
+    <section class="card side-card">
+      <h2>Course roadmap</h2>
+      <div class="outline" id="outline"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h2>About this project</h2>
+      <p>A learning site for new DBAs who run Oracle 19c on Linux: first see the principles as pictures, then do the same things yourself with commands in the DBA labs. Each scene has a "Practice this" link that takes you straight to the matching lab lesson.</p>
+      <p class="credit"><svg class="logo-mark sm" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Created by: Mr.Oracle · <a href="mailto:ambrokim@gmail.com">ambrokim@gmail.com</a> · <a href="https://github.com/batiappa/oracle-anatomy" target="_blank" rel="noopener">GitHub repository</a></p>
+    </div>
+    <div class="legal">
+      <h2>Notes</h2>
+      <p>The explanations follow the official Oracle Database 19c documentation. The account APP and the table CUST_MEMO match the DBA labs stage 4 lesson "Restore a table dropped by mistake"; BIN$ names, times, row counts and index and constraint names are examples for explanation. The SHOW RECYCLEBIN output is shortened from the SQL*Plus documentation example. For the order in which the recycle bin is reclaimed, the SQL Language Reference says only that indexes go first, so this lesson does not describe any further order.</p>
+      <p>Sources: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/DROP-TABLE.html" target="_blank" rel="noopener">SQL Language Reference 19c · DROP TABLE (recycle bin, space and quota, PURGE)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/FLASHBACK-TABLE.html" target="_blank" rel="noopener">FLASHBACK TABLE (TO BEFORE DROP, RENAME TO, objects not retrieved)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/PURGE.html" target="_blank" rel="noopener">PURGE</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/DBA_RECYCLEBIN.html" target="_blank" rel="noopener">Database Reference · DBA_RECYCLEBIN</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/RECYCLEBIN.html" target="_blank" rel="noopener">RECYCLEBIN parameter</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-performing-flashback-dbpitr.html" target="_blank" rel="noopener">Backup and Recovery User's Guide · Flashback Drop</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqpug/SHOW.html" target="_blank" rel="noopener">SQL*Plus · SHOW RECYCLEBIN</a>, <a href="https://docs.oracle.com/en/error-help/db/ora-38305/" target="_blank" rel="noopener">ORA-38305</a></p>
+      <p>This site is not affiliated with, sponsored by, or endorsed by Oracle Corporation or its affiliates. Oracle and Java are registered trademarks of Oracle and/or its affiliates. 'Mr.Oracle' is the creator's pen name, not the name of an Oracle product or service. Other names may be trademarks of their respective owners.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SITE = {
+  github: 'https://github.com/batiappa/oracle-anatomy',
+};
+/* 만든 사람 표기(이름·메일)는 아래쪽 footer의 .credit 줄에 직접 적는다. 다른 페이지와 같은 문구. */
+
+/* =====================================================================
+   Oracle 해부도 파트 5 "휴지통과 Flashback Drop". 엔진(../../anatomy.js)은 다른 해부도와 같다.
+   색 뜻(이 페이지): sql=세션·명령, data=테이블·행, undo=휴지통 객체, redo=인덱스·딸린 객체, signal=공간 부족·오류
+   APP, CUST_MEMO는 DBA 실습(dba/) 4단계 레슨 35와 같은 값이다.
+   ===================================================================== */
+const LESSON = {
+  page: 'recyclebin',
+  base: '../../',
+  storeKey: 'recyclebin:maxSeen',
+  consoleTitle: 'SQL*Plus',
+  multiHost: true,
+  metrics: [
+    { key: 'tbl', label: 'CUST_MEMO' },
+    { key: 'bin', label: 'In bin' },
+    { key: 'sp', label: 'Space' },
+    { key: 'idx', label: 'Index name' },
+    { key: 'res', label: 'Restore' },
+  ],
+  goals: [
+    { text: 'What DROP TABLE really does', step: 2 },
+    { text: 'How to look at the recycle bin', step: 3 },
+    { text: 'FLASHBACK TABLE ... TO BEFORE DROP', step: 4 },
+    { text: 'What comes back with the table and what does not', step: 5 },
+    { text: 'Name conflicts and RENAME TO', step: 6 },
+    { text: 'Why the bin empties when space runs short', step: 7 },
+    { text: 'PURGE and the RECYCLEBIN parameter', step: 8 },
+  ],
+  zones: [
+    { id: 'ts', from: [0.4, -1.8], to: [13.8, 6.8], label: 'USERS tablespace', members: ['tbl', 'idx', 'bin', 'bidx', 'newt'] },
+    { id: 'dict', from: [14.4, -0.8], to: [18.6, 5.0], label: 'Data dictionary', members: ['rb'] },
+  ],
+  entities: {
+    term: { type: 'box', at: [-2.8, 3.2], size: [2, 2, 0.5], label: 'sqlplus app', tone: 'sql' },
+    tbl:  { type: 'box', at: [1.2, -1.0], size: [3.2, 2.4, 0.6], label: 'CUST_MEMO', tone: 'data', cells: [4, 2] },
+    idx:  { type: 'box', at: [1.2, 3.0], size: [3.2, 1.4, 0.5], label: 'PK_CUST_MEMO (index)', tone: 'redo', cells: [4, 1], tagDir: 'down' },
+    bin:  { type: 'box', at: [6.6, -1.0], size: [3.2, 2.4, 0.6], label: 'BIN$…$0 (binned table)', tone: 'undo', cells: [4, 2] },
+    bidx: { type: 'box', at: [6.6, 3.0], size: [3.2, 1.4, 0.5], label: 'BIN$…$0 (binned index)', tone: 'undo', cells: [4, 1], tagDir: 'down' },
+    newt: { type: 'box', at: [11.0, 0.6], size: [2.2, 2.4, 0.6], label: 'New data (needs space)', tone: 'signal', cells: [2, 3] },
+    rb:   { type: 'box', at: [15.2, 0.6], size: [2.4, 1.8, 0.8], label: 'USER_RECYCLEBIN', tone: 'sql', labelPos: 'right' },
+  },
+  links: {
+    drop:  { from: 'term', to: 'tbl', via: [[-1.8, 0.2]], onDemand: true },
+    mv:    { from: 'tbl', to: 'bin', onDemand: true },
+    mvi:   { from: 'idx', to: 'bidx', onDemand: true },
+    back:  { from: 'bin', to: 'tbl', via: [[8.2, -1.6], [2.8, -1.6]], onDemand: true },
+    backi: { from: 'bidx', to: 'idx', via: [[8.2, 5.0], [2.8, 5.0]], onDemand: true },
+    q:     { from: 'term', to: 'rb', via: [[-1.8, 7.4], [16.4, 7.4]], onDemand: true },
+    rec:   { from: 'bin', to: 'rb', via: [[10.4, -1.4], [16.4, -1.4]], onDemand: true },
+    eat:   { from: 'newt', to: 'bidx', via: [[12.1, 3.7]], onDemand: true },
+    eat2:  { from: 'newt', to: 'bin', onDemand: true },
+    fb:    { from: 'term', to: 'bin', via: [[-1.8, 6.6], [5.6, 6.6], [5.6, 0.2]], onDemand: true },
+  },
+  baseCells: {  },
+  steps: [
+    {
+      short: 'Problem',
+      chapter: 'problem',
+      title: '"I ran DROP TABLE on the production database"',
+      body: [
+        'A message from Song on the development team: "I am so sorry… I thought it was the dev database and ran <code>DROP TABLE cust_memo</code> in production. About an hour ago." The table holds customer service notes. A query as APP confirms it is gone.',
+        'Pulling one table out of a backup takes time. But Oracle\'s DROP TABLE usually does not destroy the table right away. This lesson follows where a dropped table goes: the <span class="term">recycle bin</span>.',
+      ],
+      callout: { kind: 'insight', text: 'When an accident is reported, first confirm when, what, and with which command. DROP, TRUNCATE and DELETE each need a completely different recovery method.' },
+      changes: ['× CUST_MEMO: ORA-00942', '~ dropped: about an hour ago'],
+      metrics: { tbl: 'Gone', bin: '?', sp: '?', idx: '?', res: '?' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['term', 'tbl'],
+      dim: ['idx', 'bin', 'bidx', 'rb'],
+      tags: { tbl: [{ text: 'ORA-00942', tone: 'signal' }] },
+      flows: [],
+      console: {
+        title: 'SQL*Plus · APP',
+        lines: [
+          'SQL> select count(*) from cust_memo;',
+          'select count(*) from cust_memo',
+          '                     *',
+          'ERROR at line 1:',
+          'ORA-00942: table or view does not exist|warn',
+        ],
+      },
+    },
+    {
+      short: 'DROP',
+      chapter: 'technique',
+      title: 'DROP TABLE moves the table to the recycle bin',
+      body: [
+        'DROP TABLE in the SQL Language Reference says the statement either <b>moves a table to the recycle bin</b> or removes the table and all its data from the database entirely. Without the PURGE clause it is the former. The table\'s indexes go into the recycle bin with it, and recycle bin objects get unique system-generated names (<code>BIN$...</code>).',
+        'The same document notes that, unless you specify PURGE, DROP TABLE does not release space back to the tablespace, and the space continues to count toward the user\'s quota. The data blocks stay where they are; only the name and status change.',
+      ],
+      callout: { kind: 'tip', text: 'This answers "I dropped a table but tablespace usage did not change." Getting the space back right away needs PURGE (step 8).' },
+      changes: ['~ CUST_MEMO → BIN$…$0', '~ PK_CUST_MEMO → BIN$…$0 · space unchanged'],
+      metrics: { tbl: 'In bin', bin: '2 objects', sp: 'Still used', idx: 'BIN$…', res: 'Possible' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['bin', 'bidx'],
+      dim: ['rb'],
+      cells: {
+        bin: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' },
+        bidx: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo' },
+        tbl: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other' },
+        idx: { 0: 'other', 1: 'other', 2: 'other', 3: 'other' },
+      },
+      tags: { bin: [{ text: 'Blocks unchanged', tone: 'undo' }], tbl: [{ text: 'Name is gone', tone: 'muted' }] },
+      flows: [{ link: 'drop', kind: 'sql', n: 1 }, { link: 'mv', kind: 'undo', n: 2 }, { link: 'mvi', kind: 'undo', n: 2 }],
+      console: { title: 'SQL*Plus · an hour ago', lines: ['SQL> drop table cust_memo;', 'Table dropped.|ok'] },
+    },
+    {
+      short: 'View the bin',
+      chapter: 'technique',
+      title: 'Look in the bin with SHOW RECYCLEBIN and USER_RECYCLEBIN',
+      body: [
+        'SQL*Plus <code>SHOW RECYCLEBIN</code> shows the original name, recycle bin name, type and drop time of objects in your recycle bin. The FLASHBACK TABLE documentation says to query the <code>USER_RECYCLEBIN</code> view to see your recycle bin, or use the <code>RECYCLEBIN</code> synonym.',
+        'DBA_RECYCLEBIN in the Database Reference covers every recycle bin in the database. ORIGINAL_NAME is the original name, OBJECT_NAME the new name, DROPTIME the drop time, CAN_UNDROP whether it can be undropped (YES/NO), and SPACE the number of blocks used.',
+      ],
+      callout: { kind: 'tip', text: 'The same name may have been dropped more than once, so always check DROPTIME. The row that matches the reporter\'s "an hour ago" is the one to restore.' },
+      changes: ['+ CUST_MEMO · TABLE · DROPTIME an hour ago', '+ CAN_UNDROP = YES'],
+      metrics: { tbl: 'In bin', bin: '2 objects', sp: 'Still used', idx: 'BIN$…', res: 'CAN_UNDROP YES' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['rb', 'bin'],
+      dim: ['tbl', 'idx'],
+      cells: {
+        bin: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' },
+        bidx: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo' },
+        tbl: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other' },
+        idx: { 0: 'other', 1: 'other', 2: 'other', 3: 'other' },
+      },
+      tags: { rb: [{ text: 'ORIGINAL_NAME = CUST_MEMO', tone: 'sql' }] },
+      flows: [{ link: 'q', kind: 'sql', n: 2 }, { link: 'rec', kind: 'undo', n: 1 }],
+      console: {
+        title: 'SQL*Plus · APP',
+        lines: [
+          'SQL> show recyclebin',
+          'ORIGINAL NAME    RECYCLEBIN NAME                OBJECT TYPE  DROP TIME',
+          '---------------- ------------------------------ ------------ -------------------',
+          'CUST_MEMO        BIN$2b1Yq0QeT3+5gDlGQ1g0zA==$0 TABLE        2026-11-29:09:12:40|ok',
+        ],
+      },
+    },
+    {
+      short: 'Restore',
+      chapter: 'technique',
+      title: 'FLASHBACK TABLE ... TO BEFORE DROP brings it back as it was',
+      body: [
+        '<code>flashback table cust_memo to before drop</code> is the same statement as the SQL Language Reference example. The TO BEFORE DROP clause retrieves the dropped table from the recycle bin along with all possible dependent objects. The recycle bin name becomes CUST_MEMO again, and the row count is unchanged.',
+        'Flashback Drop does not rebuild the past from undo; it brings back <b>the same segment</b> that stayed in the recycle bin. So the content comes back exactly as it was when dropped, and the hour that has passed has nothing to do with undo retention.',
+      ],
+      callout: { kind: 'tip', text: 'The FLASHBACK TABLE documentation says the table must have resided in a locally managed tablespace other than SYSTEM. A table created in the SYSTEM tablespace cannot be restored this way.' },
+      changes: ['~ BIN$…$0 → CUST_MEMO', '+ row count unchanged'],
+      metrics: { tbl: 'Back', bin: '0 objects', sp: 'Unchanged', idx: 'BIN$…', res: 'Done' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['tbl', 'bin'],
+      dim: ['rb'],
+      cells: {
+        tbl: { 0: 'dataDirty', 1: 'dataDirty', 2: 'dataDirty', 3: 'dataDirty', 4: 'dataDirty', 5: 'dataDirty', 6: 'dataDirty', 7: 'dataDirty' },
+        idx: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo' },
+        bin: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other' },
+        bidx: { 0: 'other', 1: 'other', 2: 'other', 3: 'other' },
+      },
+      tags: { tbl: [{ text: 'CUST_MEMO', tone: 'data' }] },
+      flows: [{ link: 'fb', kind: 'sql', n: 1 }, { link: 'back', kind: 'data', n: 2 }, { link: 'backi', kind: 'undo', n: 2 }],
+      console: {
+        title: 'SQL*Plus · APP',
+        lines: [
+          'SQL> flashback table cust_memo to before drop;',
+          'Flashback complete.',
+          'SQL> select count(*) from cust_memo;',
+          '  COUNT(*)',
+          '----------',
+          '      3127|ok',
+        ],
+      },
+    },
+    {
+      short: 'Dependents',
+      chapter: 'technique',
+      title: 'Indexes come back, but keep their BIN$ names',
+      body: [
+        'The FLASHBACK TABLE documentation says it retrieves the indexes defined on the table (except bitmap join and domain indexes), its triggers and its constraints (except referential integrity constraints that reference other tables). The retrieved indexes, triggers and constraints have <b>recycle bin names</b>.',
+        'So the primary key index shows up as <code>BIN$...</code>. Its original name was the ORIGINAL_NAME in USER_RECYCLEBIN, so note it before restoring and put it back with <code>ALTER INDEX ... RENAME TO</code>. Foreign key constraints have to be recreated. Materialized view logs on the table are dropped, not placed in the recycle bin.',
+      ],
+      callout: { kind: 'warn', text: 'Getting the table back is not the end. Check that index and constraint names, foreign keys and grants are as before, or the application may still misbehave.' },
+      changes: ['~ index: BIN$…$0 → ALTER INDEX … RENAME TO pk_cust_memo', '× FKs referencing other tables: must be recreated'],
+      metrics: { tbl: 'Back', bin: '0 objects', sp: 'Unchanged', idx: 'BIN$… → PK_CUST_MEMO', res: 'Cleanup' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['idx'],
+      dim: ['bin', 'bidx', 'rb'],
+      cells: {
+        tbl: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data' },
+        idx: { 0: 'redoDirty', 1: 'redoDirty', 2: 'redoDirty', 3: 'redoDirty' },
+      },
+      tags: { idx: [{ text: 'BIN$… → PK_CUST_MEMO', tone: 'redo' }] },
+      flows: [{ link: 'drop', kind: 'sql', n: 1 }],
+      console: {
+        title: 'SQL*Plus · APP',
+        lines: [
+          'SQL> select index_name from user_indexes where table_name = \'CUST_MEMO\';',
+          'INDEX_NAME',
+          '------------------------------',
+          'BIN$Xk1Yq0QfT3+5gDlGQ1g0zA==$0',
+          'SQL> alter index "BIN$Xk1Yq0QfT3+5gDlGQ1g0zA==$0" rename to pk_cust_memo;',
+          'Index altered.|ok',
+        ],
+      },
+    },
+    {
+      short: 'Name clash',
+      chapter: 'technique',
+      title: 'If the name is already taken, restore under another name with RENAME TO',
+      body: [
+        'If someone created a new, empty CUST_MEMO after the drop, the FLASHBACK TABLE documentation says the database returns an error unless you also specify the RENAME TO clause. Retrieve it under another name, as in <code>to before drop rename to cust_memo_old</code>, then decide whether to move the data.',
+        'If the recycle bin holds several objects with the same original name, retrieving by the original name brings back the one <b>moved to the bin most recently</b>. For an older one, name the recycle bin name (BIN$...) directly.',
+      ],
+      callout: { kind: 'tip', text: 'When unsure which copy is the right one, retrieve it under another name with RENAME TO, check the content, then swap. You never overwrite the table currently in use.' },
+      changes: ['× name already exists → error', '+ RENAME TO cust_memo_old'],
+      metrics: { tbl: 'New empty table', bin: '1 object', sp: 'Unchanged', idx: 'BIN$…', res: 'RENAME TO' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['tbl', 'bin'],
+      dim: ['rb'],
+      cells: {
+        bin: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' },
+        bidx: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo' },
+      },
+      tags: { tbl: [{ text: 'New CUST_MEMO (empty)', tone: 'signal' }], bin: [{ text: '→ CUST_MEMO_OLD', tone: 'undo' }] },
+      flows: [{ link: 'fb', kind: 'sql', n: 1 }, { link: 'back', kind: 'signal', n: 1, bounce: true }],
+      console: { title: 'SQL*Plus · APP', lines: ['SQL> flashback table cust_memo to before drop', '  2  rename to cust_memo_old;', 'Flashback complete.|ok'] },
+    },
+    {
+      short: 'Space pressure',
+      chapter: 'case',
+      title: 'Case: when space runs short, the recycle bin is emptied first',
+      body: [
+        'The recycle bin has no space of its own. The Backup and Recovery User\'s Guide says there is no fixed amount of space allocated to the recycle bin and no guarantee of how long dropped objects remain. When new data in the same tablespace needs space, the FLASHBACK TABLE documentation says the database reclaims space from the recycle bin by <b>first purging indexes</b>.',
+        'Once purged, an object cannot come back. The documentation states that you cannot flash back a table that has been purged, whether by a user or by the database as part of space reclamation. FLASHBACK TABLE then returns <code>ORA-38305: object not in RECYCLE BIN</code>.',
+      ],
+      callout: { kind: 'warn', text: 'So when an accident is reported, do not put off the restore. The busier the tablespace, the shorter objects stay in the bin.' },
+      changes: ['~ new data → space needed', '× binned index, then table purged → ORA-38305'],
+      metrics: { tbl: 'Gone', bin: 'Purged', sp: 'Reused', idx: '-', res: 'ORA-38305' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'newt', 'rb'],
+      focus: ['newt', 'bin', 'bidx'],
+      dim: ['tbl', 'idx', 'rb'],
+      cells: {
+        bin: { 0: 'signal', 1: 'signal', 2: 'signal', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' },
+        bidx: { 0: 'signal', 1: 'signal', 2: 'signal', 3: 'signal' },
+        newt: { 0: 'signal', 1: 'signal', 2: 'signal', 3: 'signal', 4: 'signal', 5: 'signal' },
+      },
+      tags: { bidx: [{ text: 'Purged first', tone: 'signal' }], newt: [{ text: 'Needs space', tone: 'signal' }] },
+      flows: [{ link: 'eat', kind: 'signal', n: 2 }, { link: 'eat2', kind: 'signal', n: 2 }],
+      console: {
+        title: 'SQL*Plus · APP',
+        lines: [
+          'SQL> flashback table cust_memo to before drop;',
+          'flashback table cust_memo to before drop',
+          '*',
+          'ERROR at line 1:',
+          'ORA-38305: object not in RECYCLE BIN|warn',
+        ],
+      },
+    },
+    {
+      short: 'PURGE',
+      chapter: 'technique',
+      title: 'PURGE cannot be undone, and with the bin off, DROP means delete',
+      body: [
+        '<code>DROP TABLE ... PURGE</code> skips the recycle bin. The PURGE documentation says you cannot roll back a PURGE statement, nor recover an object after it is purged. <code>PURGE TABLE</code> removes one table, <code>PURGE RECYCLEBIN</code> your whole bin, and <code>PURGE DBA_RECYCLEBIN</code> the bins of all users.',
+        'The recycle bin itself is switched by the <code>RECYCLEBIN</code> parameter. According to the Database Reference the default is on, and with off, dropped tables do not go into the recycle bin. It can also be changed per session, so check rather than assume that your database has the bin on.',
+      ],
+      callout: { kind: 'warn', text: 'If the bin is empty or switched off, backups are the only way left. DBA labs stage 5 graduation mission "A dropped table and an empty recycle bin" is exactly this situation.' },
+      changes: ['× DROP … PURGE: skips the bin', '~ RECYCLEBIN = on (default)'],
+      metrics: { tbl: 'Gone', bin: 'Empty', sp: 'Freed now', idx: '-', res: 'Impossible' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['bin', 'bidx', 'rb'],
+      dim: ['tbl', 'idx'],
+      cells: {
+        bin: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other' },
+        bidx: { 0: 'other', 1: 'other', 2: 'other', 3: 'other' },
+      },
+      tags: { bin: [{ text: 'Cannot restore', tone: 'signal' }], rb: [{ text: 'RECYCLEBIN = on?', tone: 'sql' }] },
+      flows: [{ link: 'q', kind: 'sql', n: 1 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> show parameter recyclebin',
+          'NAME                                 TYPE        VALUE',
+          '------------------------------------ ----------- ------------------------------',
+          'recyclebin                           string      on|ok',
+        ],
+      },
+    },
+    {
+      short: 'Beyond the bin',
+      chapter: 'case',
+      title: 'Case: if it is not in the bin, choose a way back to an earlier point in time',
+      body: [
+        'The recycle bin only helps with DROP TABLE. After TRUNCATE or DELETE the table itself still exists, so nothing is left in the bin. If the bin was empty or off, you need backups and archived logs to rebuild the point in time before the drop.',
+        'In the DBA labs this continues with point-in-time recovery of the whole database to just before the mistake (lesson 41) and the graduation mission that gets a table back when the bin is empty (lesson 43). Either way costs far more time and impact than the bin, which is why you always look in the bin first.',
+      ],
+      callout: { kind: 'insight', text: 'Restore order: ① the recycle bin (FLASHBACK TABLE TO BEFORE DROP) ② recovery from backup. Either way, check the data with the application owner afterwards.' },
+      changes: ['~ not in the bin → backups and archived logs', '~ TRUNCATE and DELETE do not involve the bin'],
+      metrics: { tbl: 'Gone', bin: 'Empty', sp: '-', idx: '-', res: 'From backup' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['tbl'],
+      dim: ['bin', 'bidx', 'rb', 'idx'],
+      tags: { tbl: [{ text: 'Recover from backup', tone: 'data' }] },
+      flows: [],
+      console: {
+        title: 'SQL*Plus',
+        lines: ['SQL> select count(*) from user_recyclebin;', '  COUNT(*)', '----------', '         0|warn', '-- the bin is empty: recover from backup'],
+      },
+    },
+    {
+      short: 'Recap',
+      chapter: 'recap',
+      title: 'Recap: DROP renames, PURGE deletes',
+      body: [
+        'DROP TABLE without PURGE renames the table and its indexes with BIN$ names and keeps them in the recycle bin, still using their space and quota. FLASHBACK TABLE ... TO BEFORE DROP brings that same segment back; dependent objects return with BIN$ names, and foreign keys do not return.',
+        'The recycle bin is not guaranteed storage. Under space pressure indexes are purged first, and PURGE and RECYCLEBIN=off cannot be undone. When an accident comes in, look in the bin right away.',
+      ],
+      callout: {
+        kind: 'insight',
+        text: 'Several features carry the Flashback name. Flashback Drop uses the recycle bin, Flashback Query and Flashback Table to a point in time use undo, and Flashback Database uses flashback logs. Knowing what each uses tells you when it cannot work.',
+      },
+      changes: ['~ DROP: rename · space kept', '~ PURGE · space reclamation: permanent'],
+      metrics: { tbl: 'CUST_MEMO', bin: 'No guarantee', sp: 'Used after DROP', idx: 'BIN$ → rename', res: 'TO BEFORE DROP' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'newt', 'rb'],
+      focus: [],
+      cells: {
+        tbl: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data' },
+        idx: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo' },
+        bin: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' },
+        bidx: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo' },
+      },
+      tags: {
+        tbl: [{ text: '① DROP', tone: 'data' }],
+        bin: [{ text: '② Recycle bin', tone: 'undo' }],
+        rb: [{ text: '③ USER_RECYCLEBIN', tone: 'sql' }],
+        newt: [{ text: '④ Reclaim', tone: 'signal' }],
+      },
+      flows: [{ link: 'mv', kind: 'undo', n: 1, rate: 0.6 }, { link: 'back', kind: 'data', n: 1, rate: 0.6 }, { link: 'rec', kind: 'undo', n: 1, rate: 0.5 }],
+      console: { title: 'SQL*Plus · APP', lines: ['SQL> select original_name, droptime, can_undrop from user_recyclebin;', 'no rows selected|ok'] },
+    },
+  ],
+  outline: [
+    { part: 'See first · Linux Anatomy', items: [{ text: 'The journey of one command line', href: '../../linux/', note: 'Linux basics' }] },
+    { part: 'Part 1 · Architecture', items: [{ text: 'Instance and database', href: '../instance/', note: 'Ready' }, { text: 'SGA, PGA and background processes', href: '../memory/', note: 'Ready' }] },
+    { part: 'Part 2 · Transactions', items: [{ text: 'The Journey of a COMMIT', href: '../../', note: 'Ready' }, { text: 'Undo and read consistency', href: '../undo/', note: 'Ready' }, { text: 'Locks and waits', href: '../lock/', note: 'Ready' }, { text: 'Checkpoints', href: '../checkpoint/', note: 'Ready' }] },
+    { part: 'Part 3 · SQL execution', items: [{ text: 'Reading a SELECT statement', href: '../sql/', note: 'Ready' }, { text: 'Parsing and the shared pool', href: '../parse/', note: 'Ready' }, { text: 'The optimizer and execution plans', href: '../optimizer/', note: 'Ready' }, { text: 'B-tree indexes', href: '../btree/', note: 'Ready' }] },
+    { part: 'Part 4 · Availability', items: [{ text: 'Archivelog and RMAN', href: '../archive/', note: 'Ready' }, { text: 'Data Guard', href: '../dataguard/', note: 'Ready' }, { text: 'RAC and Cache Fusion', href: '../rac/', note: 'Ready' }] },
+    { part: 'Part 5 · Operations', items: [{ text: 'Users and privileges', href: '../privilege/', note: 'Ready' }, 'The recycle bin and Flashback Drop', { text: 'Patching: binaries and the data dictionary', href: '../patch/', note: 'Ready' }, { text: 'Clusterware resources and time', href: '../crs/', note: 'Ready' }, { text: 'How an incident is handled', href: '../incident/', note: 'Ready' }], current: 1 },
+  ],
+};
+</script>
+<script src="../../course.js"></script>
+<script src="../../anatomy.js"></script>
+
+</body>
+</html>

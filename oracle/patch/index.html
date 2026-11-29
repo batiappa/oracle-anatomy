@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>패치: 바이너리와 데이터 사전 · Oracle 해부도</title>
+<meta name="description" content="Oracle Database 19c에 Release Update(RU)를 적용할 때 OPatch가 오라클 홈의 프로그램 파일을 바꾸고, datapatch가 데이터베이스 안의 SQL 변경을 마무리하는 두 단계를 10단계 애니메이션으로 따라가는 레슨. 인벤토리와 사전 점검, 충돌 검사, DBA_REGISTRY_SQLPATCH, 롤백, out-of-place 패치를 다룹니다.">
+<meta name="theme-color" content="#e5e9ee">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- 링크 미리보기 -->
+<link rel="canonical" href="https://batiappa.github.io/oracle-anatomy/oracle/patch/">
+<link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/patch/">
+<link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/patch/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://batiappa.github.io/oracle-anatomy/oracle/patch/">
+<meta property="og:image" content="https://batiappa.github.io/oracle-anatomy/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="미스터오라클">
+<meta property="og:title" content="패치: 바이너리와 데이터 사전 · Oracle 해부도">
+<meta property="og:description" content="분기 보안 패치를 적용하라는 메일이 왔습니다. 패치가 서버의 어느 두 곳을 바꾸는지 10단계로 따라갑니다.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // 저장된 테마를 첫 화면 그리기 전에 적용해 깜빡임을 막는다.
+  try { var t = JSON.parse(localStorage.getItem('ohb:theme')); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="../../lang.js"></script>
+<script src="../../stats.js" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../anatomy.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../../" aria-label="미스터오라클 처음 화면"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-word">미스터<b>오라클</b></span></a>
+    <div class="brand">
+      <span class="brand-name">Oracle 해부도</span>
+      <span class="brand-sub">한 단계씩 따라가는 DB 내부 강좌</span>
+    </div>
+    <nav class="site-tabs" aria-label="학습 순서: 해부도로 원리를 본 뒤 실습"><a class="site-tab" href="../../linux/"><span class="n">1</span>리눅스 해부도</a><a class="site-tab" href="../../lab/"><span class="n">2</span>리눅스 실습</a><a class="site-tab" aria-current="page" href="../../"><span class="n">3</span>Oracle 해부도</a><a class="site-tab" href="../../dba/"><span class="n">4</span>DBA 실습</a></nav>
+    <div class="top-spacer"></div>
+    <a class="top-link" id="githubLink" href="#" target="_blank" rel="noopener" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="밝은 테마와 어두운 테마 전환">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col-main">
+    <section class="lesson-head">
+      <div class="eyebrow"><b>파트 5 · 운영</b> / 5개 중 3번째 레슨</div>
+      <div class="head-row">
+        <h1>패치: 바이너리와 데이터 사전</h1>
+        <div class="badges"><span class="badge ver">Oracle Database 19c</span><span class="badge">12분</span><span class="badge">중급</span><span class="badge" id="stepBadge">10단계</span></div>
+      </div>
+      <p class="summary">RU 하나는 두 곳을 바꿉니다. 디스크의 오라클 홈과 데이터베이스 안의 딕셔너리입니다. 둘이 어긋나지 않게 하는 순서를 알아봅니다.</p>
+    </section>
+
+    <section class="card stage" aria-label="장면">
+      <div class="metrics" id="metrics"></div>
+      <div class="scene-wrap"><svg id="scene" role="img" aria-label="RU 패치 파일이 OPatch를 거쳐 오라클 홈의 프로그램 파일과 인벤토리를 바꾸고, datapatch를 거쳐 데이터베이스 딕셔너리와 DBA_REGISTRY_SQLPATCH를 바꾸는 다이어그램"></svg></div>
+      <div class="stage-foot">
+        <div class="console" aria-live="polite">
+          <div class="console-title"><i></i><span id="consoleTitle">SQL*Plus</span></div>
+          <pre id="consoleBody"></pre>
+        </div>
+        <div class="foot-side">
+          <ul class="legend">
+            <li><i style="background:var(--c-sql)"></i>명령 · 인스턴스</li>
+            <li><i style="background:var(--c-redo)"></i>오라클 홈 (바이너리)</li>
+            <li><i style="background:var(--c-data)"></i>데이터베이스 · 딕셔너리</li>
+            <li><i style="background:var(--c-undo)"></i>기록 (인벤토리 · 이력)</li>
+            <li><i style="background:var(--c-signal)"></i>충돌 · 오류</li>
+          </ul>
+          <div class="ctrls">
+            <button class="icon-btn" id="replayBtn" type="button" aria-label="애니메이션 처음부터 다시 보기">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="애니메이션 일시정지">
+              <svg id="pauseIc" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stepper" aria-label="단계 목록">
+      <div class="stepper-head"><b>이 레슨의 단계</b><span id="stepperCount"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card step-card" id="stepCard" aria-live="polite"></section>
+    <section class="card side-card">
+      <h2>배울 내용</h2>
+      <ul class="goals" id="goals"></ul>
+    </section>
+    <section class="card side-card">
+      <h2>강좌 로드맵</h2>
+      <div class="outline" id="outline"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h2>이 프로젝트에 대해</h2>
+      <p>리눅스 위에서 오라클 19c를 다루는 신입 DBA가 원리를 그림으로 먼저 익히고, DBA 실습에서 같은 내용을 직접 명령으로 해 보도록 만든 학습 사이트입니다. 장면마다 "이 내용 실습하기"로 해당 실습 레슨에 바로 갈 수 있습니다.</p>
+      <p class="credit"><svg class="logo-mark sm" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>만든 사람: 미스터오라클 · <a href="mailto:ambrokim@gmail.com">ambrokim@gmail.com</a> · <a href="https://github.com/batiappa/oracle-anatomy" target="_blank" rel="noopener">GitHub 저장소</a></p>
+    </div>
+    <div class="legal">
+      <h2>참고 사항</h2>
+      <p>설명은 Oracle 공식 문서 기준입니다. 패치 번호 38291812, 버전 19.29, 경로 /u01/stage/RU는 DBA 실습 8단계 "패치"와 같은 설명용 예시 값입니다. 단일 인스턴스 OPatch 절차는 19c판에 같은 장이 없어 최신판(26ai) "Single-Instance Maintenance with OPatch"를 인용했습니다. OPatch와 datapatch의 화면 출력은 공식 문서에서 예시를 찾지 못해 줄여서 흉내 낸 것입니다.</p>
+      <p>근거 문서: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dbptc/index.html" target="_blank" rel="noopener">Database Patch Maintenance, Release 19c and Later (RU 주기, out-of-place 권장)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/dbpss/opatch-si.pdf" target="_blank" rel="noopener">26ai · Single-Instance Maintenance with OPatch (lsinventory, prereq, apply, datapatch)</a>, <a href="https://docs.oracle.com/en/enterprise-manager/cloud-control/enterprise-manager-cloud-control/13.4/optch/oracle-opatch-users-guide.pdf" target="_blank" rel="noopener">OPatch User's Guide (lspatches, rollback -id)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/DBA_REGISTRY_SQLPATCH.html" target="_blank" rel="noopener">Database Reference 19c · DBA_REGISTRY_SQLPATCH</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/upgrd/oracle-database-release-numbers.html" target="_blank" rel="noopener">Upgrade Guide 19c · Release Numbers</a></p>
+      <p>이 사이트는 Oracle Corporation 및 그 계열사와 관련이 없으며, 후원이나 승인을 받지 않았습니다. Oracle과 Java는 Oracle 및 그 계열사의 등록상표입니다. ‘미스터오라클’은 만든 사람의 필명이며 Oracle 제품이나 서비스 이름이 아닙니다. 그 밖의 이름은 각 소유자의 상표일 수 있습니다.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SITE = {
+  github: 'https://github.com/batiappa/oracle-anatomy',
+};
+/* 만든 사람 표기(이름·메일)는 아래쪽 footer의 .credit 줄에 직접 적는다. 다른 페이지와 같은 문구. */
+
+/* =====================================================================
+   Oracle 해부도 파트 5 "패치: 바이너리와 데이터 사전". 엔진(../../anatomy.js)은 다른 해부도와 같다.
+   색 뜻(이 페이지): sql=명령·인스턴스, redo=오라클 홈, data=데이터베이스·딕셔너리, undo=인벤토리·이력, signal=충돌·오류
+   RU 38291812(19.29)와 /u01/stage/RU는 DBA 실습(dba/) 8단계 레슨 61~63과 같은 설명용 값이다.
+   ===================================================================== */
+const LESSON = {
+  page: 'patch',
+  base: '../../',
+  storeKey: 'patch:maxSeen',
+  consoleTitle: 'SQL*Plus',
+  multiHost: true,
+  metrics: [
+    { key: 'bin', label: '오라클 홈' },
+    { key: 'sql', label: 'DB 안 SQL' },
+    { key: 'db', label: 'ORCL' },
+    { key: 'reg', label: 'SQLPATCH' },
+    { key: 'st', label: '지금 할 일' },
+  ],
+  goals: [
+    { text: 'RU가 바꾸는 두 곳: 바이너리와 DB 안 SQL', step: 2 },
+    { text: '패치 전 인벤토리를 남기는 이유', step: 3 },
+    { text: '충돌 검사와 README', step: 4 },
+    { text: 'OPatch가 DB와 리스너를 내리게 하는 이유', step: 5 },
+    { text: 'datapatch가 하는 일과 DBA_REGISTRY_SQLPATCH', step: 7 },
+    { text: '롤백도 두 곳에서', step: 8 },
+    { text: 'out-of-place 패치를 권하는 이유', step: 9 },
+  ],
+  zones: [
+    { id: 'oh', from: [0.4, -1.8], to: [6.0, 7.6], label: '오라클 홈 · /u01/app/oracle/product/19.0.0/dbhome_1', members: ['ohb', 'opt', 'inv'] },
+    { id: 'db', from: [6.8, -1.8], to: [13.8, 7.6], label: '데이터베이스 ORCL', members: ['inst', 'dict', 'reg'] },
+    { id: 'stg', from: [14.4, -0.8], to: [18.6, 5.0], label: '/u01/stage/RU', members: ['ru'] },
+  ],
+  entities: {
+    term: { type: 'box', at: [-2.8, 3.2], size: [2, 2, 0.5], label: 'oracle@dbserver', tone: 'sql' },
+    ohb:  { type: 'box', at: [1.0, -1.0], size: [3.6, 2.4, 0.7], label: '프로그램 파일 (oracle, 라이브러리)', tone: 'redo', cells: [4, 2] },
+    opt:  { type: 'box', at: [1.0, 2.6], size: [1.6, 1.2, 0.5], label: 'OPatch', tone: 'sql', tagDir: 'down' },
+    inv:  { type: 'cyl', at: [4.2, 4.6], r: 0.8, h: 1.0, label: '인벤토리', tone: 'undo' },
+    inst: { type: 'box', at: [7.6, -1.0], size: [2.6, 1.8, 1.0], label: '인스턴스 ORCL', tone: 'sql', led: true },
+    dict: { type: 'cyl', at: [8.8, 4.0], r: 1.0, h: 1.3, label: '데이터 딕셔너리 (SQL 객체)', tone: 'data' },
+    reg:  { type: 'box', at: [11.0, 2.2], size: [2.4, 1.4, 0.6], label: 'DBA_REGISTRY_SQLPATCH', tone: 'undo', tagDir: 'down' },
+    ru:   { type: 'box', at: [15.2, 0.4], size: [2.4, 2.4, 0.7], label: 'RU 38291812 (19.29)', tone: 'redo', cells: [2, 2], labelPos: 'right' },
+  },
+  links: {
+    cmd:   { from: 'term', to: 'opt', via: [[-1.8, 3.2]], onDemand: true },
+    apply: { from: 'opt', to: 'ohb', onDemand: true },
+    rec:   { from: 'opt', to: 'inv', via: [[1.8, 5.2]], onDemand: true },
+    src:   { from: 'ru', to: 'opt', via: [[16.4, -1.6], [5.2, -1.6], [5.2, 3.2]], onDemand: true },
+    run:   { from: 'ohb', to: 'inst' },
+    down:  { from: 'term', to: 'inst', via: [[-1.8, -1.6], [8.9, -1.6]], onDemand: true },
+    dp:    { from: 'ohb', to: 'dict', via: [[5.6, 0.2], [5.6, 6.6], [8.8, 6.6]], onDemand: true },
+    reg:   { from: 'dict', to: 'reg', onDemand: true },
+    q:     { from: 'term', to: 'reg', via: [[-1.8, 7.2], [12.2, 7.2]], onDemand: true },
+    look:  { from: 'term', to: 'inv', via: [[-1.8, 6.8], [4.2, 6.8]], onDemand: true },
+  },
+  baseCells: {  },
+  steps: [
+    {
+      short: '문제',
+      chapter: 'problem',
+      title: '"정기점검 때 최신 RU를 적용해 주세요"',
+      body: [
+        '보안 담당 최과장의 메일입니다. "이번 분기 Critical Patch Update가 나왔습니다. 정기점검 때 DB 서버에 최신 19c Release Update(RU)를 적용해 주세요." 선배가 패치 파일을 <code>/u01/stage/RU</code>에 받아 두었습니다.',
+        'Patch Maintenance 문서에 따르면 RU는 분기마다, 1·4·7·10월 셋째 화요일에 나옵니다. 패치는 "파일 하나 덮어쓰기"가 아닙니다. 이 레슨은 RU가 서버의 어느 두 곳을 바꾸는지, 그 순서가 왜 중요한지 따라갑니다.',
+      ],
+      callout: { kind: 'insight', text: '패치 작업의 절반은 점검 전날 끝납니다. DB를 내리지 않고 할 수 있는 확인(현재 상태 기록, README, 충돌 검사)을 미리 해 두면 점검 밤에 놀랄 일이 줄어듭니다.' },
+      changes: ['~ 지금: 19.3 (설치 때 RU)', '+ 받아 둔 RU: 19.29'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'OPEN', reg: '19.3 적용', st: '사전 점검' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['ru', 'ohb'],
+      dim: ['opt', 'inv', 'reg', 'dict'],
+      cells: {
+        ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' },
+        ru: { 0: 'redoDirty', 1: 'redoDirty', 2: 'dataDirty', 3: 'dataDirty' },
+      },
+      tags: { ru: [{ text: '받아 둔 패치', tone: 'redo' }] },
+      flows: [{ link: 'run', kind: 'sql', n: 1, rate: 0.5 }],
+      console: { title: 'bash', lines: ['$ ls -l /u01/stage/RU', '-rw-r--r--. 1 oracle oinstall ... p38291812_190000_Linux-x86-64.zip|ok'] },
+    },
+    {
+      short: '두 곳',
+      chapter: 'technique',
+      title: 'RU는 오라클 홈의 파일과 DB 안의 SQL을 함께 바꾼다',
+      body: [
+        'RU를 적용하면 먼저 디스크의 <span class="term">오라클 홈</span>에 있는 프로그램 파일(바이너리)이 바뀝니다. 이 일은 OPatch가 합니다. 그런데 패치에는 데이터 딕셔너리의 패키지, 뷰 같은 SQL 쪽 변경도 들어 있습니다. 26ai OPatch 문서는 <span class="term">datapatch</span>를 RDBMS 패치의 "적용 후 SQL 작업을 마무리하는 패치 도구"라고 설명합니다.',
+        '버전 번호도 이렇게 읽습니다. Upgrade Guide에 따르면 19.29.0.0.0에서 둘째 숫자가 RU 버전입니다. 패치가 끝나면 바이너리와 DB 안의 SQL이 모두 19.29여야 합니다.',
+      ],
+      callout: { kind: 'warn', text: 'OPatch만 하고 datapatch를 빠뜨리면 바이너리는 19.29인데 DB 안은 19.3으로 남습니다. "패치했는데 버그가 그대로"라는 일이 여기서 생깁니다.' },
+      changes: ['~ 바이너리 쪽: OPatch', '~ SQL 쪽: datapatch'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'OPEN', reg: '19.3 적용', st: '구조 이해' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['ohb', 'dict'],
+      dim: ['inv', 'reg', 'inst'],
+      cells: {
+        ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' },
+        ru: { 0: 'redoDirty', 1: 'redoDirty', 2: 'dataDirty', 3: 'dataDirty' },
+      },
+      tags: { ohb: [{ text: '① OPatch가 바꿈', tone: 'redo' }], dict: [{ text: '② datapatch가 바꿈', tone: 'data' }] },
+      flows: [{ link: 'src', kind: 'redo', n: 1 }, { link: 'dp', kind: 'data', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ $ORACLE_HOME/OPatch/opatch lspatches',
+          '29585399;OCW RELEASE UPDATE 19.3.0.0.0 (29585399)',
+          '29517242;Database Release Update : 19.3.0.0.190416 (29517242)',
+          '',
+          'OPatch succeeded.|ok',
+        ],
+      },
+    },
+    {
+      short: '기록 남기기',
+      chapter: 'technique',
+      title: '패치 전 상태를 인벤토리와 DB 이력으로 남긴다',
+      body: [
+        'OPatch는 오라클 홈에 어떤 패치가 있는지 <span class="term">인벤토리</span>에 적어 둡니다. 26ai OPatch 문서는 패치 전에 <code>opatch lsinventory</code> <code>-detail -oh</code>를 실행하고, 결과를 저장해 두어 패치 전 인벤토리 상태를 남기라고 합니다.',
+        'DB 안의 기록은 <code>DBA_REGISTRY_SQLPATCH</code>입니다. Database Reference에 따르면 datapatch가 이 뷰를 갱신하고, 한 줄은 패치 하나의 설치 시도(적용 또는 롤백) 한 번입니다. 지금은 19.3 RU를 적용한 줄이 SUCCESS로 있습니다.',
+      ],
+      callout: { kind: 'tip', text: '문제가 생겨 지원(My Oracle Support)에 문의하면 가장 먼저 lsinventory 결과를 달라고 합니다. 패치 전 파일이 있으면 "무엇이 바뀌었는지"를 바로 보여 줄 수 있습니다.' },
+      changes: ['+ ~/lsinv_before.txt', '~ SQLPATCH: 19.3 RU · APPLY · SUCCESS'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'OPEN', reg: '19.3 적용', st: '기록' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['inv', 'reg'],
+      dim: ['ru', 'opt'],
+      cells: { ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: { inv: [{ text: 'lsinventory -detail', tone: 'undo' }], reg: [{ text: '19.3 · APPLY · SUCCESS', tone: 'undo' }] },
+      flows: [{ link: 'look', kind: 'undo', n: 2 }, { link: 'q', kind: 'sql', n: 2 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ $ORACLE_HOME/OPatch/opatch lsinventory -detail -oh $ORACLE_HOME > ~/lsinv_before.txt',
+          'SQL> select patch_id, patch_type, action, status, target_version',
+          '  2  from dba_registry_sqlpatch;',
+          '  PATCH_ID PATCH_TYPE ACTION STATUS  TARGET_VERSION',
+          '---------- ---------- ------ ------- ---------------',
+          '  29517242 RU         APPLY  SUCCESS 19.3.0.0.0|ok',
+        ],
+      },
+    },
+    {
+      short: '충돌 검사',
+      chapter: 'technique',
+      title: 'README를 읽고, 이미 있는 패치와 부딪히는지 미리 본다',
+      body: [
+        '패치마다 필요한 OPatch 버전, 사전 작업, 적용 뒤 할 일이 다르므로 압축을 풀고 README부터 읽습니다. 오라클 홈의 OPatch가 README가 요구하는 버전보다 낮으면 새 OPatch(패치 6880880)로 바꿉니다.',
+        '26ai OPatch 문서는 압축을 푼 패치 디렉터리에서 <code>opatch prereq</code> <code>CheckConflictAgainstOHWithDetail</code> <code>-ph ./</code>로 지금 설치된 개별 패치와 이번 패치가 충돌하는지 확인하라고 합니다. 충돌이 나오면 점검 전에 지원에 병합 패치를 요청해야 합니다.',
+      ],
+      callout: { kind: 'warn', text: '충돌 검사는 DB를 내리지 않아도 됩니다. 반드시 점검 전날까지 해 둡니다. 점검 밤에 충돌을 발견하면 그날 패치는 못 합니다.' },
+      changes: ['+ README 확인 · OPatch 버전 확인', '+ prereq: 충돌 없음'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'OPEN', reg: '19.3 적용', st: '충돌 검사' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['opt', 'ru', 'inv'],
+      dim: ['dict', 'reg', 'inst'],
+      cells: {
+        ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' },
+        ru: { 0: 'redoDirty', 1: 'redoDirty', 2: 'dataDirty', 3: 'dataDirty' },
+      },
+      tags: { opt: [{ text: 'prereq', tone: 'sql' }], ru: [{ text: 'README', tone: 'redo' }] },
+      flows: [{ link: 'cmd', kind: 'sql', n: 1 }, { link: 'src', kind: 'redo', n: 1 }, { link: 'rec', kind: 'undo', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ cd /u01/stage/RU/38291812',
+          '$ $ORACLE_HOME/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -ph ./',
+          'Prereq "checkConflictAgainstOHWithDetail" passed.',
+          '',
+          'OPatch succeeded.|ok',
+        ],
+      },
+    },
+    {
+      short: '내리기',
+      chapter: 'technique',
+      title: '점검 시작: DB와 리스너를 모두 내린다',
+      body: [
+        '26ai OPatch 문서의 첫 단계는 패치할 오라클 홈과 연결된 데이터베이스와 <b>모든 리스너</b>를 내리는 것입니다. 인스턴스와 리스너는 오라클 홈의 프로그램 파일로 돌고 있으므로, 이 파일을 바꾸려면 쓰는 프로세스가 없어야 합니다.',
+        '<code>shutdown immediate</code>로 DB를 정상 종료하고, <code>lsnrctl stop</code>으로 리스너를 내린 뒤, <code>ps</code>로 그 홈에서 도는 프로세스가 남지 않았는지 봅니다.',
+      ],
+      callout: { kind: 'tip', text: '작업계획서에 "중지 시각"을 적어 두고 실제 시각을 기록합니다. 사용자 공지 시간 안에 끝났는지를 나중에 이 기록으로 보고합니다.' },
+      changes: ['~ ORCL: OPEN → 중지', '~ 리스너 중지 · 남은 프로세스 없음'],
+      metrics: { bin: '19.3', sql: '19.3', db: '중지', reg: '19.3 적용', st: '중지' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['inst'],
+      dim: ['dict', 'reg', 'ru', 'inv'],
+      cells: { ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: { inst: [{ text: '중지', tone: 'muted' }] },
+      flows: [{ link: 'down', kind: 'sql', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          'SQL> shutdown immediate',
+          'Database closed.',
+          'Database dismounted.',
+          'ORACLE instance shut down.',
+          '$ lsnrctl stop',
+          '$ ps -ef | grep -E "ora_pmon|tnslsnr" | grep -v grep',
+          '$|ok',
+        ],
+      },
+    },
+    {
+      short: 'opatch apply',
+      chapter: 'technique',
+      title: 'opatch apply: 오라클 홈의 파일만 바뀐다',
+      body: [
+        '압축을 푼 패치 디렉터리에서 <code>opatch apply</code>를 실행합니다. OPatch는 오라클 홈의 프로그램 파일을 새 것으로 바꾸고, 인벤토리에 이번 패치를 적습니다. <code>opatch lspatches</code>를 다시 보면 19.29 RU가 보입니다.',
+        '하지만 DB는 아직 이 사실을 모릅니다. DB가 내려가 있으니 딕셔너리 안의 SQL 객체는 그대로 19.3입니다. 지금은 바이너리와 DB 안이 어긋난 상태이고, 다음 단계가 이 차이를 메웁니다.',
+      ],
+      callout: { kind: 'warn', text: 'apply 도중 실패하면 메시지와 OPatch 로그 위치를 그대로 남깁니다. 같은 명령을 여러 번 다시 돌리기 전에, 실패 이유부터 읽습니다.' },
+      changes: ['~ 프로그램 파일: 19.3 → 19.29', '+ 인벤토리: 38291812'],
+      metrics: { bin: '19.29', sql: '19.3', db: '중지', reg: '19.3 적용', st: 'opatch apply' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['ohb', 'opt', 'inv'],
+      dim: ['dict', 'reg'],
+      cells: {
+        ohb: { 0: 'redoDirty', 1: 'redoDirty', 2: 'redoDirty', 3: 'redoDirty', 4: 'redoDirty', 5: 'redoDirty', 6: 'redoDirty', 7: 'redoDirty' },
+        ru: { 0: 'redo', 1: 'redo', 2: 'dataDirty', 3: 'dataDirty' },
+      },
+      tags: { ohb: [{ text: '19.29', tone: 'redo' }], dict: [{ text: '아직 19.3', tone: 'signal' }] },
+      flows: [{ link: 'cmd', kind: 'sql', n: 1 }, { link: 'src', kind: 'redo', n: 2 }, { link: 'apply', kind: 'redo', n: 3 }, { link: 'rec', kind: 'undo', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ cd /u01/stage/RU/38291812',
+          '$ $ORACLE_HOME/OPatch/opatch apply',
+          '... (확인 질문에 y) ...',
+          '$ $ORACLE_HOME/OPatch/opatch lspatches',
+          '38291812;Database Release Update : 19.29.0.0.251021 (38291812)',
+          '29585399;OCW RELEASE UPDATE 19.3.0.0.0 (29585399)|ok',
+        ],
+      },
+    },
+    {
+      short: 'datapatch',
+      chapter: 'technique',
+      title: 'DB를 올리고 datapatch로 SQL 변경을 마무리한다',
+      body: [
+        '26ai OPatch 문서의 적용 후 순서는 DB를 <code>startup</code>하고(PDB가 있으면 모두 열고), <code>./datapatch -sanity_checks</code>로 먼저 점검한 뒤 <code>./datapatch -verbose</code>를 실행하는 것입니다. 문서는 datapatch가 필요에 따라 DB 안의 SQL 변경을 적용하거나 되돌린다고 설명합니다.',
+        'datapatch는 바이너리에 들어 있는 패치와 DB 안의 기록을 비교해, 빠진 SQL 변경을 적용하고 DBA_REGISTRY_SQLPATCH에 한 줄을 남깁니다. 문서는 그 줄의 STATUS가 SUCCESS인지 확인하라고 합니다.',
+      ],
+      callout: { kind: 'tip', text: 'datapatch 출력의 로그 파일 위치를 적어 둡니다. 오류가 나면 이 로그부터 봅니다. Upgrade Guide의 문제 해결 절도 datapatch만 실패했다면 datapatch를 다시 실행하라고 안내합니다.' },
+      changes: ['~ ORCL: 중지 → OPEN', '+ SQLPATCH: 38291812 · APPLY · SUCCESS'],
+      metrics: { bin: '19.29', sql: '19.29', db: 'OPEN', reg: '19.29 SUCCESS', st: 'datapatch' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['dict', 'reg', 'inst'],
+      dim: ['ru', 'opt'],
+      cells: { ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: { dict: [{ text: '19.29', tone: 'data' }], reg: [{ text: '38291812 · APPLY · SUCCESS', tone: 'undo' }] },
+      flows: [{ link: 'down', kind: 'sql', n: 1 }, { link: 'run', kind: 'sql', n: 1 }, { link: 'dp', kind: 'data', n: 3 }, { link: 'reg', kind: 'undo', n: 2 }],
+      console: {
+        title: 'bash',
+        lines: [
+          'SQL> startup',
+          '$ cd $ORACLE_HOME/OPatch',
+          '$ ./datapatch -sanity_checks',
+          '$ ./datapatch -verbose',
+          '... (적용 대상 확인, 로그 위치 출력) ...',
+          'SQL> select patch_id, action, status from dba_registry_sqlpatch order by action_time;',
+          '  38291812 APPLY  SUCCESS|ok',
+        ],
+      },
+    },
+    {
+      short: '롤백',
+      chapter: 'case',
+      title: '사례: 되돌릴 때도 두 곳을 같은 순서로',
+      body: [
+        '패치 뒤 앱에서 문제가 생겨 RU를 되돌리기로 했습니다. 먼저 지금 상태를 lsinventory로 남기고, DB와 리스너를 내린 뒤 <code>opatch rollback -id 38291812</code>로 오라클 홈의 파일을 예전으로 돌립니다(OPatch User\'s Guide).',
+        '그다음 DB를 올리고 <b>같은 명령</b> <code>datapatch -verbose</code>를 실행합니다. datapatch는 바이너리가 옛 RU로 돌아간 것을 보고 DB 안의 SQL 변경을 되돌리며, DBA_REGISTRY_SQLPATCH에 ACTION이 ROLLBACK인 줄을 남깁니다.',
+      ],
+      callout: { kind: 'warn', text: 'rollback 뒤 datapatch를 빠뜨리면 이번에는 거꾸로 어긋납니다. 바이너리는 19.3, DB 안은 19.29입니다. 적용과 롤백 모두 "OPatch 다음 datapatch"입니다.' },
+      changes: ['~ 프로그램 파일: 19.29 → 19.3', '+ SQLPATCH: 38291812 · ROLLBACK · SUCCESS'],
+      metrics: { bin: '19.3', sql: '19.3', db: 'OPEN', reg: 'ROLLBACK SUCCESS', st: '롤백' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['ohb', 'reg'],
+      dim: ['ru'],
+      cells: { ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: { ohb: [{ text: 'rollback -id 38291812', tone: 'redo' }], reg: [{ text: 'ROLLBACK · SUCCESS', tone: 'undo' }] },
+      flows: [{ link: 'apply', kind: 'redo', n: 2 }, { link: 'rec', kind: 'undo', n: 1 }, { link: 'dp', kind: 'data', n: 2 }, { link: 'reg', kind: 'undo', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ $ORACLE_HOME/OPatch/opatch rollback -id 38291812',
+          '... (확인 질문에 y) ...',
+          'SQL> startup',
+          '$ ./datapatch -verbose',
+          'SQL> select patch_id, action, status from dba_registry_sqlpatch order by action_time;',
+          '  38291812 APPLY    SUCCESS',
+          '  38291812 ROLLBACK SUCCESS|ok',
+        ],
+      },
+    },
+    {
+      short: 'out-of-place',
+      chapter: 'technique',
+      title: 'out-of-place: 새 오라클 홈에 패치하고 DB를 옮겨 탄다',
+      body: [
+        '지금까지는 쓰고 있던 홈에 바로 패치하는 in-place 방식이었습니다. 19c Patch Maintenance 문서는 모든 패치 작업을 <span class="term">out-of-place</span>로 하라고 권합니다. 새 경로에 오라클 홈을 하나 더 두고 그 홈에 RU를 적용해 둔 뒤, 점검 때는 DB를 새 홈에서 다시 올립니다.',
+        '패치 파일 작업이 점검 전에 끝나 있으므로 DB가 내려가 있는 시간이 짧고, 문제가 생기면 예전 홈으로 다시 올리면 됩니다. 다만 DB를 새 홈에서 올린 뒤 datapatch를 실행하는 것은 똑같습니다.',
+      ],
+      callout: { kind: 'tip', text: 'RAC에서는 노드마다 인스턴스를 비우고 홈 단위로 내렸다 올리며 돌아가며 패치합니다. DBA 실습 11단계의 "패치 리허설"이 그 흐름입니다.' },
+      changes: ['+ 새 홈 dbhome_2 (19.29)', '~ 점검: 새 홈에서 시작 → datapatch'],
+      metrics: { bin: '새 홈 19.29', sql: '19.29', db: 'OPEN', reg: '19.29 SUCCESS', st: 'out-of-place' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: ['ohb', 'inst'],
+      dim: ['reg', 'inv'],
+      cells: { ohb: { 0: 'redoDirty', 1: 'redoDirty', 2: 'redoDirty', 3: 'redoDirty', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: { ohb: [{ text: 'dbhome_1 (옛) · dbhome_2 (새)', tone: 'redo' }] },
+      flows: [{ link: 'run', kind: 'sql', n: 2 }, { link: 'dp', kind: 'data', n: 1 }],
+      console: {
+        title: 'bash',
+        lines: ['$ ls -d /u01/app/oracle/product/19.0.0/dbhome_*', '/u01/app/oracle/product/19.0.0/dbhome_1', '/u01/app/oracle/product/19.0.0/dbhome_2|ok'],
+      },
+    },
+    {
+      short: '정리',
+      chapter: 'recap',
+      title: '정리: OPatch는 홈을, datapatch는 DB를 바꾼다',
+      body: [
+        'RU는 오라클 홈의 바이너리와 DB 안의 SQL을 함께 바꿉니다. 점검 전에 인벤토리와 DBA_REGISTRY_SQLPATCH로 지금 상태를 남기고, README와 충돌 검사를 끝내 둡니다. 점검 때는 DB와 리스너를 내리고 opatch apply, 올린 뒤 datapatch입니다.',
+        '롤백도 같은 두 단계를 거꾸로 밟습니다. 마지막 확인은 늘 두 곳입니다. <code>opatch lspatches</code>와 <code>DBA_REGISTRY_SQLPATCH</code>의 버전이 같아야 패치가 끝난 것입니다.',
+      ],
+      callout: { kind: 'insight', text: '"패치했다"는 보고에는 두 줄이 붙어야 합니다. lspatches 결과와 SQLPATCH 조회 결과. 둘 중 하나만 있으면 반만 확인한 것입니다.' },
+      changes: ['~ 홈: OPatch · DB: datapatch', '~ 확인: lspatches = SQLPATCH'],
+      metrics: { bin: '19.29', sql: '19.29', db: 'OPEN', reg: '19.29 SUCCESS', st: '완료' },
+      show: ['term', 'ohb', 'opt', 'inv', 'inst', 'dict', 'reg', 'ru'],
+      focus: [],
+      cells: { ohb: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo', 4: 'redo', 5: 'redo', 6: 'redo', 7: 'redo' } },
+      tags: {
+        inv: [{ text: '① 기록', tone: 'undo' }],
+        opt: [{ text: '② 충돌 검사 · apply', tone: 'sql' }],
+        dict: [{ text: '③ datapatch', tone: 'data' }],
+        reg: [{ text: '④ 확인', tone: 'undo' }],
+      },
+      flows: [{ link: 'apply', kind: 'redo', n: 1, rate: 0.6 }, { link: 'dp', kind: 'data', n: 1, rate: 0.6 }, { link: 'reg', kind: 'undo', n: 1, rate: 0.6 }],
+      console: {
+        title: 'bash',
+        lines: [
+          '$ $ORACLE_HOME/OPatch/opatch lspatches | head -1',
+          '38291812;Database Release Update : 19.29.0.0.251021 (38291812)',
+          'SQL> select target_version, status from dba_registry_sqlpatch where patch_id = 38291812;',
+          '19.29.0.0.0     SUCCESS|ok',
+        ],
+      },
+    },
+  ],
+  outline: [
+    { part: '먼저 보기 · 리눅스 해부도', items: [{ text: '명령 한 줄의 여정', href: '../../linux/', note: '리눅스 기초' }] },
+    { part: '파트 1 · 아키텍처', items: [{ text: '인스턴스와 데이터베이스', href: '../instance/', note: '완성' }, { text: 'SGA·PGA와 백그라운드 프로세스', href: '../memory/', note: '완성' }] },
+    { part: '파트 2 · 트랜잭션', items: [{ text: 'COMMIT의 여정', href: '../../', note: '완성' }, { text: 'Undo와 읽기 일관성', href: '../undo/', note: '완성' }, { text: '잠금과 대기', href: '../lock/', note: '완성' }, { text: '체크포인트', href: '../checkpoint/', note: '완성' }] },
+    { part: '파트 3 · SQL 실행', items: [{ text: 'SELECT 문 읽기', href: '../sql/', note: '완성' }, { text: '파싱과 Shared Pool', href: '../parse/', note: '완성' }, { text: '옵티마이저와 실행계획', href: '../optimizer/', note: '완성' }, { text: 'B-tree 인덱스', href: '../btree/', note: '완성' }] },
+    { part: '파트 4 · 가용성', items: [{ text: 'Archivelog와 RMAN', href: '../archive/', note: '완성' }, { text: 'Data Guard', href: '../dataguard/', note: '완성' }, { text: 'RAC와 Cache Fusion', href: '../rac/', note: '완성' }] },
+    { part: '파트 5 · 운영', items: [{ text: '사용자와 권한', href: '../privilege/', note: '완성' }, { text: '휴지통과 Flashback Drop', href: '../recyclebin/', note: '완성' }, '패치: 바이너리와 데이터 사전', { text: 'Clusterware 자원과 시간', href: '../crs/', note: '완성' }, { text: '장애 대응의 흐름', href: '../incident/', note: '완성' }], current: 2 },
+  ],
+};
+</script>
+<script src="../../course.js"></script>
+<script src="../../anatomy.js"></script>
+
+</body>
+</html>

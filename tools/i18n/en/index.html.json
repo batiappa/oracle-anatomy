@@ -159,5 +159,12 @@
 "만든 사람: 미스터오라클 · <a href=\"mailto:ambrokim@gmail.com\">ambrokim@gmail.com</a> · <a href=\"https://github.com/batiappa/oracle-anatomy\" target=\"_blank\" rel=\"noopener\">GitHub 저장소</a>": "Created by: Mr.Oracle · <a href=\"mailto:ambrokim@gmail.com\">ambrokim@gmail.com</a> · <a href=\"https://github.com/batiappa/oracle-anatomy\" target=\"_blank\" rel=\"noopener\">GitHub repository</a>",
 "이 사이트는 Oracle Corporation 및 그 계열사와 관련이 없으며, 후원이나 승인을 받지 않았습니다. Oracle과 Java는 Oracle 및 그 계열사의 등록상표입니다. ‘미스터오라클’은 만든 사람의 필명이며 Oracle 제품이나 서비스 이름이 아닙니다. 그 밖의 이름은 각 소유자의 상표일 수 있습니다.": "This site is not affiliated with, sponsored by, or endorsed by Oracle Corporation or its affiliates. Oracle and Java are registered trademarks of Oracle and/or its affiliates. 'Mr.Oracle' is the creator's pen name, not the name of an Oracle product or service. Other names may be trademarks of their respective owners.",
 "완성": "Ready",
-"SGA·PGA와 백그라운드 프로세스": "SGA, PGA and background processes"
+"SGA·PGA와 백그라운드 프로세스": "SGA, PGA and background processes",
+"SELECT 문 읽기": "Reading a SELECT statement",
+"파트 5 · 운영": "Part 5 · Operations",
+"사용자와 권한": "Users and privileges",
+"휴지통과 Flashback Drop": "The recycle bin and Flashback Drop",
+"패치: 바이너리와 데이터 사전": "Patching: binaries and the data dictionary",
+"Clusterware 자원과 시간": "Clusterware resources and time",
+"장애 대응의 흐름": "How an incident is handled"
 }

@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>휴지통과 Flashback Drop · Oracle 해부도</title>
+<meta name="description" content="Oracle Database 19c에서 DROP TABLE한 테이블이 지워지지 않고 휴지통으로 옮겨져 공간을 그대로 차지하다가, FLASHBACK TABLE ... TO BEFORE DROP으로 돌아오는 과정을 10단계 애니메이션으로 따라가는 레슨. 같이 돌아오지 않는 객체, 이름 충돌과 RENAME TO, 공간이 모자랄 때의 자동 정리, PURGE와 RECYCLEBIN 파라미터를 다룹니다.">
+<meta name="theme-color" content="#e5e9ee">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- 링크 미리보기 -->
+<link rel="canonical" href="https://batiappa.github.io/oracle-anatomy/oracle/recyclebin/">
+<link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/recyclebin/">
+<link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/recyclebin/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://batiappa.github.io/oracle-anatomy/oracle/recyclebin/">
+<meta property="og:image" content="https://batiappa.github.io/oracle-anatomy/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="미스터오라클">
+<meta property="og:title" content="휴지통과 Flashback Drop · Oracle 해부도">
+<meta property="og:description" content="개발자가 운영 DB에서 테이블을 지웠습니다. 지운 테이블이 어디로 가고 어떻게 돌아오는지 10단계로 따라갑니다.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // 저장된 테마를 첫 화면 그리기 전에 적용해 깜빡임을 막는다.
+  try { var t = JSON.parse(localStorage.getItem('ohb:theme')); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="../../lang.js"></script>
+<script src="../../stats.js" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../anatomy.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="../../" aria-label="미스터오라클 처음 화면"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-word">미스터<b>오라클</b></span></a>
+    <div class="brand">
+      <span class="brand-name">Oracle 해부도</span>
+      <span class="brand-sub">한 단계씩 따라가는 DB 내부 강좌</span>
+    </div>
+    <nav class="site-tabs" aria-label="학습 순서: 해부도로 원리를 본 뒤 실습"><a class="site-tab" href="../../linux/"><span class="n">1</span>리눅스 해부도</a><a class="site-tab" href="../../lab/"><span class="n">2</span>리눅스 실습</a><a class="site-tab" aria-current="page" href="../../"><span class="n">3</span>Oracle 해부도</a><a class="site-tab" href="../../dba/"><span class="n">4</span>DBA 실습</a></nav>
+    <div class="top-spacer"></div>
+    <a class="top-link" id="githubLink" href="#" target="_blank" rel="noopener" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="밝은 테마와 어두운 테마 전환">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col-main">
+    <section class="lesson-head">
+      <div class="eyebrow"><b>파트 5 · 운영</b> / 5개 중 2번째 레슨</div>
+      <div class="head-row">
+        <h1>휴지통과 Flashback Drop</h1>
+        <div class="badges"><span class="badge ver">Oracle Database 19c</span><span class="badge">10분</span><span class="badge">입문</span><span class="badge" id="stepBadge">10단계</span></div>
+      </div>
+      <p class="summary">DROP TABLE은 대개 테이블을 지우지 않고 이름만 바꿔 휴지통에 둡니다. 그래서 되살릴 수 있고, 그래서 공간이 바로 비지 않습니다.</p>
+    </section>
+
+    <section class="card stage" aria-label="장면">
+      <div class="metrics" id="metrics"></div>
+      <div class="scene-wrap"><svg id="scene" role="img" aria-label="USERS 테이블스페이스 안에서 CUST_MEMO 테이블과 인덱스가 BIN$ 이름의 휴지통 객체가 되었다가 FLASHBACK TABLE로 돌아오고, 공간이 모자라면 정리되는 다이어그램"></svg></div>
+      <div class="stage-foot">
+        <div class="console" aria-live="polite">
+          <div class="console-title"><i></i><span id="consoleTitle">SQL*Plus</span></div>
+          <pre id="consoleBody"></pre>
+        </div>
+        <div class="foot-side">
+          <ul class="legend">
+            <li><i style="background:var(--c-sql)"></i>세션 · 명령</li>
+            <li><i style="background:var(--c-data)"></i>테이블 · 행</li>
+            <li><i style="background:var(--c-undo)"></i>휴지통 객체 (BIN$)</li>
+            <li><i style="background:var(--c-redo)"></i>인덱스 · 딸린 객체</li>
+            <li><i style="background:var(--c-signal)"></i>공간 부족 · 오류</li>
+          </ul>
+          <div class="ctrls">
+            <button class="icon-btn" id="replayBtn" type="button" aria-label="애니메이션 처음부터 다시 보기">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="애니메이션 일시정지">
+              <svg id="pauseIc" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stepper" aria-label="단계 목록">
+      <div class="stepper-head"><b>이 레슨의 단계</b><span id="stepperCount"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card step-card" id="stepCard" aria-live="polite"></section>
+    <section class="card side-card">
+      <h2>배울 내용</h2>
+      <ul class="goals" id="goals"></ul>
+    </section>
+    <section class="card side-card">
+      <h2>강좌 로드맵</h2>
+      <div class="outline" id="outline"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h2>이 프로젝트에 대해</h2>
+      <p>리눅스 위에서 오라클 19c를 다루는 신입 DBA가 원리를 그림으로 먼저 익히고, DBA 실습에서 같은 내용을 직접 명령으로 해 보도록 만든 학습 사이트입니다. 장면마다 "이 내용 실습하기"로 해당 실습 레슨에 바로 갈 수 있습니다.</p>
+      <p class="credit"><svg class="logo-mark sm" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8v16c0 2.2 4.9 4 11 4s11-1.8 11-4V8" fill="var(--accent)"/><ellipse cx="16" cy="8" rx="11" ry="4" fill="color-mix(in srgb, var(--accent) 55%, #fff)"/><path d="M10 14.5l4 3-4 3M16 21h6" fill="none" stroke="var(--accent-ink, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>만든 사람: 미스터오라클 · <a href="mailto:ambrokim@gmail.com">ambrokim@gmail.com</a> · <a href="https://github.com/batiappa/oracle-anatomy" target="_blank" rel="noopener">GitHub 저장소</a></p>
+    </div>
+    <div class="legal">
+      <h2>참고 사항</h2>
+      <p>설명은 Oracle Database 19c 공식 문서 기준입니다. 계정 APP, 테이블 CUST_MEMO는 DBA 실습 4단계 "실수로 지운 테이블 되살리기"와 같은 값이고, BIN$ 이름, 시각, 건수, 인덱스와 제약 조건 이름은 설명을 위한 예시입니다. SHOW RECYCLEBIN 출력의 열 모양은 SQL*Plus 문서의 예시를 따라 줄였습니다. 휴지통이 공간을 정리하는 자세한 순서는 SQL Language Reference가 "인덱스부터"라고만 적고 있어, 그 밖의 순서는 다루지 않습니다.</p>
+      <p>근거 문서: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/DROP-TABLE.html" target="_blank" rel="noopener">SQL Language Reference 19c · DROP TABLE (휴지통, 공간과 할당량, PURGE)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/FLASHBACK-TABLE.html" target="_blank" rel="noopener">FLASHBACK TABLE (TO BEFORE DROP, RENAME TO, 돌아오지 않는 객체)</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/PURGE.html" target="_blank" rel="noopener">PURGE</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/DBA_RECYCLEBIN.html" target="_blank" rel="noopener">Database Reference · DBA_RECYCLEBIN</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/RECYCLEBIN.html" target="_blank" rel="noopener">RECYCLEBIN 파라미터</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-performing-flashback-dbpitr.html" target="_blank" rel="noopener">Backup and Recovery User's Guide · Flashback Drop</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqpug/SHOW.html" target="_blank" rel="noopener">SQL*Plus · SHOW RECYCLEBIN</a>, <a href="https://docs.oracle.com/en/error-help/db/ora-38305/" target="_blank" rel="noopener">ORA-38305</a></p>
+      <p>이 사이트는 Oracle Corporation 및 그 계열사와 관련이 없으며, 후원이나 승인을 받지 않았습니다. Oracle과 Java는 Oracle 및 그 계열사의 등록상표입니다. ‘미스터오라클’은 만든 사람의 필명이며 Oracle 제품이나 서비스 이름이 아닙니다. 그 밖의 이름은 각 소유자의 상표일 수 있습니다.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SITE = {
+  github: 'https://github.com/batiappa/oracle-anatomy',
+};
+/* 만든 사람 표기(이름·메일)는 아래쪽 footer의 .credit 줄에 직접 적는다. 다른 페이지와 같은 문구. */
+
+/* =====================================================================
+   Oracle 해부도 파트 5 "휴지통과 Flashback Drop". 엔진(../../anatomy.js)은 다른 해부도와 같다.
+   색 뜻(이 페이지): sql=세션·명령, data=테이블·행, undo=휴지통 객체, redo=인덱스·딸린 객체, signal=공간 부족·오류
+   APP, CUST_MEMO는 DBA 실습(dba/) 4단계 레슨 35와 같은 값이다.
+   ===================================================================== */
+const LESSON = {
+  page: 'recyclebin',
+  base: '../../',
+  storeKey: 'recyclebin:maxSeen',
+  consoleTitle: 'SQL*Plus',
+  multiHost: true,
+  metrics: [
+    { key: 'tbl', label: 'CUST_MEMO' },
+    { key: 'bin', label: '휴지통' },
+    { key: 'sp', label: '공간' },
+    { key: 'idx', label: '인덱스 이름' },
+    { key: 'res', label: '되살리기' },
+  ],
+  goals: [
+    { text: 'DROP TABLE이 실제로 하는 일', step: 2 },
+    { text: '휴지통을 보는 방법', step: 3 },
+    { text: 'FLASHBACK TABLE ... TO BEFORE DROP', step: 4 },
+    { text: '같이 돌아오는 것과 돌아오지 않는 것', step: 5 },
+    { text: '이름 충돌과 RENAME TO', step: 6 },
+    { text: '공간이 모자라면 휴지통이 비는 이유', step: 7 },
+    { text: 'PURGE와 RECYCLEBIN 파라미터', step: 8 },
+  ],
+  zones: [
+    { id: 'ts', from: [0.4, -1.8], to: [13.8, 6.8], label: 'USERS 테이블스페이스', members: ['tbl', 'idx', 'bin', 'bidx', 'newt'] },
+    { id: 'dict', from: [14.4, -0.8], to: [18.6, 5.0], label: '데이터 딕셔너리', members: ['rb'] },
+  ],
+  entities: {
+    term: { type: 'box', at: [-2.8, 3.2], size: [2, 2, 0.5], label: 'sqlplus app', tone: 'sql' },
+    tbl:  { type: 'box', at: [1.2, -1.0], size: [3.2, 2.4, 0.6], label: 'CUST_MEMO', tone: 'data', cells: [4, 2] },
+    idx:  { type: 'box', at: [1.2, 3.0], size: [3.2, 1.4, 0.5], label: 'PK_CUST_MEMO (인덱스)', tone: 'redo', cells: [4, 1], tagDir: 'down' },
+    bin:  { type: 'box', at: [6.6, -1.0], size: [3.2, 2.4, 0.6], label: 'BIN$…$0 (휴지통 테이블)', tone: 'undo', cells: [4, 2] },
+    bidx: { type: 'box', at: [6.6, 3.0], size: [3.2, 1.4, 0.5], label: 'BIN$…$0 (휴지통 인덱스)', tone: 'undo', cells: [4, 1], tagDir: 'down' },
+    newt: { type: 'box', at: [11.0, 0.6], size: [2.2, 2.4, 0.6], label: '새 데이터 (공간 필요)', tone: 'signal', cells: [2, 3] },
+    rb:   { type: 'box', at: [15.2, 0.6], size: [2.4, 1.8, 0.8], label: 'USER_RECYCLEBIN', tone: 'sql', labelPos: 'right' },
+  },
+  links: {
+    drop:  { from: 'term', to: 'tbl', via: [[-1.8, 0.2]], onDemand: true },
+    mv:    { from: 'tbl', to: 'bin', onDemand: true },
+    mvi:   { from: 'idx', to: 'bidx', onDemand: true },
+    back:  { from: 'bin', to: 'tbl', via: [[8.2, -1.6], [2.8, -1.6]], onDemand: true },
+    backi: { from: 'bidx', to: 'idx', via: [[8.2, 5.0], [2.8, 5.0]], onDemand: true },
+    q:     { from: 'term', to: 'rb', via: [[-1.8, 7.4], [16.4, 7.4]], onDemand: true },
+    rec:   { from: 'bin', to: 'rb', via: [[10.4, -1.4], [16.4, -1.4]], onDemand: true },
+    eat:   { from: 'newt', to: 'bidx', via: [[12.1, 3.7]], onDemand: true },
+    eat2:  { from: 'newt', to: 'bin', onDemand: true },
+    fb:    { from: 'term', to: 'bin', via: [[-1.8, 6.6], [5.6, 6.6], [5.6, 0.2]], onDemand: true },
+  },
+  baseCells: {  },
+  steps: [
+    {
+      short: '문제',
+      chapter: 'problem',
+      title: '"운영 DB에서 DROP TABLE을 쳤어요"',
+      body: [
+        '개발팀 송대리의 메신저입니다. "죄송해요… 개발 DB인 줄 알고 운영에서 <code>DROP TABLE cust_memo</code>를 쳤어요. 한 시간쯤 전이에요." 고객 상담 메모가 든 테이블입니다. APP 계정으로 조회해 보니 정말 없습니다.',
+        '백업에서 테이블 하나만 꺼내는 일은 시간이 걸립니다. 그런데 오라클의 DROP TABLE은 대개 테이블을 바로 없애지 않습니다. 이 레슨은 지운 테이블이 어디로 가는지, <span class="term">휴지통</span>(recycle bin)을 따라갑니다.',
+      ],
+      callout: { kind: 'insight', text: '사고 신고를 받으면 먼저 "언제, 무엇을, 어떤 명령으로"를 확인합니다. DROP인지 TRUNCATE인지 DELETE인지에 따라 되살리는 방법이 완전히 다릅니다.' },
+      changes: ['× CUST_MEMO: ORA-00942', '~ 지운 때: 약 한 시간 전'],
+      metrics: { tbl: '없음', bin: '?', sp: '?', idx: '?', res: '?' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['term', 'tbl'],
+      dim: ['idx', 'bin', 'bidx', 'rb'],
+      tags: { tbl: [{ text: 'ORA-00942', tone: 'signal' }] },
+      flows: [],
+      console: {
+        title: 'SQL*Plus · APP',
+        lines: [
+          'SQL> select count(*) from cust_memo;',
+          'select count(*) from cust_memo',
+          '                     *',
+          'ERROR at line 1:',
+          'ORA-00942: table or view does not exist|warn',
+        ],
+      },
+    },
+    {
+      short: 'DROP',
+      chapter: 'technique',
+      title: 'DROP TABLE은 테이블을 휴지통으로 옮긴다',
+      body: [
+        'SQL Language Reference의 DROP TABLE은 이 문장이 테이블을 <b>휴지통으로 옮기거나</b>, 테이블과 데이터를 DB에서 완전히 없앤다고 설명합니다. PURGE 절이 없으면 앞쪽입니다. 테이블의 인덱스도 함께 휴지통에 들어가고, 휴지통 객체에는 겹치지 않는 시스템 이름(<code>BIN$...</code>)이 붙습니다.',
+        '같은 문서는 PURGE 절이 없으면 DROP TABLE이 공간을 테이블스페이스에 돌려주지 않고, 그 공간은 계속 사용자의 할당량에 잡힌다고 적습니다. 데이터 블록은 그대로 있고, 이름과 소속만 바뀐 것입니다.',
+      ],
+      callout: { kind: 'tip', text: '"테이블을 지웠는데 테이블스페이스 사용량이 그대로예요"라는 문의의 답이 이것입니다. 공간을 바로 돌려받으려면 PURGE가 필요합니다(8단계).' },
+      changes: ['~ CUST_MEMO → BIN$…$0', '~ PK_CUST_MEMO → BIN$…$0 · 공간 그대로'],
+      metrics: { tbl: '휴지통', bin: '2개', sp: '그대로 차지', idx: 'BIN$…', res: '가능' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['bin', 'bidx'],
+      dim: ['rb'],
+      cells: {
+        bin: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' },
+        bidx: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo' },
+        tbl: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other' },
+        idx: { 0: 'other', 1: 'other', 2: 'other', 3: 'other' },
+      },
+      tags: { bin: [{ text: '블록 그대로', tone: 'undo' }], tbl: [{ text: '이름이 사라짐', tone: 'muted' }] },
+      flows: [{ link: 'drop', kind: 'sql', n: 1 }, { link: 'mv', kind: 'undo', n: 2 }, { link: 'mvi', kind: 'undo', n: 2 }],
+      console: { title: 'SQL*Plus · 한 시간 전', lines: ['SQL> drop table cust_memo;', 'Table dropped.|ok'] },
+    },
+    {
+      short: '휴지통 보기',
+      chapter: 'technique',
+      title: 'SHOW RECYCLEBIN과 USER_RECYCLEBIN으로 휴지통을 본다',
+      body: [
+        'SQL*Plus의 <code>SHOW RECYCLEBIN</code>은 내 휴지통의 원래 이름, 휴지통 이름, 종류, 지운 시각을 보여 줍니다. FLASHBACK TABLE 문서는 휴지통 내용을 보려면 <code>USER_RECYCLEBIN</code> 뷰를 조회하고, 동의어 <code>RECYCLEBIN</code>을 써도 된다고 설명합니다.',
+        'Database Reference의 DBA_RECYCLEBIN에는 DB 전체의 휴지통이 있습니다. ORIGINAL_NAME은 원래 이름, OBJECT_NAME은 새 이름, DROPTIME은 지운 시각, CAN_UNDROP은 되살릴 수 있는지(YES/NO), SPACE는 차지한 블록 수입니다.',
+      ],
+      callout: { kind: 'tip', text: '같은 이름이 여러 번 지워졌을 수 있으니 DROPTIME을 꼭 봅니다. 신고자가 말한 "한 시간 전"과 맞는 줄이 되살릴 대상입니다.' },
+      changes: ['+ CUST_MEMO · TABLE · DROPTIME 1시간 전', '+ CAN_UNDROP = YES'],
+      metrics: { tbl: '휴지통', bin: '2개', sp: '그대로 차지', idx: 'BIN$…', res: 'CAN_UNDROP YES' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['rb', 'bin'],
+      dim: ['tbl', 'idx'],
+      cells: {
+        bin: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' },
+        bidx: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo' },
+        tbl: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other' },
+        idx: { 0: 'other', 1: 'other', 2: 'other', 3: 'other' },
+      },
+      tags: { rb: [{ text: 'ORIGINAL_NAME = CUST_MEMO', tone: 'sql' }] },
+      flows: [{ link: 'q', kind: 'sql', n: 2 }, { link: 'rec', kind: 'undo', n: 1 }],
+      console: {
+        title: 'SQL*Plus · APP',
+        lines: [
+          'SQL> show recyclebin',
+          'ORIGINAL NAME    RECYCLEBIN NAME                OBJECT TYPE  DROP TIME',
+          '---------------- ------------------------------ ------------ -------------------',
+          'CUST_MEMO        BIN$2b1Yq0QeT3+5gDlGQ1g0zA==$0 TABLE        2026-11-29:09:12:40|ok',
+        ],
+      },
+    },
+    {
+      short: '되살리기',
+      chapter: 'technique',
+      title: 'FLASHBACK TABLE ... TO BEFORE DROP으로 그대로 돌아온다',
+      body: [
+        '<code>flashback table cust_memo to before drop</code>은 SQL Language Reference의 예시와 같은 문장입니다. TO BEFORE DROP 절은 지워진 테이블을 가능한 딸린 객체와 함께 휴지통에서 꺼냅니다. 휴지통 이름이 다시 CUST_MEMO가 되고, 건수를 세면 그대로입니다.',
+        'Flashback Drop은 Undo로 과거 모습을 다시 만드는 것이 아니라, 휴지통에 남아 있던 <b>그 세그먼트</b>를 되돌리는 것입니다. 그래서 지운 순간의 내용 그대로 돌아오고, 한 시간이 지났어도 Undo 보존 기간과는 상관이 없습니다.',
+      ],
+      callout: { kind: 'tip', text: 'FLASHBACK TABLE 문서는 테이블이 SYSTEM이 아닌 로컬 관리 테이블스페이스에 있었어야 한다고 적습니다. SYSTEM 테이블스페이스에 만든 테이블은 이 방법으로 되살릴 수 없습니다.' },
+      changes: ['~ BIN$…$0 → CUST_MEMO', '+ 건수 그대로'],
+      metrics: { tbl: '돌아옴', bin: '0개', sp: '그대로', idx: 'BIN$…', res: '완료' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['tbl', 'bin'],
+      dim: ['rb'],
+      cells: {
+        tbl: { 0: 'dataDirty', 1: 'dataDirty', 2: 'dataDirty', 3: 'dataDirty', 4: 'dataDirty', 5: 'dataDirty', 6: 'dataDirty', 7: 'dataDirty' },
+        idx: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo' },
+        bin: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other' },
+        bidx: { 0: 'other', 1: 'other', 2: 'other', 3: 'other' },
+      },
+      tags: { tbl: [{ text: 'CUST_MEMO', tone: 'data' }] },
+      flows: [{ link: 'fb', kind: 'sql', n: 1 }, { link: 'back', kind: 'data', n: 2 }, { link: 'backi', kind: 'undo', n: 2 }],
+      console: {
+        title: 'SQL*Plus · APP',
+        lines: [
+          'SQL> flashback table cust_memo to before drop;',
+          'Flashback complete.',
+          'SQL> select count(*) from cust_memo;',
+          '  COUNT(*)',
+          '----------',
+          '      3127|ok',
+        ],
+      },
+    },
+    {
+      short: '딸린 객체',
+      chapter: 'technique',
+      title: '인덱스는 돌아오지만 이름은 BIN$로 남는다',
+      body: [
+        'FLASHBACK TABLE 문서는 꺼낸 테이블에 정의된 인덱스(비트맵 조인 인덱스와 도메인 인덱스 제외), 트리거, 제약 조건(다른 테이블을 가리키는 참조 무결성 제약 제외)을 함께 되살린다고 설명합니다. 그리고 되살린 인덱스, 트리거, 제약 조건은 <b>휴지통 이름</b>을 가집니다.',
+        '그래서 PK 인덱스 이름이 <code>BIN$...</code>로 보입니다. 원래 이름은 USER_RECYCLEBIN에 적혀 있던 ORIGINAL_NAME이니, 되살리기 전에 적어 두었다가 <code>ALTER INDEX ... RENAME TO</code>로 돌려놓습니다. 외래 키 제약은 다시 만들어야 합니다. 테이블에 있던 구체화 뷰 로그는 휴지통에 들어가지 않고 지워집니다.',
+      ],
+      callout: { kind: 'warn', text: '테이블이 돌아왔다고 끝이 아닙니다. 인덱스와 제약 조건 이름, 외래 키, 권한이 예전과 같은지 확인해야 앱이 정상으로 돌아옵니다.' },
+      changes: ['~ 인덱스: BIN$…$0 → ALTER INDEX … RENAME TO pk_cust_memo', '× 다른 테이블을 가리키는 FK: 다시 만들어야 함'],
+      metrics: { tbl: '돌아옴', bin: '0개', sp: '그대로', idx: 'BIN$… → PK_CUST_MEMO', res: '뒷정리' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['idx'],
+      dim: ['bin', 'bidx', 'rb'],
+      cells: {
+        tbl: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data' },
+        idx: { 0: 'redoDirty', 1: 'redoDirty', 2: 'redoDirty', 3: 'redoDirty' },
+      },
+      tags: { idx: [{ text: 'BIN$… → PK_CUST_MEMO', tone: 'redo' }] },
+      flows: [{ link: 'drop', kind: 'sql', n: 1 }],
+      console: {
+        title: 'SQL*Plus · APP',
+        lines: [
+          'SQL> select index_name from user_indexes where table_name = \'CUST_MEMO\';',
+          'INDEX_NAME',
+          '------------------------------',
+          'BIN$Xk1Yq0QfT3+5gDlGQ1g0zA==$0',
+          'SQL> alter index "BIN$Xk1Yq0QfT3+5gDlGQ1g0zA==$0" rename to pk_cust_memo;',
+          'Index altered.|ok',
+        ],
+      },
+    },
+    {
+      short: '이름 충돌',
+      chapter: 'technique',
+      title: '같은 이름이 이미 있으면 RENAME TO로 다른 이름에 되살린다',
+      body: [
+        '지운 뒤 누군가 같은 이름으로 빈 CUST_MEMO를 새로 만들었다면, FLASHBACK TABLE 문서대로 RENAME TO 절을 붙이지 않는 한 오류가 납니다. <code>to before drop rename to cust_memo_old</code>처럼 다른 이름으로 꺼낸 뒤 데이터를 옮길지 정합니다.',
+        '같은 원래 이름으로 휴지통에 여러 개가 있으면, 원래 이름으로 꺼낼 때는 <b>가장 최근에</b> 휴지통에 들어간 것이 나옵니다. 더 예전 것을 원하면 휴지통 이름(BIN$...)을 직접 적습니다.',
+      ],
+      callout: { kind: 'tip', text: '되살릴 대상이 확실하지 않을 때는 RENAME TO로 다른 이름에 꺼내 내용을 확인한 뒤 바꾸는 편이 안전합니다. 지금 쓰고 있는 테이블을 덮어쓰는 일이 없습니다.' },
+      changes: ['× 같은 이름 있음 → 오류', '+ RENAME TO cust_memo_old'],
+      metrics: { tbl: '새 빈 테이블', bin: '1개', sp: '그대로', idx: 'BIN$…', res: 'RENAME TO' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['tbl', 'bin'],
+      dim: ['rb'],
+      cells: {
+        bin: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' },
+        bidx: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo' },
+      },
+      tags: { tbl: [{ text: '새 CUST_MEMO (빈 테이블)', tone: 'signal' }], bin: [{ text: '→ CUST_MEMO_OLD', tone: 'undo' }] },
+      flows: [{ link: 'fb', kind: 'sql', n: 1 }, { link: 'back', kind: 'signal', n: 1, bounce: true }],
+      console: { title: 'SQL*Plus · APP', lines: ['SQL> flashback table cust_memo to before drop', '  2  rename to cust_memo_old;', 'Flashback complete.|ok'] },
+    },
+    {
+      short: '공간 부족',
+      chapter: 'case',
+      title: '사례: 공간이 모자라면 휴지통이 먼저 비워진다',
+      body: [
+        '휴지통은 따로 정해진 공간이 없습니다. Backup and Recovery User\'s Guide는 휴지통에 고정된 크기가 없고, 지운 객체가 얼마나 오래 남을지 보장하지 않는다고 설명합니다. 같은 테이블스페이스에 새 데이터가 들어오면서 공간이 필요해지면, FLASHBACK TABLE 문서대로 DB는 <b>인덱스부터</b> 정리하며 휴지통의 공간을 되찾습니다.',
+        '한 번 정리된 객체는 되살릴 수 없습니다. 문서는 사용자가 지웠든 공간 회수로 DB가 지웠든 정리된 테이블은 flashback할 수 없다고 적습니다. 그때 FLASHBACK TABLE은 <code>ORA-38305: object not in RECYCLE BIN</code>을 돌려줍니다.',
+      ],
+      callout: { kind: 'warn', text: '그래서 사고 신고를 받으면 되살리기를 미루지 않습니다. 바쁜 테이블스페이스일수록 휴지통에 머무는 시간이 짧습니다.' },
+      changes: ['~ 새 데이터 → 공간 필요', '× 휴지통 인덱스, 이어서 테이블 정리 → ORA-38305'],
+      metrics: { tbl: '없음', bin: '정리됨', sp: '새 데이터가 씀', idx: '-', res: 'ORA-38305' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'newt', 'rb'],
+      focus: ['newt', 'bin', 'bidx'],
+      dim: ['tbl', 'idx', 'rb'],
+      cells: {
+        bin: { 0: 'signal', 1: 'signal', 2: 'signal', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' },
+        bidx: { 0: 'signal', 1: 'signal', 2: 'signal', 3: 'signal' },
+        newt: { 0: 'signal', 1: 'signal', 2: 'signal', 3: 'signal', 4: 'signal', 5: 'signal' },
+      },
+      tags: { bidx: [{ text: '먼저 정리', tone: 'signal' }], newt: [{ text: '공간 필요', tone: 'signal' }] },
+      flows: [{ link: 'eat', kind: 'signal', n: 2 }, { link: 'eat2', kind: 'signal', n: 2 }],
+      console: {
+        title: 'SQL*Plus · APP',
+        lines: [
+          'SQL> flashback table cust_memo to before drop;',
+          'flashback table cust_memo to before drop',
+          '*',
+          'ERROR at line 1:',
+          'ORA-38305: object not in RECYCLE BIN|warn',
+        ],
+      },
+    },
+    {
+      short: 'PURGE',
+      chapter: 'technique',
+      title: 'PURGE는 되돌릴 수 없고, 휴지통을 끄면 DROP이 곧 삭제다',
+      body: [
+        '<code>DROP TABLE ... PURGE</code>는 휴지통을 거치지 않습니다. PURGE 문서는 PURGE 문을 롤백할 수 없고 정리된 객체는 되살릴 수 없다고 적습니다. <code>PURGE TABLE</code>은 테이블 하나, <code>PURGE RECYCLEBIN</code>은 내 휴지통 전체, <code>PURGE DBA_RECYCLEBIN</code>은 모든 사용자의 휴지통을 비웁니다.',
+        '휴지통 자체는 <code>RECYCLEBIN</code> 파라미터로 켜고 끕니다. Database Reference에 따르면 기본값은 on이고, off로 두면 지운 테이블이 휴지통에 들어가지 않습니다. 세션 단위로도 바꿀 수 있으니 "우리 DB는 휴지통이 켜져 있다"고 짐작하지 말고 확인합니다.',
+      ],
+      callout: { kind: 'warn', text: '휴지통이 비었거나 꺼져 있으면 남은 길은 백업입니다. DBA 실습 5단계 졸업 미션 "지워진 테이블과 빈 휴지통"이 바로 이 상황입니다.' },
+      changes: ['× DROP … PURGE: 휴지통 안 거침', '~ RECYCLEBIN = on (기본값)'],
+      metrics: { tbl: '없음', bin: '비어 있음', sp: '바로 반환', idx: '-', res: '불가' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['bin', 'bidx', 'rb'],
+      dim: ['tbl', 'idx'],
+      cells: {
+        bin: { 0: 'other', 1: 'other', 2: 'other', 3: 'other', 4: 'other', 5: 'other', 6: 'other', 7: 'other' },
+        bidx: { 0: 'other', 1: 'other', 2: 'other', 3: 'other' },
+      },
+      tags: { bin: [{ text: '되살릴 수 없음', tone: 'signal' }], rb: [{ text: 'RECYCLEBIN = on?', tone: 'sql' }] },
+      flows: [{ link: 'q', kind: 'sql', n: 1 }],
+      console: {
+        title: 'SQL*Plus',
+        lines: [
+          'SQL> show parameter recyclebin',
+          'NAME                                 TYPE        VALUE',
+          '------------------------------------ ----------- ------------------------------',
+          'recyclebin                           string      on|ok',
+        ],
+      },
+    },
+    {
+      short: '휴지통 밖',
+      chapter: 'case',
+      title: '사례: 휴지통에 없으면 다른 시점으로 되돌리는 방법을 고른다',
+      body: [
+        '휴지통이 해결하는 것은 DROP TABLE뿐입니다. TRUNCATE나 DELETE는 테이블이 그대로 있으니 휴지통에 아무것도 남지 않습니다. 휴지통이 비었거나 꺼져 있었다면 백업과 아카이브 로그로 지우기 전 시점을 만들어야 합니다.',
+        'DBA 실습에서는 DB 전체를 실수 직전 시각으로 되돌리는 시점 복구(레슨 41)와, 휴지통이 빈 상태에서 테이블을 되찾는 졸업 미션(레슨 43)으로 이어집니다. 어느 방법이든 휴지통보다 시간과 영향이 크므로, 먼저 휴지통을 보는 것이 순서입니다.',
+      ],
+      callout: { kind: 'insight', text: '되살리기 순서: ① 휴지통(FLASHBACK TABLE TO BEFORE DROP) ② 백업에서 꺼내기. 어느 쪽이든 되살린 뒤 앱 담당자와 함께 데이터를 확인합니다.' },
+      changes: ['~ 휴지통 없음 → 백업·아카이브 로그', '~ TRUNCATE·DELETE는 휴지통과 무관'],
+      metrics: { tbl: '없음', bin: '비어 있음', sp: '-', idx: '-', res: '백업으로' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'rb'],
+      focus: ['tbl'],
+      dim: ['bin', 'bidx', 'rb', 'idx'],
+      tags: { tbl: [{ text: '백업에서 되찾기', tone: 'data' }] },
+      flows: [],
+      console: {
+        title: 'SQL*Plus',
+        lines: ['SQL> select count(*) from user_recyclebin;', '  COUNT(*)', '----------', '         0|warn', '-- 휴지통이 비어 있음: 백업에서 되찾기'],
+      },
+    },
+    {
+      short: '정리',
+      chapter: 'recap',
+      title: '정리: DROP은 이름을 바꾸고, PURGE가 지운다',
+      body: [
+        'PURGE 없는 DROP TABLE은 테이블과 인덱스를 BIN$ 이름으로 바꿔 휴지통에 둡니다. 공간은 그대로 차지하고 할당량에도 잡힙니다. FLASHBACK TABLE ... TO BEFORE DROP은 그 세그먼트를 그대로 되돌리고, 딸린 객체는 BIN$ 이름으로 돌아오며 외래 키는 돌아오지 않습니다.',
+        '휴지통은 보장된 보관소가 아닙니다. 공간이 모자라면 인덱스부터 정리되고, PURGE와 RECYCLEBIN=off는 되돌릴 수 없습니다. 사고를 받으면 바로 휴지통부터 봅니다.',
+      ],
+      callout: {
+        kind: 'insight',
+        text: 'Flashback이라는 이름이 붙은 기능은 여럿입니다. Flashback Drop은 휴지통을, Flashback Query와 Flashback Table(시점)은 Undo를, Flashback Database는 플래시백 로그를 씁니다. 무엇을 쓰는지 알면 언제 안 되는지도 압니다.',
+      },
+      changes: ['~ DROP: 이름 바꿈 · 공간 유지', '~ PURGE · 공간 회수: 영구 삭제'],
+      metrics: { tbl: 'CUST_MEMO', bin: '보장 없음', sp: 'DROP 뒤에도 차지', idx: 'BIN$ → 이름 복구', res: 'TO BEFORE DROP' },
+      show: ['term', 'tbl', 'idx', 'bin', 'bidx', 'newt', 'rb'],
+      focus: [],
+      cells: {
+        tbl: { 0: 'data', 1: 'data', 2: 'data', 3: 'data', 4: 'data', 5: 'data', 6: 'data', 7: 'data' },
+        idx: { 0: 'redo', 1: 'redo', 2: 'redo', 3: 'redo' },
+        bin: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo', 4: 'undo', 5: 'undo', 6: 'undo', 7: 'undo' },
+        bidx: { 0: 'undo', 1: 'undo', 2: 'undo', 3: 'undo' },
+      },
+      tags: {
+        tbl: [{ text: '① DROP', tone: 'data' }],
+        bin: [{ text: '② 휴지통', tone: 'undo' }],
+        rb: [{ text: '③ USER_RECYCLEBIN', tone: 'sql' }],
+        newt: [{ text: '④ 공간 회수', tone: 'signal' }],
+      },
+      flows: [{ link: 'mv', kind: 'undo', n: 1, rate: 0.6 }, { link: 'back', kind: 'data', n: 1, rate: 0.6 }, { link: 'rec', kind: 'undo', n: 1, rate: 0.5 }],
+      console: { title: 'SQL*Plus · APP', lines: ['SQL> select original_name, droptime, can_undrop from user_recyclebin;', 'no rows selected|ok'] },
+    },
+  ],
+  outline: [
+    { part: '먼저 보기 · 리눅스 해부도', items: [{ text: '명령 한 줄의 여정', href: '../../linux/', note: '리눅스 기초' }] },
+    { part: '파트 1 · 아키텍처', items: [{ text: '인스턴스와 데이터베이스', href: '../instance/', note: '완성' }, { text: 'SGA·PGA와 백그라운드 프로세스', href: '../memory/', note: '완성' }] },
+    { part: '파트 2 · 트랜잭션', items: [{ text: 'COMMIT의 여정', href: '../../', note: '완성' }, { text: 'Undo와 읽기 일관성', href: '../undo/', note: '완성' }, { text: '잠금과 대기', href: '../lock/', note: '완성' }, { text: '체크포인트', href: '../checkpoint/', note: '완성' }] },
+    { part: '파트 3 · SQL 실행', items: [{ text: 'SELECT 문 읽기', href: '../sql/', note: '완성' }, { text: '파싱과 Shared Pool', href: '../parse/', note: '완성' }, { text: '옵티마이저와 실행계획', href: '../optimizer/', note: '완성' }, { text: 'B-tree 인덱스', href: '../btree/', note: '완성' }] },
+    { part: '파트 4 · 가용성', items: [{ text: 'Archivelog와 RMAN', href: '../archive/', note: '완성' }, { text: 'Data Guard', href: '../dataguard/', note: '완성' }, { text: 'RAC와 Cache Fusion', href: '../rac/', note: '완성' }] },
+    { part: '파트 5 · 운영', items: [{ text: '사용자와 권한', href: '../privilege/', note: '완성' }, '휴지통과 Flashback Drop', { text: '패치: 바이너리와 데이터 사전', href: '../patch/', note: '완성' }, { text: 'Clusterware 자원과 시간', href: '../crs/', note: '완성' }, { text: '장애 대응의 흐름', href: '../incident/', note: '완성' }], current: 1 },
+  ],
+};
+</script>
+<script src="../../course.js"></script>
+<script src="../../anatomy.js"></script>
+
+</body>
+</html>

@@ -210,4 +210,88 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/rac/"/>
     <lastmod>2026-11-27</lastmod>
   </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/oracle/sql/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/sql/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/sql/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/sql/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/en/oracle/sql/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/sql/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/sql/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/sql/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/oracle/privilege/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/privilege/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/privilege/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/privilege/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/en/oracle/privilege/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/privilege/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/privilege/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/privilege/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/oracle/recyclebin/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/recyclebin/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/recyclebin/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/recyclebin/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/en/oracle/recyclebin/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/recyclebin/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/recyclebin/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/recyclebin/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/oracle/patch/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/patch/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/patch/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/patch/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/en/oracle/patch/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/patch/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/patch/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/patch/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/oracle/crs/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/crs/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/crs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/crs/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/en/oracle/crs/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/crs/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/crs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/crs/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/oracle/incident/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/incident/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/incident/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/incident/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://batiappa.github.io/oracle-anatomy/en/oracle/incident/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://batiappa.github.io/oracle-anatomy/oracle/incident/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://batiappa.github.io/oracle-anatomy/en/oracle/incident/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://batiappa.github.io/oracle-anatomy/oracle/incident/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
 </urlset>
