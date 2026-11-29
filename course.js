@@ -21,6 +21,7 @@
     { st: 12, part: 'dba', group: 'DBA', name: 'OS 원인 장애', ids: range(111, 113) },
     { st: 13, part: 'dba', group: 'DBA', name: '현장 업무 흐름', ids: range(121, 123) },
     { st: 14, part: 'dba', group: 'DBA', name: '데이터 이관', ids: range(131, 133) },
+    { st: 15, part: 'dba', group: 'DBA', name: '멀티테넌트 기초', ids: range(141, 143) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };

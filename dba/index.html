@@ -2503,7 +2503,7 @@ function getView(name, pos) {
     if (db.state === 'STARTED' && !v.fixed) throw new SqlErr('ORA-01219: database or pluggable database not open: queries allowed on fixed tables or views only', pos);
     return { cols: v.cols, rows: v.rows() };
   }
-  if (APP_TABLES[full]) {
+  if (APP_TABLES[full] && db.tables[full]) {
     if (db.state !== 'OPEN') throw new SqlErr('ORA-01219: database or pluggable database not open: queries allowed on fixed tables or views only', pos);
     const [o, t] = full.split('.');
     if (!me.priv && me.user !== o && !userHas(me.user, 'SELECT ANY TABLE') && !db.users[me.user].obj.some(x => x[0] === o && x[1] === t && x[2] === 'SELECT')) throw new SqlErr('ORA-00942: table or view does not exist', pos);
@@ -7508,6 +7508,261 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   15단계. 멀티테넌트 기초: CDB와 PDB (레슨 141~143)
+   근거: Multitenant Administrator's Guide 19c, SQL Language Reference(CREATE/ALTER PLUGGABLE DATABASE, CREATE USER),
+   Database Reference(V$PDBS, COMMON_USER_PREFIX), SQL*Plus SHOW. 이 단계의 ORCL은 CDB이고 업무 데이터는 PDB APPPDB 안에 있다.
+   ===================================================================== */
+const ROOT = 'CDB$ROOT', SEED = 'PDB$SEED';
+/* 컨테이너 바꾸기: 사용자 목록과 업무 테이블을 그 컨테이너의 것으로 갈아 끼운다 */
+function cdbSwitch(con) {
+  const C = S.cdb; if (!C) return;
+  C.cur = con;
+  if (S.sql) S.sql.con = con;
+  if (con === ROOT) { S.db.users = C.rootUsers; S.db.tables = {}; }
+  else { const p = C.pdbs[con]; S.db.users = p.users; S.db.tables = p.tables; }
+}
+const cdbCon = () => (S.sql && S.sql.con) || ROOT;
+const pdbList = () => Object.keys(S.cdb.pdbs).sort((a, b) => S.cdb.pdbs[a].id - S.cdb.pdbs[b].id);
+function pdbMode(n) { const p = S.cdb.pdbs[n]; if (!p || S.db.state === 'DOWN') return null; if (S.db.state !== 'OPEN') return 'MOUNTED'; return p.mode; }
+function pdbRows(only) {
+  return pdbList().filter(n => !only || n === only).map(n => { const m = pdbMode(n) || 'MOUNTED'; return { CON_ID: S.cdb.pdbs[n].id, NAME: n, OPEN_MODE: m, RESTRICTED: m === 'MOUNTED' ? null : 'NO' }; });
+}
+VIEWS['V$PDBS'] = { fixed: true, cf: true, cols: [N('CON_ID'), C('NAME', 128), C('OPEN_MODE', 10), C('RESTRICTED', 3)],
+  rows: () => S.cdb ? pdbRows(cdbCon() === ROOT ? null : cdbCon()) : [] };
+VIEWS['DBA_PDB_SAVED_STATES'] = { cols: [N('CON_ID'), C('CON_NAME', 128), C('INSTANCE_NAME', 16), C('STATE', 14)],
+  rows: () => S.cdb ? [...S.cdb.saved].map(n => ({ CON_ID: S.cdb.pdbs[n].id, CON_NAME: n, INSTANCE_NAME: 'ORCL', STATE: 'OPEN' })) : [] };
+VIEWS['DBA_USERS'].cols.push(C('COMMON', 3));
+{ const o = VIEWS['DBA_USERS'].rows; VIEWS['DBA_USERS'].rows = () => o().map(r => Object.assign(r, { COMMON: S.cdb && S.db.users[r.USERNAME] && S.db.users[r.USERNAME].common ? 'YES' : 'NO' })); }
+{ const o = VIEWS['V$DATABASE'].rows; VIEWS['V$DATABASE'].rows = () => o().map(r => S.cdb ? Object.assign(r, { CDB: 'YES' }) : r); }
+/* SHOW CON_NAME, SHOW CON_ID, SHOW PDBS */
+{ const old = plusCmd; plusCmd = function (t) {
+  const m = /^SHO(?:W)?\s+(CON_NAME|CON_ID|PDBS)\s*$/i.exec(t.trim());
+  if (!m || !S.cdb) return old(t);
+  const me = S.sql; if (!needConn()) return;
+  const w = m[1].toUpperCase(); S.ev.show15 = w;
+  if (S.db.state === 'DOWN') { print('ORA-01034: ORACLE not available\n'); return; }
+  if (w === 'CON_NAME') { print(`\nCON_NAME\n------------------------------\n${cdbCon()}\n`); return; }
+  if (w === 'CON_ID') { print(`\nCON_ID\n------------------------------\n${cdbCon() === ROOT ? 1 : S.cdb.pdbs[cdbCon()].id}\n`); return; }
+  if (me.priv !== 'SYSDBA') { print(note('SQL*Plus 19c 문서에 따르면 SHOW PDBS는 SYSDBA로 접속했을 때만 쓸 수 있습니다. 실제 화면에 나오는 문구는 확인하지 못해 보여 주지 않습니다. 일반 계정은 SHOW CON_NAME을 쓰세요.')); return; }
+  const rows = pdbRows(cdbCon() === ROOT ? null : cdbCon());
+  print('\n    CON_ID CON_NAME                       OPEN MODE  RESTRICTED\n---------- ------------------------------ ---------- ----------\n' + rows.map(r => `${String(r.CON_ID).padStart(10)} ${r.NAME.padEnd(30)} ${r.OPEN_MODE.padEnd(10)} ${r.RESTRICTED || ''}`.trimEnd()).join('\n') + '\n');
+  unverified('showpdbs', 'SHOW PDBS의 열 제목(CON_ID, CON_NAME, OPEN MODE, RESTRICTED)은 SQL*Plus 19c 문서 예시와 같습니다. 열 폭과 MOUNTED일 때 RESTRICTED 칸을 비우는 모양은 확인하지 못했습니다. 같은 내용은 SELECT con_id, name, open_mode FROM v$pdbs; 로도 볼 수 있습니다.');
+}; }
+/* 인스턴스를 열고 닫을 때 PDB 상태: 저장된 상태(SAVE STATE)가 있는 PDB만 다시 연다 */
+{ const o = openDb; openDb = function () { o(); if (S.cdb) for (const n of pdbList()) { const p = S.cdb.pdbs[n]; p.mode = n === SEED ? 'READ ONLY' : S.cdb.saved.has(n) ? 'READ WRITE' : 'MOUNTED'; } }; }
+{ const o = shutInstance; shutInstance = function (how) { o(how); if (S.cdb) { for (const n of pdbList()) S.cdb.pdbs[n].mode = 'MOUNTED'; cdbSwitch(ROOT); } }; }
+/* 리스너: 열린 PDB마다 PDB 이름과 같은 기본 서비스 */
+{ const o = lsnrServices; lsnrServices = function (db = S.db) { const r = o(db); if (!S.cdb || !r.length || db.state !== 'OPEN') return r; return r.concat(pdbList().filter(n => n !== SEED && S.cdb.pdbs[n].mode !== 'MOUNTED').map(n => ({ name: n.toLowerCase(), st: 'READY', pdb: n }))); }; }
+/* 접속: 서비스 이름이 PDB면 그 PDB, 아니면 루트에 붙는다 */
+{ const o = tryConnect; tryConnect = function (c) {
+  if (!S.cdb) return o(c);
+  let tgt = ROOT;
+  if (c.svc) { const r = resolveSvc(c.svc); const n = r && r.service && pdbList().find(x => x.toLowerCase() === r.service); if (n && n !== SEED) tgt = n; }
+  const prev = S.cdb.cur; cdbSwitch(tgt);
+  const e = o(c);
+  if (e) cdbSwitch(prev); else cdbSwitch(tgt);
+  return e;
+}; }
+function cdbUserObj(base, o) { return Object.assign({ id: 0, status: 'OPEN', dts: 'USERS', tts: 'TEMP', created: new Date(), profile: 'DEFAULT', auth: 'PASSWORD', om: 'N', pass: null, lockDate: null, expiry: null, privs: new Set(), roles: new Set(), obj: [], quota: {} }, base || {}, o || {}); }
+function sql15(sql, raw) {
+  const C = S.cdb; if (!C) return undefined;
+  try { return sql15b(sql, raw); } catch (e) { if (e instanceof SqlErr && /ORA-65\d{3}/.test(e.msg)) unverified('ora65', 'ORA-65xxx(멀티테넌트) 오류의 번호와 문구는 이번에 공식 문서로 확인하지 못했습니다. 무엇이 잘못됐는지(어느 컨테이너에서 무엇을 했는지)를 보는 데 쓰세요.'); throw e; }
+}
+function sql15b(sql, raw) {
+  const C = S.cdb;
+  const me = S.sql, db = S.db, ev = S.ev; let m;
+  const con = cdbCon();
+  if ((m = /^ALTER SESSION SET CONTAINER ?= ?(\w+\$?\w*)$/i.exec(sql))) {
+    const n = m[1].toUpperCase().replace(/^CDB\$ROOT$/, ROOT);
+    if (!(me.priv === 'SYSDBA' || userHas(me.user, 'SET CONTAINER') || userHas(me.user, 'DBA'))) throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    if (n !== ROOT && !C.pdbs[n]) throw new SqlErr('ORA-65011: Pluggable database ' + n + ' does not exist.', raw.toUpperCase().lastIndexOf(n));
+    cdbSwitch(n); ev.cdb = { kind: 'container', con: n };
+    return '\nSession altered.\n\n';
+  }
+  if ((m = /^ALTER PLUGGABLE DATABASE(?: (\w+))? (OPEN|CLOSE|SAVE STATE|DISCARD STATE)(.*)$/i.exec(sql))) {
+    if (db.state === 'DOWN') throw new SqlErr('ORA-01034: ORACLE not available', 0);
+    let names = m[1] ? [m[1].toUpperCase()] : [con];
+    if (m[1] && /^ALL$/i.test(m[1])) names = pdbList().filter(n => n !== SEED);
+    if (!(me.priv === 'SYSDBA' || userHas(me.user, 'DBA'))) throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    for (const n of names) {
+      if (n === ROOT) throw new SqlErr('ORA-65046: operation not allowed from outside a pluggable database', 0);
+      if (!C.pdbs[n]) throw new SqlErr('ORA-65011: Pluggable database ' + n + ' does not exist.', raw.toUpperCase().indexOf(n));
+      if (con !== ROOT && n !== con) throw new SqlErr('ORA-65118: operation affecting a pluggable database cannot be performed from another pluggable database', 0);
+    }
+    const act = m[2].toUpperCase();
+    for (const n of names) {
+      const p = C.pdbs[n];
+      if (act === 'OPEN') { if (n === SEED) throw new SqlErr('ORA-65017: seed pluggable database may not be dropped or altered', 0); if (p.mode !== 'MOUNTED' && !m[1]?.match(/^ALL$/i)) throw new SqlErr('ORA-65019: pluggable database ' + n + ' already open', 0); p.mode = /READ ONLY/i.test(m[3]) ? 'READ ONLY' : 'READ WRITE'; if (!p.opened) { p.opened = true; } }
+      else if (act === 'CLOSE') { if (n === SEED) throw new SqlErr('ORA-65017: seed pluggable database may not be dropped or altered', 0); p.mode = 'MOUNTED'; }
+      else if (act === 'SAVE STATE') { if (p.mode === 'MOUNTED') C.saved.delete(n); else C.saved.add(n); }
+      else C.saved.delete(n);
+    }
+    ev.cdb = { kind: act.toLowerCase().replace(' ', '-'), names };
+    if (act === 'OPEN' && m[1] && /^ALL$/i.test(m[1])) for (const n of names) if (C.pdbs[n].mode === 'MOUNTED') C.pdbs[n].mode = 'READ WRITE';
+    if (act === 'SAVE STATE') unverified('pdb-save', 'SAVE STATE는 지금 PDB의 열린 상태를 기록해 두었다가 CDB를 다시 시작할 때 그 상태로 되돌립니다. 닫힌(MOUNTED) 상태에서 저장하면 저장된 기록이 지워지도록 만들었습니다. 실습은 단일 인스턴스만 다룹니다.');
+    return '\nPluggable database altered.\n\n';
+  }
+  if ((m = /^CREATE PLUGGABLE DATABASE (\w+) ADMIN USER (\w+) IDENTIFIED BY ("[^"]+"|\S+)(.*)$/i.exec(sql))) {
+    if (db.state !== 'OPEN') throw new SqlErr('ORA-01109: database not open', 0);
+    if (con !== ROOT) throw new SqlErr('ORA-65040: operation not allowed from within a pluggable database', 0);
+    if (me.priv !== 'SYSDBA' && !userHas(me.user, 'CREATE PLUGGABLE DATABASE')) throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    const n = m[1].toUpperCase(); if (C.pdbs[n]) throw new SqlErr('ORA-65012: Pluggable database ' + n + ' already exists', raw.toUpperCase().indexOf(n));
+    const fc = /FILE_NAME_CONVERT ?= ?\( ?'([^']+)' ?, ?'([^']+)' ?\)/i.exec(m[4]);
+    if (!fc && !(db.params.db_create_file_dest && db.params.db_create_file_dest[1])) throw new SqlErr('ORA-65016: FILE_NAME_CONVERT must be specified', 0);
+    const seedDir = DBH + '/pdbseed/';
+    if (!fc || !seedDir.includes(fc[1].replace(/\/$/, '/')) && !(DBH + '/pdbseed').includes(fc[1].replace(/\/$/, ''))) throw new SqlErr(`ORA-65005: missing or invalid file name pattern for file - ${seedDir}system01.dbf`, 0);
+    const dir = (seedDir.replace(fc[1].replace(/\/$/, '/'), fc[2].replace(/\/$/, '/'))).replace(/\/$/, '');
+    const d0 = lookup(dir);
+    if (!d0 || !d0.node) { const parent = lookup(dirOf(dir)); if (!parent || !parent.node) throw new SqlErr(`ORA-65005: missing or invalid file name pattern for file - ${seedDir}system01.dbf`, 0); parent.node.c[baseOf(dir)] = D('oracle', 'oinstall', 0o750, {}); }
+    const dn = lookup(dir).node; const t = new Date();
+    dn.c['system01.dbf'] = F('oracle', 'oinstall', 0o640, 270 * MB + 8 * KB, { mt: t });
+    dn.c['sysaux01.dbf'] = F('oracle', 'oinstall', 0o640, 340 * MB + 8 * KB, { mt: t });
+    dn.c['undotbs01.dbf'] = F('oracle', 'oinstall', 0o640, 100 * MB + 8 * KB, { mt: t });
+    dn.c['temp012026-11-29_09-12-30-512-AM.dbf'] = F('oracle', 'oinstall', 0o640, 36 * MB + 8 * KB, { mt: t });
+    const users = Object.assign({}, C.common());
+    const adm = m[2].toUpperCase();
+    users[adm] = cdbUserObj({}, { id: 108, dts: 'SYSTEM', pass: m[3].replace(/^"|"$/g, ''), roles: new Set(['PDB_DBA']), privs: new Set(['CREATE SESSION']) });
+    C.pdbs[n] = { id: 1 + Math.max(...pdbList().map(x => C.pdbs[x].id)), mode: 'MOUNTED', users, tables: {}, dir, created: t };
+    ev.cdb = { kind: 'create', name: n, dir };
+    if (!d0 || !d0.node) unverified('pdb-mkdir', 'FILE_NAME_CONVERT가 가리키는 폴더가 없어서 실습에서는 폴더를 만들어 주었습니다. 실제로 오라클이 폴더를 만들어 주는지는 확인하지 못했으므로, 실무에서는 폴더를 먼저 만들어 두는 편이 안전합니다.');
+    unverified('pdb-create', 'ADMIN USER로 준 사용자는 그 PDB 안의 로컬 사용자로 만들어지고 PDB_DBA 역할을 받습니다(SQL Language Reference 19c). 이 실습은 새 PDB를 만든 직후 MOUNTED로 두었는데, 이 점은 이번에 문서에서 직접 확인하지 못했습니다. 파일 이름(특히 temp 파일)과 크기는 실습용 예시입니다.');
+    return '\nPluggable database created.\n\n';
+  }
+  // 사용자: 루트에서는 공통 사용자(C##)만, PDB에서는 로컬 사용자만
+  if ((m = /^CREATE USER (\w+) (.*)$/i.exec(sql))) {
+    const u = m[1].toUpperCase(); const common = /^C##/.test(u);
+    if (con === ROOT && !common) throw new SqlErr('ORA-65096: invalid common user or role name', raw.toUpperCase().indexOf(u));
+    if (con !== ROOT && common) throw new SqlErr('ORA-65094: invalid local user or role name', raw.toUpperCase().indexOf(u));
+    if (con !== ROOT && C.pdbs[con].mode === 'MOUNTED') throw new SqlErr('ORA-01109: database not open', 0);
+    const clean = sql.replace(/\s+CONTAINER ?= ?(ALL|CURRENT)\b/i, '');
+    const r = window.__oldExec15(clean, raw);
+    const x = S.db.users[u];
+    if (x) { if (common) { x.common = true; for (const n of pdbList()) C.pdbs[n].users[u] = x; } else if (!C.pdbs[con].tables['APP.ORDER_HIST'] && !/DEFAULT TABLESPACE/i.test(sql)) x.dts = 'SYSTEM'; }
+    ev.cdb = { kind: 'create-user', user: u, con, common };
+    return r;
+  }
+  // PDB가 닫혀 있으면 그 안의 데이터는 읽을 수 없다
+  if (con !== ROOT && C.pdbs[con].mode === 'MOUNTED' && /^(SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER USER|GRANT|REVOKE)\b/i.test(sql) && !/\bV\$\w+/i.test(sql) && !/FROM DUAL$/i.test(sql)) throw new SqlErr('ORA-01109: database not open', 0);
+  return undefined;
+}
+{ const old = execSql; window.__oldExec15 = old; execSql = function (sql, raw) { const x = sql15(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+
+function makeWorld15(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall';
+  const db = S.db;
+  const all = db.users;
+  const rootUsers = {}, appUsers = {};
+  for (const [n, u] of Object.entries(all)) { if (/^APP/.test(n) && u.om === 'N') appUsers[n] = u; else { u.common = true; rootUsers[n] = u; } }
+  appUsers.PDBADMIN = cdbUserObj({}, { id: 109, dts: 'USERS', pass: 'Pdb#2026', roles: new Set(['PDB_DBA']), privs: new Set(['CREATE SESSION']) });
+  const C = S.cdb = { rootUsers, saved: new Set(lid === 2 ? [] : ['APPPDB']), cur: ROOT, pdbs: {} };
+  C.common = () => Object.fromEntries(Object.entries(C.rootUsers).filter(([n, u]) => u.common));
+  C.pdbs[SEED] = { id: 2, mode: 'READ ONLY', users: Object.assign({}, C.common()), tables: {} };
+  C.pdbs.APPPDB = { id: 3, mode: lid === 2 ? 'MOUNTED' : 'READ WRITE', users: Object.assign(appUsers, C.common()), tables: db.tables };
+  if (lid === 3) { C.saved.add('APPPDB'); }
+  // 데이터 파일 폴더: 루트, 시드, APPPDB
+  const oradata = lookup(DBH).node;
+  const f = (s) => F(O, OI, 0o640, s, { mt: ago(0, 7, 2) });
+  oradata.c.pdbseed = D(O, OI, 0o750, { 'system01.dbf': f(270 * MB + 8 * KB), 'sysaux01.dbf': f(340 * MB + 8 * KB), 'undotbs01.dbf': f(100 * MB + 8 * KB), 'temp012026-11-21_23-40-11-388-PM.dbf': f(36 * MB + 8 * KB) }, { mt: ago(8, 23, 40) });
+  oradata.c.apppdb = D(O, OI, 0o750, { 'system01.dbf': f(290 * MB + 8 * KB), 'sysaux01.dbf': f(410 * MB + 8 * KB), 'undotbs01.dbf': f(200 * MB + 8 * KB), 'users01.dbf': f(1300 * MB + 8 * KB), 'temp01.dbf': f(130 * MB + 8 * KB) }, { mt: ago(8, 23, 52) });
+  cdbSwitch(ROOT);
+  // 인수인계 메모
+  const memo = lid === 1 ? `[인수인계] 2026-11-21(토) 작업 결과\n- ORCL을 CDB 구조로 옮김. 이제 ORCL은 컨테이너 DB(CDB)이고, 업무 데이터(APP 스키마)는 PDB APPPDB 안에 있음.\n- 애플리케이션 접속 문자열은 서비스 apppdb 로 바뀜: //dbserver02:1521/apppdb\n- sqlplus / as sysdba 로 붙으면 루트(CDB$ROOT)에 붙으니 APP 테이블이 안 보이는 게 정상.\n` :
+    lid === 2 ? `[당직 메모] 2026-11-29 07:10 OS 보안 패치로 서버 재부팅. DB는 07:20에 startup 완료.\n07:40 개발팀 문의: 앱이 DB에 접속하지 못한다고 함. 확인 부탁.\n` :
+    `[요청] QA팀 테스트용 PDB를 하나 만들어 주세요.\n- PDB 이름: TESTPDB, 관리자: tpdbadm\n- 데이터 파일 위치: ${DBH}/testpdb\n- QA 담당자가 쓸 계정 qa1 (접속 권한만), 서버를 재기동해도 열려 있게\n`;
+  putFile('/home/oracle/handover.txt', F(O, OI, 0o644, memo, { mt: ago(0, 7, 45) }));
+}
+Object.assign(SRC, {
+  mtov:   ['Multitenant Administrator\'s Guide 19c · Overview of the Multitenant Architecture (CDB$ROOT, PDB$SEED, PDB)', D19 + 'multi/overview-of-the-multitenant-architecture.html'],
+  mtcon:  ['SQL Language Reference 19c · ALTER SESSION (CONTAINER 절: SET CONTAINER 권한이 있는 공통 사용자)', D19 + 'sqlrf/ALTER-SESSION.html'],
+  sqpshow: ['SQL*Plus User\'s Guide 19c · SHOW (CON_NAME, CON_ID, PDBS: PDBS는 SYSDBA로 접속했을 때만)', D19 + 'sqpug/SHOW.html'],
+  mtst:   ['Multitenant Administrator\'s Guide 19c · Administering PDBs with SQL*Plus (PDB마다 이름이 같은 기본 서비스, 재시작 때 열린 상태 유지)', D19 + 'multi/administering-pdbs-with-sql-plus.html'],
+  crpdb:  ['SQL Language Reference 19c · CREATE PLUGGABLE DATABASE (ADMIN USER, FILE_NAME_CONVERT)', D19 + 'sqlrf/CREATE-PLUGGABLE-DATABASE.html'],
+  altpdb: ['SQL Language Reference 19c · ALTER PLUGGABLE DATABASE (OPEN, CLOSE, SAVE STATE)', D19 + 'sqlrf/ALTER-PLUGGABLE-DATABASE.html'],
+  vpdbs:  ['Database Reference 19c · V$PDBS', D19 + 'refrn/V-PDBS.html'],
+  cuprefix: ['Database Reference 19c · COMMON_USER_PREFIX (공통 사용자 이름은 C##으로 시작)', D19 + 'refrn/COMMON_USER_PREFIX.html'],
+  upg122: ['Database Upgrade Guide 12.2 · Deprecation of Non-CDB Architecture', 'https://docs.oracle.com/database/122/UPGRD/deprecated-features-oracle-database-12c-r2.htm'],
+});
+const showIs = (ev, w) => ev.show15 === w;
+const conIs = (n) => cdbCon() === n && !!(S.sql && S.sql.conn);
+const pdbOpen = (n) => !!(S.cdb && S.cdb.pdbs[n] && S.cdb.pdbs[n].mode === 'READ WRITE' && S.db.state === 'OPEN');
+LESSONS.push(
+  { id: 141, stage: 15, title: 'CDB와 PDB 둘러보기: 내 데이터는 어디에 있나', short: 'CDB와 PDB', start: 'oracle',
+    who: '팀장 (인수인계 메모)',
+    situation: '지난 주말 ORCL이 CDB 구조로 바뀌었습니다. 오라클은 예전 구조(non-CDB)를 12c에서 deprecated로 알렸고, 21c부터는 non-CDB로 업그레이드할 수 없어 PDB로 바꿔야 합니다(Upgrade Guide 12.2·21c). 인수인계 메모(~/handover.txt)를 읽고, 예전처럼 <code>sqlplus / as sysdba</code>로 붙었을 때 무엇이 달라졌는지 직접 확인합니다.',
+    tasks: [
+      { text: '인수인계 메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 지금 붙은 컨테이너 이름 보기', hint: 'sqlplus / as sysdba\nshow con_name', done: ev => showIs(ev, 'CON_NAME') && conIs(ROOT),
+        why: '로컬에서 <code>/ as sysdba</code>로 붙으면 루트 컨테이너 <code>CDB$ROOT</code>에 붙습니다. 루트에는 오라클이 관리하는 메타데이터와 공통 사용자가 있고, 업무 데이터는 두지 않습니다(Multitenant Administrator\'s Guide 19c).' },
+      { text: '이 DB가 CDB인지 확인하기', hint: 'select name, cdb, open_mode from v$database;', done: ev => selCols(ev, 'V$DATABASE', 'CDB'),
+        why: '<code>CDB = YES</code>이면 컨테이너 DB입니다. 예전 단계의 ORCL은 NO였습니다.' },
+      { text: '이 CDB에 들어 있는 PDB 목록 보기', hint: 'show pdbs', done: ev => showIs(ev, 'PDBS'),
+        why: '<code>PDB$SEED</code>는 오라클이 제공하는 틀로, 새 PDB를 만들 때 복사합니다. 지우거나 안의 객체를 바꿀 수 없고(Multitenant Administrator\'s Guide 19c), SHOW PDBS에서는 READ ONLY로 보입니다. <code>APPPDB</code>가 업무 데이터가 든 PDB입니다. 문서 예시에서도 CON_ID 1은 루트, 2는 시드이고, 그 뒤 번호가 사용자가 만든 PDB입니다. 같은 내용을 <code>select con_id, name, open_mode from v$pdbs;</code>로도 볼 수 있습니다.' },
+      { text: '루트에서 업무 테이블을 읽어 보기 (안 보이는 것이 정상)', hint: 'select count(*) from app.order_hist;', done: ev => ev.type === 'sql' && /ORA-00942/.test(ev.sqlErr || ''),
+        why: '<code>ORA-00942</code>. APP 사용자와 테이블은 APPPDB 안에만 있으므로 루트에서는 보이지 않습니다. CDB로 옮긴 뒤 "테이블이 사라졌다"는 문의가 오면 먼저 어느 컨테이너에 붙었는지 봅니다.' },
+      { text: 'APPPDB로 컨테이너 옮기기', hint: 'alter session set container = apppdb;\nshow con_name', done: ev => conIs('APPPDB') && (showIs(ev, 'CON_NAME') || (ev.cdb && ev.cdb.kind === 'container')),
+        why: '<code>ALTER SESSION SET CONTAINER</code>는 같은 세션을 다른 컨테이너로 옮깁니다. SQL Language Reference 19c에 따르면 SET CONTAINER 권한이 있는 공통 사용자만 쓸 수 있습니다. SYS는 공통 사용자입니다.' },
+      { text: '이제 업무 테이블 읽기', hint: 'select count(*) from app.order_hist;', done: ev => okSql(ev) && /APP\.ORDER_HIST/.test(ev.sqlU || '') && conIs('APPPDB') },
+      { text: 'PDB 안의 사용자 목록에서 공통 사용자와 로컬 사용자 구분하기', hint: "col username format a12\nselect username, common, account_status from dba_users where username in ('SYS','SYSTEM','APP','APP_BATCH','PDBADMIN');", done: ev => selCols(ev, 'DBA_USERS', 'COMMON') && conIs('APPPDB'),
+        why: 'SYS, SYSTEM처럼 루트에서 만든 공통 사용자는 모든 컨테이너에 같은 이름으로 있고 <code>COMMON = YES</code>입니다. APP처럼 이 PDB 안에서만 쓰는 사용자는 로컬 사용자(<code>NO</code>)입니다.' },
+      { text: 'SQL*Plus에서 나와 리스너가 알고 있는 서비스 보기', hint: 'exit\nlsnrctl services', done: ev => has(ev, 'lsnrctl') && /services/.test(ev.line),
+        why: '각 PDB에는 PDB 이름과 같은 기본 서비스(<code>apppdb</code>)가 있습니다. 애플리케이션은 이 서비스 이름으로 PDB에 바로 붙습니다.' },
+      { text: '애플리케이션처럼 서비스 이름으로 APPPDB에 바로 접속해 확인하기', hint: 'sqlplus app/App#2026@//dbserver02:1521/apppdb\nshow con_name', done: ev => showIs(ev, 'CON_NAME') && conIs('APPPDB') && S.sql.user === 'APP',
+        why: '서비스 이름으로 붙으면 처음부터 그 PDB에 들어갑니다. 업무 계정은 이렇게 붙고, ALTER SESSION SET CONTAINER는 쓰지 않습니다.' },
+    ],
+    field: 'CDB 구조에서 "DB를 재기동한다"는 말은 CDB 전체(모든 PDB 포함)를 내리는 일입니다. PDB 하나만 닫고 여는 것과 구분해서 말하고, 작업계획서에도 어느 쪽인지 적습니다. 모니터링 스크립트가 루트에 붙어 업무 테이블을 조회하면 ORA-00942가 나므로, CDB로 옮긴 뒤에는 스크립트의 접속 문자열을 PDB 서비스로 바꿨는지 함께 확인합니다.',
+    sources: ['mtov', 'mtcon', 'vpdbs', 'upg122'] },
+
+  { id: 142, stage: 15, title: '재부팅 뒤 PDB가 닫혀 있다 (OPEN과 SAVE STATE)', short: 'PDB 열기와 상태 저장', start: 'oracle',
+    who: '당직 메모 (07:40)',
+    situation: '새벽에 OS 보안 패치로 서버를 재부팅했고, DB는 다시 올라왔다고 적혀 있습니다. 그런데 개발팀이 "앱이 DB에 접속하지 못한다"고 합니다. CDB는 열려 있는데 무엇이 문제인지 확인합니다.',
+    tasks: [
+      { text: '당직 메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 CDB 상태와 PDB 상태 보기', hint: 'sqlplus / as sysdba\nselect instance_name, status from v$instance;\nshow pdbs', done: ev => showIs(ev, 'PDBS') && S.cdb.pdbs.APPPDB.mode === 'MOUNTED',
+        why: '인스턴스는 OPEN인데 APPPDB는 <code>MOUNTED</code>(닫힘)입니다. CDB를 시작하면 루트는 열리지만, 열린 상태를 저장해 두지 않은 PDB는 MOUNTED로 남습니다(SQL Language Reference 19c, ALTER PLUGGABLE DATABASE: 상태를 저장하지 않으면(DISCARD, 기본값) 재시작 뒤 MOUNTED). 앱은 APPPDB 안의 데이터를 쓰므로 접속하지 못합니다.' },
+      { text: '저장된 PDB 상태가 있는지 보기', hint: 'select con_name, state from dba_pdb_saved_states;', done: ev => qsel(ev, 'DBA_PDB_SAVED_STATES'),
+        why: '<code>no rows selected</code>. 저장된 상태가 없으니 재시작 때 APPPDB를 열어 줄 것이 없었습니다. CDB 이관 작업 때 이 단계를 빠뜨린 것입니다.' },
+      { text: 'APPPDB 열기', hint: 'alter pluggable database apppdb open;', done: () => pdbOpen('APPPDB'),
+        why: '루트에서 <code>ALTER PLUGGABLE DATABASE 이름 OPEN</code>으로 엽니다. 읽기·쓰기가 기본입니다. 모든 PDB를 한꺼번에 열 때는 <code>ALTER PLUGGABLE DATABASE ALL OPEN</code>을 씁니다.' },
+      { text: '열렸는지 확인하기', hint: 'show pdbs', done: ev => showIs(ev, 'PDBS') && pdbOpen('APPPDB') },
+      { text: '다음 재시작 때도 열리도록 지금 상태를 저장하기', hint: 'alter pluggable database apppdb save state;', done: () => S.cdb.saved.has('APPPDB'),
+        why: '<code>SAVE STATE</code>는 PDB의 지금 열린 상태를 기록해 두고, CDB를 다시 시작할 때 그 상태로 엽니다(SQL Language Reference, ALTER PLUGGABLE DATABASE). 열린 상태에서 저장해야 의미가 있습니다.' },
+      { text: '저장된 상태 확인하기', hint: 'col con_name format a12\nselect con_name, instance_name, state from dba_pdb_saved_states;', done: ev => qsel(ev, 'DBA_PDB_SAVED_STATES') && S.cdb.saved.has('APPPDB') },
+      { text: '정말 다시 열리는지 CDB를 재시작해 보기 (개발팀 승인을 받았다고 가정)', hint: 'shutdown immediate\nstartup', done: ev => S.db.state === 'OPEN' && /startup/i.test(ev.line || '') ,
+        why: '재시작은 모든 PDB의 접속을 끊으므로 실무에서는 승인 뒤에 합니다. 여기서는 개발팀과 시간을 맞췄다고 가정합니다.' },
+      { text: '재시작 뒤 APPPDB가 READ WRITE로 열려 있는지 보기', hint: 'show pdbs', done: ev => showIs(ev, 'PDBS') && pdbOpen('APPPDB'),
+        why: '저장된 상태대로 APPPDB가 열렸습니다. 개발팀에 원인(재시작 때 PDB 상태가 저장돼 있지 않아 닫힌 채 남음)과 조치(OPEN, SAVE STATE)를 알립니다.' },
+    ],
+    field: '상태를 저장하지 않은 PDB는 CDB를 올린 뒤에도 MOUNTED로 남습니다. 그래서 CDB로 옮기거나 새 PDB를 만들 때 SAVE STATE를 작업계획서의 확인 항목에 넣습니다. 재부팅 뒤 점검 목록에도 "SHOW PDBS에서 업무 PDB가 READ WRITE인지"를 넣습니다.',
+    sources: ['mtst', 'altpdb', 'vpdbs'] },
+
+  { id: 143, stage: 15, title: '졸업 미션: QA팀 테스트 PDB 만들기', short: '졸업 미션', start: 'oracle',
+    who: 'QA팀 요청 (메일)',
+    situation: 'QA팀이 테스트용 PDB를 요청했습니다. 요청 내용은 ~/handover.txt에 있습니다. 시드에서 새 PDB를 만들고, 열고, 재시작 뒤에도 열려 있게 하고, QA 담당자 계정을 만들어 접속까지 확인합니다.',
+    tasks: [
+      { text: '요청 내용 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: '데이터 파일 폴더를 미리 만들어 두기', hint: 'mkdir -p /u02/app/oracle/oradata/ORCL/testpdb', done: () => !!(lookup(DBH + '/testpdb') && lookup(DBH + '/testpdb').node),
+        why: '새 PDB의 데이터 파일은 FILE_NAME_CONVERT로 정한 위치에 만들어집니다. 폴더를 oracle 사용자로 먼저 만들어 두면 권한 문제를 피할 수 있습니다.' },
+      { text: 'SYSDBA로 루트에 접속해 시드에서 TESTPDB 만들기', hint: "sqlplus / as sysdba\ncreate pluggable database testpdb admin user tpdbadm identified by \"Tpdb#2026\" file_name_convert = ('/pdbseed/', '/testpdb/');", done: () => !!(S.cdb && S.cdb.pdbs.TESTPDB),
+        why: '<code>CREATE PLUGGABLE DATABASE ... ADMIN USER</code>는 시드를 복사해 새 PDB를 만들고, 그 PDB의 관리자 계정을 함께 만듭니다(SQL Language Reference). <code>FILE_NAME_CONVERT</code>는 시드 파일 경로의 /pdbseed/ 부분을 /testpdb/로 바꿔 새 파일 위치를 정합니다. 파일 위치를 자동으로 정하는 설정(OMF의 DB_CREATE_FILE_DEST)이 없으면 이 절이 필요합니다.' },
+      { text: '새 PDB의 상태 보기', hint: 'show pdbs', done: ev => showIs(ev, 'PDBS') && !!(S.cdb.pdbs.TESTPDB),
+        why: '이 실습에서는 만든 직후 <code>MOUNTED</code>로 보입니다. 열어야 쓸 수 있습니다. 새 PDB를 만들면 PDB 이름과 같은 기본 서비스도 자동으로 생깁니다(Multitenant Administrator\'s Guide 19c).' },
+      { text: 'TESTPDB를 열고 상태 저장하기', hint: 'alter pluggable database testpdb open;\nalter pluggable database testpdb save state;', done: () => pdbOpen('TESTPDB') && S.cdb.saved.has('TESTPDB'),
+        why: '요청에 "재기동해도 열려 있게"가 있으므로 열고 나서 SAVE STATE까지 합니다(레슨 2).' },
+      { text: '루트에서 QA 계정 qa1을 만들어 보기 (오류가 나는 것이 정상)', hint: 'create user qa1 identified by "Qa#2026";', done: ev => ev.type === 'sql' && /ORA-65096/.test(ev.sqlErr || ''),
+        why: '오류가 납니다(이 실습은 ORA-65096: invalid common user or role name 으로 보여 줍니다. 오류 문구는 이번에 공식 문서로 확인하지 못했습니다). SQL Language Reference 19c에 따르면 루트에 붙어 있을 때 만드는 사용자는 공통 사용자이고, 공통 사용자 이름은 COMMON_USER_PREFIX(기본값 <code>C##</code>)로 시작해야 합니다. QA 계정은 TESTPDB 안에서만 쓰므로 공통 사용자가 아니라 로컬 사용자로 만들어야 합니다.' },
+      { text: 'TESTPDB로 옮겨 로컬 사용자 qa1 만들기', hint: 'alter session set container = testpdb;\ncreate user qa1 identified by "Qa#2026";', done: () => conIs('TESTPDB') && !!(S.cdb.pdbs.TESTPDB.users.QA1),
+        why: 'PDB 안에서 만든 사용자는 그 PDB에만 있는 로컬 사용자입니다. 다른 PDB나 루트에는 생기지 않습니다.' },
+      { text: 'qa1에게 접속 권한 주기', hint: 'grant create session to qa1;', done: () => !!(S.cdb.pdbs.TESTPDB.users.QA1 && S.cdb.pdbs.TESTPDB.users.QA1.privs.has('CREATE SESSION')),
+        why: '요청대로 접속 권한만 줍니다. 테스트 테이블을 만들어야 한다면 CREATE TABLE과 테이블스페이스 할당량을 따로 줍니다.' },
+      { text: 'QA 담당자처럼 서비스 이름으로 접속해 확인하기', hint: 'conn qa1/"Qa#2026"@//dbserver02:1521/testpdb\nshow con_name', done: ev => showIs(ev, 'CON_NAME') && conIs('TESTPDB') && S.sql.user === 'QA1',
+        why: 'TESTPDB가 열리면 같은 이름의 서비스(<code>testpdb</code>)가 리스너에 등록됩니다. QA팀에는 접속 문자열 <code>//dbserver02:1521/testpdb</code>와 계정을 안전한 경로로 전달합니다.' },
+    ],
+    field: '테스트 PDB는 운영 PDB와 같은 CDB 안에 있으면 CPU·메모리·디스크를 함께 씁니다. 테스트 부하가 운영에 영향을 주지 않도록 리소스 관리(Resource Manager의 PDB 단위 설정)를 함께 검토하고, 다 쓴 PDB는 요청자 확인을 받아 정리합니다. 19c Enterprise Edition에서 Multitenant 옵션 없이 한 CDB에 만들 수 있는 사용자 PDB 수에는 라이선스 제한이 있으므로, PDB를 늘리기 전에 회사의 라이선스 담당과 확인합니다(정확한 개수는 Licensing Information 문서에서 확인하세요).',
+    sources: ['crpdb', 'altpdb', 'cuprefix', 'mtcon'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -7522,7 +7777,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 14) { makeWorld14(L.id - 130); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 15) { makeWorld15(L.id - 140); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 14) { makeWorld14(L.id - 130); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 13) { makeWorld13(L.id - 120); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 12) { makeWorld12(L.id - 110); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 10 || S.stage === 11) { if (S.stage === 10) makeWorld10(L.id - 90); else makeWorld11(L.id - 100); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -7574,7 +7830,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
