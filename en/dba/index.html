@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -9458,6 +9458,273 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   22단계. 블록 손상과 Flashback Database (레슨 211~213)
+   근거: Error Help(ORA-01578, ORA-01110), Database Reference 19c(V$DATABASE_BLOCK_CORRUPTION, V$RESTORE_POINT,
+   V$FLASHBACK_DATABASE_LOG, DB_FLASHBACK_RETENTION_TARGET), Utilities 19c(DBVERIFY 출력 줄),
+   Backup and Recovery User's Guide 19c(RECOVER CORRUPTION LIST, RECOVER DATAFILE n BLOCK m, BACKUP VALIDATE CHECK LOGICAL,
+   Flashback Database 조건, 보장 복원 지점, FLASHBACK DATABASE TO RESTORE POINT, OPEN RESETLOGS).
+   ===================================================================== */
+const SEGS22 = () => [
+  { owner: 'APP', seg: 'ORDER_HIST', type: 'TABLE', ts: 'USERS', file: 7, from: 128, n: 40, size: 1024 },
+  { owner: 'APP', seg: 'PK_ORDER_HIST', type: 'INDEX', ts: 'USERS', file: 7, from: 128 + 40 * 1024, n: 8, size: 1024 },
+  { owner: 'APP', seg: 'CUSTOMER', type: 'TABLE', ts: 'USERS', file: 2, from: 128, n: 12, size: 1024 },
+  { owner: 'APP', seg: 'CUST_MEMO', type: 'TABLE', ts: 'USERS', file: 2, from: 128 + 12 * 1024, n: 4, size: 1024 },
+];
+VIEWS['DBA_EXTENTS'] = { cols: [C('OWNER', 128), C('SEGMENT_NAME', 128), C('SEGMENT_TYPE', 18), C('TABLESPACE_NAME', 30), N('EXTENT_ID'), N('FILE_ID'), N('BLOCK_ID'), N('BYTES'), N('BLOCKS'), N('RELATIVE_FNO')],
+  rows: () => { const r = []; for (const s of SEGS22()) { if (!APP_TABLES[s.owner + '.' + s.seg] && s.type === 'TABLE') continue; for (let i = 0; i < s.n; i++) r.push({ OWNER: s.owner, SEGMENT_NAME: s.seg, SEGMENT_TYPE: s.type, TABLESPACE_NAME: s.ts, EXTENT_ID: i, FILE_ID: s.file, BLOCK_ID: s.from + i * s.size, BYTES: s.size * 8192, BLOCKS: s.size, RELATIVE_FNO: s.file }); } return r; } };
+VIEWS['V$DATABASE_BLOCK_CORRUPTION'] = { fixed: true, cols: [N('FILE#'), N('BLOCK#'), N('BLOCKS'), N('CORRUPTION_CHANGE#'), C('CORRUPTION_TYPE', 9), N('CON_ID')],
+  rows: () => (S.db.bcorrList || []).map(c => ({ 'FILE#': c.file, 'BLOCK#': c.block, BLOCKS: 1, 'CORRUPTION_CHANGE#': c.type === 'LOGICAL' ? 9124771 : 0, CORRUPTION_TYPE: c.type, CON_ID: 0 })) };
+VIEWS['V$RESTORE_POINT'] = { fixed: true, cols: [N('SCN'), N('DATABASE_INCARNATION#'), C('GUARANTEE_FLASHBACK_DATABASE', 3), N('STORAGE_SIZE'), Dt('TIME'), Dt('RESTORE_POINT_TIME'), C('PRESERVED', 3), C('NAME', 128), C('PDB_RESTORE_POINT', 3), C('CLEAN_PDB_RESTORE_POINT', 3), N('PDB_INCARNATION#'), C('REPLICATED', 3), N('CON_ID')],
+  rows: () => (S.db.rps || []).map(p => ({ SCN: p.scn, 'DATABASE_INCARNATION#': S.db.incarnation || 2, GUARANTEE_FLASHBACK_DATABASE: p.g ? 'YES' : 'NO', STORAGE_SIZE: p.g ? p.size + (S.db.relDone && !p.used ? 1468006400 : 0) : 0, TIME: p.time, RESTORE_POINT_TIME: null, PRESERVED: p.g ? 'YES' : 'NO', NAME: p.name, PDB_RESTORE_POINT: 'NO', CLEAN_PDB_RESTORE_POINT: 'NO', 'PDB_INCARNATION#': 0, REPLICATED: 'NO', CON_ID: 0 })) };
+VIEWS['V$FLASHBACK_DATABASE_LOG'] = { fixed: true, cols: [N('OLDEST_FLASHBACK_SCN'), Dt('OLDEST_FLASHBACK_TIME'), N('RETENTION_TARGET'), N('FLASHBACK_SIZE'), N('ESTIMATED_FLASHBACK_SIZE'), N('CON_ID')],
+  rows: () => S.db.flashback === 'YES' ? [{ OLDEST_FLASHBACK_SCN: S.db.fbScn, OLDEST_FLASHBACK_TIME: S.db.fbAt, RETENTION_TARGET: +S.db.params.db_flashback_retention_target[1], FLASHBACK_SIZE: 209715200, ESTIMATED_FLASHBACK_SIZE: 4294967296, CON_ID: 0 }] : [] };
+const segOf = (file, block) => SEGS22().find(s => s.file === file && block >= s.from && block < s.from + s.n * s.size);
+const scn22 = () => 9124771 + Math.floor((Date.now() / 1000) % 100000) * 3;
+/* 손상 블록이 있는 테이블을 읽으면 ORA-01578 */
+{ const old = execSql; execSql = function (sql, raw) {
+  const db = S.db;
+  if (db.corrupt && db.corrupt.length && /^SELECT\b/i.test(sql) && db.state === 'OPEN') {
+    for (const c of db.corrupt) { const s = segOf(c.file, c.block); if (s && s.type === 'TABLE' && new RegExp('(FROM|JOIN|,)\\s+(APP\\.)?' + s.seg + '\\b', 'i').test(sql)) {
+      const f = db.files.find(x => x.id === c.file); throw new SqlErr(`ORA-01578: ORACLE data block corrupted (file # ${c.file}, block # ${c.block})`, null, dfLines(f)); } }
+  }
+  return old(sql, raw);
+}; }
+/* SQL: 복원 지점, Flashback Database, 배포 스크립트 */
+function sql22(sql, raw) {
+  const db = S.db, ev = S.ev; if (!db.rps) return undefined; let m;
+  if ((m = /^ALTER DATABASE FLASHBACK (ON|OFF)$/i.exec(sql))) {
+    needDba(); if (db.state === 'DOWN' || db.state === 'STARTED') throw new SqlErr('ORA-01507: database not mounted', 0);
+    if (m[1].toUpperCase() === 'ON') { if (db.logMode !== 'ARCHIVELOG') { unverified('fb-noarch', 'The error number and wording in NOARCHIVELOG mode were not verified. Documentation: Flashback Database requires ARCHIVELOG mode.'); throw new SqlErr('ORA-38706: Cannot turn on FLASHBACK DATABASE logging.', 0, 'ORA-38707: Media recovery is not enabled.'); }
+      db.flashback = 'YES'; db.fbAt = new Date(); db.fbScn = scn22(); alertAdd('ALTER DATABASE FLASHBACK ON', 'Completed: ALTER DATABASE FLASHBACK ON'); }
+    else db.flashback = 'NO';
+    ev.ddl = { kind: 'flashback', v: m[1].toUpperCase() }; return '\nDatabase altered.\n\n';
+  }
+  if ((m = /^CREATE RESTORE POINT (\w+)( GUARANTEE FLASHBACK DATABASE)?$/i.exec(sql))) {
+    needDba(); if (db.state === 'DOWN' || db.state === 'STARTED') throw new SqlErr('ORA-01507: database not mounted', 0);
+    const name = m[1].toUpperCase(); if (db.rps.some(p => p.name === name)) { unverified('rp-dup', 'The error wording when a restore point with the same name exists was not verified.'); throw new SqlErr(`ORA-38778: Restore point '${name}' already exists.`, raw.toUpperCase().indexOf(name)); }
+    db.rps.push({ name, scn: scn22(), time: new Date(), g: !!m[2], size: m[2] ? 52428800 : 0 }); ev.rp = name;
+    return '\nRestore point created.\n\n';
+  }
+  if ((m = /^DROP RESTORE POINT (\w+)$/i.exec(sql))) {
+    needDba(); const name = m[1].toUpperCase(); const i = db.rps.findIndex(p => p.name === name);
+    if (i < 0) { unverified('rp-none', 'The error wording when dropping a restore point that does not exist was not verified.'); throw new SqlErr(`ORA-38780: Restore point '${name}' does not exist.`, raw.toUpperCase().indexOf(name)); }
+    db.rps.splice(i, 1); ev.rpDrop = name; return '\nRestore point dropped.\n\n';
+  }
+  if ((m = /^FLASHBACK DATABASE TO RESTORE POINT (\w+)$/i.exec(sql))) {
+    needDba(); const name = m[1].toUpperCase(); const p = db.rps.find(x => x.name === name);
+    if (db.state !== 'MOUNTED') { unverified('fb-mount', 'FLASHBACK DATABASE is run after shutting the database down cleanly and mounting it (Backup and Recovery User\'s Guide 19c). The error number and wording when it is run in another state were not verified.'); throw new SqlErr('ORA-38757: Database must be mounted and not open to FLASHBACK.', 0); }
+    if (!p) throw new SqlErr(`ORA-38780: Restore point '${name}' does not exist.`, raw.toUpperCase().indexOf(name));
+    if (db.release && db.release.done && p.time < db.release.at) { db.release.undo(); db.release.done = false; }
+    db.needResetlogs = true; ev.flashbackDb = name; p.used = true;
+    unverified('fb-ok', 'The message "Flashback complete." was not verified against an official documentation example. Documentation: when FLASHBACK DATABASE completes, the database is left mounted, and you open it with RESETLOGS to accept updates. You can also open it READ ONLY first to check the contents.');
+    return '\nFlashback complete.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql22(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+/* 배포 스크립트 @rel_v2.sql */
+{ const old = sql6; sql6 = function (t) {
+  const m = /^@\s*(\S+?);?$/.exec(t.trim());
+  if (m && S.db && S.db.release && normPath(m[1].replace(/^~/, '/home/oracle'), S.cwd) === S.db.release.path) {
+    if (!needConn()) return true; const r = S.db.release;
+    if (S.db.state !== 'OPEN') { print('ORA-01109: database not open\n'); return true; }
+    if (r.done) { print('CREATE TABLE APP.CUST_NOTE ...\n*\nERROR at line 1:\nORA-00955: name is already used by an existing object\n\n'); return true; }
+    r.apply(); r.done = true; r.at = new Date(); S.db.relDone = true; S.ev.release = true;
+    print('\nTable created.\n\n\nTable dropped.\n\n\n2104 rows updated.\n\n\nCommit complete.\n\n');
+    unverified('rel-fb', 'SQL*Plus feedback messages such as "Table created.", "Table dropped.", "n rows updated." and "Commit complete." are not in the 19c documentation examples checked this time.');
+    return true;
+  }
+  return old(t);
+}; }
+
+/* DBVERIFY */
+CMDS.dbv = function (argv) {
+  const kv = {}; for (const a of argv.slice(1)) { const m = /^(\w+)=(.+)$/.exec(a); if (m) kv[m[1].toUpperCase()] = m[2]; }
+  if (!kv.FILE) return fail(note('The lab uses the form dbv file=datafile_path blocksize=8192. (Documented parameters: FILE, BLOCKSIZE, START, END, LOGFILE, FEEDBACK, etc.)'), 1);
+  const path = normPath(kv.FILE, S.cwd); const f = S.db.files.find(x => x.name === path);
+  const now = new Date();
+  let o = `\nDBVERIFY: Release 19.0.0.0.0 - Production on ${now.toString().slice(0, 24)}\n\nCopyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.\n\n`;
+  unverified('dbv', 'The final summary lines of DBVERIFY (DBVERIFY - Verification complete, Total Pages Examined, Total Pages Marked Corrupt, Total Pages Influx, etc.) use the same names as the Utilities 19c example. The opening lines, the "Page ... is marked corrupt" line reporting a corrupt block, and the DBV-00103 wording are a format that was not verified.');
+  if (!f) { if (!(lookup(path) || {}).node) return fail(o + `DBV-00100: Specified FILE (${kv.FILE}) not accessible\n`, 1); return fail(note('The lab can check only data files.'), 1); }
+  if (kv.BLOCKSIZE !== '8192') return fail(o + `DBV-00103: Specified BLOCKSIZE (${kv.BLOCKSIZE || 2048}) differs from actual (8192)\n` + note('Documentation: BLOCKSIZE is required if the file\'s block size is not 2 KB, and omitting it gives DBV-00103. This database\'s block size is 8192 (show parameter db_block_size).'), 1);
+  const bad = (S.db.corrupt || []).filter(c => c.file === f.id && c.type !== 'LOGICAL');
+  const pages = Math.round(f.bytes / 8192);
+  o += `DBVERIFY - Verifying: FILE = ${f.name}\n` + bad.map(c => `Page ${c.block} is marked corrupt\nCorrupt block relative dba: 0x${(f.id * 4194304 + c.block).toString(16).padStart(8, '0')} (file ${f.id}, block ${c.block})\n`).join('') + `\n\nDBVERIFY - Verification complete\n\nTotal Pages Examined         : ${pages}\nTotal Pages Processed (Data) : ${Math.round(pages * 0.61)}\nTotal Pages Failing   (Data) : 0\nTotal Pages Processed (Index): ${Math.round(pages * 0.12)}\nTotal Pages Failing   (Index): 0\nTotal Pages Processed (Other): ${Math.round(pages * 0.05)}\nTotal Pages Empty            : ${pages - Math.round(pages * 0.61) - Math.round(pages * 0.12) - Math.round(pages * 0.05) - bad.length}\nTotal Pages Marked Corrupt   : ${bad.length}\nTotal Pages Influx           : 0\nHighest block SCN            : ${scn22()} (0.${scn22()})\n`;
+  S.ev.dbv = { file: f.id, bad: bad.length };
+  return ok(o);
+};
+
+/* RMAN: VALIDATE, BACKUP VALIDATE CHECK LOGICAL, 블록 복구 */
+function rmanScan(files, logical) {
+  const db = S.db; const now = new Date(); const found = (db.corrupt || []).filter(c => files.some(f => f.id === c.file) && (logical || c.type !== 'LOGICAL'));
+  db.bcorrList = (db.bcorrList || []).filter(c => !files.some(f => f.id === c.file)).concat(found.map(c => ({ file: c.file, block: c.block, type: c.type })));
+  let o = `${rmanChannel()}channel ORA_DISK_1: starting validation of datafile\nchannel ORA_DISK_1: specifying datafile(s) for validation\n` + files.map(f => `input datafile file number=${String(f.id).padStart(5, '0')} name=${f.name}\n`).join('') + 'channel ORA_DISK_1: validation complete, elapsed time: 00:00:25\nList of Datafiles\n=================\nFile Status Marked Corrupt Empty Blocks Blocks Examined High SCN\n---- ------ -------------- ------------ --------------- ----------\n';
+  for (const f of files) { const n = found.filter(c => c.file === f.id).length; const blocks = Math.round(f.bytes / 8192); o += `${String(f.id).padEnd(4)} ${(n ? 'FAILED' : 'OK').padEnd(6)} ${String(n).padEnd(14)} ${String(blocks - Math.round(blocks * 0.61) - Math.round(blocks * 0.12) - Math.round(blocks * 0.05) - n).padEnd(12)} ${String(blocks).padEnd(15)} ${scn22()}\n`; }
+  if (found.length) o += 'validate found one or more corrupt blocks\nSee trace file /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/ORCL_ora_31244.trc for details\n';
+  S.ev.rmanScan = { files: files.map(f => f.id), found: found.length, logical };
+  return o;
+}
+function rmanBlockRecover(list) {
+  const db = S.db; let o = `Starting recover at ${oDate(new Date())}\n${rmanChannel()}`;
+  if (!list.length) return o + `Finished recover at ${oDate(new Date())}\n`;
+  const full = db.backups.filter(b => b.lv === 'F' && b.kind === 'B' && b.status === 'AVAILABLE').sort((a, b) => b.done - a.done)[0];
+  if (!full) return o + rmanErr(`RMAN-03002: failure of recover command at ${rmanWhen()}`, 'RMAN-06026: some targets not found - aborting restore') + '\n';
+  o += 'channel ORA_DISK_1: restoring block(s)\nchannel ORA_DISK_1: specifying block(s) to restore from backup set\n';
+  for (const fid of [...new Set(list.map(c => c.file))]) o += `restoring blocks of datafile ${String(fid).padStart(5, '0')}\n`;
+  o += `channel ORA_DISK_1: reading from backup piece ${full.piece}\nchannel ORA_DISK_1: piece handle=${full.piece} tag=${full.tag}\nchannel ORA_DISK_1: restored block(s) from backup piece 1\nchannel ORA_DISK_1: block restore complete, elapsed time: 00:00:01\n\nstarting media recovery\nmedia recovery complete, elapsed time: 00:00:03\n\nFinished recover at ${oDate(new Date())}\n`;
+  db.corrupt = (db.corrupt || []).filter(c => !list.some(x => x.file === c.file && x.block === c.block));
+  db.bcorrList = (db.bcorrList || []).filter(c => !list.some(x => x.file === c.file && x.block === c.block));
+  S.ev.blockRecover = list.map(c => c.file + ':' + c.block);
+  return o;
+}
+function rman22(cmd, U, ctx) {
+  const db = S.db; if (!db.rps || db.state !== 'OPEN' && db.state !== 'MOUNTED') return undefined; let m;
+  const pre = () => { let p = ''; if (ctx.first) { p = 'using target database control file instead of recovery catalog\n'; ctx.first = false; } return p; };
+  const say = () => unverified('rman22', 'BACKUP VALIDATE CHECK LOGICAL DATABASE, VALIDATE DATAFILE, RECOVER DATAFILE n BLOCK m and RECOVER CORRUPTION LIST are example commands from the Backup and Recovery User\'s Guide 19c. The documentation explains that corrupt blocks found when a whole file is scanned, as in a backup, are listed in V$DATABASE_BLOCK_CORRUPTION. The progress lines, the List of Datafiles table and the block restore lines on screen are a format not verified against official documentation examples.');
+  if ((m = /^VALIDATE DATAFILE ([\d ,]+)$/.exec(U))) { say(); const ids = m[1].split(/[ ,]+/).filter(Boolean).map(Number); const fs = db.files.filter(f => ids.includes(f.id)); if (!fs.length) return undefined; return pre() + `Starting validate at ${oDate(new Date())}\n` + rmanScan(fs, false) + `Finished validate at ${oDate(new Date())}\n\n`; }
+  if (/^VALIDATE DATABASE$/.test(U) && !db.files.some(isMissing)) { say(); return pre() + `Starting validate at ${oDate(new Date())}\n` + rmanScan(db.files.slice().sort((a, b) => a.id - b.id), false) + `Finished validate at ${oDate(new Date())}\n\n`; }
+  if (/^BACKUP VALIDATE (CHECK LOGICAL )?DATABASE( ARCHIVELOG ALL)?$/.test(U)) { say(); return pre() + `Starting backup at ${oDate(new Date())}\n` + rmanScan(db.files.slice().sort((a, b) => a.id - b.id), /CHECK LOGICAL/.test(U)) + `Finished backup at ${oDate(new Date())}\n\n`; }
+  if ((m = /^RECOVER DATAFILE (\d+) BLOCK ([\d ,]+)$/.exec(U))) { say(); const fid = +m[1]; const blocks = m[2].split(/[ ,]+/).filter(Boolean).map(Number); return pre() + rmanBlockRecover(blocks.map(b => ({ file: fid, block: b }))) + '\n'; }
+  if (/^RECOVER CORRUPTION LIST$/.test(U)) { say(); S.ev.corrList = true; return pre() + rmanBlockRecover((db.bcorrList || []).slice()) + '\n'; }
+  return undefined;
+}
+{ const old = rman5; rman5 = function (cmd, U, ctx) { const x = rman22(cmd, U, ctx); if (x !== undefined) return x; return old(cmd, U, ctx); }; }
+
+function makeWorld22(lid) {
+  makeWorld5(0);
+  const db = S.db; const now = new Date(); const O = 'oracle', OI = 'oinstall';
+  Object.assign(db.params, { db_flashback_retention_target: ['integer', '1440'], db_block_size: db.params.db_block_size || ['integer', '8192'] });
+  db.rps = []; db.flashback = 'NO'; db.corrupt = []; db.bcorrList = []; db.release = null; db.relDone = false;
+  if (!(lookup(OH + '/bin/dbv') || {}).node) putFile(OH + '/bin/dbv', F(O, OI, 0o751, 2 * MB));
+  if (lid === 1) {
+    db.corrupt = [{ file: 7, block: 20734, type: 'CHECKSUM' }];
+    const t = new Date(now.getTime() - 35 * 60e3);
+    alertAdd('Hex dump of (file 7, block 20734) in trace file /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/ORCL_ora_28811.trc', 'Corrupt block relative dba: 0x01c050fe (file 7, block 20734)', 'Bad check value found during multiblock buffer read', 'Reading datafile \'/u02/app/oracle/oradata/ORCL/users01.dbf\' for corrupt data at rdba: 0x01c050fe (file 7, block 20734)', 'Errors in file /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/ORCL_ora_28811.trc  (incident=48211):', 'ORA-01578: ORACLE data block corrupted (file # 7, block # 20734)', "ORA-01110: data file 7: '/u02/app/oracle/oradata/ORCL/users01.dbf'");
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Incident] Ms. Park, order team (messenger)
+- Since ${p2(t.getHours())}:${p2(t.getMinutes())} the monthly order history screen fails to open. The error on screen:
+    ORA-01578: ORACLE data block corrupted (file # 7, block # 20734)
+    ORA-01110: data file 7: '/u02/app/oracle/oradata/ORCL/users01.dbf'
+- The single-order lookup screen works.
+`, { mt: new Date(now.getTime() - 20 * 60e3) }));
+  }
+  if (lid === 2) {
+    putTable('APP.CUST_MEMO', CUST_MEMO_DEF());
+    mkp('/home/oracle/release');
+    db.release = { path: '/home/oracle/release/rel_v2.sql', done: false,
+      apply() { putTable('APP.CUST_NOTE', { cols: [N('NOTE_ID'), N('CUST_ID'), C('NOTE', 400), Dt('CREATED')], count: 2104, rows: () => [[1, 10233, 'Delivery address change request', ago(0, 10, 2)]] }); delete APP_TABLES['APP.CUST_MEMO']; delete TABLE_SAMPLES['APP.CUST_MEMO']; delete db.tables['APP.CUST_MEMO']; },
+      undo() { putTable('APP.CUST_MEMO', CUST_MEMO_DEF()); delete APP_TABLES['APP.CUST_NOTE']; delete TABLE_SAMPLES['APP.CUST_NOTE']; delete db.tables['APP.CUST_NOTE']; } };
+    putFile(db.release.path, F(O, OI, 0o644, `-- Release v2: change customer memo table structure (written by the development team)
+CREATE TABLE APP.CUST_NOTE AS SELECT MEMO_ID NOTE_ID, CUST_ID, MEMO NOTE, CREATED FROM APP.CUST_MEMO WHERE CREATED > ADD_MONTHS(SYSDATE, -3);
+DROP TABLE APP.CUST_MEMO PURGE;
+UPDATE APP.ORDER_HIST SET STATUS = 'NOTE' WHERE ORDER_ID IN (SELECT NOTE_ID FROM APP.CUST_NOTE);
+COMMIT;
+`, { mt: ago(1, 18, 20) }));
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Work order] Team lead (email)
+- In today's maintenance window, apply the development team's release v2 script (~/release/rel_v2.sql) to production. The service is blocked.
+- The script has DROP ... PURGE, so the recycle bin cannot bring things back. Before applying it, be sure to create a point to return to (a guaranteed restore point).
+- After it is applied, the development team will check the result. All 18,342 customer memos must be moved to the new table CUST_NOTE.
+`, { mt: new Date(now.getTime() - 15 * 60e3) }));
+  }
+  if (lid === 3) {
+    db.corrupt = [{ file: 7, block: 33012, type: 'CHECKSUM' }, { file: 2, block: 12500, type: 'LOGICAL' }];
+    putTable('APP.CUST_MEMO', CUST_MEMO_DEF());
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Weekend check] Team lead (email)
+1) Check all data files for corruption, both physical and logical. If there is corruption, find which table it is in and recover at block level.
+2) To prepare for next week's big release, turn on Flashback Database and check the retention target (default 1 day) and the flashback log status.
+3) Leave the results in ~/weekend_check.txt.
+`, { mt: new Date(now.getTime() - 10 * 60e3) }));
+  }
+}
+Object.assign(SRC, {
+  e1578: ['Oracle Error Help · ORA-01578 (physical corruption, block media recovery or media recovery)', 'https://docs.oracle.com/en/error-help/db/ora-01578/'],
+  e1110: ['Oracle Error Help · ORA-01110', 'https://docs.oracle.com/en/error-help/db/ora-01110/'],
+  vbcorr: ['Database Reference 19c · V$DATABASE_BLOCK_CORRUPTION (CORRUPTION_TYPE: ALL ZERO, FRACTURED, CHECKSUM, CORRUPT, LOGICAL)', D19 + 'refrn/V-DATABASE_BLOCK_CORRUPTION.html'],
+  dbvdoc: ['Utilities 19c · Oracle DBVERIFY Utility', D19 + 'sutil/oracle-dbverify-utility.html'],
+  rmangs: ['Backup and Recovery User\'s Guide 19c · Getting Started with RMAN (block recovery, validation quick start)', D19 + 'bradv/getting-started-rman.html'],
+  fbdoc: ['Backup and Recovery User\'s Guide 19c · Using Flashback Database and Restore Points', D19 + 'bradv/using-flasback-database-restore-points.html'],
+  fbpitr: ['Backup and Recovery User\'s Guide 19c · Performing Flashback and Database Point-in-Time Recovery', D19 + 'bradv/rman-performing-flashback-dbpitr.html'],
+  vrp: ['Database Reference 19c · V$RESTORE_POINT', D19 + 'refrn/V-RESTORE_POINT.html'],
+  vfblog: ['Database Reference 19c · V$FLASHBACK_DATABASE_LOG', D19 + 'refrn/V-FLASHBACK_DATABASE_LOG.html'],
+  fbret: ['Database Reference 19c · DB_FLASHBACK_RETENTION_TARGET (default 1440 minutes)', D19 + 'refrn/DB_FLASHBACK_RETENTION_TARGET.html'],
+});
+const extQ = (f, b) => `col owner format a6\ncol segment_name format a15\nselect owner, segment_name, segment_type from dba_extents where file_id = ${f} and ${b} between block_id and block_id + blocks - 1;`;
+LESSONS.push(
+  { id: 211, stage: 22, title: 'ORA-01578: a single block is corrupt', short: 'Block corruption', start: 'oracle',
+    who: 'Ms. Park, order team (messenger)',
+    situation: 'The monthly order history lookup fails with ORA-01578. The note is in ~/handover.txt. When a single block is corrupt rather than a whole data file, you can restore just that block from backup.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'ORA-01578 means "a data block is corrupted (file number, block number)". Error Help calls it a physical (media) corruption and says to use block media recovery or media recovery in ARCHIVELOG mode. ORA-01110, which came with it, reports the file name.' },
+      { text: 'Find the corruption record in the alert log', hint: 'grep -B6 -A1 "ORA-01578" /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/alert_ORCL.log', done: ev => has(ev, 'grep') && [...ev.read].some(p => /alert_ORCL\.log$/.test(p)),
+        why: 'The same block number is in the alert log too. Here you see when it first happened and which trace file has the details.' },
+      { text: 'Connect as SYSDBA and find which object the block belongs to', hint: 'sqlplus / as sysdba\n' + extQ(7, 20734), done: ev => qsel(ev, 'DBA_EXTENTS') && rowsHave(ev, 'SEGMENT_NAME', 'ORDER_HIST'),
+        why: 'Find the segment that owns the block by FILE_ID and the range BLOCK_ID to BLOCK_ID+BLOCKS-1 in DBA_EXTENTS. It is the APP.ORDER_HIST table. If it were an index, rebuilding the index would also fix it, but for a table the data must be restored.' },
+      { text: 'Confirm that reading the table really gives the error', hint: 'select order_id, amount from app.order_hist where order_date >= trunc(sysdate, \'MM\');', done: ev => /ORA-01578/.test(ev.sqlErr || ''),
+        why: 'A query that scans everything hits the corrupt block and fails. The single-order lookup works because it reads other blocks through the index.' },
+      { text: 'Leave SQL*Plus and check the file with DBVERIFY', hint: 'exit\ndbv file=/u02/app/oracle/oradata/ORCL/users01.dbf blocksize=8192', done: ev => !!(ev.dbv && ev.dbv.bad),
+        why: 'DBVERIFY (dbv) is a tool that checks the blocks of a data file. If the block size is not 2 KB, you must give BLOCKSIZE (Utilities 19c). Total Pages Marked Corrupt is 1. It reads the file without going through the database, so it can also check backup files or copies.' },
+      { text: 'Validate the file with RMAN', hint: 'rman target /\nvalidate datafile 7;', done: ev => !!(ev.rmanScan && ev.rmanScan.found),
+        why: 'RMAN VALIDATE also checks blocks and records the corrupt blocks it finds in V$DATABASE_BLOCK_CORRUPTION. Block recovery uses this list.' },
+      { text: 'Restore only the corrupt block from backup', hint: 'recover datafile 7 block 20734;', done: ev => !!(ev.blockRecover && ev.blockRecover.length),
+        why: '<code>RECOVER DATAFILE 7 BLOCK 20734</code> takes only that block from the backup and brings it up to date with archived logs (same syntax as the Backup and Recovery User\'s Guide 19c example). It is much faster than restoring the whole file, and the rest of the data stays usable. You need backups and archived logs.' },
+      { text: 'Validate again and confirm the query works', hint: "validate datafile 7;\nexit\nsqlplus / as sysdba\nselect count(*) from app.order_hist where order_date >= trunc(sysdate, 'MM');", done: ev => qsel(ev, 'APP.ORDER_HIST') && !(S.db.corrupt || []).length,
+        why: 'Marked Corrupt is 0 and the query works. Check the cause (disk or storage errors) separately. Look at the OS log (/var/log/messages) and ask the storage team whether there were errors at the same time.' },
+    ],
+    field: 'Block corruption usually starts in the storage device or its path (controller, cable, firmware). Even after fixing one block, it can happen again on the same device, so after the fix run a full validation (BACKUP VALIDATE CHECK LOGICAL DATABASE) and ask for a storage check. A regular backup fails when it hits a corrupt block, so a backup failure alert can be the first sign of corruption.',
+    sources: ['e1578', 'e1110', 'dbvdoc', 'rmangs', 'vbcorr'] },
+
+  { id: 212, stage: 22, title: 'Create a guaranteed restore point before a release, and go back if it fails', short: 'Flashback DB', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'In today\'s maintenance window you apply the development team\'s release script. It contains DROP ... PURGE, so the recycle bin cannot bring things back. Create a guaranteed restore point before applying it, and if something goes wrong, take the whole database back to that point. The work order is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the work order and the script', hint: 'cat ~/handover.txt\ncat ~/release/rel_v2.sql', done: ev => ev.read.has('/home/oracle/release/rel_v2.sql'),
+        why: 'The WHERE condition in the first line (only the last 3 months) looks suspicious, but the script was confirmed by the development team, so apply it as is. Being ready to go back is the DBA\'s job.' },
+      { text: 'Connect as SYSDBA and check archive mode and the fast recovery area', hint: 'sqlplus / as sysdba\narchive log list\nshow parameter db_recovery_file_dest', done: ev => /db_recovery/.test(ev.showParam || ''),
+        why: 'Flashback Database needs ARCHIVELOG mode and a fast recovery area (Backup and Recovery User\'s Guide 19c: flashback logs are stored only in the fast recovery area).' },
+      { text: 'Create a guaranteed restore point', hint: 'create restore point before_rel_v2 guarantee flashback database;', done: () => S.db.rps.some(p => p.g),
+        why: 'Same syntax as the documented example. A guaranteed restore point keeps the logs needed to rewind to its SCN even if Flashback Database logging is not turned on (Backup and Recovery User\'s Guide 19c).' },
+      { text: 'Check the restore point', hint: 'col name format a15\nselect name, scn, to_char(time, \'HH24:MI:SS\') time, guarantee_flashback_database, storage_size from v$restore_point;', done: ev => qsel(ev, 'V$RESTORE_POINT'),
+        why: 'GUARANTEE_FLASHBACK_DATABASE is YES. STORAGE_SIZE is the space kept in the fast recovery area because of this restore point. The more changes, the bigger it gets.' },
+      { text: 'Apply the release script', hint: '@/home/oracle/release/rel_v2.sql', done: ev => !!ev.release },
+      { text: 'Check the result: were all customer memos moved?', hint: 'select count(*) from app.cust_note;\nselect count(*) from app.cust_memo;', done: ev => /ORA-00942/.test(ev.sqlErr || '') || qsel(ev, 'APP.CUST_NOTE'),
+        why: 'There should be 18,342 rows, but there are only 2,104, and the original table is gone because of PURGE (ORA-00942). The development team asks to put everything back right away. The script also ran an UPDATE on ORDER_HIST, so restoring one table is not enough; take the whole database back to the restore point.' },
+      { text: 'Shut down the DB and bring it up to MOUNT', hint: 'shutdown immediate\nstartup mount', done: () => S.db.state === 'MOUNTED',
+        why: 'FLASHBACK DATABASE is run after shutting the database down cleanly and mounting it (Backup and Recovery User\'s Guide 19c procedure).' },
+      { text: 'Take the whole database back to the restore point', hint: 'flashback database to restore point before_rel_v2;', done: ev => !!ev.flashbackDb,
+        why: 'Same command as the documented example. It does not restore data files from backup; it rewinds only the changed blocks using flashback logs, so even a large database goes back quickly. When it finishes, the database is left mounted.' },
+      { text: 'Open with RESETLOGS', hint: 'alter database open resetlogs;', done: () => S.db.state === 'OPEN',
+        why: 'Changes after the restore point were discarded, so open with RESETLOGS. The documentation also describes opening READ ONLY first to check the contents.' },
+      { text: 'Confirm the customer memos are back and drop the restore point', hint: 'select count(*) from app.cust_memo;\ndrop restore point before_rel_v2;', done: () => !!APP_TABLES['APP.CUST_MEMO'] && !S.db.rps.length,
+        why: 'All 18,342 rows are there. A guaranteed restore point keeps the needed logs until it is dropped, so always drop it when you are done. If you forget, the fast recovery area can fill up and archiving can stop.' },
+    ],
+    field: 'Before a big release, an upgrade, or a large data cleanup, a guaranteed restore point is the cheapest insurance. Rewinding takes the whole database back to that point, so every other change after it is lost too. That is why the rule is to use it in a maintenance window with the service blocked. If only one table is the problem, Flashback Table (recycle bin) or RMAN table recovery may fit better.',
+    sources: ['fbdoc', 'fbpitr', 'vrp'] },
+
+  { id: 213, stage: 22, title: 'Final mission: weekend check (corruption scan and turning on Flashback)', short: 'Graduation mission', start: 'oracle',
+    who: 'Team lead (email)',
+    situation: 'This is the regular weekend check. Check all data files for corruption and fix it, then turn on Flashback Database for next week\'s release. The work order is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the work order', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Check all data files for logical corruption too with RMAN', hint: 'rman target /\nbackup validate check logical database;', done: ev => !!(ev.rmanScan && ev.rmanScan.logical && ev.rmanScan.found >= 2),
+        why: '<code>BACKUP VALIDATE</code> creates no backup; it reads the whole files as a backup would and only checks them. Adding <code>CHECK LOGICAL</code> also checks logical corruption of the structure inside blocks, not only physical corruption such as checksums (Backup and Recovery User\'s Guide 19c example). Corruption was found in two files.' },
+      { text: 'See the corruption list and the objects in SQL*Plus', hint: 'exit\nsqlplus / as sysdba\nselect * from v$database_block_corruption;\n' + extQ(7, 33012) + '\n' + extQ(2, 12500), done: ev => qsel(ev, 'DBA_EXTENTS') && rowsHave(ev, 'SEGMENT_NAME', 'CUST_MEMO'),
+        why: 'There is one with CORRUPTION_TYPE CHECKSUM (physical) and one LOGICAL. They are blocks of the ORDER_HIST and CUST_MEMO tables.' },
+      { text: 'Recover the whole corruption list at once with RMAN', hint: 'exit\nrman target /\nrecover corruption list;', done: ev => !!ev.corrList && !(S.db.corrupt || []).length,
+        why: '<code>RECOVER CORRUPTION LIST</code> recovers all blocks in V$DATABASE_BLOCK_CORRUPTION (Backup and Recovery User\'s Guide 19c). That is why you fill the list with VALIDATE first.' },
+      { text: 'Check everything again and confirm it is clean', hint: 'backup validate check logical database;', done: ev => !!(ev.rmanScan && ev.rmanScan.logical && ev.rmanScan.found === 0) },
+      { text: 'Turn on Flashback Database in SQL*Plus', hint: 'exit\nsqlplus / as sysdba\nalter database flashback on;', done: () => S.db.flashback === 'YES',
+        why: 'To turn on flashback logging, set DB_FLASHBACK_RETENTION_TARGET and run ALTER DATABASE FLASHBACK ON (Backup and Recovery User\'s Guide 19c). The default retention target is 1440 minutes (1 day).' },
+      { text: 'Check that it is on and the retention target', hint: 'select flashback_on from v$database;\nshow parameter db_flashback_retention_target', done: ev => /db_flashback_retention_target/.test(ev.showParam || ''),
+        why: 'FLASHBACK_ON is YES. Documentation warning: the retention target is only a "target", not a guarantee. When the fast recovery area runs short, the oldest flashback logs are removed first. Make a guaranteed restore point for any point you must be able to return to.' },
+      { text: 'See the flashback log status', hint: "select oldest_flashback_scn, to_char(oldest_flashback_time, 'MM-DD HH24:MI') oldest_time, retention_target, flashback_size, estimated_flashback_size from v$flashback_database_log;", done: ev => qsel(ev, 'V$FLASHBACK_DATABASE_LOG'),
+        why: 'OLDEST_FLASHBACK_TIME is the earliest time you can rewind to now, and ESTIMATED_FLASHBACK_SIZE is the estimated size needed to meet the retention target. Compare it with the fast recovery area size (100G).' },
+      { text: 'Leave SQL*Plus and record the check results', hint: 'exit\necho "Weekend check: BACKUP VALIDATE CHECK LOGICAL found 2 corrupt blocks (file 7 block 33012 CHECKSUM - ORDER_HIST, file 2 block 12500 LOGICAL - CUST_MEMO), recovered with RECOVER CORRUPTION LIST, re-check clean. Storage check requested. Flashback Database ON, retention target 1440 minutes." > ~/weekend_check.txt', done: () => /33012/.test((node('/home/oracle/weekend_check.txt') || {}).txt || '') },
+    ],
+    field: 'With BACKUP VALIDATE CHECK LOGICAL in the regular check, you can find corruption before a user reads the block and sees an error. Flashback Database lets you quickly rewind a database broken by mistake, but it uses the fast recovery area and adds a little write load. So check the fast recovery area size and ESTIMATED_FLASHBACK_SIZE before turning it on.',
+    sources: ['rmangs', 'vbcorr', 'fbdoc', 'fbret', 'vfblog'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -9472,7 +9739,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 22) { makeWorld22(L.id - 210); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 19) { makeWorld19(L.id - 180); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 18) { makeWorld18(L.id - 170); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -9532,7 +9800,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

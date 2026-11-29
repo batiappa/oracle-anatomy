@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -9269,6 +9269,255 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   22단계. 블록 손상과 Flashback Database (레슨 211~213)
+   근거: Error Help(ORA-01578, ORA-01110), Database Reference 19c(V$DATABASE_BLOCK_CORRUPTION, V$RESTORE_POINT,
+   V$FLASHBACK_DATABASE_LOG, DB_FLASHBACK_RETENTION_TARGET), Utilities 19c(DBVERIFY 출력 줄),
+   Backup and Recovery User's Guide 19c(RECOVER CORRUPTION LIST, RECOVER DATAFILE n BLOCK m, BACKUP VALIDATE CHECK LOGICAL,
+   Flashback Database 조건, 보장 복원 지점, FLASHBACK DATABASE TO RESTORE POINT, OPEN RESETLOGS).
+   ===================================================================== */
+const SEGS22 = () => [
+  { owner: 'APP', seg: 'ORDER_HIST', type: 'TABLE', ts: 'USERS', file: 7, from: 128, n: 40, size: 1024 },
+  { owner: 'APP', seg: 'PK_ORDER_HIST', type: 'INDEX', ts: 'USERS', file: 7, from: 128 + 40 * 1024, n: 8, size: 1024 },
+  { owner: 'APP', seg: 'CUSTOMER', type: 'TABLE', ts: 'USERS', file: 2, from: 128, n: 12, size: 1024 },
+  { owner: 'APP', seg: 'CUST_MEMO', type: 'TABLE', ts: 'USERS', file: 2, from: 128 + 12 * 1024, n: 4, size: 1024 },
+];
+VIEWS['DBA_EXTENTS'] = { cols: [C('OWNER', 128), C('SEGMENT_NAME', 128), C('SEGMENT_TYPE', 18), C('TABLESPACE_NAME', 30), N('EXTENT_ID'), N('FILE_ID'), N('BLOCK_ID'), N('BYTES'), N('BLOCKS'), N('RELATIVE_FNO')],
+  rows: () => { const r = []; for (const s of SEGS22()) { if (!APP_TABLES[s.owner + '.' + s.seg] && s.type === 'TABLE') continue; for (let i = 0; i < s.n; i++) r.push({ OWNER: s.owner, SEGMENT_NAME: s.seg, SEGMENT_TYPE: s.type, TABLESPACE_NAME: s.ts, EXTENT_ID: i, FILE_ID: s.file, BLOCK_ID: s.from + i * s.size, BYTES: s.size * 8192, BLOCKS: s.size, RELATIVE_FNO: s.file }); } return r; } };
+VIEWS['V$DATABASE_BLOCK_CORRUPTION'] = { fixed: true, cols: [N('FILE#'), N('BLOCK#'), N('BLOCKS'), N('CORRUPTION_CHANGE#'), C('CORRUPTION_TYPE', 9), N('CON_ID')],
+  rows: () => (S.db.bcorrList || []).map(c => ({ 'FILE#': c.file, 'BLOCK#': c.block, BLOCKS: 1, 'CORRUPTION_CHANGE#': c.type === 'LOGICAL' ? 9124771 : 0, CORRUPTION_TYPE: c.type, CON_ID: 0 })) };
+VIEWS['V$RESTORE_POINT'] = { fixed: true, cols: [N('SCN'), N('DATABASE_INCARNATION#'), C('GUARANTEE_FLASHBACK_DATABASE', 3), N('STORAGE_SIZE'), Dt('TIME'), Dt('RESTORE_POINT_TIME'), C('PRESERVED', 3), C('NAME', 128), C('PDB_RESTORE_POINT', 3), C('CLEAN_PDB_RESTORE_POINT', 3), N('PDB_INCARNATION#'), C('REPLICATED', 3), N('CON_ID')],
+  rows: () => (S.db.rps || []).map(p => ({ SCN: p.scn, 'DATABASE_INCARNATION#': S.db.incarnation || 2, GUARANTEE_FLASHBACK_DATABASE: p.g ? 'YES' : 'NO', STORAGE_SIZE: p.g ? p.size + (S.db.relDone && !p.used ? 1468006400 : 0) : 0, TIME: p.time, RESTORE_POINT_TIME: null, PRESERVED: p.g ? 'YES' : 'NO', NAME: p.name, PDB_RESTORE_POINT: 'NO', CLEAN_PDB_RESTORE_POINT: 'NO', 'PDB_INCARNATION#': 0, REPLICATED: 'NO', CON_ID: 0 })) };
+VIEWS['V$FLASHBACK_DATABASE_LOG'] = { fixed: true, cols: [N('OLDEST_FLASHBACK_SCN'), Dt('OLDEST_FLASHBACK_TIME'), N('RETENTION_TARGET'), N('FLASHBACK_SIZE'), N('ESTIMATED_FLASHBACK_SIZE'), N('CON_ID')],
+  rows: () => S.db.flashback === 'YES' ? [{ OLDEST_FLASHBACK_SCN: S.db.fbScn, OLDEST_FLASHBACK_TIME: S.db.fbAt, RETENTION_TARGET: +S.db.params.db_flashback_retention_target[1], FLASHBACK_SIZE: 209715200, ESTIMATED_FLASHBACK_SIZE: 4294967296, CON_ID: 0 }] : [] };
+const segOf = (file, block) => SEGS22().find(s => s.file === file && block >= s.from && block < s.from + s.n * s.size);
+const scn22 = () => 9124771 + Math.floor((Date.now() / 1000) % 100000) * 3;
+/* 손상 블록이 있는 테이블을 읽으면 ORA-01578 */
+{ const old = execSql; execSql = function (sql, raw) {
+  const db = S.db;
+  if (db.corrupt && db.corrupt.length && /^SELECT\b/i.test(sql) && db.state === 'OPEN') {
+    for (const c of db.corrupt) { const s = segOf(c.file, c.block); if (s && s.type === 'TABLE' && new RegExp('(FROM|JOIN|,)\\s+(APP\\.)?' + s.seg + '\\b', 'i').test(sql)) {
+      const f = db.files.find(x => x.id === c.file); throw new SqlErr(`ORA-01578: ORACLE data block corrupted (file # ${c.file}, block # ${c.block})`, null, dfLines(f)); } }
+  }
+  return old(sql, raw);
+}; }
+/* SQL: 복원 지점, Flashback Database, 배포 스크립트 */
+function sql22(sql, raw) {
+  const db = S.db, ev = S.ev; if (!db.rps) return undefined; let m;
+  if ((m = /^ALTER DATABASE FLASHBACK (ON|OFF)$/i.exec(sql))) {
+    needDba(); if (db.state === 'DOWN' || db.state === 'STARTED') throw new SqlErr('ORA-01507: database not mounted', 0);
+    if (m[1].toUpperCase() === 'ON') { if (db.logMode !== 'ARCHIVELOG') { unverified('fb-noarch', 'NOARCHIVELOG일 때의 오류 번호와 문구는 확인하지 못했습니다. 문서: Flashback Database에는 ARCHIVELOG 모드가 필요합니다.'); throw new SqlErr('ORA-38706: Cannot turn on FLASHBACK DATABASE logging.', 0, 'ORA-38707: Media recovery is not enabled.'); }
+      db.flashback = 'YES'; db.fbAt = new Date(); db.fbScn = scn22(); alertAdd('ALTER DATABASE FLASHBACK ON', 'Completed: ALTER DATABASE FLASHBACK ON'); }
+    else db.flashback = 'NO';
+    ev.ddl = { kind: 'flashback', v: m[1].toUpperCase() }; return '\nDatabase altered.\n\n';
+  }
+  if ((m = /^CREATE RESTORE POINT (\w+)( GUARANTEE FLASHBACK DATABASE)?$/i.exec(sql))) {
+    needDba(); if (db.state === 'DOWN' || db.state === 'STARTED') throw new SqlErr('ORA-01507: database not mounted', 0);
+    const name = m[1].toUpperCase(); if (db.rps.some(p => p.name === name)) { unverified('rp-dup', '같은 이름의 복원 지점이 있을 때의 오류 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-38778: Restore point '${name}' already exists.`, raw.toUpperCase().indexOf(name)); }
+    db.rps.push({ name, scn: scn22(), time: new Date(), g: !!m[2], size: m[2] ? 52428800 : 0 }); ev.rp = name;
+    return '\nRestore point created.\n\n';
+  }
+  if ((m = /^DROP RESTORE POINT (\w+)$/i.exec(sql))) {
+    needDba(); const name = m[1].toUpperCase(); const i = db.rps.findIndex(p => p.name === name);
+    if (i < 0) { unverified('rp-none', '없는 복원 지점을 지울 때의 오류 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-38780: Restore point '${name}' does not exist.`, raw.toUpperCase().indexOf(name)); }
+    db.rps.splice(i, 1); ev.rpDrop = name; return '\nRestore point dropped.\n\n';
+  }
+  if ((m = /^FLASHBACK DATABASE TO RESTORE POINT (\w+)$/i.exec(sql))) {
+    needDba(); const name = m[1].toUpperCase(); const p = db.rps.find(x => x.name === name);
+    if (db.state !== 'MOUNTED') { unverified('fb-mount', 'FLASHBACK DATABASE는 DB를 깨끗이 내리고 MOUNT 상태에서 실행합니다(Backup and Recovery User\'s Guide 19c). 다른 상태에서 실행했을 때의 오류 번호와 문구는 확인하지 못했습니다.'); throw new SqlErr('ORA-38757: Database must be mounted and not open to FLASHBACK.', 0); }
+    if (!p) throw new SqlErr(`ORA-38780: Restore point '${name}' does not exist.`, raw.toUpperCase().indexOf(name));
+    if (db.release && db.release.done && p.time < db.release.at) { db.release.undo(); db.release.done = false; }
+    db.needResetlogs = true; ev.flashbackDb = name; p.used = true;
+    unverified('fb-ok', '"Flashback complete." 문구는 공식 문서 예시로 확인하지 못했습니다. 문서: FLASHBACK DATABASE가 끝나면 DB는 MOUNT 상태로 남고, 갱신을 받으려면 RESETLOGS로 엽니다. 먼저 READ ONLY로 열어 내용을 확인할 수도 있습니다.');
+    return '\nFlashback complete.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql22(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+/* 배포 스크립트 @rel_v2.sql */
+{ const old = sql6; sql6 = function (t) {
+  const m = /^@\s*(\S+?);?$/.exec(t.trim());
+  if (m && S.db && S.db.release && normPath(m[1].replace(/^~/, '/home/oracle'), S.cwd) === S.db.release.path) {
+    if (!needConn()) return true; const r = S.db.release;
+    if (S.db.state !== 'OPEN') { print('ORA-01109: database not open\n'); return true; }
+    if (r.done) { print('CREATE TABLE APP.CUST_NOTE ...\n*\nERROR at line 1:\nORA-00955: name is already used by an existing object\n\n'); return true; }
+    r.apply(); r.done = true; r.at = new Date(); S.db.relDone = true; S.ev.release = true;
+    print('\nTable created.\n\n\nTable dropped.\n\n\n2104 rows updated.\n\n\nCommit complete.\n\n');
+    unverified('rel-fb', '"Table created.", "Table dropped.", "n rows updated.", "Commit complete." 같은 SQL*Plus 피드백 문구는 이번에 확인한 19c 문서 예시에 없습니다.');
+    return true;
+  }
+  return old(t);
+}; }
+
+/* DBVERIFY */
+CMDS.dbv = function (argv) {
+  const kv = {}; for (const a of argv.slice(1)) { const m = /^(\w+)=(.+)$/.exec(a); if (m) kv[m[1].toUpperCase()] = m[2]; }
+  if (!kv.FILE) return fail(note('실습에서는 dbv file=데이터파일경로 blocksize=8192 형식을 씁니다. (문서 매개변수: FILE, BLOCKSIZE, START, END, LOGFILE, FEEDBACK 등)'), 1);
+  const path = normPath(kv.FILE, S.cwd); const f = S.db.files.find(x => x.name === path);
+  const now = new Date();
+  let o = `\nDBVERIFY: Release 19.0.0.0.0 - Production on ${now.toString().slice(0, 24)}\n\nCopyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.\n\n`;
+  unverified('dbv', 'DBVERIFY의 마지막 요약 줄(DBVERIFY - Verification complete, Total Pages Examined, Total Pages Marked Corrupt, Total Pages Influx 등)은 Utilities 19c 예시와 같은 이름입니다. 첫머리 줄, 손상 블록을 알리는 "Page ... is marked corrupt" 줄과 DBV-00103 문구는 확인하지 못한 형식입니다.');
+  if (!f) { if (!(lookup(path) || {}).node) return fail(o + `DBV-00100: Specified FILE (${kv.FILE}) not accessible\n`, 1); return fail(note('실습에서는 데이터 파일만 검사할 수 있습니다.'), 1); }
+  if (kv.BLOCKSIZE !== '8192') return fail(o + `DBV-00103: Specified BLOCKSIZE (${kv.BLOCKSIZE || 2048}) differs from actual (8192)\n` + note('문서: BLOCKSIZE는 파일의 블록 크기가 2KB가 아니면 꼭 적어야 하고, 빠뜨리면 DBV-00103이 납니다. 이 DB의 블록 크기는 8192입니다(show parameter db_block_size).'), 1);
+  const bad = (S.db.corrupt || []).filter(c => c.file === f.id && c.type !== 'LOGICAL');
+  const pages = Math.round(f.bytes / 8192);
+  o += `DBVERIFY - Verifying: FILE = ${f.name}\n` + bad.map(c => `Page ${c.block} is marked corrupt\nCorrupt block relative dba: 0x${(f.id * 4194304 + c.block).toString(16).padStart(8, '0')} (file ${f.id}, block ${c.block})\n`).join('') + `\n\nDBVERIFY - Verification complete\n\nTotal Pages Examined         : ${pages}\nTotal Pages Processed (Data) : ${Math.round(pages * 0.61)}\nTotal Pages Failing   (Data) : 0\nTotal Pages Processed (Index): ${Math.round(pages * 0.12)}\nTotal Pages Failing   (Index): 0\nTotal Pages Processed (Other): ${Math.round(pages * 0.05)}\nTotal Pages Empty            : ${pages - Math.round(pages * 0.61) - Math.round(pages * 0.12) - Math.round(pages * 0.05) - bad.length}\nTotal Pages Marked Corrupt   : ${bad.length}\nTotal Pages Influx           : 0\nHighest block SCN            : ${scn22()} (0.${scn22()})\n`;
+  S.ev.dbv = { file: f.id, bad: bad.length };
+  return ok(o);
+};
+
+/* RMAN: VALIDATE, BACKUP VALIDATE CHECK LOGICAL, 블록 복구 */
+function rmanScan(files, logical) {
+  const db = S.db; const now = new Date(); const found = (db.corrupt || []).filter(c => files.some(f => f.id === c.file) && (logical || c.type !== 'LOGICAL'));
+  db.bcorrList = (db.bcorrList || []).filter(c => !files.some(f => f.id === c.file)).concat(found.map(c => ({ file: c.file, block: c.block, type: c.type })));
+  let o = `${rmanChannel()}channel ORA_DISK_1: starting validation of datafile\nchannel ORA_DISK_1: specifying datafile(s) for validation\n` + files.map(f => `input datafile file number=${String(f.id).padStart(5, '0')} name=${f.name}\n`).join('') + 'channel ORA_DISK_1: validation complete, elapsed time: 00:00:25\nList of Datafiles\n=================\nFile Status Marked Corrupt Empty Blocks Blocks Examined High SCN\n---- ------ -------------- ------------ --------------- ----------\n';
+  for (const f of files) { const n = found.filter(c => c.file === f.id).length; const blocks = Math.round(f.bytes / 8192); o += `${String(f.id).padEnd(4)} ${(n ? 'FAILED' : 'OK').padEnd(6)} ${String(n).padEnd(14)} ${String(blocks - Math.round(blocks * 0.61) - Math.round(blocks * 0.12) - Math.round(blocks * 0.05) - n).padEnd(12)} ${String(blocks).padEnd(15)} ${scn22()}\n`; }
+  if (found.length) o += 'validate found one or more corrupt blocks\nSee trace file /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/ORCL_ora_31244.trc for details\n';
+  S.ev.rmanScan = { files: files.map(f => f.id), found: found.length, logical };
+  return o;
+}
+function rmanBlockRecover(list) {
+  const db = S.db; let o = `Starting recover at ${oDate(new Date())}\n${rmanChannel()}`;
+  if (!list.length) return o + `Finished recover at ${oDate(new Date())}\n`;
+  const full = db.backups.filter(b => b.lv === 'F' && b.kind === 'B' && b.status === 'AVAILABLE').sort((a, b) => b.done - a.done)[0];
+  if (!full) return o + rmanErr(`RMAN-03002: failure of recover command at ${rmanWhen()}`, 'RMAN-06026: some targets not found - aborting restore') + '\n';
+  o += 'channel ORA_DISK_1: restoring block(s)\nchannel ORA_DISK_1: specifying block(s) to restore from backup set\n';
+  for (const fid of [...new Set(list.map(c => c.file))]) o += `restoring blocks of datafile ${String(fid).padStart(5, '0')}\n`;
+  o += `channel ORA_DISK_1: reading from backup piece ${full.piece}\nchannel ORA_DISK_1: piece handle=${full.piece} tag=${full.tag}\nchannel ORA_DISK_1: restored block(s) from backup piece 1\nchannel ORA_DISK_1: block restore complete, elapsed time: 00:00:01\n\nstarting media recovery\nmedia recovery complete, elapsed time: 00:00:03\n\nFinished recover at ${oDate(new Date())}\n`;
+  db.corrupt = (db.corrupt || []).filter(c => !list.some(x => x.file === c.file && x.block === c.block));
+  db.bcorrList = (db.bcorrList || []).filter(c => !list.some(x => x.file === c.file && x.block === c.block));
+  S.ev.blockRecover = list.map(c => c.file + ':' + c.block);
+  return o;
+}
+function rman22(cmd, U, ctx) {
+  const db = S.db; if (!db.rps || db.state !== 'OPEN' && db.state !== 'MOUNTED') return undefined; let m;
+  const pre = () => { let p = ''; if (ctx.first) { p = 'using target database control file instead of recovery catalog\n'; ctx.first = false; } return p; };
+  const say = () => unverified('rman22', 'BACKUP VALIDATE CHECK LOGICAL DATABASE, VALIDATE DATAFILE, RECOVER DATAFILE n BLOCK m, RECOVER CORRUPTION LIST는 Backup and Recovery User\'s Guide 19c의 예시 명령입니다. 문서는 백업처럼 파일 전체를 훑을 때 찾은 손상 블록이 V$DATABASE_BLOCK_CORRUPTION에 남는다고 설명합니다. 화면의 진행 줄, List of Datafiles 표, 블록 복원 줄은 공식 문서 예시로 확인하지 못한 형식입니다.');
+  if ((m = /^VALIDATE DATAFILE ([\d ,]+)$/.exec(U))) { say(); const ids = m[1].split(/[ ,]+/).filter(Boolean).map(Number); const fs = db.files.filter(f => ids.includes(f.id)); if (!fs.length) return undefined; return pre() + `Starting validate at ${oDate(new Date())}\n` + rmanScan(fs, false) + `Finished validate at ${oDate(new Date())}\n\n`; }
+  if (/^VALIDATE DATABASE$/.test(U) && !db.files.some(isMissing)) { say(); return pre() + `Starting validate at ${oDate(new Date())}\n` + rmanScan(db.files.slice().sort((a, b) => a.id - b.id), false) + `Finished validate at ${oDate(new Date())}\n\n`; }
+  if (/^BACKUP VALIDATE (CHECK LOGICAL )?DATABASE( ARCHIVELOG ALL)?$/.test(U)) { say(); return pre() + `Starting backup at ${oDate(new Date())}\n` + rmanScan(db.files.slice().sort((a, b) => a.id - b.id), /CHECK LOGICAL/.test(U)) + `Finished backup at ${oDate(new Date())}\n\n`; }
+  if ((m = /^RECOVER DATAFILE (\d+) BLOCK ([\d ,]+)$/.exec(U))) { say(); const fid = +m[1]; const blocks = m[2].split(/[ ,]+/).filter(Boolean).map(Number); return pre() + rmanBlockRecover(blocks.map(b => ({ file: fid, block: b }))) + '\n'; }
+  if (/^RECOVER CORRUPTION LIST$/.test(U)) { say(); S.ev.corrList = true; return pre() + rmanBlockRecover((db.bcorrList || []).slice()) + '\n'; }
+  return undefined;
+}
+{ const old = rman5; rman5 = function (cmd, U, ctx) { const x = rman22(cmd, U, ctx); if (x !== undefined) return x; return old(cmd, U, ctx); }; }
+
+function makeWorld22(lid) {
+  makeWorld5(0);
+  const db = S.db; const now = new Date(); const O = 'oracle', OI = 'oinstall';
+  Object.assign(db.params, { db_flashback_retention_target: ['integer', '1440'], db_block_size: db.params.db_block_size || ['integer', '8192'] });
+  db.rps = []; db.flashback = 'NO'; db.corrupt = []; db.bcorrList = []; db.release = null; db.relDone = false;
+  if (!(lookup(OH + '/bin/dbv') || {}).node) putFile(OH + '/bin/dbv', F(O, OI, 0o751, 2 * MB));
+  if (lid === 1) {
+    db.corrupt = [{ file: 7, block: 20734, type: 'CHECKSUM' }];
+    const t = new Date(now.getTime() - 35 * 60e3);
+    alertAdd('Hex dump of (file 7, block 20734) in trace file /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/ORCL_ora_28811.trc', 'Corrupt block relative dba: 0x01c050fe (file 7, block 20734)', 'Bad check value found during multiblock buffer read', 'Reading datafile \'/u02/app/oracle/oradata/ORCL/users01.dbf\' for corrupt data at rdba: 0x01c050fe (file 7, block 20734)', 'Errors in file /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/ORCL_ora_28811.trc  (incident=48211):', 'ORA-01578: ORACLE data block corrupted (file # 7, block # 20734)', "ORA-01110: data file 7: '/u02/app/oracle/oradata/ORCL/users01.dbf'");
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[장애] 주문팀 박대리 (메신저)\n- ${p2(t.getHours())}:${p2(t.getMinutes())}부터 주문 이력 월간 조회 화면이 오류로 안 열립니다. 화면에 뜬 오류:\n    ORA-01578: ORACLE data block corrupted (file # 7, block # 20734)\n    ORA-01110: data file 7: '/u02/app/oracle/oradata/ORCL/users01.dbf'\n- 주문 한 건 조회 화면은 됩니다.\n`, { mt: new Date(now.getTime() - 20 * 60e3) }));
+  }
+  if (lid === 2) {
+    putTable('APP.CUST_MEMO', CUST_MEMO_DEF());
+    mkp('/home/oracle/release');
+    db.release = { path: '/home/oracle/release/rel_v2.sql', done: false,
+      apply() { putTable('APP.CUST_NOTE', { cols: [N('NOTE_ID'), N('CUST_ID'), C('NOTE', 400), Dt('CREATED')], count: 2104, rows: () => [[1, 10233, '배송지 변경 요청', ago(0, 10, 2)]] }); delete APP_TABLES['APP.CUST_MEMO']; delete TABLE_SAMPLES['APP.CUST_MEMO']; delete db.tables['APP.CUST_MEMO']; },
+      undo() { putTable('APP.CUST_MEMO', CUST_MEMO_DEF()); delete APP_TABLES['APP.CUST_NOTE']; delete TABLE_SAMPLES['APP.CUST_NOTE']; delete db.tables['APP.CUST_NOTE']; } };
+    putFile(db.release.path, F(O, OI, 0o644, `-- 릴리스 v2: 고객 메모 테이블 구조 변경 (개발팀 작성)\nCREATE TABLE APP.CUST_NOTE AS SELECT MEMO_ID NOTE_ID, CUST_ID, MEMO NOTE, CREATED FROM APP.CUST_MEMO WHERE CREATED > ADD_MONTHS(SYSDATE, -3);\nDROP TABLE APP.CUST_MEMO PURGE;\nUPDATE APP.ORDER_HIST SET STATUS = 'NOTE' WHERE ORDER_ID IN (SELECT NOTE_ID FROM APP.CUST_NOTE);\nCOMMIT;\n`, { mt: ago(1, 18, 20) }));
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[작업 지시] 팀장 (메일)\n- 오늘 작업 창에서 개발팀의 릴리스 v2 스크립트(~/release/rel_v2.sql)를 운영에 적용합니다. 서비스는 막아 두었습니다.\n- 스크립트에 DROP ... PURGE가 있어 휴지통으로는 되살릴 수 없습니다. 적용 전에 반드시 되돌릴 지점을 만들어 두세요(보장 복원 지점).\n- 적용 뒤 개발팀이 결과를 확인합니다. 고객 메모는 전체 18,342건이 새 테이블 CUST_NOTE로 옮겨져야 합니다.\n`, { mt: new Date(now.getTime() - 15 * 60e3) }));
+  }
+  if (lid === 3) {
+    db.corrupt = [{ file: 7, block: 33012, type: 'CHECKSUM' }, { file: 2, block: 12500, type: 'LOGICAL' }];
+    putTable('APP.CUST_MEMO', CUST_MEMO_DEF());
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[주말 점검] 팀장 (메일)\n1) 모든 데이터 파일을 물리·논리 손상까지 검사하세요. 손상이 있으면 어느 테이블인지 확인하고 블록 단위로 복구하세요.\n2) 다음 주 큰 배포에 대비해 Flashback Database를 켜고, 보존 목표(기본 1일)와 플래시백 로그 상태를 확인하세요.\n3) 결과를 ~/weekend_check.txt 에 남겨 주세요.\n`, { mt: new Date(now.getTime() - 10 * 60e3) }));
+  }
+}
+Object.assign(SRC, {
+  e1578: ['Oracle Error Help · ORA-01578 (물리 손상, 블록 단위 복구 또는 미디어 복구)', 'https://docs.oracle.com/en/error-help/db/ora-01578/'],
+  e1110: ['Oracle Error Help · ORA-01110', 'https://docs.oracle.com/en/error-help/db/ora-01110/'],
+  vbcorr: ['Database Reference 19c · V$DATABASE_BLOCK_CORRUPTION (CORRUPTION_TYPE: ALL ZERO, FRACTURED, CHECKSUM, CORRUPT, LOGICAL)', D19 + 'refrn/V-DATABASE_BLOCK_CORRUPTION.html'],
+  dbvdoc: ['Utilities 19c · Oracle DBVERIFY Utility', D19 + 'sutil/oracle-dbverify-utility.html'],
+  rmangs: ['Backup and Recovery User\'s Guide 19c · Getting Started with RMAN (블록 복구, 검증 빠른 시작)', D19 + 'bradv/getting-started-rman.html'],
+  fbdoc: ['Backup and Recovery User\'s Guide 19c · Using Flashback Database and Restore Points', D19 + 'bradv/using-flasback-database-restore-points.html'],
+  fbpitr: ['Backup and Recovery User\'s Guide 19c · Performing Flashback and Database Point-in-Time Recovery', D19 + 'bradv/rman-performing-flashback-dbpitr.html'],
+  vrp: ['Database Reference 19c · V$RESTORE_POINT', D19 + 'refrn/V-RESTORE_POINT.html'],
+  vfblog: ['Database Reference 19c · V$FLASHBACK_DATABASE_LOG', D19 + 'refrn/V-FLASHBACK_DATABASE_LOG.html'],
+  fbret: ['Database Reference 19c · DB_FLASHBACK_RETENTION_TARGET (기본값 1440분)', D19 + 'refrn/DB_FLASHBACK_RETENTION_TARGET.html'],
+});
+const extQ = (f, b) => `col owner format a6\ncol segment_name format a15\nselect owner, segment_name, segment_type from dba_extents where file_id = ${f} and ${b} between block_id and block_id + blocks - 1;`;
+LESSONS.push(
+  { id: 211, stage: 22, title: 'ORA-01578: 블록 하나가 깨졌다', short: '블록 손상', start: 'oracle',
+    who: '주문팀 박대리 (메신저)',
+    situation: '주문 이력 월간 조회가 ORA-01578로 안 열린다는 연락입니다. 메모는 ~/handover.txt에 있습니다. 데이터 파일 전체가 아니라 블록 하나가 깨졌을 때는 그 블록만 백업에서 되살릴 수 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'ORA-01578은 "데이터 블록이 손상됐다(파일 번호, 블록 번호)"는 뜻입니다. Error Help는 이것을 물리 손상(미디어 손상)이라 하고, ARCHIVELOG 모드라면 블록 단위 복구나 미디어 복구를 하라고 합니다. 함께 나온 ORA-01110은 그 파일 이름을 알려 주는 오류입니다.' },
+      { text: 'alert log에서 손상 기록 찾기', hint: 'grep -B6 -A1 "ORA-01578" /u01/app/oracle/diag/rdbms/orcl/ORCL/trace/alert_ORCL.log', done: ev => has(ev, 'grep') && [...ev.read].some(p => /alert_ORCL\.log$/.test(p)),
+        why: '같은 블록 번호가 alert log에도 남았습니다. 몇 시에 처음 났는지, 어떤 trace 파일에 자세한 내용이 있는지 여기서 봅니다.' },
+      { text: 'SYSDBA로 접속해 그 블록이 어느 객체인지 찾기', hint: 'sqlplus / as sysdba\n' + extQ(7, 20734), done: ev => qsel(ev, 'DBA_EXTENTS') && rowsHave(ev, 'SEGMENT_NAME', 'ORDER_HIST'),
+        why: 'DBA_EXTENTS의 FILE_ID와 BLOCK_ID~BLOCK_ID+BLOCKS-1 범위로 그 블록을 가진 세그먼트를 찾습니다. APP.ORDER_HIST 테이블입니다. 인덱스였다면 인덱스를 다시 만드는 것으로도 해결되지만, 테이블은 데이터를 되살려야 합니다.' },
+      { text: '정말 그 테이블을 읽으면 오류가 나는지 확인하기', hint: 'select order_id, amount from app.order_hist where order_date >= trunc(sysdate, \'MM\');', done: ev => /ORA-01578/.test(ev.sqlErr || ''),
+        why: '전체를 훑는 조회는 깨진 블록을 만나 실패합니다. 주문 한 건 조회가 되는 것은 인덱스로 다른 블록만 읽기 때문입니다.' },
+      { text: 'SQL*Plus에서 나와 DBVERIFY로 파일 검사하기', hint: 'exit\ndbv file=/u02/app/oracle/oradata/ORCL/users01.dbf blocksize=8192', done: ev => !!(ev.dbv && ev.dbv.bad),
+        why: 'DBVERIFY(dbv)는 데이터 파일의 블록을 검사하는 도구입니다. 블록 크기가 2KB가 아니면 BLOCKSIZE를 꼭 적습니다(Utilities 19c). Total Pages Marked Corrupt가 1입니다. DB를 거치지 않고 파일을 읽으므로 백업 파일이나 복사본도 검사할 수 있습니다.' },
+      { text: 'RMAN으로 그 파일을 검증하기', hint: 'rman target /\nvalidate datafile 7;', done: ev => !!(ev.rmanScan && ev.rmanScan.found),
+        why: 'RMAN의 VALIDATE도 블록을 검사하고, 찾은 손상 블록을 V$DATABASE_BLOCK_CORRUPTION에 기록합니다. 블록 복구는 이 목록을 씁니다.' },
+      { text: '깨진 블록 하나만 백업에서 되살리기', hint: 'recover datafile 7 block 20734;', done: ev => !!(ev.blockRecover && ev.blockRecover.length),
+        why: '<code>RECOVER DATAFILE 7 BLOCK 20734</code>는 그 블록만 백업에서 꺼내고 아카이브 로그로 최신 상태까지 맞춥니다(Backup and Recovery User\'s Guide 19c 예시와 같은 문법). 파일 전체를 복원하는 것보다 훨씬 빠르고, 나머지 데이터는 계속 쓸 수 있습니다. 백업과 아카이브 로그가 있어야 합니다.' },
+      { text: '다시 검증하고, 조회가 되는지 확인하기', hint: "validate datafile 7;\nexit\nsqlplus / as sysdba\nselect count(*) from app.order_hist where order_date >= trunc(sysdate, 'MM');", done: ev => qsel(ev, 'APP.ORDER_HIST') && !(S.db.corrupt || []).length,
+        why: 'Marked Corrupt가 0이고 조회도 됩니다. 원인(디스크·스토리지 오류)은 따로 확인합니다. OS 로그(/var/log/messages)와 스토리지 담당자에게 같은 시각의 오류가 있었는지 묻습니다.' },
+    ],
+    field: '블록 손상은 대부분 저장 장치나 그 경로(컨트롤러, 케이블, 펌웨어)에서 시작됩니다. 한 블록을 고쳐도 같은 장치에서 또 날 수 있으므로, 고친 뒤에는 전체 검증(BACKUP VALIDATE CHECK LOGICAL DATABASE)을 돌리고 저장 장치 점검을 요청합니다. 정기 백업이 손상 블록을 만나면 백업 자체가 실패하므로, 백업 실패 알림도 손상의 첫 신호일 수 있습니다.',
+    sources: ['e1578', 'e1110', 'dbvdoc', 'rmangs', 'vbcorr'] },
+
+  { id: 212, stage: 22, title: '배포 전에 보장 복원 지점 만들고, 실패하면 되돌리기', short: 'Flashback DB', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: '오늘 작업 창에서 개발팀의 릴리스 스크립트를 적용합니다. 스크립트에 DROP ... PURGE가 있어 휴지통으로는 되살릴 수 없습니다. 적용 전에 보장 복원 지점을 만들고, 문제가 생기면 DB 전체를 그 지점으로 되돌립니다. 지시는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '지시와 스크립트 읽기', hint: 'cat ~/handover.txt\ncat ~/release/rel_v2.sql', done: ev => ev.read.has('/home/oracle/release/rel_v2.sql'),
+        why: '스크립트의 첫 줄 WHERE 조건(최근 3개월만)이 의심스럽지만, 개발팀 확인을 받은 스크립트라 그대로 적용합니다. 되돌릴 준비를 해 두는 것이 DBA의 몫입니다.' },
+      { text: 'SYSDBA로 접속해 아카이브 모드와 빠른 복구 영역 확인하기', hint: 'sqlplus / as sysdba\narchive log list\nshow parameter db_recovery_file_dest', done: ev => /db_recovery/.test(ev.showParam || ''),
+        why: 'Flashback Database에는 ARCHIVELOG 모드와 빠른 복구 영역이 필요합니다(Backup and Recovery User\'s Guide 19c: 플래시백 로그는 빠른 복구 영역에만 저장).' },
+      { text: '보장 복원 지점 만들기', hint: 'create restore point before_rel_v2 guarantee flashback database;', done: () => S.db.rps.some(p => p.g),
+        why: '문서 예시와 같은 문법입니다. 보장 복원 지점은 Flashback Database 로그를 켜 두지 않았어도 그 지점의 SCN으로 되돌릴 수 있게 필요한 로그를 지우지 않고 남겨 둡니다(Backup and Recovery User\'s Guide 19c).' },
+      { text: '복원 지점 확인하기', hint: 'col name format a15\nselect name, scn, to_char(time, \'HH24:MI:SS\') time, guarantee_flashback_database, storage_size from v$restore_point;', done: ev => qsel(ev, 'V$RESTORE_POINT'),
+        why: 'GUARANTEE_FLASHBACK_DATABASE가 YES입니다. STORAGE_SIZE는 이 복원 지점 때문에 빠른 복구 영역에 남겨 둔 공간입니다. 변경이 많을수록 커집니다.' },
+      { text: '릴리스 스크립트 적용하기', hint: '@/home/oracle/release/rel_v2.sql', done: ev => !!ev.release },
+      { text: '결과 확인하기: 고객 메모가 다 옮겨졌는가', hint: 'select count(*) from app.cust_note;\nselect count(*) from app.cust_memo;', done: ev => /ORA-00942/.test(ev.sqlErr || '') || qsel(ev, 'APP.CUST_NOTE'),
+        why: '18,342건이어야 하는데 2,104건뿐이고, 원래 테이블은 PURGE로 지워져 없습니다(ORA-00942). 개발팀은 즉시 원래대로 되돌려 달라고 합니다. 스크립트에는 ORDER_HIST UPDATE도 있었으므로 테이블 하나만 되살려서는 안 되고, DB 전체를 복원 지점으로 되돌립니다.' },
+      { text: 'DB를 내리고 MOUNT로 올리기', hint: 'shutdown immediate\nstartup mount', done: () => S.db.state === 'MOUNTED',
+        why: 'FLASHBACK DATABASE는 DB를 깨끗하게 내린 뒤 MOUNT 상태에서 실행합니다(Backup and Recovery User\'s Guide 19c 절차).' },
+      { text: '복원 지점으로 DB 전체 되돌리기', hint: 'flashback database to restore point before_rel_v2;', done: ev => !!ev.flashbackDb,
+        why: '문서 예시와 같은 명령입니다. 데이터 파일을 백업에서 복원하지 않고 플래시백 로그로 바뀐 블록만 되돌리므로, 큰 DB도 빠르게 돌아갑니다. 끝나면 DB는 MOUNT 상태로 남습니다.' },
+      { text: 'RESETLOGS로 열기', hint: 'alter database open resetlogs;', done: () => S.db.state === 'OPEN',
+        why: '복원 지점 뒤의 변경을 버렸으므로 RESETLOGS로 엽니다. 문서는 그 전에 READ ONLY로 열어 내용을 먼저 확인하는 방법도 안내합니다.' },
+      { text: '고객 메모가 돌아왔는지 확인하고 복원 지점 지우기', hint: 'select count(*) from app.cust_memo;\ndrop restore point before_rel_v2;', done: () => !!APP_TABLES['APP.CUST_MEMO'] && !S.db.rps.length,
+        why: '18,342건 그대로입니다. 보장 복원 지점은 지우기 전까지 필요한 로그를 계속 남기므로, 다 쓰면 반드시 지웁니다. 잊으면 빠른 복구 영역이 차서 아카이브가 멈출 수 있습니다.' },
+    ],
+    field: '큰 배포, 업그레이드, 대량 데이터 정리 전에는 보장 복원 지점을 만드는 것이 가장 싼 보험입니다. 되돌리기는 DB 전체를 그 시점으로 돌리므로 그 뒤 들어온 다른 변경도 모두 사라집니다. 그래서 작업 창에서 서비스를 막고 쓰는 것이 원칙입니다. 테이블 하나만 문제라면 Flashback Table(휴지통)이나 RMAN 테이블 복구가 더 맞을 수 있습니다.',
+    sources: ['fbdoc', 'fbpitr', 'vrp'] },
+
+  { id: 213, stage: 22, title: '졸업 미션: 주말 점검(손상 검사와 Flashback 켜기)', short: '졸업 미션', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: '주말 정기 점검입니다. 모든 데이터 파일을 손상까지 검사해 고치고, 다음 주 배포에 대비해 Flashback Database를 켭니다. 지시는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '지시 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'RMAN으로 전체 데이터 파일을 논리 손상까지 검사하기', hint: 'rman target /\nbackup validate check logical database;', done: ev => !!(ev.rmanScan && ev.rmanScan.logical && ev.rmanScan.found >= 2),
+        why: '<code>BACKUP VALIDATE</code>는 백업을 만들지 않고 백업할 때처럼 파일 전체를 읽어 검사만 합니다. <code>CHECK LOGICAL</code>을 붙이면 체크섬 같은 물리 손상 말고 블록 안 구조의 논리 손상도 봅니다(Backup and Recovery User\'s Guide 19c 예시). 두 파일에서 손상이 나왔습니다.' },
+      { text: 'SQL*Plus로 손상 목록과 해당 객체 보기', hint: 'exit\nsqlplus / as sysdba\nselect * from v$database_block_corruption;\n' + extQ(7, 33012) + '\n' + extQ(2, 12500), done: ev => qsel(ev, 'DBA_EXTENTS') && rowsHave(ev, 'SEGMENT_NAME', 'CUST_MEMO'),
+        why: 'CORRUPTION_TYPE이 CHECKSUM인 것(물리)과 LOGICAL인 것이 하나씩입니다. ORDER_HIST와 CUST_MEMO 테이블의 블록입니다.' },
+      { text: 'RMAN으로 손상 목록 전체를 한 번에 복구하기', hint: 'exit\nrman target /\nrecover corruption list;', done: ev => !!ev.corrList && !(S.db.corrupt || []).length,
+        why: '<code>RECOVER CORRUPTION LIST</code>는 V$DATABASE_BLOCK_CORRUPTION에 있는 블록을 모두 복구합니다(Backup and Recovery User\'s Guide 19c). 그래서 먼저 VALIDATE로 목록을 채워야 합니다.' },
+      { text: '다시 전체 검사해서 깨끗한지 확인하기', hint: 'backup validate check logical database;', done: ev => !!(ev.rmanScan && ev.rmanScan.logical && ev.rmanScan.found === 0) },
+      { text: 'SQL*Plus로 Flashback Database 켜기', hint: 'exit\nsqlplus / as sysdba\nalter database flashback on;', done: () => S.db.flashback === 'YES',
+        why: 'Flashback 로그를 켜려면 DB_FLASHBACK_RETENTION_TARGET을 정하고 ALTER DATABASE FLASHBACK ON을 실행합니다(Backup and Recovery User\'s Guide 19c). 보존 목표의 기본값은 1440분(1일)입니다.' },
+      { text: '켜졌는지와 보존 목표 확인하기', hint: 'select flashback_on from v$database;\nshow parameter db_flashback_retention_target', done: ev => /db_flashback_retention_target/.test(ev.showParam || ''),
+        why: 'FLASHBACK_ON이 YES입니다. 문서 경고: 보존 목표는 "목표"일 뿐 보장이 아닙니다. 빠른 복구 영역이 모자라면 오래된 플래시백 로그부터 지워집니다. 꼭 되돌려야 하는 지점은 보장 복원 지점으로 만듭니다.' },
+      { text: '플래시백 로그 상태 보기', hint: "select oldest_flashback_scn, to_char(oldest_flashback_time, 'MM-DD HH24:MI') oldest_time, retention_target, flashback_size, estimated_flashback_size from v$flashback_database_log;", done: ev => qsel(ev, 'V$FLASHBACK_DATABASE_LOG'),
+        why: 'OLDEST_FLASHBACK_TIME은 지금 되돌릴 수 있는 가장 이른 시각, ESTIMATED_FLASHBACK_SIZE는 보존 목표를 지키는 데 필요할 것으로 추정한 크기입니다. 빠른 복구 영역 크기(100G)와 비교합니다.' },
+      { text: 'SQL*Plus에서 나와 점검 결과 남기기', hint: 'exit\necho "주말 점검: BACKUP VALIDATE CHECK LOGICAL로 손상 2블록(파일 7 블록 33012 CHECKSUM - ORDER_HIST, 파일 2 블록 12500 LOGICAL - CUST_MEMO) 발견, RECOVER CORRUPTION LIST로 복구, 재검사 깨끗함. 스토리지 점검 요청. Flashback Database ON, 보존 목표 1440분." > ~/weekend_check.txt', done: () => /33012/.test((node('/home/oracle/weekend_check.txt') || {}).txt || '') },
+    ],
+    field: '정기 점검에 BACKUP VALIDATE CHECK LOGICAL을 넣어 두면, 사용자가 그 블록을 읽어 오류를 보기 전에 손상을 찾을 수 있습니다. Flashback Database는 켜 두면 실수로 망가진 DB를 빠르게 되돌릴 수 있지만 빠른 복구 영역을 쓰고 쓰기 부하가 조금 늘어납니다. 그래서 켜기 전에 빠른 복구 영역 크기와 ESTIMATED_FLASHBACK_SIZE를 확인합니다.',
+    sources: ['rmangs', 'vbcorr', 'fbdoc', 'fbret', 'vfblog'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -9283,7 +9532,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 22) { makeWorld22(L.id - 210); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 19) { makeWorld19(L.id - 180); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 18) { makeWorld18(L.id - 170); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -9342,7 +9592,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
