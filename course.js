@@ -24,6 +24,7 @@
     { st: 15, part: 'dba', group: 'DBA', name: '멀티테넌트 기초', ids: range(141, 143) },
     { st: 16, part: 'dba', group: 'DBA', name: 'Data Guard 장애 전환', ids: range(151, 153) },
     { st: 17, part: 'dba', group: 'DBA', name: '셸 자동화와 스케줄러', ids: range(161, 163) },
+    { st: 18, part: 'dba', group: 'DBA', name: '계정 보안과 감사', ids: range(171, 173) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };

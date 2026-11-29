@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -8336,6 +8336,298 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   18단계. 계정 보안과 감사: 프로파일, 암호 만료, 계정 잠김 원인 찾기, 통합 감사 (레슨 171~173)
+   근거: SQL Language Reference 19c(CREATE PROFILE, ALTER USER), Security Guide 19c(기본 프로파일 값, 통합 감사 정책·미리 정의된 정책),
+   Database Reference 19c(DBA_USERS, DBA_PROFILES, UNIFIED_AUDIT_TRAIL, AUDIT_UNIFIED_ENABLED_POLICIES), Error Help(ORA-28000/28002/28007).
+   ===================================================================== */
+const KER_RES = ['COMPOSITE_LIMIT', 'SESSIONS_PER_USER', 'CPU_PER_SESSION', 'CPU_PER_CALL', 'LOGICAL_READS_PER_SESSION', 'LOGICAL_READS_PER_CALL', 'IDLE_TIME', 'CONNECT_TIME', 'PRIVATE_SGA'];
+const PW_RES = ['FAILED_LOGIN_ATTEMPTS', 'PASSWORD_LIFE_TIME', 'PASSWORD_REUSE_TIME', 'PASSWORD_REUSE_MAX', 'PASSWORD_VERIFY_FUNCTION', 'PASSWORD_LOCK_TIME', 'PASSWORD_GRACE_TIME', 'INACTIVE_ACCOUNT_TIME'];
+/* Security Guide 19c "Password Settings in the Default Profile" 표의 값 */
+function profs() {
+  const db = S.db;
+  if (!db.profiles) {
+    const d = {}; KER_RES.forEach(k => d[k] = 'UNLIMITED');
+    Object.assign(d, { FAILED_LOGIN_ATTEMPTS: '10', PASSWORD_LIFE_TIME: '180', PASSWORD_REUSE_TIME: 'UNLIMITED', PASSWORD_REUSE_MAX: 'UNLIMITED', PASSWORD_VERIFY_FUNCTION: 'NULL', PASSWORD_LOCK_TIME: '1', PASSWORD_GRACE_TIME: '7', INACTIVE_ACCOUNT_TIME: 'UNLIMITED' });
+    db.profiles = { DEFAULT: d };
+  }
+  return db.profiles;
+}
+function profLimit(u, res) { const P = profs(); const p = P[u.profile || 'DEFAULT'] || P.DEFAULT; const v = p[res]; return v === 'DEFAULT' ? P.DEFAULT[res] : v; }
+function expiryOf(n, u) {
+  if (u.auth !== 'PASSWORD' || n === 'SYS') return null;
+  if (u.expiry) return u.expiry;
+  const life = S.db.profiles ? profLimit(u, 'PASSWORD_LIFE_TIME') : '180';
+  if (life === 'UNLIMITED') return null;
+  return new Date((u.pwChanged || u.created).getTime() + parseFloat(life) * 86400e3);
+}
+VIEWS['DBA_USERS'] = { cols: VIEWS['DBA_USERS'].cols.concat([Dt('LAST_LOGIN')]),
+  rows: () => Object.keys(S.db.users).map(n => { const u = S.db.users[n]; return { USERNAME: n, USER_ID: u.id, ACCOUNT_STATUS: u.status, LOCK_DATE: u.lockDate, EXPIRY_DATE: expiryOf(n, u), DEFAULT_TABLESPACE: u.dts, TEMPORARY_TABLESPACE: u.tts, CREATED: u.created, PROFILE: u.profile || 'DEFAULT', AUTHENTICATION_TYPE: u.auth, ORACLE_MAINTAINED: u.om, LAST_LOGIN: u.lastLogin || null }; }) };
+VIEWS['DBA_PROFILES'] = { cols: [C('PROFILE', 128), C('RESOURCE_NAME', 32), C('RESOURCE_TYPE', 8), C('LIMIT', 128), C('COMMON', 3), C('INHERITED', 3), C('IMPLICIT', 3)],
+  rows: () => { const P = profs(); const r = []; for (const p of Object.keys(P)) for (const k of KER_RES.concat(PW_RES)) r.push({ PROFILE: p, RESOURCE_NAME: k, RESOURCE_TYPE: PW_RES.includes(k) ? 'PASSWORD' : 'KERNEL', LIMIT: P[p][k], COMMON: 'NO', INHERITED: 'NO', IMPLICIT: 'NO' }); return r; } };
+const AUD = () => S.db && S.db.aud;
+VIEWS['AUDIT_UNIFIED_ENABLED_POLICIES'] = { cols: [C('POLICY_NAME', 128), C('ENABLED_OPTION', 15), C('ENTITY_NAME', 128), C('ENTITY_TYPE', 7), C('SUCCESS', 3), C('FAILURE', 3)],
+  rows: () => { const A = AUD(); if (!A) return []; const r = [];
+    for (const e of A.enabled) {
+      const list = e.by || e.except;
+      if (!list) { r.push({ POLICY_NAME: e.pol, ENABLED_OPTION: 'BY USER', ENTITY_NAME: 'ALL USERS', ENTITY_TYPE: 'USER', SUCCESS: e.s ? 'YES' : 'NO', FAILURE: e.f ? 'YES' : 'NO' }); unverified('aud-all', '모든 사용자에게 켠 정책이 ENABLED_OPTION BY USER, ENTITY_NAME ALL USERS로 보이는 모습은 문서의 열 설명(BY USER, EXCEPT USER, BY GRANTED ROLE, INVALID)과 맞지만, 실제 화면 예시로는 확인하지 못했습니다.'); }
+      else for (const u of list) r.push({ POLICY_NAME: e.pol, ENABLED_OPTION: e.by ? 'BY USER' : 'EXCEPT USER', ENTITY_NAME: u, ENTITY_TYPE: 'USER', SUCCESS: e.s ? 'YES' : 'NO', FAILURE: e.f ? 'YES' : 'NO' });
+    }
+    return r; } };
+VIEWS['UNIFIED_AUDIT_TRAIL'] = { cols: [Dt('EVENT_TIMESTAMP'), C('DBUSERNAME', 128), C('OS_USERNAME', 128), C('USERHOST', 128), C('CLIENT_PROGRAM_NAME', 48), C('ACTION_NAME', 64), N('RETURN_CODE'), C('OBJECT_SCHEMA', 128), C('OBJECT_NAME', 128), C('UNIFIED_AUDIT_POLICIES', 4000), C('SQL_TEXT', 4000)],
+  rows: () => (AUD() ? AUD().trail : []).map(t => ({ EVENT_TIMESTAMP: t.at, DBUSERNAME: t.user, OS_USERNAME: t.os, USERHOST: t.host, CLIENT_PROGRAM_NAME: t.prog, ACTION_NAME: t.action, RETURN_CODE: t.rc, OBJECT_SCHEMA: t.schema || null, OBJECT_NAME: t.obj || null, UNIFIED_AUDIT_POLICIES: t.pol, SQL_TEXT: t.sql || null })) };
+
+function audOn(pol, user, ok) {
+  const A = AUD(); if (!A) return false;
+  return A.enabled.some(e => e.pol === pol && (ok ? e.s : e.f) && (!e.by || e.by.includes(user)) && (!e.except || !e.except.includes(user)));
+}
+function localProg() { return `sqlplus@${S.hn} (TNS V1-V3)`; }
+/* 접속 실패 횟수, 잠김, 유예 기간 경고, 마지막 접속 시각 */
+{ const old = tryConnect; tryConnect = function (c) {
+  const db = S.db;
+  if (!db || !db.profiles || c.priv || c.os) { const r = old(c); if (!r && S.sql) S.sql.loginAt = Date.now(); return r; }
+  const u = (c.user || '').toUpperCase(); const x = db.users[u];
+  if (x && x.auth === 'PASSWORD' && db.state === 'OPEN') {
+    if (x.pass !== c.pass) {
+      if (!/LOCKED/.test(x.status)) {
+        x.failed = (x.failed || 0) + 1; const lim = profLimit(x, 'FAILED_LOGIN_ATTEMPTS');
+        if (lim !== 'UNLIMITED' && x.failed >= +lim) { x.status = /^EXPIRED/.test(x.status) ? x.status + ' & LOCKED(TIMED)' : 'LOCKED(TIMED)'; x.lockDate = new Date(); }
+      }
+      if (audOn('ORA_LOGON_FAILURES', u, false)) db.aud.trail.push({ at: new Date(), user: u, os: S.user, host: S.hn, prog: localProg(), action: 'LOGON', rc: 1017, pol: 'ORA_LOGON_FAILURES' });
+      return old(c);
+    }
+    if (x.status === 'EXPIRED(GRACE)') {
+      const r = old(c); if (r) return r;
+      const days = Math.max(1, Math.ceil((expiryOf(u, x) - Date.now()) / 86400e3));
+      print(`ERROR:\nORA-28002: the password will expire within ${days} days\n\n\n`);
+      unverified('w28002', 'ORA-28002 경고를 받고도 접속은 됩니다(CREATE PROFILE 문서: 유예 기간에는 경고를 보내고 로그인을 허용). 19c 화면의 정확한 문구는 확인하지 못했습니다. 최신 Error Help의 문구는 "string is not unlimited. The password will expire within string days." 입니다.');
+      S.ev.warn28002 = true; S.sql.loginAt = Date.now(); x.lastLogin = new Date(); return r;
+    }
+  }
+  const r = old(c);
+  if (!r) { if (S.sql) S.sql.loginAt = Date.now(); if (x) { x.lastLogin = new Date(); x.failed = 0; } }
+  return r;
+}; }
+
+/* 감사 기록: 켜 둔 정책의 동작이 실행되면 남긴다(정책은 사용자가 다시 접속한 뒤부터 적용) */
+function audRecord(sql, err) {
+  const A = AUD(); const me = S.sql; if (!A || !me || !me.conn) return;
+  const user = me.priv === 'SYSDBA' ? 'SYS' : me.user; const U = sql.toUpperCase();
+  const rc = err ? +(((err.msg || '').match(/ORA-(\d+)/) || [])[1] || 1) : 0;
+  for (const e of A.enabled) {
+    const p = A.policies[e.pol]; if (!p || !p.custom) continue;
+    if (e.by && !e.by.includes(user)) continue; if (e.except && e.except.includes(user)) continue;
+    if ((me.loginAt || 0) < e.at) continue;
+    if (rc ? !e.f : !e.s) continue;
+    for (const it of p.items) {
+      if (!U.startsWith(it.action)) continue;
+      let schema = null, obj = null;
+      if (it.obj) {
+        const [o, t] = it.obj.split('.'); const re = new RegExp(`\\b(${o}\\.)?${t}\\b`);
+        const mm = re.exec(U); if (!mm || (!mm[1] && (me.schema || me.user) !== o)) continue;
+        schema = o; obj = t;
+      }
+      A.trail.push({ at: new Date(), user, os: S.user, host: S.hn, prog: localProg(), action: it.action, rc, schema, obj, pol: e.pol, sql });
+      S.ev.audited = e.pol;
+      break;
+    }
+  }
+}
+/* 배치 서버가 틀린 암호로 계속 재시도하는 상황(레슨 2) */
+function batchTick() {
+  const db = S.db; if (!db || !db.batchRetry) return;
+  const f = lookup('/home/oracle/to_batch.txt'); if (f && f.node && /batch01/i.test(f.node.txt || '')) { db.batchFixed = true; return; }
+  const x = db.users.APP_BATCH; if (x.status !== 'OPEN' || !x.unlockAt || Date.now() - x.unlockAt < 0) return;
+  const t0 = Date.now();
+  for (let i = 0; i < 10; i++) db.aud.trail.push({ at: new Date(t0 - (10 - i) * 1500), user: 'APP_BATCH', os: 'batch', host: 'batch01', prog: 'JDBC Thin Client', action: 'LOGON', rc: 1017, pol: 'ORA_LOGON_FAILURES' });
+  x.status = 'LOCKED(TIMED)'; x.lockDate = new Date(t0 - 1000); x.failed = 10; x.relocked = true;
+}
+function sql18(sql, raw) {
+  const db = S.db, ev = S.ev, me = S.sql; if (!db.profiles) return undefined;
+  const U = sql.toUpperCase(); let m;
+  const limits = (s) => { const o = {}; const re = /(\w+)\s+(UNLIMITED|DEFAULT|NULL|\d+(?:\.\d+)?|\w+)/gi; let k; while ((k = re.exec(s))) { const r = k[1].toUpperCase(); if (!KER_RES.includes(r) && !PW_RES.includes(r)) throw new SqlErr('ORA-00922: missing or invalid option', raw.toUpperCase().indexOf(r)); o[r] = k[2].toUpperCase(); } return o; };
+  if ((m = /^CREATE PROFILE (\w+) LIMIT (.+)$/i.exec(sql))) {
+    needOpen(); needDba(); const n = m[1].toUpperCase(); const P = profs();
+    if (P[n]) { unverified('prof-err', 'ORA-02379 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-02379: profile ${n} already exists`, raw.toUpperCase().indexOf(n)); }
+    const o = limits(m[2]); const p = {}; KER_RES.concat(PW_RES).forEach(k => p[k] = 'DEFAULT'); Object.assign(p, o); P[n] = p;
+    ev.ddl = { kind: 'create-profile', name: n }; return '\nProfile created.\n\n';
+  }
+  if ((m = /^ALTER PROFILE (\w+) LIMIT (.+)$/i.exec(sql))) {
+    needOpen(); needDba(); const n = m[1].toUpperCase(); const P = profs();
+    if (!P[n]) { unverified('prof-err', 'ORA-02380 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-02380: profile ${n} does not exist`, raw.toUpperCase().indexOf(n)); }
+    Object.assign(P[n], limits(m[2])); ev.ddl = { kind: 'alter-profile', name: n }; return '\nProfile altered.\n\n';
+  }
+  if ((m = /^ALTER USER (\w+) (.*)$/i.exec(sql))) {
+    const u = m[1].toUpperCase(); const x = db.users[u]; if (!x) return undefined;
+    let rest = m[2]; let out;
+    const pm = /\bPROFILE (\w+)/i.exec(rest);
+    if (pm) {
+      needOpen(); needDba(); const pn = pm[1].toUpperCase();
+      if (!profs()[pn]) { unverified('prof-err', 'ORA-02380 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-02380: profile ${pn} does not exist`, raw.toUpperCase().indexOf(pn, raw.toUpperCase().indexOf('PROFILE'))); }
+      x.profile = pn; rest = rest.replace(pm[0], '').trim(); ev.profileSet = { user: u, profile: pn };
+    }
+    const idm = /IDENTIFIED BY ("[^"]+"|[^\s]+)/i.exec(rest);
+    if (idm) {
+      const np = idm[1].replace(/^"|"$/g, '');
+      const both = profLimit(x, 'PASSWORD_REUSE_MAX') === 'UNLIMITED' && profLimit(x, 'PASSWORD_REUSE_TIME') === 'UNLIMITED';
+      if (!both && (x.pwHist || []).concat([x.pass]).includes(np)) { needOpen(); throw new SqlErr('ORA-28007: The password cannot be reused.', raw.indexOf(idm[1])); }
+    }
+    const prevPass = x.pass;
+    if (rest) out = window.__oldExec18(`ALTER USER ${m[1]} ${rest}`, raw); else out = '\nUser altered.\n\n';
+    if (idm) { x.pwHist = (x.pwHist || []).concat([prevPass]).slice(-10); x.pwChanged = new Date(); x.expiry = null; x.status = x.status.replace(/^EXPIRED(\(GRACE\))?( & )?/, '') || 'OPEN'; if (!x.status) x.status = 'OPEN'; ev.pwChanged = u; }
+    if (/ACCOUNT UNLOCK/i.test(rest)) { x.failed = 0; x.unlockAt = Date.now(); ev.unlocked = u; }
+    return out;
+  }
+  if ((m = /^CREATE AUDIT POLICY (\w+) ACTIONS (.+)$/i.exec(sql))) {
+    needOpen(); needDba(); const n = m[1].toUpperCase(); const A = AUD();
+    if (A.policies[n]) { unverified('aud-err', 'ORA-46358 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-46358: Audit policy ${n} already exists.`, raw.toUpperCase().indexOf(n)); }
+    const items = [];
+    for (const part of m[2].split(/\s*,\s*/)) {
+      const k = /^(\w+(?: \w+)?)(?: ON ([\w.]+))?$/i.exec(part.trim());
+      if (!k) throw new SqlErr('ORA-00922: missing or invalid option', raw.toUpperCase().indexOf(part.trim().toUpperCase()));
+      let obj = k[2] ? k[2].toUpperCase() : null; if (obj && !obj.includes('.')) obj = (me.schema || me.user) + '.' + obj;
+      if (obj && !db.tables[obj]) throw new SqlErr('ORA-00942: table or view does not exist', raw.toUpperCase().indexOf(k[2].toUpperCase()));
+      items.push({ action: k[1].toUpperCase(), obj });
+    }
+    A.policies[n] = { custom: true, items }; ev.ddl = { kind: 'create-audit', name: n };
+    return '\nAudit policy created.\n\n';
+  }
+  if ((m = /^AUDIT POLICY (\w+)(?: (BY|EXCEPT) ([\w ,]+?))?(?: WHENEVER (NOT )?SUCCESSFUL)?$/i.exec(sql))) {
+    needOpen(); needDba(); const n = m[1].toUpperCase(); const A = AUD();
+    if (!A.policies[n]) { unverified('aud-err', 'ORA-46357 문구는 확인하지 못했습니다.'); throw new SqlErr(`ORA-46357: Audit policy ${n} not found.`, raw.toUpperCase().indexOf(n)); }
+    const list = m[3] ? m[3].toUpperCase().split(/\s*,\s*/) : null;
+    for (const u of list || []) if (!db.users[u]) throw new SqlErr(`ORA-01918: user '${u}' does not exist`, raw.toUpperCase().indexOf(u));
+    const w = /WHENEVER/i.test(sql) ? (m[4] ? 'f' : 's') : 'both';
+    A.enabled = A.enabled.filter(e => e.pol !== n);
+    A.enabled.push({ pol: n, by: m[2] && /BY/i.test(m[2]) ? list : null, except: m[2] && /EXCEPT/i.test(m[2]) ? list : null, s: w !== 'f', f: w !== 's', at: Date.now() });
+    ev.ddl = { kind: 'audit', name: n }; return '\nAudit succeeded.\n\n';
+  }
+  if ((m = /^NOAUDIT POLICY (\w+)$/i.exec(sql))) {
+    needOpen(); needDba(); const n = m[1].toUpperCase(); const A = AUD(); A.enabled = A.enabled.filter(e => e.pol !== n); ev.ddl = { kind: 'noaudit', name: n }; return '\nNoaudit succeeded.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; window.__oldExec18 = old; execSql = function (sql, raw) {
+  if (!S.db || !S.db.profiles) return old(sql, raw);
+  batchTick();
+  let r, err = null;
+  try { r = sql18(sql, raw); if (r === undefined) r = old(sql, raw); } catch (e) { err = e; }
+  if (!err || err instanceof SqlErr) audRecord(sql, err);
+  if (err) throw err;
+  return r;
+}; }
+
+function makeWorld18(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall', db = S.db; const now = new Date();
+  const past = (dd, h, m) => { const x = ago(dd, h, m); return x <= now ? x : ago(dd + 1, h, m); };
+  profs();
+  db.aud = { policies: { ORA_SECURECONFIG: { custom: false, items: [] }, ORA_LOGON_FAILURES: { custom: false, items: [{ action: 'LOGON' }] } },
+    enabled: [{ pol: 'ORA_SECURECONFIG', s: true, f: true, at: 0 }, { pol: 'ORA_LOGON_FAILURES', s: false, f: true, at: 0 }], trail: [] };
+  const T = db.aud.trail;
+  T.push({ at: past(3, 23, 12), user: 'SYSTEM', os: 'oracle', host: 'dbserver02', prog: 'sqlplus@dbserver02 (TNS V1-V3)', action: 'LOGON', rc: 1017, pol: 'ORA_LOGON_FAILURES' });
+  if (lid === 1) {
+    const x = db.users.APP; x.created = ago(400, 10, 0); x.pwChanged = ago(184, 14, 0); x.status = 'EXPIRED(GRACE)'; x.expiry = new Date(now.getTime() + 4.6 * 86400e3);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 앱 운영 최과장 (메신저)\n- 어제부터 WAS 로그에 아래 경고가 계속 찍힙니다. 아직 서비스는 정상입니다.\n    ORA-28002: the password will expire within 5 days\n- 앱 접속 계정: APP / App#2026 (WAS 연결 풀에 들어 있음)\n\n[합의] 보안 담당 정대리와 정한 서비스 계정 정책\n- 앱이 쓰는 서비스 계정은 암호가 자동으로 만료되지 않게 한다(PASSWORD_LIFE_TIME UNLIMITED).\n- 대신 반기마다 앱 담당과 날짜를 잡아 직접 암호를 바꾼다.\n- 연속 실패 잠금은 그대로 둔다(FAILED_LOGIN_ATTEMPTS 10, PASSWORD_LOCK_TIME 1).\n- 이번에 바꿀 새 암호: App#2611 (최과장이 WAS 설정을 같은 시각에 바꾸기로 함)\n`, { mt: new Date(now.getTime() - 25 * 60e3) }));
+  }
+  if (lid === 2) {
+    const x = db.users.APP_BATCH; x.status = 'LOCKED(TIMED)'; x.failed = 10;
+    const b = past(0, 7, 11); x.lockDate = new Date(b.getTime() + 15e3);
+    T.push({ at: past(1, 14, 3), user: 'APP', os: 'tomcat', host: 'was01', prog: 'JDBC Thin Client', action: 'LOGON', rc: 1017, pol: 'ORA_LOGON_FAILURES' });
+    for (let i = 0; i < 10; i++) T.push({ at: new Date(b.getTime() + i * 1500), user: 'APP_BATCH', os: 'batch', host: 'batch01', prog: 'JDBC Thin Client', action: 'LOGON', rc: 1017, pol: 'ORA_LOGON_FAILURES' });
+    db.batchRetry = true;
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[장애] 배치 운영 최주임 (전화 메모)\n- 아침 7시 배치부터 APP_BATCH 계정으로 접속이 안 됩니다. ORA-28000: The account is locked.\n- 우리는 암호를 바꾼 적이 없습니다. 일단 잠금만 풀어 주세요.\n- 참고: 어젯밤에 batch01 서버에 새 정산 프로그램을 배포했습니다(배치팀 내부 작업).\n`, { mt: new Date(now.getTime() - 30 * 60e3) }));
+  }
+  if (lid === 3) {
+    const dev = (n, id, pass, last) => { db.users[n] = { id, status: 'OPEN', dts: 'USERS', tts: 'TEMP', created: ago(420, 10, 0), profile: 'DEFAULT', auth: 'PASSWORD', om: 'N', pass, lockDate: null, expiry: null, privs: new Set(['CREATE SESSION']), roles: new Set(), obj: [['APP', 'ORDER_HIST', 'SELECT'], ['APP', 'CUSTOMER', 'SELECT']], quota: {}, lastLogin: last, pwChanged: ago(60, 10, 0) }; };
+    dev('KIM_DEV', 121, 'Kim#Dev1', past(0, 9, 3)); dev('LEE_DEV', 122, 'Lee#Dev1', ago(3, 18, 40)); dev('PARK_DEV', 123, 'Park#Dev1', ago(131, 17, 55));
+    db.users.APP.lastLogin = past(0, 6, 2); db.users.APP_BATCH.lastLogin = past(0, 7, 0);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[보안 점검 결과] 정보보안팀 정대리 (메일)\n1. 개인 계정(KIM_DEV, LEE_DEV, PARK_DEV)이 기본 프로파일(DEFAULT)을 씁니다. 아래 개인 계정 정책을 적용해 주세요.\n   프로파일 이름 DEV_USER\n   - 연속 5번 틀리면 잠금 (FAILED_LOGIN_ATTEMPTS 5)\n   - 암호 사용 기간 90일 (PASSWORD_LIFE_TIME 90)\n   - 같은 암호 재사용 제한: 365일, 5번 (PASSWORD_REUSE_TIME 365, PASSWORD_REUSE_MAX 5)\n   - 90일 동안 접속이 없으면 잠금 (INACTIVE_ACCOUNT_TIME 90)\n2. 90일 넘게 접속하지 않은 개인 계정은 지금 잠가 주세요(퇴사·전보 확인은 인사팀이 따로 함).\n3. 고객 정보 테이블 APP.CUSTOMER를 누가 조회하는지 남겨 주세요. 앱 서비스 계정(APP, APP_BATCH)은 양이 많아 빼 주세요.\n4. 감사 기록이 실제로 남는지 개인 계정으로 한 번 시험해 주세요. (KIM_DEV 암호는 Kim#Dev1, 본인 동의받음)\n`, { mt: new Date(now.getTime() - 40 * 60e3) }));
+  }
+}
+Object.assign(SRC, {
+  crprof: ['SQL Language Reference 19c · CREATE PROFILE (암호 매개변수, UNLIMITED, DEFAULT)', D19 + 'sqlrf/CREATE-PROFILE.html'],
+  altuser: ['SQL Language Reference 19c · ALTER USER (PROFILE, PASSWORD EXPIRE)', D19 + 'sqlrf/ALTER-USER.html'],
+  segpwd: ['Security Guide 19c · Using a Password Management Policy (기본 프로파일 값, ACCOUNT LOCK/UNLOCK)', 'https://docs.oracle.com/pls/topic/lookup?ctx=en/database/oracle/oracle-database/19/refrn&id=DBSEG567'],
+  dbausers: ['Database Reference 19c · DBA_USERS (ACCOUNT_STATUS 값, LAST_LOGIN)', D19 + 'refrn/DBA_USERS.html'],
+  dbaprof: ['Database Reference 19c · DBA_PROFILES', D19 + 'refrn/DBA_PROFILES.html'],
+  err28002: ['Oracle Error Help · ORA-28002', 'https://docs.oracle.com/en/error-help/db/ora-28002/'],
+  audpre: ['Security Guide 19c · Auditing Activities with the Predefined Unified Audit Policies (ORA_LOGON_FAILURES 등)', D19 + 'dbseg/auditing-activities-predefined-unified-audit-policies.html'],
+  audcr: ['Security Guide 19c · Syntax for Creating a Custom Unified Audit Policy', D19 + 'dbseg/syntax-creating-custom-unified-audit-policy.html'],
+  audon: ['Security Guide 19c · Enabling and Applying Unified Audit Policies to Users and Roles (AUDIT POLICY, BY, EXCEPT)', D19 + 'dbseg/enabling-and-applying-unified-audit-policies-users-and-roles.html'],
+  uatrail: ['Database Reference 19c · UNIFIED_AUDIT_TRAIL', D19 + 'refrn/UNIFIED_AUDIT_TRAIL.html'],
+  uaen: ['Database Reference 19c · AUDIT_UNIFIED_ENABLED_POLICIES', D19 + 'refrn/AUDIT_UNIFIED_ENABLED_POLICIES.html'],
+});
+const pLim = (p, k) => { const P = S.db.profiles; return P && P[p] ? P[p][k] : undefined; };
+LESSONS.push(
+  { id: 171, stage: 18, title: '"암호가 곧 만료됩니다" 경고와 서비스 계정 프로파일', short: '암호 만료', start: 'oracle',
+    who: '앱 운영 최과장 (메신저)',
+    situation: '앱 로그에 ORA-28002 경고가 찍힌다는 연락입니다. 아직은 접속이 되지만, 며칠 뒤 만료되면 앱 전체가 DB에 못 붙습니다. 요청과 보안 담당과 합의한 정책은 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '요청 메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: '앱 계정으로 접속해 경고를 직접 보기', hint: 'sqlplus app/App#2026', done: ev => !!ev.warn28002,
+        why: '경고가 나와도 접속은 됩니다. CREATE PROFILE 문서(19c)는 PASSWORD_GRACE_TIME을 "유예 기간이 시작된 뒤 경고를 보내면서 로그인을 허용하는 날 수"로 설명합니다. 유예 기간까지 지나면 ORA-28001(계정이 만료되어 암호를 바꿔야 함)이 나며, 암호를 바꾸기 전에는 일을 할 수 없습니다.' },
+      { text: 'SYSDBA로 바꿔 업무 계정의 상태와 만료일 보기', hint: "conn / as sysdba\ncol username format a12\ncol profile format a10\nselect username, account_status, expiry_date, profile from dba_users where oracle_maintained = 'N';", done: ev => inSysdba() && qsel(ev, 'DBA_USERS') && rowsHave(ev, 'ACCOUNT_STATUS', 'EXPIRED(GRACE)'),
+        why: 'APP가 <code>EXPIRED(GRACE)</code>입니다(DBA_USERS의 ACCOUNT_STATUS 값 중 하나). 프로파일은 DEFAULT입니다. 업무 계정을 만들 때 프로파일을 따로 정하지 않으면 DEFAULT를 씁니다.' },
+      { text: 'DEFAULT 프로파일의 암호 규칙 보기', hint: "col resource_name format a25\ncol limit format a12\nselect resource_name, limit from dba_profiles where profile = 'DEFAULT' and resource_type = 'PASSWORD';", done: ev => qsel(ev, 'DBA_PROFILES'),
+        why: 'PASSWORD_LIFE_TIME 180(일), PASSWORD_GRACE_TIME 7(일), FAILED_LOGIN_ATTEMPTS 10, PASSWORD_LOCK_TIME 1(일). Security Guide 19c의 기본 프로파일 표와 같습니다. APP는 180일 넘게 암호를 바꾸지 않아 유예 기간에 들어갔습니다. 암호 관련 제한은 RESOURCE_LIMIT 매개변수와 상관없이 늘 적용됩니다(CREATE PROFILE 문서).' },
+      { text: '합의한 정책대로 서비스 계정용 프로파일 만들기', hint: 'create profile app_svc limit password_life_time unlimited failed_login_attempts 10 password_lock_time 1;', done: () => pLim('APP_SVC', 'PASSWORD_LIFE_TIME') === 'UNLIMITED',
+        why: '<code>UNLIMITED</code>는 "그 매개변수에 제한을 두지 않는다"는 뜻입니다. 적지 않은 항목은 <code>DEFAULT</code>가 되어 DEFAULT 프로파일 값을 따릅니다(CREATE PROFILE 문서). 만료를 없애는 대신 사람이 정기적으로 바꾸는 것까지가 합의 내용이라는 점을 기록해 둡니다.' },
+      { text: 'APP 계정에 새 프로파일 지정하기', hint: 'alter user app profile app_svc;', done: () => S.db.users.APP.profile === 'APP_SVC',
+        why: 'ALTER USER 문서: 프로파일을 바꾸면 그 사용자의 다음 세션부터 새 프로파일의 제한을 받습니다.' },
+      { text: '앱 담당과 맞춘 시각에 새 암호로 바꾸기', hint: 'alter user app identified by App#2611;', done: () => S.db.users.APP.pass === 'App#2611',
+        why: '암호를 바꾸면 유예 상태가 끝납니다. 앱의 연결 풀은 바뀐 암호를 모르므로, 같은 시각에 최과장이 WAS 설정을 바꾸지 않으면 새 연결부터 ORA-01017이 납니다. 그래서 암호 변경은 늘 앱 담당과 시각을 맞춰서 합니다.' },
+      { text: '상태와 만료일이 바뀌었는지 확인하기', hint: "select username, account_status, expiry_date, profile from dba_users where username = 'APP';", done: ev => qsel(ev, 'DBA_USERS') && rowsHave(ev, 'ACCOUNT_STATUS', 'OPEN') && S.db.users.APP.profile === 'APP_SVC' && S.db.users.APP.pass === 'App#2611' },
+    ],
+    field: '서비스 계정의 암호 만료는 "어느 날 갑자기 앱 전체가 DB에 못 붙는" 장애로 이어지기 쉽습니다. 그래서 업무 계정은 만들 때부터 용도에 맞는 프로파일(서비스용, 개인용)을 지정하고, 매주 DBA_USERS에서 EXPIRY_DATE가 가까운 계정과 EXPIRED(GRACE) 계정을 뽑아 담당자에게 미리 알립니다. 만료를 없애는 정책은 보안 담당과 합의해 기록을 남기고 정합니다.',
+    sources: ['dbausers', 'dbaprof', 'crprof', 'altuser', 'segpwd', 'err28002'] },
+
+  { id: 172, stage: 18, title: '자꾸 잠기는 계정: 누가 틀린 암호로 접속하나', short: '잠김 원인', start: 'oracle',
+    who: '배치 운영 최주임 (전화)',
+    situation: '"APP_BATCH가 잠겼어요. 우리는 암호를 바꾼 적이 없으니 풀어만 주세요." 메모는 ~/handover.txt에 있습니다. 풀어 주는 것은 쉽지만, 왜 잠겼는지 모르고 풀면 다시 잠깁니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 계정 상태 보기', hint: "sqlplus / as sysdba\ncol username format a12\nselect username, account_status, lock_date, profile from dba_users where username = 'APP_BATCH';", done: ev => qsel(ev, 'DBA_USERS') && rowsHave(ev, 'ACCOUNT_STATUS', 'LOCKED(TIMED)'),
+        why: '<code>LOCKED(TIMED)</code>는 정해진 횟수만큼 연속으로 틀려 잠긴 상태입니다(DBA_USERS 문서). DEFAULT 프로파일이면 10번 틀리면 1일(PASSWORD_LOCK_TIME) 동안 잠깁니다. 사람이 손으로 잠근 것은 <code>LOCKED</code>로 보입니다.' },
+      { text: '요청대로 일단 잠금 풀기', hint: 'alter user app_batch account unlock;', done: ev => ev.unlocked === 'APP_BATCH' },
+      { text: '잠시 뒤 상태를 다시 보기', hint: "select username, account_status, lock_date from dba_users where username = 'APP_BATCH';", done: ev => qsel(ev, 'DBA_USERS') && !!S.db.users.APP_BATCH.relocked,
+        why: '벌써 다시 <code>LOCKED(TIMED)</code>입니다. 어딘가에서 틀린 암호로 계속 접속을 시도하고 있습니다. 원인을 찾지 않고 풀어 주기만 하면 이 일이 하루 종일 반복됩니다.' },
+      { text: '접속 실패를 감사하는 정책이 켜져 있는지 보기', hint: 'col policy_name format a20\ncol entity_name format a12\nselect policy_name, enabled_option, entity_name, success, failure from audit_unified_enabled_policies;', done: ev => qsel(ev, 'AUDIT_UNIFIED_ENABLED_POLICIES'),
+        why: '<code>ORA_LOGON_FAILURES</code>가 FAILURE YES로 켜져 있습니다. Security Guide 19c: 이 미리 정의된 정책은 새로 만든 데이터베이스에서 기본으로 켜져 있고, 실패한 로그온을 기록합니다.' },
+      { text: '감사 기록에서 실패한 접속이 어디서 왔는지 찾기', hint: "set linesize 160\nset pagesize 100\ncol dbusername format a10\ncol os_username format a8\ncol userhost format a10\ncol client_program_name format a20\nselect to_char(event_timestamp, 'MM-DD HH24:MI:SS') t, dbusername, os_username, userhost, client_program_name, return_code from unified_audit_trail where action_name = 'LOGON' and return_code = 1017 order by event_timestamp;", done: ev => qsel(ev, 'UNIFIED_AUDIT_TRAIL') && rowsHave(ev, 'USERHOST', 'batch01'),
+        why: 'APP_BATCH의 실패는 모두 <code>batch01</code> 서버의 OS 사용자 batch, 프로그램 JDBC Thin Client에서 왔습니다. RETURN_CODE 1017은 ORA-01017(암호 틀림)입니다. 어젯밤 batch01에 배포한 새 프로그램이 틀린 암호를 갖고 있을 가능성이 큽니다. 다른 줄(SYSTEM, APP)은 시각과 횟수로 보아 이번 일과 관계없는 한두 번의 실수입니다.' },
+      { text: '배치팀에 보낼 메모를 파일로 남기기', hint: 'exit\necho "APP_BATCH 잠김 원인: batch01 서버의 batch 사용자가 JDBC 프로그램으로 틀린 암호를 반복 사용(ORA-01017). 어젯밤 배포한 새 정산 프로그램의 DB 암호 설정을 확인해 주세요." > ~/to_batch.txt', done: () => /batch01/i.test((node('/home/oracle/to_batch.txt') || {}).txt || ''),
+        why: '근거(서버, OS 사용자, 프로그램, 시각)를 함께 보내야 상대 팀이 바로 찾습니다. (실습: 배치팀이 곧 새 프로그램의 설정 파일에서 잘못된 암호를 고쳤다고 답했다고 가정합니다.)' },
+      { text: '원인이 고쳐진 뒤 다시 풀고, 이번에는 열린 채로 있는지 확인하기', hint: "sqlplus / as sysdba\nalter user app_batch account unlock;\nselect username, account_status, lock_date from dba_users where username = 'APP_BATCH';", done: ev => qsel(ev, 'DBA_USERS') && rowsHave(ev, 'ACCOUNT_STATUS', 'OPEN') && !!S.db.batchFixed },
+    ],
+    field: 'ORA-28000 문의가 오면 "풀어 주기 → 원인 찾기"가 아니라 "원인 찾기 → 고치기 → 풀어 주기" 순서로 갑니다. 원인을 찾는 데는 UNIFIED_AUDIT_TRAIL(어느 서버, 어느 OS 사용자, 어느 프로그램)과 리스너 로그(접속해 온 주소)를 씁니다. 잠김을 피하려고 FAILED_LOGIN_ATTEMPTS를 UNLIMITED로 바꾸면 암호를 무한정 시도할 수 있게 되므로, 보안 담당과 합의 없이 바꾸지 않습니다.',
+    sources: ['dbausers', 'segpwd', 'audpre', 'uatrail', 'uaen', 'err28000'] },
+
+  { id: 173, stage: 18, title: '졸업 미션: 보안 점검 지적 사항 처리', short: '졸업 미션', start: 'oracle',
+    who: '정보보안팀 정대리 (메일)',
+    situation: '정기 보안 점검에서 세 가지가 지적됐습니다. 메일은 ~/handover.txt에 있습니다. 개인 계정 정책 적용, 오래 안 쓴 계정 잠금, 고객 정보 조회 감사까지 처리하고 실제로 기록이 남는지 시험합니다.',
+    tasks: [
+      { text: '메일 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 업무 계정의 프로파일과 마지막 접속 시각 보기', hint: "sqlplus / as sysdba\ncol username format a10\ncol profile format a10\nselect username, account_status, profile, last_login from dba_users where oracle_maintained = 'N' order by username;", done: ev => qsel(ev, 'DBA_USERS') && rowsHave(ev, 'USERNAME', 'PARK_DEV'),
+        why: 'LAST_LOGIN은 마지막으로 접속한 시각입니다(DBA_USERS 문서. SYSDBA 같은 관리자 접속은 채우지 않음). PARK_DEV는 넉 달 넘게 접속하지 않았습니다.' },
+      { text: '개인 계정용 프로파일 DEV_USER 만들기', hint: 'create profile dev_user limit failed_login_attempts 5 password_life_time 90 password_reuse_time 365 password_reuse_max 5 inactive_account_time 90;', done: () => pLim('DEV_USER', 'FAILED_LOGIN_ATTEMPTS') === '5' && pLim('DEV_USER', 'PASSWORD_LIFE_TIME') === '90' && pLim('DEV_USER', 'PASSWORD_REUSE_TIME') === '365' && pLim('DEV_USER', 'PASSWORD_REUSE_MAX') === '5' && pLim('DEV_USER', 'INACTIVE_ACCOUNT_TIME') === '90',
+        why: 'PASSWORD_REUSE_TIME과 PASSWORD_REUSE_MAX는 함께 지정해야 합니다(CREATE PROFILE 문서). INACTIVE_ACCOUNT_TIME은 접속이 없는 날이 이만큼 이어지면 계정을 잠급니다. 최솟값은 15일입니다.' },
+      { text: '개인 계정 세 개에 프로파일 지정하기', hint: 'alter user kim_dev profile dev_user;\nalter user lee_dev profile dev_user;\nalter user park_dev profile dev_user;', done: () => ['KIM_DEV', 'LEE_DEV', 'PARK_DEV'].every(u => S.db.users[u].profile === 'DEV_USER') },
+      { text: '90일 넘게 접속하지 않은 계정 잠그기', hint: 'alter user park_dev account lock;', done: () => /LOCKED/.test(S.db.users.PARK_DEV.status) && !/LOCKED/.test(S.db.users.KIM_DEV.status) && !/LOCKED/.test(S.db.users.LEE_DEV.status),
+        why: '지우지(DROP USER) 않고 잠급니다. 그 계정이 가진 객체나 권한이 어디에 쓰이는지 모르는 상태에서 지우면 되돌리기 어렵습니다. 잠근 계정은 DBA_USERS에서 <code>LOCKED</code>로 보입니다.' },
+      { text: 'APP.CUSTOMER 조회를 기록하는 감사 정책 만들기', hint: 'create audit policy cust_read_pol actions select on app.customer;', done: () => !!(S.db.aud.policies.CUST_READ_POL),
+        why: '<code>CREATE AUDIT POLICY 이름 ACTIONS 동작 ON 객체</code>(Security Guide 19c). 만들기만 해서는 기록되지 않고, AUDIT POLICY로 켜야 합니다.' },
+      { text: '앱 서비스 계정을 빼고 정책 켜기', hint: 'audit policy cust_read_pol except app, app_batch;', done: () => S.db.aud.enabled.some(e => e.pol === 'CUST_READ_POL' && e.except && e.except.includes('APP') && e.except.includes('APP_BATCH')),
+        why: '<code>EXCEPT</code>는 적은 사용자만 빼고 모두에게 적용합니다. BY, BY USERS WITH GRANTED ROLES, EXCEPT 중 하나만 쓸 수 있습니다. 정책은 대상 사용자가 다시 접속한 세션부터 적용됩니다(Security Guide 19c).' },
+      { text: '켜진 정책 확인하기', hint: "col policy_name format a15\ncol entity_name format a10\nselect policy_name, enabled_option, entity_name, success, failure from audit_unified_enabled_policies where policy_name = 'CUST_READ_POL';", done: ev => qsel(ev, 'AUDIT_UNIFIED_ENABLED_POLICIES') && rowsHave(ev, 'ENABLED_OPTION', 'EXCEPT USER') },
+      { text: '개인 계정으로 접속해 고객 테이블을 조회해 보기', hint: 'conn kim_dev/Kim#Dev1\nselect count(*) from app.customer;', done: () => S.db.aud.trail.some(t => t.pol === 'CUST_READ_POL' && t.user === 'KIM_DEV') },
+      { text: 'SYSDBA로 돌아와 감사 기록 확인하기', hint: "conn / as sysdba\nset linesize 160\ncol dbusername format a10\ncol object_name format a10\ncol unified_audit_policies format a15\ncol sql_text format a35\nselect to_char(event_timestamp, 'MM-DD HH24:MI:SS') t, dbusername, action_name, object_name, unified_audit_policies, sql_text from unified_audit_trail where unified_audit_policies = 'CUST_READ_POL';", done: ev => inSysdba() && qsel(ev, 'UNIFIED_AUDIT_TRAIL') && rowsHave(ev, 'DBUSERNAME', 'KIM_DEV'),
+        why: '누가(DBUSERNAME), 언제, 어떤 문장(SQL_TEXT)으로 고객 테이블을 읽었는지 남았습니다. 이 결과를 보안팀 회신에 붙입니다.' },
+    ],
+    field: '감사는 "많이 켤수록 좋다"가 아닙니다. 기록이 쌓이는 만큼 SYSAUX 공간과 성능을 쓰므로, 이 레슨처럼 꼭 필요한 대상(민감한 테이블, 관리 작업, 로그인 실패)만 정하고, 보관 기간을 정해 DBMS_AUDIT_MGMT로 정리합니다. 개인 계정과 서비스 계정은 프로파일을 나누고, 퇴사·전보로 쓰지 않게 된 계정은 인사 정보와 맞춰 주기적으로 잠급니다.',
+    sources: ['crprof', 'altuser', 'dbausers', 'audcr', 'audon', 'uaen', 'uatrail'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -8350,7 +8642,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 17) { makeWorld17(L.id - 160); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; S.lastBatch = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 18) { makeWorld18(L.id - 170); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 17) { makeWorld17(L.id - 160); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; S.lastBatch = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 16) { makeWorld16(L.id - 150); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 15) { makeWorld15(L.id - 140); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 14) { makeWorld14(L.id - 130); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -8405,7 +8698,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
