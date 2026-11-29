@@ -30,6 +30,7 @@
     { st: 21, part: 'dba', group: 'DBA', name: 'AutoUpgrade 업그레이드', ids: range(201, 203) },
     { st: 22, part: 'dba', group: 'DBA', name: '블록 손상과 Flashback Database', ids: range(211, 213) },
     { st: 23, part: 'dba', group: 'DBA', name: 'Redo 로그와 ADRCI', ids: range(221, 223) },
+    { st: 24, part: 'dba', group: 'DBA', name: '공간 회수', ids: range(231, 233) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };

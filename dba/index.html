@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -9918,6 +9918,236 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   24단계. 공간 회수 (레슨 231~233)
+   근거: Administrator's Guide 19c 19장(Managing Space for Schema Objects: 세그먼트 축소, ENABLE ROW MOVEMENT, COMPACT, CASCADE,
+   ASSM 조건, 축소 제외 대상, DEALLOCATE UNUSED), 20장(ALTER TABLE...MOVE 동안 DML 불가), SQL Language Reference 19c
+   (ALTER DATABASE ... RESIZE, ALTER INDEX ... REBUILD ONLINE), Database Reference 19c(DBA_SEGMENTS, ALL_TABLES, ALL_INDEXES),
+   Error Help(ORA-03297, ORA-01502).
+   ===================================================================== */
+const BLK24 = 8192, EXT24 = 1024; // 블록 8KB, 익스텐트 1024블록(8MB)
+const spSeg = (full) => S.db.sp && S.db.sp.segs.find(s => s.owner + '.' + s.name === full);
+const spAlloc = (s) => s.ext.reduce((a, e) => a + e.n, 0);
+const spNeed = (t) => Math.max(8, Math.ceil(t.rows * t.len / (BLK24 * 0.9))); // 블록당 약 90% 채움(PCTFREE 10 가정)
+function spFree24(file, n) { // 파일 앞쪽부터 n블록이 들어갈 빈 자리
+  const used = S.db.sp.segs.flatMap(s => s.ext.filter(e => e.file === file)).sort((a, b) => a.b - b.b);
+  let at = 128; for (const e of used) { if (e.b - at >= n) return at; at = Math.max(at, e.b + e.n); } return at;
+}
+function spPlace(s, blocks) { // 세그먼트를 앞쪽 빈 자리로 다시 만든다
+  const file = s.ext[0].file; s.ext = []; let left = Math.ceil(blocks / EXT24) * EXT24;
+  while (left > 0) { const at = spFree24(file, EXT24); s.ext.push({ file, b: at, n: EXT24 }); left -= EXT24; }
+}
+function spTrim(s, blocks) { let keep = Math.max(1, Math.ceil(blocks / EXT24)); s.ext = s.ext.slice(0, keep); }
+VIEWS['DBA_SEGMENTS'] = { cols: [C('OWNER', 128), C('SEGMENT_NAME', 128), C('SEGMENT_TYPE', 18), C('TABLESPACE_NAME', 30), N('HEADER_FILE'), N('BYTES'), N('BLOCKS'), N('EXTENTS')],
+  rows: () => !S.db.sp ? [] : S.db.sp.segs.map(s => ({ OWNER: s.owner, SEGMENT_NAME: s.name, SEGMENT_TYPE: s.type, TABLESPACE_NAME: s.ts, HEADER_FILE: s.ext[0].file, BYTES: spAlloc(s) * BLK24, BLOCKS: spAlloc(s), EXTENTS: s.ext.length })) };
+VIEWS['DBA_TABLES'] = { cols: [C('OWNER', 128), C('TABLE_NAME', 128), C('TABLESPACE_NAME', 30), N('NUM_ROWS'), N('BLOCKS'), N('EMPTY_BLOCKS'), N('AVG_ROW_LEN'), C('ROW_MOVEMENT', 8), Dt('LAST_ANALYZED')],
+  rows: () => !S.db.sp ? [] : S.db.sp.segs.filter(s => s.type === 'TABLE').map(s => ({ OWNER: s.owner, TABLE_NAME: s.name, TABLESPACE_NAME: s.ts, NUM_ROWS: s.st.rows, BLOCKS: s.st.blocks, EMPTY_BLOCKS: 0, AVG_ROW_LEN: s.st.len, ROW_MOVEMENT: s.rowMove ? 'ENABLED' : 'DISABLED', LAST_ANALYZED: s.st.at })) };
+{ const v = VIEWS['DBA_INDEXES']; const oldRows = v.rows; v.cols = v.cols.concat([C('INDEX_TYPE', 27)]);
+  v.rows = () => {
+    if (!S.db.sp) return oldRows().map(r => Object.assign({ INDEX_TYPE: 'NORMAL' }, r));
+    return S.db.sp.segs.filter(s => s.type === 'INDEX').map(s => ({ OWNER: s.owner, INDEX_NAME: s.name, TABLE_NAME: s.table, UNIQUENESS: s.uniq ? 'UNIQUE' : 'NONUNIQUE', STATUS: s.status, BLEVEL: 2, LEAF_BLOCKS: Math.max(1, spAlloc(s) - 64), DISTINCT_KEYS: null, CLUSTERING_FACTOR: null, NUM_ROWS: null, LAST_ANALYZED: null, INDEX_TYPE: s.itype }));
+  }; }
+{ const v = VIEWS['DBA_EXTENTS']; const oldRows = v.rows;
+  v.rows = () => {
+    if (!S.db.sp) return oldRows();
+    const r = []; for (const s of S.db.sp.segs) s.ext.forEach((e, i) => r.push({ OWNER: s.owner, SEGMENT_NAME: s.name, SEGMENT_TYPE: s.type, TABLESPACE_NAME: s.ts, EXTENT_ID: i, FILE_ID: e.file, BLOCK_ID: e.b, BYTES: e.n * BLK24, BLOCKS: e.n, RELATIVE_FNO: e.file }));
+    return r;
+  }; }
+/* 통계 수집: 이 단계의 테이블이면 DBA_TABLES 통계를 새로 매긴다 */
+{ const old = sql8exec; sql8exec = function (t) {
+  const U = t.replace(/\s+/g, ' ').trim().toUpperCase().replace(/;$/, '');
+  const m = /^EXEC(?:UTE)? DBMS_STATS\.GATHER_TABLE_STATS ?\( ?(?:OWNNAME ?=> ?)?'(\w+)' ?, ?(?:TABNAME ?=> ?)?'(\w+)'(.*)\)$/.exec(U);
+  const s = m && spSeg(m[1] + '.' + m[2]);
+  if (!s) return old(t);
+  if (!needConn()) return true;
+  s.st = { rows: s.rows, blocks: s.hwm, len: s.len, at: new Date() };
+  for (const x of S.db.sp.segs) if (x.table === s.name) x.analyzed = new Date();
+  S.ev.gathered = m[1] + '.' + m[2]; print('\nPL/SQL procedure successfully completed.\n\n'); return true;
+}; }
+function sql24(sql, raw) {
+  const db = S.db, ev = S.ev; if (!db.sp) return undefined; let m;
+  const tab = (name) => { const full = /\./.test(name) ? name.toUpperCase() : (S.sql.schema + '.' + name).toUpperCase(); const s = spSeg(full); if (!s || s.type !== 'TABLE') throw new SqlErr('ORA-00942: table or view does not exist', raw.toUpperCase().indexOf(name.toUpperCase())); return s; };
+  const deps = (s) => db.sp.segs.filter(x => x.type === 'INDEX' && x.owner === s.owner && x.table === s.name);
+  if ((m = /^ALTER TABLE ([\w.$#]+) (ENABLE|DISABLE) ROW MOVEMENT$/i.exec(sql))) {
+    needOpen(); const s = tab(m[1]); s.rowMove = m[2].toUpperCase() === 'ENABLE'; ev.rowMove = s.name; return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER TABLE ([\w.$#]+) SHRINK SPACE( COMPACT)?( CASCADE)?$/i.exec(sql))) {
+    needOpen(); const s = tab(m[1]);
+    if (deps(s).some(x => /FUNCTION-BASED/.test(x.itype))) { unverified('shrink-fbi', '문서: 함수 기반 인덱스가 있는 테이블은 세그먼트 축소 대상이 아닙니다(Administrator\'s Guide 19c 19장). 이때 나오는 오류 번호와 문구는 이번에 확인하지 못했습니다.'); throw new SqlErr('ORA-10631: SHRINK clause should not be specified for this object', 0); }
+    if (!s.rowMove) { unverified('shrink-rm', '문서: 축소는 행을 새 위치로 옮기므로 먼저 ENABLE ROW MOVEMENT를 해야 합니다(Administrator\'s Guide 19c 19장). 이때 나오는 오류 번호와 문구는 이번에 확인하지 못했습니다.'); throw new SqlErr('ORA-10636: ROW MOVEMENT is not enabled', 0); }
+    const need = spNeed(s);
+    if (m[2]) { s.compacted = true; ev.shrink = { name: s.name, compact: true }; }
+    else { s.hwm = need; spTrim(s, need); s.compacted = false; ev.shrink = { name: s.name, compact: false, cascade: !!m[3] };
+      if (m[3]) for (const x of deps(s)) { const nb = Math.max(EXT24, Math.ceil(spAlloc(x) * s.rows / s.rowsBefore)); spTrim(x, nb); } }
+    return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER TABLE ([\w.$#]+) MOVE(?: TABLESPACE (\w+))?( ONLINE)?$/i.exec(sql))) {
+    needOpen(); const s = tab(m[1]);
+    if (m[2] && m[2].toUpperCase() !== s.ts) { unverified('move-ts', '이 실습에서는 같은 테이블스페이스 안에서만 옮길 수 있습니다.'); return note('이 실습에서는 TABLESPACE 없이 ALTER TABLE ... MOVE 로 써 주세요.'); }
+    const need = spNeed(s); s.hwm = need; spPlace(s, need); s.rowsBefore = s.rows;
+    if (m[3]) unverified('move-online', '파티션을 옮길 때 ONLINE을 쓰면 DML을 막지 않고 인덱스도 유지된다는 설명은 Administrator\'s Guide 19c 20장에 있습니다. 파티션이 아닌 테이블에 ONLINE을 쓰는 경우의 설명은 이번에 확인한 19c 문서에서 찾지 못했습니다.');
+    else { for (const x of deps(s)) x.status = 'UNUSABLE';
+      unverified('move-unusable', '문서: ALTER TABLE...MOVE가 도는 동안에는 그 테이블에 DML을 할 수 없습니다(Administrator\'s Guide 19c 20장). 옮긴 뒤 인덱스가 UNUSABLE이 되는 동작은 ORA-01502의 원인 설명("DDL 작업으로 사용 불가 표시")과 맞지만, MOVE 설명 쪽 문구는 이번에 확인하지 못했습니다.'); }
+    ev.move = { name: s.name, online: !!m[3] }; return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER INDEX ([\w.$#]+) REBUILD( ONLINE)?$/i.exec(sql))) {
+    const full = /\./.test(m[1]) ? m[1].toUpperCase() : (S.sql.schema + '.' + m[1]).toUpperCase(); const s = spSeg(full);
+    if (!s || s.type !== 'INDEX') return undefined;
+    needOpen(); const t = spSeg(s.owner + '.' + s.table); const nb = Math.max(EXT24, Math.ceil(t.rows * 20 / BLK24));
+    s.status = 'VALID'; spPlace(s, nb); ev.rebuild = (ev.rebuild || []).concat(s.name);
+    return '\nIndex altered.\n\n';
+  }
+  if ((m = /^ALTER TABLE ([\w.$#]+) DEALLOCATE UNUSED(?: KEEP (\d+)([KMG])?)?$/i.exec(sql))) {
+    needOpen(); const s = tab(m[1]); spTrim(s, s.hwm); return '\nTable altered.\n\n';
+  }
+  if ((m = /^ALTER DATABASE DATAFILE '([^']+)' RESIZE (\d+)([KMGT]?)$/i.exec(sql))) {
+    needDba(); needOpen(); const f = db.files.find(x => x.name === m[1]); if (!f) return undefined;
+    const nb = sizeOfSpec(m[2], m[3]); const end = Math.max(0, ...db.sp.segs.flatMap(s => s.ext.filter(e => e.file === f.id).map(e => e.b + e.n)));
+    if (nb < end * BLK24) { ev.resizeFail = f.id; throw new SqlErr('ORA-03297: file contains used data beyond requested RESIZE value', 0); }
+    f.bytes = nb; f.used = Math.min(f.used || 0, nb - MB); syncDbf(); ev.ddl = { kind: 'resize', path: f.name, bytes: nb };
+    alertAdd(`alter database datafile '${f.name}' resize ${Math.round(nb / MB)}M`, `Completed: alter database datafile '${f.name}' resize ${Math.round(nb / MB)}M`);
+    return '\nDatabase altered.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql24(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+/* 인덱스가 UNUSABLE인데 그 테이블을 고치면 ORA-01502 */
+{ const old = execSql; execSql = function (sql, raw) {
+  const db = S.db;
+  if (db.sp && db.state === 'OPEN' && /^(INSERT INTO|UPDATE|DELETE FROM)\s+(APP\.)?(\w+)/i.test(sql)) {
+    const t = /^(?:INSERT INTO|UPDATE|DELETE FROM)\s+(?:APP\.)?(\w+)/i.exec(sql)[1].toUpperCase();
+    const bad = db.sp.segs.find(x => x.type === 'INDEX' && x.table === t && x.uniq && x.status === 'UNUSABLE');
+    if (bad) throw new SqlErr(`ORA-01502: index '${bad.owner}.${bad.name}' or partition of such index is in unusable state`, 0);
+  }
+  return old(sql, raw);
+}; }
+
+function makeWorld24(lid) {
+  makeWorld5(0);
+  const db = S.db; const O = 'oracle', OI = 'oinstall'; const now = Date.now(); const T = (h) => new Date(now - h * 3600e3);
+  const f7 = db.files.find(f => f.id === 7), f2 = db.files.find(f => f.id === 2);
+  f7.bytes = 4 * GB; f2.bytes = 1 * GB; syncDbf();
+  const seg = (o) => Object.assign({ owner: 'APP', ts: 'USERS', rowMove: false, status: 'VALID', itype: 'NORMAL' }, o);
+  const ext = (file, from, nExt) => Array.from({ length: nExt }, (_, i) => ({ file, b: from + i * EXT24, n: EXT24 }));
+  const segs = [];
+  const H = { rows: 1200000, rowsBefore: 4000000, len: 120 };
+  if (lid === 1) {
+    segs.push(seg({ name: 'ORDER_HIST', type: 'TABLE', ...H, hwm: 65000, ext: ext(7, 128, 64), st: { rows: 4000000, blocks: 65000, len: 120, at: T(24 * 6) } }));
+    segs.push(seg({ name: 'PK_ORDER_HIST', type: 'INDEX', table: 'ORDER_HIST', uniq: true, ext: ext(7, 128 + 64 * EXT24, 12) }));
+    segs.push(seg({ name: 'ORDER_ARCH', type: 'TABLE', rows: 900000, rowsBefore: 900000, len: 60, hwm: 7400, ext: ext(7, 400000, 8), st: { rows: 900000, blocks: 7400, len: 60, at: T(24 * 6) } }));
+    segs.push(seg({ name: 'PK_ORDER_ARCH', type: 'INDEX', table: 'ORDER_ARCH', uniq: true, ext: ext(7, 400000 + 8 * EXT24, 2) }));
+  }
+  if (lid === 2) {
+    const need = Math.max(8, Math.ceil(H.rows * H.len / (BLK24 * 0.9)));
+    segs.push(seg({ name: 'ORDER_HIST', type: 'TABLE', ...H, rowsBefore: 1200000, hwm: need, rowMove: true, ext: ext(7, 128, Math.ceil(need / EXT24)), st: { rows: 1200000, blocks: need, len: 120, at: T(20) } }));
+    segs.push(seg({ name: 'PK_ORDER_HIST', type: 'INDEX', table: 'ORDER_HIST', uniq: true, ext: ext(7, 128 + 64 * EXT24, 4) }));
+    segs.push(seg({ name: 'ORDER_ARCH', type: 'TABLE', rows: 900000, rowsBefore: 900000, len: 60, hwm: 7400, ext: ext(7, 400000, 8), st: { rows: 900000, blocks: 7400, len: 60, at: T(24 * 6) } }));
+    segs.push(seg({ name: 'PK_ORDER_ARCH', type: 'INDEX', table: 'ORDER_ARCH', uniq: true, ext: ext(7, 400000 + 8 * EXT24, 2) }));
+  }
+  if (lid === 3) {
+    segs.push(seg({ name: 'ORDER_HIST', type: 'TABLE', ...H, rowsBefore: 1200000, hwm: 20345, rowMove: true, ext: ext(7, 128, 20), st: { rows: 1200000, blocks: 20345, len: 120, at: T(20) } }));
+    segs.push(seg({ name: 'PK_ORDER_HIST', type: 'INDEX', table: 'ORDER_HIST', uniq: true, ext: ext(7, 128 + 20 * EXT24, 4) }));
+    segs.push(seg({ name: 'CUST_MEMO', type: 'TABLE', rows: 18342, rowsBefore: 412000, len: 230, hwm: 14100, ext: ext(2, 128 + 12 * EXT24, 14), st: { rows: 412000, blocks: 14100, len: 230, at: T(24 * 9) } }));
+    segs.push(seg({ name: 'PK_CUST_MEMO', type: 'INDEX', table: 'CUST_MEMO', uniq: true, ext: ext(2, 128 + 12 * EXT24 + 14 * EXT24 + 40000, 2) }));
+    segs.push(seg({ name: 'IX_CUST_MEMO_UPPER', type: 'INDEX', table: 'CUST_MEMO', itype: 'FUNCTION-BASED NORMAL', ext: ext(2, 128 + 12 * EXT24 + 16 * EXT24 + 60000, 3) }));
+    segs.push(seg({ name: 'CUSTOMER', type: 'TABLE', rows: 52000, rowsBefore: 52000, len: 140, hwm: 1100, ext: ext(2, 128, 2), st: { rows: 52000, blocks: 1100, len: 140, at: T(20) } }));
+    putTable('APP.CUST_MEMO', CUST_MEMO_DEF());
+  }
+  db.sp = { segs };
+  if (lid === 1) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 인프라팀 (메일)\n- 어젯밤 보관 정책에 따라 APP.ORDER_HIST에서 3년 지난 주문 280만 건을 DELETE로 지웠습니다(커밋 완료).\n- 그런데 USERS 테이블스페이스 사용량이 전혀 줄지 않았습니다. 지운 만큼 공간을 돌려받을 수 있을까요?\n\n[팀장 지시]\n- 주문 이력은 낮에도 쓰는 테이블이니 서비스를 막지 않는 방법으로 하세요.\n- 오늘은 테이블 세그먼트만 줄이고, 데이터 파일 크기는 내일 따로 봅니다.\n`, { mt: T(0.2) }));
+  if (lid === 2) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[요청] 인프라팀 (메일)\n- 어제 ORDER_HIST를 줄였으니, 이제 users01.dbf(4G)를 1G로 줄여서 디스크를 돌려받고 싶습니다.\n\n[팀장 지시]\n- 오늘 밤 22:00~23:00 점검 창이 잡혔습니다. 보관용 테이블 APP.ORDER_ARCH는 이 시간에 아무도 쓰지 않습니다.\n- 파일을 줄이다 막히면 무엇이 파일 뒤쪽을 차지하고 있는지 찾아서 정리하세요. 끝나면 인덱스 상태까지 확인하세요.\n`, { mt: T(0.2) }));
+  if (lid === 3) putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[점검 창 작업] 팀장 (메일)\n- 고객 메모 APP.CUST_MEMO에서 보관 기한이 지난 39만여 건을 지웠습니다. 남은 것은 1만 8천여 건입니다.\n- 오늘 밤 점검 창(서비스 중단 승인됨)에서 이 테이블 공간을 돌려받고, users02.dbf(1G)를 256M로 줄이세요.\n- 먼저 축소(SHRINK)를 시도하고, 안 되면 다른 방법을 쓰세요. 끝나면 인덱스와 통계까지 정상인지 확인하세요.\n- 결과는 ~/space_reclaim.txt 에 남기세요.\n`, { mt: T(0.2) }));
+}
+Object.assign(SRC, {
+  spadm: ['Administrator\'s Guide 19c · Managing Space for Schema Objects (세그먼트 축소, ENABLE ROW MOVEMENT, COMPACT, CASCADE, 제외 대상)', D19 + 'admin/managing-space-for-schema-objects.html'],
+  tbladm: ['Administrator\'s Guide 19c · Managing Tables (ALTER TABLE...MOVE 동안 DML 불가)', D19 + 'admin/managing-tables.html'],
+  altdb: ['SQL Language Reference 19c · ALTER DATABASE (DATAFILE ... RESIZE)', D19 + 'sqlrf/ALTER-DATABASE.html'],
+  altidx: ['SQL Language Reference 19c · ALTER INDEX (REBUILD, ONLINE)', D19 + 'sqlrf/ALTER-INDEX.html'],
+  dbaseg: ['Database Reference 19c · DBA_SEGMENTS (BYTES, BLOCKS = 세그먼트에 할당된 크기)', D19 + 'refrn/DBA_SEGMENTS.html'],
+  alltab: ['Database Reference 19c · ALL_TABLES (BLOCKS = 사용한 블록 수, 통계 수집 때 채워짐)', D19 + 'refrn/ALL_TABLES.html'],
+  allidx: ['Database Reference 19c · ALL_INDEXES (STATUS: VALID, UNUSABLE / INDEX_TYPE)', D19 + 'refrn/ALL_INDEXES.html'],
+  e3297: ['Oracle Error Help · ORA-03297', 'https://docs.oracle.com/en/error-help/db/ora-03297/'],
+  e1502: ['Oracle Error Help · ORA-01502', 'https://docs.oracle.com/en/error-help/db/ora-01502/'],
+});
+const segQ = "col segment_name format a20\nselect segment_name, segment_type, round(bytes/1024/1024) mb, extents from dba_segments where owner = 'APP' order by bytes desc;";
+const tabQ = "col table_name format a12\nselect table_name, num_rows, blocks, avg_row_len, round(num_rows*avg_row_len/1024/1024) data_mb, round(blocks*8192/1024/1024) blocks_mb, row_movement from dba_tables where owner = 'APP';";
+const idxQ = "col index_name format a20\ncol table_name format a12\ncol index_type format a22\nselect index_name, table_name, index_type, status from dba_indexes where owner = 'APP';";
+const extQ24 = (f) => `col segment_name format a20\nselect segment_name, max(block_id + blocks - 1) last_block from dba_extents where file_id = ${f} group by segment_name order by 2 desc;`;
+LESSONS.push(
+  { id: 231, stage: 24, title: '지웠는데 공간이 그대로: 세그먼트 축소(SHRINK)', short: 'SHRINK', start: 'oracle',
+    who: '인프라팀 (메일)',
+    situation: 'APP.ORDER_HIST에서 280만 건을 DELETE로 지웠는데 테이블스페이스 사용량이 줄지 않았다는 문의입니다. 메모는 ~/handover.txt에 있습니다. 서비스를 막지 않고 공간을 돌려받습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'DELETE는 블록 안의 행만 지웁니다. 세그먼트에 한 번 할당된 익스텐트와 최고 수위선(HWM)은 그대로라, 테이블스페이스 사용량도 그대로입니다.' },
+      { text: 'SYSDBA로 접속해 APP 세그먼트 크기 보기', hint: 'sqlplus / as sysdba\n' + segQ, done: ev => qsel(ev, 'DBA_SEGMENTS'),
+        why: 'DBA_SEGMENTS의 BYTES·BLOCKS는 세그먼트에 할당된 크기입니다(Database Reference 19c). ORDER_HIST가 512MB 그대로입니다.' },
+      { text: '통계가 보여 주는 테이블 크기 보기', hint: tabQ, done: ev => qsel(ev, 'DBA_TABLES'),
+        why: 'NUM_ROWS가 아직 400만입니다. DBA_TABLES의 NUM_ROWS·BLOCKS·AVG_ROW_LEN은 DBMS_STATS로 통계를 모을 때만 채워지므로(Database Reference 19c ALL_TABLES), 지금 값은 지우기 전 통계입니다.' },
+      { text: '통계를 다시 모으고 실제로 필요한 크기 계산하기', hint: "exec dbms_stats.gather_table_stats('APP', 'ORDER_HIST')\n" + tabQ, done: ev => qsel(ev, 'DBA_TABLES') && S.db.sp.segs.find(s => s.name === 'ORDER_HIST').st.rows === 1200000,
+        why: '이제 NUM_ROWS 120만, AVG_ROW_LEN 120바이트입니다. 계산: 1,200,000 × 120 = 144,000,000바이트 ≈ 137MB(DATA_MB). 그런데 BLOCKS(사용한 블록, 최고 수위선까지)는 65,000블록 × 8KB ≈ 508MB입니다. 블록마다 여유 공간(PCTFREE)이 있어 정확히 같지는 않지만, 약 370MB가 빈 채로 묶여 있습니다.' },
+      { text: '바로 축소해 보기', hint: 'alter table app.order_hist shrink space;', done: ev => /ORA-10636/.test(ev.sqlErr || '') || !!ev.shrink,
+        why: '문서: 축소는 행을 새 위치로 옮기므로, 먼저 그 객체에 행 이동(row movement)을 허용해야 합니다(Administrator\'s Guide 19c).' },
+      { text: '행 이동 허용하기', hint: 'alter table app.order_hist enable row movement;', done: () => S.db.sp.segs.find(s => s.name === 'ORDER_HIST').rowMove,
+        why: '행이 옮겨지면 ROWID가 바뀝니다. ROWID를 저장해 두고 쓰는 응용 프로그램이 있으면 먼저 확인합니다. 축소는 ASSM(자동 세그먼트 공간 관리)을 쓰는 로컬 관리 테이블스페이스의 세그먼트만 할 수 있습니다. USERS는 SEGMENT_SPACE_MANAGEMENT가 AUTO입니다.' },
+      { text: '1단계: COMPACT로 행만 앞으로 모으기', hint: 'alter table app.order_hist shrink space compact;\n' + segQ, done: ev => !!(ev.shrink && ev.shrink.compact) || S.db.sp.segs.find(s => s.name === 'ORDER_HIST').compacted,
+        why: '문서: COMPACT는 축소를 두 단계로 나눕니다. 세그먼트 공간을 정리하되 최고 수위선을 내리고 공간을 돌려주는 일은 뒤로 미룹니다. 그래서 크기(MB)는 아직 그대로입니다. 작업 중에도 대부분의 시간 동안 조회와 DML을 할 수 있습니다.' },
+      { text: '2단계: 최고 수위선 내리고 인덱스까지 줄이기', hint: 'alter table app.order_hist shrink space cascade;\n' + segQ, done: ev => qsel(ev, 'DBA_SEGMENTS') && spAlloc(spSeg('APP.ORDER_HIST')) < 30000,
+        why: '문서: 2단계는 COMPACT 없이 한가한 시간에 실행합니다. 이때 최고 수위선을 내리고 공간을 돌려주며, 끝에 잠깐 DML이 막힙니다. CASCADE는 인덱스 같은 딸린 세그먼트까지 함께 줄입니다(문서 예시: ALTER TABLE employees SHRINK SPACE CASCADE). 인덱스는 작업 중에도 유지되고 끝나도 쓸 수 있습니다. ORDER_HIST가 약 160MB로 줄었습니다.' },
+      { text: '인덱스 상태와 통계 다시 확인하기', hint: idxQ + "\nexec dbms_stats.gather_table_stats('APP', 'ORDER_HIST')\n" + tabQ, done: ev => qsel(ev, 'DBA_TABLES') && S.db.sp.segs.find(s => s.name === 'ORDER_HIST').st.blocks < 30000,
+        why: '인덱스는 VALID이고, BLOCKS도 줄었습니다. 이렇게 돌려받은 공간은 테이블스페이스 안의 빈 공간이 됩니다. 데이터 파일 자체의 크기는 그대로이고, 파일을 줄이는 것은 다음 레슨에서 합니다.' },
+    ],
+    field: '큰 DELETE 뒤에 "공간이 안 줄었다"는 문의는 아주 흔합니다. 먼저 정말 돌려받을 만큼 빈 공간이 있는지 통계로 계산하고(행 수 × 평균 행 길이 vs 사용 블록), 다시 채워질 테이블이라면 굳이 줄이지 않는 것도 방법입니다. 줄일 때는 낮에 COMPACT로 행을 모으고, 한가한 시간에 마무리 단계를 돌리는 두 단계 방식이 서비스 영향이 가장 적습니다. 함수 기반 인덱스가 있는 테이블, SECUREFILE LOB, 기본 압축 테이블 등은 축소 대상이 아니므로 문서의 제외 목록을 먼저 봅니다.',
+    sources: ['spadm', 'dbaseg', 'alltab'] },
+
+  { id: 232, stage: 24, title: 'ORA-03297: 데이터 파일이 줄어들지 않을 때', short: '파일 줄이기', start: 'oracle',
+    who: '인프라팀 (메일)·팀장',
+    situation: 'users01.dbf(4G)를 1G로 줄여 디스크를 돌려받으려 합니다. 파일 뒤쪽에 데이터가 있으면 줄일 수 없습니다. 무엇이 뒤쪽을 차지하는지 찾아서 점검 창에 정리합니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 1G로 줄여 보기', hint: "sqlplus / as sysdba\nalter database datafile '/u02/app/oracle/oradata/ORCL/users01.dbf' resize 1g;", done: ev => /ORA-03297/.test(ev.sqlErr || '') || S.db.files.find(f => f.id === 7).bytes <= GB,
+        why: 'ORA-03297: 요청한 크기 뒤쪽에 쓰이는 데이터가 있습니다. Error Help의 원인은 "잘라 낼 영역의 일부를 하나 이상의 객체가 쓰고 있다"이고, 조치는 그 영역의 세그먼트를 지우거나 옮긴 뒤 줄이거나, 파일 끝의 빈 공간만큼만 줄이라는 것입니다. 빈 공간이 많아도 파일 끝에 익스텐트가 하나라도 있으면 그 앞까지만 줄일 수 있습니다.' },
+      { text: '파일 7에서 가장 뒤에 있는 세그먼트 찾기', hint: extQ24(7), done: ev => qsel(ev, 'DBA_EXTENTS') && rowsHave(ev, 'SEGMENT_NAME', 'ORDER_ARCH'),
+        why: '세그먼트마다 가장 뒤 블록 번호를 구했습니다. ORDER_ARCH와 그 인덱스가 블록 40만 근처(약 3.1GB 지점)에 있습니다. 1G는 131,072블록(1,073,741,824 ÷ 8,192)이므로, 이 둘을 앞쪽으로 옮겨야 1G로 줄일 수 있습니다.' },
+      { text: 'ORDER_ARCH를 새 세그먼트로 옮기기(점검 창)', hint: 'alter table app.order_arch move;', done: ev => !!ev.move || spSeg('APP.ORDER_ARCH').ext[0].b < 131072,
+        why: '<code>ALTER TABLE ... MOVE</code>는 테이블을 새 세그먼트로 다시 만듭니다. 문서: MOVE가 도는 동안에는 그 테이블에 DML을 할 수 없습니다. 그래서 아무도 쓰지 않는 점검 창에 합니다. 새 세그먼트는 이 실습에서 파일 앞쪽 빈 자리에 만들어지지만, 실제로 어디에 자리를 잡는지는 그때의 빈 공간에 달려 있습니다.' },
+      { text: '인덱스 상태 보기', hint: idxQ, done: ev => qsel(ev, 'DBA_INDEXES') && rowsHave(ev, 'STATUS', 'UNUSABLE'),
+        why: 'PK_ORDER_ARCH가 UNUSABLE입니다. 행이 새 세그먼트로 가서 ROWID가 모두 바뀌었기 때문입니다. ORA-01502의 원인 설명도 "직접 로드나 DDL 작업으로 사용 불가 표시됨"입니다. 이대로면 이 테이블에 행을 넣을 때 ORA-01502가 납니다.' },
+      { text: '인덱스 다시 만들기', hint: 'alter index app.pk_order_arch rebuild online;\n' + idxQ, done: () => spSeg('APP.PK_ORDER_ARCH').status === 'VALID',
+        why: '문서: 인덱스가 UNUSABLE이면 REBUILD가 성공할 때 USABLE로 표시됩니다. ONLINE을 붙이면 다시 만드는 동안에도 테이블에 DML을 할 수 있습니다(SQL Language Reference 19c ALTER INDEX). 인덱스도 새 세그먼트로 만들어져 앞쪽으로 옵니다.' },
+      { text: '뒤쪽이 비었는지 다시 보기', hint: extQ24(7), done: ev => qsel(ev, 'DBA_EXTENTS') && Math.max(...S.db.sp.segs.flatMap(s => s.ext.filter(e => e.file === 7).map(e => e.b + e.n))) < 131072,
+        why: '가장 뒤 블록이 이제 131,072보다 앞입니다.' },
+      { text: '다시 1G로 줄이고 확인하기', hint: "alter database datafile '/u02/app/oracle/oradata/ORCL/users01.dbf' resize 1g;\ncol file_name format a45\nselect file_name, bytes/1024/1024 mb from dba_data_files where file_id = 7;", done: ev => qsel(ev, 'DBA_DATA_FILES') && S.db.files.find(f => f.id === 7).bytes <= GB,
+        why: '문서: RESIZE는 데이터 파일을 지정한 절대 크기로 늘리거나 줄이며, 줄인 크기 뒤에 데이터가 있으면 오류를 돌려줍니다(SQL Language Reference 19c ALTER DATABASE). 이제 3GB를 디스크로 돌려받았습니다.' },
+    ],
+    field: '데이터 파일 줄이기는 "빈 공간 합계"가 아니라 "파일 끝에서부터 이어진 빈 공간"만큼만 됩니다. 그래서 DBA_EXTENTS로 파일별 가장 뒤 블록을 찾는 쿼리를 늘 준비해 둡니다. 뒤쪽 세그먼트를 옮기는 MOVE는 DML을 막고 인덱스를 UNUSABLE로 만들므로 점검 창에 하고, 끝나면 인덱스 상태를 반드시 확인합니다. 지운 공간이 곧 다시 찰 테이블스페이스라면 파일을 줄였다가 자동 확장으로 다시 늘어나는 일만 반복하게 되니, 줄이기 전에 증가 추세도 봅니다.',
+    sources: ['e3297', 'altdb', 'tbladm', 'allidx', 'altidx', 'e1502'] },
+
+  { id: 233, stage: 24, title: '졸업 미션: 축소가 안 되는 테이블 정리하고 파일 줄이기', short: '졸업 미션', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: '고객 메모 테이블에서 39만여 건을 지웠습니다. 점검 창(서비스 중단 승인)에서 공간을 돌려받고 users02.dbf를 1G에서 256M로 줄입니다. 지시는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '지시 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 세그먼트와 통계 보기', hint: 'sqlplus / as sysdba\n' + segQ, done: ev => qsel(ev, 'DBA_SEGMENTS') },
+      { text: '통계를 다시 모아 실제 필요한 크기 계산하기', hint: "exec dbms_stats.gather_table_stats('APP', 'CUST_MEMO')\n" + tabQ, done: ev => qsel(ev, 'DBA_TABLES') && spSeg('APP.CUST_MEMO').st.rows === 18342,
+        why: '18,342행 × 230바이트 ≈ 4MB인데 사용 블록은 14,100블록 × 8KB ≈ 110MB입니다.' },
+      { text: '행 이동을 허용하고 축소해 보기', hint: 'alter table app.cust_memo enable row movement;\nalter table app.cust_memo shrink space cascade;', done: ev => /ORA-10631/.test(ev.sqlErr || '') || !!ev.shrink,
+        why: '거부됩니다. 문서의 축소 제외 목록에 "함수 기반 인덱스가 있는 테이블"이 있습니다.' },
+      { text: '인덱스 종류 확인하기', hint: idxQ, done: ev => qsel(ev, 'DBA_INDEXES') && rowsHave(ev, 'INDEX_TYPE', 'FUNCTION-BASED NORMAL'),
+        why: 'IX_CUST_MEMO_UPPER의 INDEX_TYPE이 FUNCTION-BASED NORMAL입니다(Database Reference 19c ALL_INDEXES). 그래서 축소 대신, 서비스가 멈춘 점검 창이니 MOVE로 테이블을 새로 만듭니다.' },
+      { text: '테이블 옮기기', hint: 'alter table app.cust_memo move;', done: ev => !!ev.move || spSeg('APP.CUST_MEMO').hwm < 1000 },
+      { text: '인덱스 둘 다 다시 만들기', hint: 'alter index app.pk_cust_memo rebuild online;\nalter index app.ix_cust_memo_upper rebuild online;\n' + idxQ, done: () => S.db.sp.segs.filter(s => s.table === 'CUST_MEMO').every(s => s.status === 'VALID'),
+        why: '옮긴 뒤 두 인덱스가 UNUSABLE이었습니다. 하나라도 빠뜨리면 그 인덱스를 쓰던 조회가 느려지거나(인덱스를 못 씀) 입력이 ORA-01502로 실패합니다.' },
+      { text: '통계 다시 모으기', hint: "exec dbms_stats.gather_table_stats('APP', 'CUST_MEMO')\n" + tabQ, done: ev => qsel(ev, 'DBA_TABLES') && spSeg('APP.CUST_MEMO').st.blocks < 1000,
+        why: '구조가 바뀐 뒤에는 옵티마이저가 옛 크기로 계획을 세우지 않도록 통계를 다시 모읍니다.' },
+      { text: 'users02.dbf의 가장 뒤 세그먼트 확인하고 256M로 줄이기', hint: extQ24(2) + "\nalter database datafile '/u02/app/oracle/oradata/ORCL/users02.dbf' resize 256m;", done: () => S.db.files.find(f => f.id === 2).bytes <= 256 * MB,
+        why: '256M는 32,768블록입니다(268,435,456 ÷ 8,192). 옮기고 다시 만든 세그먼트가 모두 그 앞에 있어야 줄어듭니다. 막히면 가장 뒤에 남은 세그먼트를 다시 찾습니다.' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "CUST_MEMO: 함수 기반 인덱스 때문에 SHRINK 불가(ORA-10631) → 점검 창에서 MOVE, 인덱스 2개 REBUILD ONLINE(VALID 확인), 통계 수집. users02.dbf 1G → 256M." > ~/space_reclaim.txt', done: () => !!(lookup('/home/oracle/space_reclaim.txt') || {}).node },
+    ],
+    field: '공간 회수는 "SHRINK가 되면 SHRINK(온라인), 안 되면 점검 창에 MOVE + 인덱스 재생성 + 통계"가 기본 흐름입니다. 어느 쪽이든 끝난 뒤 DBA_INDEXES의 STATUS와 통계 날짜를 확인하는 습관이 장애를 막습니다. 파티션 테이블이라면 파티션 단위로 ONLINE 이동을 써서 DML을 막지 않을 수 있습니다(Administrator\'s Guide 19c).',
+    sources: ['spadm', 'allidx', 'tbladm', 'altidx', 'e3297', 'e1502'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -9932,7 +10162,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 23) { makeWorld23(L.id - 220); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 24) { makeWorld24(L.id - 230); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 23) { makeWorld23(L.id - 220); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 22) { makeWorld22(L.id - 210); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -9993,7 +10224,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

@@ -30,6 +30,7 @@
     { st: 21, part: 'dba', group: 'DBA', name: 'Upgrading with AutoUpgrade', ids: range(201, 203) },
     { st: 22, part: 'dba', group: 'DBA', name: 'Block corruption and Flashback Database', ids: range(211, 213) },
     { st: 23, part: 'dba', group: 'DBA', name: 'Redo logs and ADRCI', ids: range(221, 223) },
+    { st: 24, part: 'dba', group: 'DBA', name: 'Reclaiming space', ids: range(231, 233) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
