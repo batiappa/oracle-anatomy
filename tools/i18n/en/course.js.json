@@ -152,5 +152,6 @@
 "DB 만들기와 Oracle Restart": "Creating databases and Oracle Restart",
 "성능 비교와 메모리": "Performance comparison and memory",
 "SQL*Loader와 LogMiner": "SQL*Loader and LogMiner",
-"PL/SQL 객체 운영": "Running PL/SQL objects"
+"PL/SQL 객체 운영": "Running PL/SQL objects",
+"복구 조언과 아카이브 삭제 정책": "Recovery advice and archive deletion policy"
 }
