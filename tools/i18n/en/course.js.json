@@ -148,5 +148,6 @@
 "파티셔닝 운영": "Partitioning operations",
 "Resource Manager와 자동 유지 관리": "Resource Manager and automated maintenance",
 "ASM 운영": "ASM operations",
-"RAC 글로벌 캐시 대기": "RAC global cache waits"
+"RAC 글로벌 캐시 대기": "RAC global cache waits",
+"DB 만들기와 Oracle Restart": "Creating databases and Oracle Restart"
 }
