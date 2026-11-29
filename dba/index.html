@@ -9044,6 +9044,231 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   21단계. AutoUpgrade로 19c 업그레이드 리허설 (레슨 201~203)
+   근거: Upgrade Guide 19c(Using AutoUpgrade: 처리 모드 analyze/fixups/deploy, 명령행 -config -mode -create_sample_file -noconsole,
+   설정 파일 공통 매개변수 global.autoupg_log_dir, sid, source_home, target_home, log_dir, restoration,
+   작업 단계 SETUP~SYSUPDATES, 로그 파일 구조, 직접 업그레이드 가능한 릴리스 11.2.0.4·12.1.0.2·12.2.0.1·18).
+   콘솔 화면 문구, 사전 점검 항목의 이름과 문장, 작업 번호(100부터)는 문서에서 원문을 확인하지 못했다.
+   ===================================================================== */
+PATHBIN.add('java');
+const OH12 = OB + '/product/12.2.0/dbhome_1';
+const AUJAR = '/u01/stage/autoupgrade.jar';
+function mkp(path) { let cur = ''; for (const part of path.split('/').filter(Boolean)) { const parent = cur || '/'; cur += '/' + part; const r = lookup(cur); if (!r || !r.node) { const d = lookup(parent).node; d.c[part] = D('oracle', 'oinstall', 0o755, {}); } } return lookup(cur).node; }
+const auTs = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
+function auConf(txt) { const c = { global: {}, dbs: {} }; for (const l of txt.split('\n')) { const t = l.trim(); if (!t || t.startsWith('#')) continue; const m = /^([\w]+)\.([\w]+)\s*=\s*(.*)$/.exec(t); if (!m) continue; const v = m[3].trim(); if (m[1] === 'global') c.global[m[2]] = v; else (c.dbs[m[1]] = c.dbs[m[1]] || {})[m[2]] = v; } return c; }
+const AU_SAMPLE = () => `#
+# 실습용 sample_config.cfg (실제 -create_sample_file config 가 만드는 파일보다 훨씬 짧게 줄였습니다)
+#
+# 전역 로그 위치
+global.autoupg_log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade
+#
+# 데이터베이스마다 접두어(upg1, upg2 ...)를 붙여 적습니다
+upg1.sid=DB_SID
+upg1.source_home=/u01/app/oracle/product/12.2.0/dbhome_1
+upg1.target_home=/u01/app/oracle/product/19.0.0/dbhome_1
+upg1.log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade/DB_SID
+upg1.start_time=NOW
+#upg1.restoration=yes
+`;
+function auCheck(db) {
+  // 실습 DB의 상태로 사전 점검 결과를 만든다. 항목 이름과 문장은 실습용이다(문서에서 확인하지 못함).
+  const f = [];
+  if (db.restoration !== 'no' && !(db.arch && db.fra)) f.push({ sev: 'ERROR', fix: 'NO', name: 'GRP_PREREQUISITES', msg: `restoration=yes needs a guaranteed restore point, but database ${db.sid} is ${db.arch ? 'not using a fast recovery area' : 'in NOARCHIVELOG mode'}.`, act: 'Enable ARCHIVELOG mode and a fast recovery area, or set restoration=no and take a full backup before the upgrade.' });
+  if (!db.dictStats) f.push({ sev: 'RECOMMEND', fix: 'YES', name: 'DICTIONARY_STATS', msg: 'Dictionary statistics are stale.', act: 'Gather dictionary statistics before the upgrade (done by the fixups stage).' });
+  if (db.recyc) f.push({ sev: 'RECOMMEND', fix: 'YES', name: 'PURGE_RECYCLEBIN', msg: `The recycle bin contains ${db.recyc} objects.`, act: 'Purge the recycle bin before the upgrade (done by the fixups stage).' });
+  return f;
+}
+CMDS.java = function (argv) {
+  const a = argv.slice(1); const AU = S.au; const now = new Date();
+  if (!a.length || a[0] === '-version') return fail(note('실습의 java는 java -jar autoupgrade.jar ... 만 흉내 냅니다.'), 1);
+  if (a[0] !== '-jar' || !a[1]) return fail(note('실습에서는 java -jar 경로/autoupgrade.jar 옵션 ... 형식만 받습니다.'), 1);
+  const jar = normPath(a[1], S.cwd); const jr = lookup(jar);
+  if (!jr || !jr.node) return fail(`Error: Unable to access jarfile ${a[1]}\n`, 1);
+  if (jar !== AUJAR) return fail(note('이 실습에서 실행할 수 있는 jar는 /u01/stage/autoupgrade.jar 뿐입니다.'), 1);
+  unverified('au-out', 'AutoUpgrade의 실행 방법(java -jar autoupgrade.jar -config 파일 -mode analyze|fixups|deploy, -create_sample_file config, -noconsole), 처리 모드별 단계, 로그 디렉터리 구성(작업 번호 디렉터리, preupgrade, dbupgrade, status)은 Upgrade Guide 19c를 따랐습니다. 화면에 나오는 문구, 작업 번호(100부터), 사전 점검 항목의 이름과 문장은 공식 문서에서 원문을 확인하지 못한 실습용 형식입니다.');
+  const opt = (k) => { const i = a.indexOf(k); return i < 0 ? null : (a[i + 1] || ''); };
+  if (a.includes('-create_sample_file')) {
+    if (opt('-create_sample_file') !== 'config') return fail(note('실습에서는 -create_sample_file config 만 받습니다.'), 1);
+    const p = normPath('sample_config.cfg', S.cwd); putFile(p, F(S.user, 'oinstall', 0o644, AU_SAMPLE(), { mt: now })); S.ev.auSample = p;
+    return ok(`Created sample configuration file ${p}\n`);
+  }
+  const cfg = opt('-config'), mode = (opt('-mode') || '').toLowerCase();
+  if (!cfg) return fail(note('설정 파일을 -config 파일 로 알려 주세요.'), 1);
+  if (!['analyze', 'fixups', 'deploy'].includes(mode)) return fail(note('실습에서는 -mode analyze, fixups, deploy 를 쓸 수 있습니다. (문서에는 upgrade, postfixups 모드도 있습니다.)'), 1);
+  if (!a.includes('-noconsole')) print(note('실습에서는 콘솔(upg> 프롬프트) 대신 -noconsole 처럼 작업이 끝날 때까지 기다렸다가 돌아옵니다. 실제 콘솔에서는 작업이 끝나기 전에 빠져나오면 실행 중인 작업이 멈춥니다(Upgrade Guide 19c).'));
+  const rf = readFile(cfg, 'autoupgrade'); if (rf.e) return fail(`The config file ${cfg} does not exist or cannot be read\n`, 1);
+  const c = auConf(rf.txt); S.ev.auRun = { mode, ok: false };
+  const gdir = c.global.autoupg_log_dir; const keys = Object.keys(c.dbs);
+  const errs = [];
+  if (!gdir) errs.push('global.autoupg_log_dir is not set');
+  if (!keys.length) errs.push('no database entries (prefix.sid=...) found');
+  for (const k of keys) {
+    const d = c.dbs[k];
+    for (const need of ['sid', 'source_home', 'target_home']) if (!d[need]) errs.push(`${k}.${need} is required`);
+    if (d.source_home && !(lookup(d.source_home) || {}).node) errs.push(`${k}.source_home ${d.source_home} does not exist`);
+    if (d.target_home && !(lookup(d.target_home) || {}).node) errs.push(`${k}.target_home ${d.target_home} does not exist`);
+    if (d.sid && !AU.dbs[d.sid]) errs.push(`${k}.sid ${d.sid} was not found in /etc/oratab (the value is case-sensitive)`);
+  }
+  if (errs.length) { S.ev.auErr = errs; return fail(`AutoUpgrade could not start. Check the config file ${cfg}:\n` + errs.map(e => '  - ' + e).join('\n') + '\n', 1); }
+  mkp(gdir + '/cfgtoollogs/upgrade/auto'); mkp(gdir + '/cfgtoollogs/upgrade/auto/status');
+  let out = `AutoUpgrade launched with mode ${mode}\nProcessing config file ...\n`; const results = [];
+  for (const k of keys) {
+    const d = c.dbs[k]; const db = AU.dbs[d.sid]; db.restoration = (d.restoration || 'yes').toLowerCase();
+    const job = AU.job++; const ldir = d.log_dir || (gdir + '/' + d.sid); const jdir = ldir + '/' + job;
+    mkp(jdir + '/preupgrade'); mkp(jdir + '/temp');
+    const fnd = auCheck(db); const blocking = fnd.filter(x => x.sev === 'ERROR');
+    const lname = d.sid.toLowerCase();
+    let log = `==========================================\n          Autoupgrade Summary Report (실습용)\n==========================================\n[Date]           ${now.toString().slice(0, 24)}\n[Number of Jobs] 1\n==========================================\n[Job ID] ${job}\n==========================================\n[DB Name]                ${d.sid}\n[Version Before Upgrade] ${db.ver}\n[Version After Upgrade]  19.0.0.0.0\n------------------------------------------\n[Stage Name]    PRECHECKS\n[Status]        ${blocking.length ? 'FAILURE' : 'SUCCESS'}\n------------------------------------------\n`;
+    for (const x of fnd) log += `\nCheck: ${x.name}\n  Severity : ${x.sev}\n  Fixup available: ${x.fix}\n  ${x.msg}\n  Action: ${x.act}\n`;
+    if (!fnd.length) log += '\nNo issues were found.\n';
+    putFile(jdir + `/preupgrade/${lname}_preupgrade.log`, F('oracle', 'oinstall', 0o644, log, { mt: now }));
+    putFile(jdir + `/preupgrade/${lname}_preupgrade.html`, F('oracle', 'oinstall', 0o644, `<html><body><h1>${d.sid} preupgrade report (실습용)</h1><pre>${log}</pre></body></html>\n`, { mt: now }));
+    putFile(jdir + `/preupgrade/prechecks_${lname}.log`, F('oracle', 'oinstall', 0o644, fnd.map(x => `${x.name} ${x.sev}`).join('\n') + '\n', { mt: now }));
+    let stages = ['SETUP', 'PRECHECKS']; let status = blocking.length ? 'ERROR' : 'FINISHED'; let jlog = `${now.toISOString()} SETUP started\n${now.toISOString()} PRECHECKS ${blocking.length ? 'found ' + blocking.length + ' error(s)' : 'completed'}\n`;
+    if (mode !== 'analyze' && !blocking.length) {
+      stages.push('PREFIXUPS'); db.dictStats = true; db.recyc = 0; jlog += `${now.toISOString()} PREFIXUPS completed (dictionary statistics gathered${fnd.some(x => x.name === 'PURGE_RECYCLEBIN') ? ', recycle bin purged' : ''})\n`;
+    }
+    if (mode === 'deploy' && !blocking.length) {
+      if (db.restoration === 'yes') { stages.splice(1, 0, 'GRP'); db.grp = `AUTOUPGRADE_9212_${d.sid}${db.ver.replace(/\./g, '').slice(0, 5)}`; jlog += `${now.toISOString()} GRP created guaranteed restore point ${db.grp}\n`; }
+      stages.splice(stages.indexOf('PRECHECKS'), 0, 'PREUPGRADE'); stages.push('DRAIN', 'DBUPGRADE', 'POSTCHECKS', 'POSTFIXUPS', 'POSTUPGRADE', 'SYSUPDATES');
+      mkp(jdir + '/dbupgrade');
+      putFile(jdir + `/dbupgrade/autoupgrade${auTs(now)}${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}${lname}.log`, F('oracle', 'oinstall', 0o644, `(실습용 요약)\nUpgrade of ${d.sid} from ${db.ver} to 19.0.0.0.0\nCatalog upgrade phases completed.\nErrors: 0\n`, { mt: now }));
+      db.ver = '19.0.0.0.0'; db.home = d.target_home; AU.oratab();
+      jlog += `${now.toISOString()} DBUPGRADE completed\n${now.toISOString()} SYSUPDATES completed\n`;
+      putFile(gdir + `/cfgtoollogs/upgrade/auto/status/${lname}_dbupgrade.success`, F('oracle', 'oinstall', 0o644, '', { mt: now }));
+    }
+    { const sd = lookup(gdir + '/cfgtoollogs/upgrade/auto/status').node; delete sd.c[`${lname}_prechecks.${blocking.length ? 'success' : 'failure'}`]; }
+    putFile(gdir + `/cfgtoollogs/upgrade/auto/status/${lname}_prechecks.${blocking.length ? 'failure' : 'success'}`, F('oracle', 'oinstall', 0o644, '', { mt: now }));
+    putFile(jdir + `/autoupgrade_${auTs(now)}.log`, F('oracle', 'oinstall', 0o644, jlog, { mt: now }));
+    putFile(jdir + '/autoupgrade_err.log', F('oracle', 'oinstall', 0o644, blocking.map(x => `${x.name}: ${x.msg}`).join('\n') + (blocking.length ? '\n' : ''), { mt: now }));
+    results.push({ job, sid: d.sid, stages, status, fnd, jdir, mode });
+    out += `Job ${job} for ${d.sid}: stages ${stages.join(' > ')} ... ${status}\n` + (blocking.length ? `  ${blocking.length} error(s) found. See ${jdir}/preupgrade/${lname}_preupgrade.log\n` : mode === 'analyze' ? `  Report: ${jdir}/preupgrade/${lname}_preupgrade.html\n` : '');
+  }
+  putFile(gdir + '/cfgtoollogs/upgrade/auto/status/status.json', F('oracle', 'oinstall', 0o644, JSON.stringify({ jobs: results.map(r => ({ jobNo: r.job, dbName: r.sid, lastStage: r.stages[r.stages.length - 1], status: r.status })) }, null, 1) + '\n', { mt: now }));
+  putFile(gdir + '/cfgtoollogs/upgrade/auto/status/progress.json', F('oracle', 'oinstall', 0o644, JSON.stringify({ jobs: results.map(r => ({ jobNo: r.job, stages: r.stages })) }, null, 1) + '\n', { mt: now }));
+  putFile(gdir + '/cfgtoollogs/upgrade/auto/autoupgrade.log', F('oracle', 'oinstall', 0o644, out, { mt: now }));
+  const fin = results.filter(r => r.status === 'FINISHED').length;
+  out += `Jobs finished: ${fin}, jobs failed: ${results.length - fin}\n`;
+  S.ev.auRun = { mode, ok: fin === results.length, results }; S.au.last = S.ev.auRun;
+  if (fin === results.length && mode === 'deploy') S.au.deployed = true;
+  return fin === results.length ? ok(out) : fail(out, 1);
+};
+
+function makeWorld21(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall'; const now = new Date();
+  mkp(OH12 + '/bin'); putFile(OH12 + '/bin/oracle', F(O, OI, 0o6751, 400 * MB));
+  mkp(OH + '/jdk/bin'); putFile(OH + '/jdk/bin/java', F(O, OI, 0o755, 8 * KB, { bin: 'java' }));
+  { const ub = lookup('/usr/bin'); if (ub && ub.node) delete ub.node.c.java; }
+  mkp('/u01/stage'); putFile(AUJAR, F(O, OI, 0o644, 6 * MB));
+  mkp('/backup/SALES');
+  const sidList = lid === 3 ? ['HRDB'] : ['SALES'];
+  S.au = { job: 100, dbs: {}, deployed: false, last: null };
+  for (const sid of sidList) S.au.dbs[sid] = { sid, ver: '12.2.0.1.0', home: OH12, arch: lid === 3, fra: lid === 3, dictStats: false, recyc: lid === 3 ? 0 : 37, restoration: 'yes' };
+  S.au.oratab = () => putFile('/etc/oratab', F(O, OI, 0o664, '#\n# Entries are of the form:\n#   $ORACLE_SID:$ORACLE_HOME:<N|Y>:\n#\nORCL:' + OH + ':N\n' + Object.values(S.au.dbs).map(d => `${d.sid}:${d.home}:N\n`).join('')));
+  S.au.oratab();
+  if (lid === 1) {
+    putFile('/home/oracle/sales_upg.cfg', F(O, OI, 0o644, `global.autoupg_log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade\nupg1.sid=sales\nupg1.source_home=${OH12}\nupg1.target_home=/u01/app/oracle/product/19.0.0/dbhome1\nupg1.log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade/SALES\nupg1.start_time=NOW\n`, { mt: ago(1, 17, 40) }));
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[업무] 팀장 (메일)\n- 다음 달에 12.2 SALES DB를 이 서버의 19c 홈으로 올립니다. 오늘은 실제 업그레이드가 아니라 사전 점검(analyze)까지만 해 보세요.\n- 어제 선임이 만들다 만 설정 파일이 ~/sales_upg.cfg 에 있습니다. 그대로 돌리면 안 될 수 있습니다.\n- autoupgrade.jar는 /u01/stage 에 받아 두었습니다.\n`, { mt: new Date(now.getTime() - 30 * 60e3) }));
+  }
+  if (lid === 2) {
+    putFile('/home/oracle/sales_upg.cfg', F(O, OI, 0o644, `global.autoupg_log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade\nupg1.sid=SALES\nupg1.source_home=${OH12}\nupg1.target_home=${OH}\nupg1.log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade/SALES\nupg1.start_time=NOW\n`, { mt: ago(0, 9, 0) }));
+    for (let i = 0; i < 6; i++) putFile(`/backup/SALES/SALES_full_${auTs(now)}_${i + 1}.bkp`, F(O, OI, 0o640, 2 * GB, { mt: new Date(now.getTime() - 3 * 3600e3) }));
+    putFile('/backup/SALES/backup_SALES.log', F(O, OI, 0o644, `RMAN full backup of SALES (cold, database mounted)\nStarted : ${new Date(now.getTime() - 4 * 3600e3).toString().slice(0, 24)}\nFinished: ${new Date(now.getTime() - 3 * 3600e3).toString().slice(0, 24)}\nStatus  : COMPLETED\n`, { mt: new Date(now.getTime() - 3 * 3600e3) }));
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[업무] 팀장 (메일)\n- SALES 사전 점검을 다시 돌려 결과를 읽고, 막히는 항목을 정리해 주세요.\n- SALES는 개발계라 NOARCHIVELOG로 운영해 왔습니다. 모드를 바꾸지 말고, 대신 오늘 새벽에 받은 전체 백업(/backup/SALES)이 있습니다.\n- 점검이 깨끗해지면 고칠 수 있는 항목은 fixups 모드로 미리 처리해 두세요. 업그레이드(deploy)는 아직 하지 않습니다.\n`, { mt: new Date(now.getTime() - 20 * 60e3) }));
+    S.au.job = 101; S.au.dbs.SALES.recyc = 37;
+  }
+  if (lid === 3) {
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[작업 지시] 팀장 (메일)\n- 오늘 밤 작업 창에서 12.2 HRDB를 19c로 올립니다(ARCHIVELOG, 빠른 복구 영역 설정됨).\n- 설정 파일을 새로 만들고(~/hrdb_upg.cfg), 사전 점검 → 업그레이드까지 진행한 뒤 결과를 ~/upgrade_report.txt 에 남겨 주세요.\n- 문제가 생기면 업그레이드 전으로 되돌릴 수 있게 해 두세요.\n`, { mt: new Date(now.getTime() - 10 * 60e3) }));
+  }
+}
+const auLog = (sid) => { const j = S.au.last && S.au.last.results && S.au.last.results.find(r => r.sid === sid); return j ? j.jdir + `/preupgrade/${sid.toLowerCase()}_preupgrade.log` : null; };
+const cfgHas = (p, re) => re.test((node(p) || {}).txt || '');
+Object.assign(SRC, {
+  auuse: ['Upgrade Guide 19c · Using AutoUpgrade for Oracle Database Upgrades', D19 + 'upgrd/using-autoupgrade-oracle-database-upgrades.html'],
+  aumodes: ['Upgrade Guide 19c · About AutoUpgrade Processing Modes (analyze, fixups, deploy, upgrade)', D19 + 'upgrd/about-autoupgrade-processing-modes.html'],
+  aucfg: ['Upgrade Guide 19c · Common Parameters for the AutoUpgrade Configuration File (sid, source_home, target_home, restoration ...)', D19 + 'upgrd/common-parameters-autoupgrade-config-file.html'],
+  aucli: ['Upgrade Guide 19c · AutoUpgrade Command-Line Parameters', D19 + 'upgrd/autoupgrade-command-line-parameters.html'],
+  aulog: ['Upgrade Guide 19c · AutoUpgrade Log File Structure', D19 + 'upgrd/autoupgrade-log-file-structure.html'],
+  austage: ['Upgrade Guide 19c · AutoUpgrade Messages and Process Description Terms (단계 SETUP~SYSUPDATES)', D19 + 'upgrd/autoupgrade-messages-process-description-terms.html'],
+  audirect: ['Upgrade Guide 19c · Oracle Database Releases That Support Direct Upgrade (11.2.0.4, 12.1.0.2, 12.2.0.1, 18)', D19 + 'upgrd/oracle-database-releases-that-support-direct-upgrade.html'],
+  auconsole: ['Upgrade Guide 19c · How to Use the AutoUpgrade Console', D19 + 'upgrd/how-to-use-autoupgrade-console.html'],
+  aufull: ['Upgrade Guide 19c · Enabling Full Deployments for AutoUpgrade (restoration, 보장 복원 지점)', D19 + 'upgrd/enabling-full-deployments-autoupgrade.html'],
+});
+const AUJ = '$ORACLE_HOME/jdk/bin/java -jar /u01/stage/autoupgrade.jar';
+LESSONS.push(
+  { id: 201, stage: 21, title: 'AutoUpgrade 준비: 설정 파일과 사전 점검(analyze)', short: 'analyze', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: '다음 달에 12.2 데이터베이스 SALES를 19c로 올립니다. 오늘은 AutoUpgrade의 analyze 모드로 사전 점검만 합니다. 요청은 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '요청 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt'),
+        why: 'AutoUpgrade는 업그레이드 전 점검, 자동 수정(fixups), 업그레이드, 업그레이드 뒤 작업을 한 도구로 처리합니다(Upgrade Guide 19c). 19c로 바로 올릴 수 있는 릴리스는 11.2.0.4, 12.1.0.2, 12.2.0.1, 18입니다. 그보다 오래된 릴리스는 중간 릴리스를 거쳐야 합니다.' },
+      { text: '이 서버의 오라클 홈과 데이터베이스 목록 보기', hint: 'cat /etc/oratab', done: ev => ev.read.has('/etc/oratab'),
+        why: 'SALES는 12.2 홈(<code>/u01/app/oracle/product/12.2.0/dbhome_1</code>)에서 돌고, 19c 홈은 이미 설치돼 있습니다. 설정 파일의 source_home과 target_home에 이 두 경로를 적습니다.' },
+      { text: '그냥 java로 실행해 보기', hint: 'java -jar /u01/stage/autoupgrade.jar -create_sample_file config', done: ev => has(ev, 'java'),
+        why: '이 서버의 PATH에는 java가 없습니다. 문서 예시처럼 19c 홈에 들어 있는 JDK(<code>$ORACLE_HOME/jdk/bin/java</code>)를 경로째 씁니다. 문서는 AutoUpgrade에 JDK 8~11을 쓰라고 하고, 예시도 이 경로를 씁니다.' },
+      { text: '19c 홈의 java로 예시 설정 파일 만들기', hint: `${AUJ} -create_sample_file config\ncat sample_config.cfg`, done: ev => !!(lookup('/home/oracle/sample_config.cfg') || {}).node,
+        why: '<code>-create_sample_file config</code>는 설정 파일 예시를 만들어 줍니다(Upgrade Guide 19c). 실제 예시 파일은 설명 주석이 길고, 실습 파일은 꼭 필요한 줄만 남겼습니다.' },
+      { text: '선임이 만든 설정 파일로 analyze 돌려 보기', hint: `cat ~/sales_upg.cfg\n${AUJ} -config ~/sales_upg.cfg -mode analyze -noconsole`, done: ev => !!(ev.auErr || (ev.auRun && ev.auRun.mode === 'analyze')),
+        why: '설정 파일이 틀리면 점검을 시작조차 하지 못합니다. 두 군데가 틀렸습니다: sid는 대소문자를 구분하는데 <code>sales</code>로 적었고(oratab에는 SALES), target_home은 <code>dbhome1</code>로 오타가 났습니다.' },
+      { text: 'sed로 두 줄 고치고 다시 확인하기', hint: "sed -i 's/^upg1.sid=sales$/upg1.sid=SALES/' ~/sales_upg.cfg\nsed -i 's#19.0.0/dbhome1$#19.0.0/dbhome_1#' ~/sales_upg.cfg\ncat ~/sales_upg.cfg", done: () => cfgHas('/home/oracle/sales_upg.cfg', /^upg1\.sid=SALES$/m) && cfgHas('/home/oracle/sales_upg.cfg', /19\.0\.0\/dbhome_1$/m),
+        why: '17단계에서 쓴 <code>sed -i</code>로 파일을 바로 고칩니다. 경로에 /가 있으면 구분자를 #처럼 다른 글자로 바꾸면 편합니다.' },
+      { text: 'analyze 모드로 사전 점검 돌리기', hint: `${AUJ} -config ~/sales_upg.cfg -mode analyze -noconsole`, done: ev => !!(ev.auRun && ev.auRun.mode === 'analyze' && ev.auRun.results),
+        why: 'analyze 모드는 원본 DB를 읽기만 하고 아무것도 바꾸지 않습니다(Upgrade Guide 19c: 읽기 전용 점검). 그래서 운영 중에도 몇 번이든 돌릴 수 있습니다. 결과는 작업 번호 디렉터리 아래 preupgrade 디렉터리에 HTML과 log로 남습니다.' },
+      { text: '점검 결과 파일 찾아 읽기', hint: 'ls /u01/app/oracle/cfgtoollogs/autoupgrade/SALES/100/preupgrade\ncat /u01/app/oracle/cfgtoollogs/autoupgrade/SALES/100/preupgrade/sales_preupgrade.log', done: ev => [...ev.read].some(p => /sales_preupgrade\.log$/.test(p)),
+        why: 'ERROR가 하나 있습니다. restoration의 기본값은 yes라 업그레이드 전에 보장 복원 지점(GRP)을 만드는데, GRP에는 ARCHIVELOG 모드와 빠른 복구 영역이 필요합니다(Upgrade Guide 19c). SALES는 NOARCHIVELOG입니다. 다음 레슨에서 이 문제를 처리합니다. RECOMMEND 항목은 fixups 단계가 자동으로 처리할 수 있는 것입니다.' },
+    ],
+    field: '업그레이드 몇 주 전부터 analyze를 여러 번 돌려 문제를 미리 없애 두는 것이 AutoUpgrade의 기본 사용법입니다. analyze는 원본을 바꾸지 않으므로 부담이 없습니다. 설정 파일은 접두어(upg1, upg2 ...)로 여러 DB를 한 파일에 적을 수 있고, autoupgrade.jar는 업그레이드 직전에 My Oracle Support에서 최신 버전을 받아 쓰는 것이 일반적입니다.',
+    sources: ['auuse', 'aumodes', 'aucli', 'aucfg', 'audirect', 'aulog'] },
+
+  { id: 202, stage: 21, title: '점검 결과 처리: restoration과 fixups', short: 'fixups', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: 'SALES 사전 점검에서 막히는 항목이 나왔습니다. 개발계라 NOARCHIVELOG를 유지하기로 했고, 대신 전체 백업이 있습니다. 요청은 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '요청 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: '사전 점검 다시 돌리기', hint: `${AUJ} -config ~/sales_upg.cfg -mode analyze -noconsole`, done: ev => !!(ev.auRun && ev.auRun.results),
+        why: '설정 파일은 어제 고친 그대로입니다. 결과도 같게 나옵니다(작업 번호만 하나 늘어남).' },
+      { text: 'ERROR 항목만 골라 보기', hint: 'grep -B1 -A4 "Severity : ERROR" /u01/app/oracle/cfgtoollogs/autoupgrade/SALES/101/preupgrade/sales_preupgrade.log', done: ev => has(ev, 'grep') && [...ev.read].some(p => /sales_preupgrade\.log$/.test(p)),
+        why: 'GRP 조건(ARCHIVELOG와 빠른 복구 영역)을 맞추지 못했다는 내용입니다. 방법은 둘입니다. ARCHIVELOG와 빠른 복구 영역을 켜거나, restoration=no로 GRP를 쓰지 않고 업그레이드 전에 전체 백업을 받아 두는 것입니다. 문서도 NOARCHIVELOG나 Standard Edition이면 restoration=no를 쓰라고 합니다.' },
+      { text: '되돌릴 수단인 전체 백업이 있는지 확인하기', hint: 'ls -l /backup/SALES\ncat /backup/SALES/backup_SALES.log', done: ev => ev.read.has('/backup/SALES/backup_SALES.log'),
+        why: 'restoration=no로 하면 AutoUpgrade가 업그레이드 실패 때 DB를 되돌려 주지 못합니다. 그러니 백업이 정말 있고 끝까지 성공했는지 직접 확인합니다(Status: COMPLETED).' },
+      { text: '설정 파일에 restoration=no 넣기', hint: 'echo "upg1.restoration=no" >> ~/sales_upg.cfg\ncat ~/sales_upg.cfg', done: () => cfgHas('/home/oracle/sales_upg.cfg', /^upg1\.restoration=no$/m),
+        why: '접두어.restoration=yes|no. 기본값은 yes입니다(Upgrade Guide 19c 공통 매개변수).' },
+      { text: '다시 analyze 해서 ERROR가 없어졌는지 확인하기', hint: `${AUJ} -config ~/sales_upg.cfg -mode analyze -noconsole`, done: ev => !!(ev.auRun && ev.auRun.mode === 'analyze' && ev.auRun.ok),
+        why: '이제 남은 것은 RECOMMEND 항목뿐이고, 작업 상태도 FINISHED입니다.' },
+      { text: 'fixups 모드로 고칠 수 있는 항목 미리 처리하기', hint: `${AUJ} -config ~/sales_upg.cfg -mode fixups -noconsole`, done: ev => !!(ev.auRun && ev.auRun.mode === 'fixups' && ev.auRun.ok),
+        why: 'fixups 모드는 점검을 한 번 더 하고 자동 수정(PREFIXUPS: 사전 통계 수집 등)을 원본 DB에 실제로 적용합니다. GRP는 만들지 않습니다(Upgrade Guide 19c). 그래서 업그레이드 당일 작업 시간이 짧아집니다. 원본을 바꾸는 모드이므로 작업 시간을 정해 돌립니다.' },
+      { text: '상태 디렉터리에서 결과 확인하기', hint: 'ls /u01/app/oracle/cfgtoollogs/autoupgrade/cfgtoollogs/upgrade/auto/status\ncat /u01/app/oracle/cfgtoollogs/autoupgrade/cfgtoollogs/upgrade/auto/status/status.json', done: ev => [...ev.read].some(p => /status\.json$/.test(p)),
+        why: '전역 로그 디렉터리 아래 cfgtoollogs/upgrade/auto/status에 status.json, progress.json과 <code>DB이름_단계.success</code> 또는 <code>.failure</code> 파일이 남습니다(Upgrade Guide 19c 로그 파일 구조). 모니터링 스크립트는 이 파일들을 봅니다.' },
+    ],
+    field: '사전 점검의 ERROR는 업그레이드를 시작하기 전에 반드시 없애야 하고, RECOMMEND·INFO 성격의 항목은 fixups가 처리하거나 판단해서 넘깁니다(이 실습의 항목 이름과 등급 표기는 설명용입니다). restoration=no는 "되돌릴 방법을 스스로 준비했다"는 뜻이므로, 백업의 존재와 성공 여부를 먼저 확인합니다. 운영 DB라면 ARCHIVELOG와 빠른 복구 영역이 이미 있을 테니 기본값(yes)을 쓰는 편이 안전합니다.',
+    sources: ['aumodes', 'aucfg', 'aufull', 'aulog'] },
+
+  { id: 203, stage: 21, title: '졸업 미션: HRDB를 19c로 올리기', short: '졸업 미션', start: 'oracle',
+    who: '팀장 (메일)',
+    situation: '오늘 밤 작업 창에서 12.2 HRDB를 19c로 올립니다. 설정 파일부터 직접 만들고, 사전 점검 → 업그레이드 → 결과 확인 → 보고까지 합니다. 지시는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '지시 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: '데이터베이스 목록에서 HRDB의 홈 확인하기', hint: 'cat /etc/oratab', done: ev => ev.read.has('/etc/oratab') },
+      { text: '설정 파일 ~/hrdb_upg.cfg 만들기', hint: `echo "global.autoupg_log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade" > ~/hrdb_upg.cfg\necho "upg1.sid=HRDB" >> ~/hrdb_upg.cfg\necho "upg1.source_home=${OH12}" >> ~/hrdb_upg.cfg\necho "upg1.target_home=${OH}" >> ~/hrdb_upg.cfg\necho "upg1.log_dir=/u01/app/oracle/cfgtoollogs/autoupgrade/HRDB" >> ~/hrdb_upg.cfg\ncat ~/hrdb_upg.cfg`, done: () => cfgHas('/home/oracle/hrdb_upg.cfg', /^upg1\.sid=HRDB$/m) && cfgHas('/home/oracle/hrdb_upg.cfg', /^upg1\.target_home=\/u01\/app\/oracle\/product\/19\.0\.0\/dbhome_1$/m),
+        why: 'sid, source_home, target_home가 꼭 필요한 값입니다. HRDB는 ARCHIVELOG와 빠른 복구 영역이 있으므로 restoration은 기본값(yes)으로 둡니다. 그러면 deploy가 업그레이드 전에 보장 복원 지점을 만듭니다.' },
+      { text: '사전 점검(analyze) 돌리기', hint: `${AUJ} -config ~/hrdb_upg.cfg -mode analyze -noconsole`, done: ev => !!(ev.auRun && ev.auRun.mode === 'analyze' && ev.auRun.ok) },
+      { text: '점검 결과 읽기', hint: 'cat /u01/app/oracle/cfgtoollogs/autoupgrade/HRDB/100/preupgrade/hrdb_preupgrade.log', done: ev => [...ev.read].some(p => /hrdb_preupgrade\.log$/.test(p)),
+        why: 'ERROR가 없고, 고칠 수 있는 RECOMMEND 항목만 있습니다. deploy 모드는 fixups를 포함하므로 따로 돌리지 않아도 됩니다.' },
+      { text: 'deploy 모드로 업그레이드하기', hint: `${AUJ} -config ~/hrdb_upg.cfg -mode deploy -noconsole`, done: () => !!(S.au && S.au.deployed),
+        why: 'deploy는 문서의 전체 흐름을 차례로 돕니다: SETUP → GRP → PREUPGRADE → PRECHECKS → PREFIXUPS → DRAIN → DBUPGRADE → POSTCHECKS → POSTFIXUPS → POSTUPGRADE → SYSUPDATES(Upgrade Guide 19c). 실제로는 DB 크기에 따라 수십 분 이상 걸립니다.' },
+      { text: '결과 확인하기: 상태 파일과 업그레이드 로그', hint: 'ls /u01/app/oracle/cfgtoollogs/autoupgrade/cfgtoollogs/upgrade/auto/status\ncat /u01/app/oracle/cfgtoollogs/autoupgrade/HRDB/101/dbupgrade/*.log', done: ev => [...ev.read].some(p => /\/dbupgrade\/.*\.log$/.test(p)),
+        why: 'status 디렉터리에 단계별 .success 파일이 생겼고, dbupgrade 디렉터리의 로그에 오류가 없습니다.' },
+      { text: 'oratab이 19c 홈을 가리키는지 확인하기', hint: 'cat /etc/oratab', done: ev => ev.read.has('/etc/oratab') && S.au.deployed,
+        why: 'oratab의 HRDB 줄이 19c 홈을 가리킵니다. 실습에서는 deploy 끝에 이 줄을 바꿔 두었습니다(실제 AutoUpgrade가 oratab을 고치는 시점과 방식은 확인하지 못했습니다). 다른 스크립트(백업, 모니터링)가 oratab의 홈 경로를 쓴다면 함께 확인합니다.' },
+      { text: '결과 보고 남기기', hint: 'echo "HRDB 12.2.0.1 -> 19c 업그레이드 완료(AutoUpgrade deploy, 작업 101). 사전 점검 ERROR 없음, dbupgrade 로그 오류 0. 보장 복원 지점은 애플리케이션 확인 뒤 지울 예정." > ~/upgrade_report.txt', done: () => /HRDB/.test((node('/home/oracle/upgrade_report.txt') || {}).txt || '') && /19c/.test((node('/home/oracle/upgrade_report.txt') || {}).txt || ''),
+        why: '업그레이드 뒤 애플리케이션 확인에서 문제가 나오면 <code>-restore -jobs 작업번호</code>로 업그레이드 전 상태(보장 복원 지점)로 되돌릴 수 있습니다(Upgrade Guide 19c 명령행 매개변수). 확인이 끝나면 보장 복원 지점을 지워 빠른 복구 영역을 비웁니다. 지우지 않으면 아카이브 로그가 계속 쌓입니다.' },
+    ],
+    field: '업그레이드는 "리허설을 몇 번 했는가"로 성패가 갈립니다. 운영과 같은 복제본으로 analyze → fixups → deploy를 미리 돌려 걸리는 시간과 문제를 확인하고, 당일에는 같은 설정 파일로 같은 순서를 밟습니다. 되돌리는 방법(보장 복원 지점 또는 백업)이 준비됐는지는 시작 전에 반드시 확인합니다. 업그레이드 뒤에는 COMPATIBLE을 바로 올리지 않습니다. 올리면 이전 릴리스로 되돌릴 수 없기 때문입니다.',
+    sources: ['aumodes', 'aucfg', 'austage', 'aufull', 'aulog', 'aucli'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -9058,7 +9283,8 @@ function startLesson(id) {
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
   S.wf = null;
-  if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  if (S.stage === 21) { makeWorld21(L.id - 200); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 20) { makeWorld20(L.id - 190); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 19) { makeWorld19(L.id - 180); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 18) { makeWorld18(L.id - 170); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 17) { makeWorld17(L.id - 160); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; S.lastBatch = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -9116,7 +9342,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

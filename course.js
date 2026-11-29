@@ -27,6 +27,7 @@
     { st: 18, part: 'dba', group: 'DBA', name: '계정 보안과 감사', ids: range(171, 173) },
     { st: 19, part: 'dba', group: 'DBA', name: 'Undo·Temp 공간 오류', ids: range(181, 183) },
     { st: 20, part: 'dba', group: 'DBA', name: 'ASH·ADDM 성능 진단', ids: range(191, 193) },
+    { st: 21, part: 'dba', group: 'DBA', name: 'AutoUpgrade 업그레이드', ids: range(201, 203) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
