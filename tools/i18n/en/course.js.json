@@ -138,5 +138,6 @@
 "계정 보안과 감사": "Account security and auditing",
 "Undo·Temp 공간 오류": "Undo and Temp space errors",
 "ASH·ADDM 성능 진단": "ASH and ADDM performance diagnosis",
-"AutoUpgrade 업그레이드": "Upgrading with AutoUpgrade"
+"AutoUpgrade 업그레이드": "Upgrading with AutoUpgrade",
+"블록 손상과 Flashback Database": "Block corruption and Flashback Database"
 }

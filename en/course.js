@@ -28,6 +28,7 @@
     { st: 19, part: 'dba', group: 'DBA', name: 'Undo and Temp space errors', ids: range(181, 183) },
     { st: 20, part: 'dba', group: 'DBA', name: 'ASH and ADDM performance diagnosis', ids: range(191, 193) },
     { st: 21, part: 'dba', group: 'DBA', name: 'Upgrading with AutoUpgrade', ids: range(201, 203) },
+    { st: 22, part: 'dba', group: 'DBA', name: 'Block corruption and Flashback Database', ids: range(211, 213) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
