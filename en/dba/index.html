@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 35) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE name COMPILE [BODY]  SHOW ERRORS [type name]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (stage 36) DEST_ID, APPLIED in V$ARCHIVED_LOG  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (stage 37 RAC) GV$PARAMETER  THREAD# in V$ARCHIVED_LOG  ALTER SYSTEM SET LOG_ARCHIVE_DEST_1=\'LOCATION=...\' SID=\'*\'  GRANT KEEP DATE TIME|SYSGUID TO user\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 35) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE name COMPILE [BODY]  SHOW ERRORS [type name]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (stage 36) DEST_ID, APPLIED in V$ARCHIVED_LOG  (RMAN) LIST|ADVISE FAILURE  REPAIR FAILURE [PREVIEW|NOPROMPT]  SHOW|CONFIGURE ARCHIVELOG DELETION POLICY  DELETE [NOPROMPT] ARCHIVELOG ALL\n  (stage 37 RAC) GV$PARAMETER  THREAD# in V$ARCHIVED_LOG  ALTER SYSTEM SET LOG_ARCHIVE_DEST_1=\'LOCATION=...\' SID=\'*\'  GRANT KEEP DATE TIME|SYSGUID TO user\n  (stage 38) DICTIONARY (DICT)  DICT_COLUMNS  V$IOSTAT_FILE  V$SYSTEM_EVENT  V$SQL  GRANT SELECT_CATALOG_ROLE TO user  (in the shell: iostat -x)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -14034,6 +14034,168 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   38단계. 데이터 딕셔너리 지도와 I/O 문제 찾기 (레슨 371~373)
+   근거: Database Reference 19c(About Static Data Dictionary Views, About Dynamic Performance Views, DICTIONARY, DICT,
+   DICT_COLUMNS, V$IOSTAT_FILE), Database Performance Tuning Guide 19c "Instance Tuning Using Performance Views"
+   (Identifying I/O Problems, db file sequential/scattered read, Managing Excessive I/O).
+   대기 횟수·시간, 디스크 수치, iostat 화면 숫자는 설명용 예시다.
+   ===================================================================== */
+const X38 = () => S.x38;
+/* SELECT_CATALOG_ROLE: Reference 19c "DBA_ 뷰는 SYSDBA, SELECT ANY DICTIONARY, SELECT_CATALOG_ROLE, 직접 받은 권한이 있는 사용자만 조회" */
+{ const o = userHas; userHas = function (u, p) { if (p === 'SELECT ANY DICTIONARY') { const x = S.db && S.db.users[u]; if (x && x.roles.has('SELECT_CATALOG_ROLE')) return true; } return o(u, p); }; }
+const x38Dict = () => {
+  const me = S.sql || {}; const priv = !!me.priv || userHas(me.user, 'SELECT ANY DICTIONARY');
+  return Object.keys(VIEWS).filter(k => /^(V\$|GV\$|DBA_|USER_|ALL_|DICT)/.test(k) && (priv || VIEWS[k].pub)).sort();
+};
+VIEWS['DICTIONARY'] = { pub: true, cols: [C('TABLE_NAME', 128), C('COMMENTS', 4000)],
+  rows: () => { unverified('x38-dict', 'Database Reference 19c: DICTIONARY contains descriptions of data dictionary tables and views, and DICT is its synonym. The columns are TABLE_NAME and COMMENTS. In this lab DICTIONARY lists only the views built into this lab, and COMMENTS is left empty (a real DB has thousands of views with descriptions written by Oracle).');
+    return x38Dict().map(k => ({ TABLE_NAME: k, COMMENTS: null })); } };
+VIEWS['DICT'] = VIEWS['DICTIONARY'];
+VIEWS['DICT_COLUMNS'] = { pub: true, cols: [C('TABLE_NAME', 128), C('COLUMN_NAME', 128), C('COMMENTS', 4000)],
+  rows: () => { const out = []; for (const k of x38Dict()) for (const c of VIEWS[k].cols) out.push({ TABLE_NAME: k, COLUMN_NAME: c.n || c.name || c[0], COMMENTS: null }); return out; } };
+/* I/O 통계 */
+VIEWS['V$IOSTAT_FILE'] = { fixed: true, cols: [N('FILE_NO'), C('FILETYPE_NAME', 28), N('SMALL_READ_MEGABYTES'), N('SMALL_READ_REQS'), N('SMALL_READ_SERVICETIME'), N('SMALL_SYNC_READ_LATENCY'), N('LARGE_READ_MEGABYTES'), N('LARGE_READ_REQS'), N('LARGE_READ_SERVICETIME'), C('ASYNCH_IO', 9)],
+  rows: () => { const g = X38(); if (!g || !g.io) return [];
+    unverified('x38-iostat', 'The V$IOSTAT_FILE columns and units (request counts, MB, total service time in milliseconds) follow Database Reference 19c. Data files and temp files get one row per file, and other file types are consolidated into one row per type. The FILETYPE_NAME values (Data File and so on) and the numbers are this lab\'s examples. Compute the average yourself as total service time ÷ number of requests.');
+    const io = g.io; const out = [];
+    for (const f of S.db.files.slice().sort((a, b) => a.id - b.id)) { const w = io.w[f.id] || 0.05; const sr = Math.round(io.sreq * w), lr = Math.round(io.lreq * w);
+      out.push({ FILE_NO: f.id, FILETYPE_NAME: 'Data File', SMALL_READ_MEGABYTES: Math.round(sr * 8 / 1024), SMALL_READ_REQS: sr, SMALL_READ_SERVICETIME: Math.round(sr * io.sms), SMALL_SYNC_READ_LATENCY: Math.round(sr * io.sms * 0.98), LARGE_READ_MEGABYTES: Math.round(lr), LARGE_READ_REQS: lr, LARGE_READ_SERVICETIME: Math.round(lr * io.lms), ASYNCH_IO: 'ASYNC_ON' }); }
+    out.push({ FILE_NO: 0, FILETYPE_NAME: 'Control File', SMALL_READ_MEGABYTES: 2210, SMALL_READ_REQS: 140228, SMALL_READ_SERVICETIME: Math.round(140228 * io.cms), SMALL_SYNC_READ_LATENCY: Math.round(140228 * io.cms), LARGE_READ_MEGABYTES: 0, LARGE_READ_REQS: 0, LARGE_READ_SERVICETIME: 0, ASYNCH_IO: 'ASYNC_OFF' });
+    out.push({ FILE_NO: 0, FILETYPE_NAME: 'Log File', SMALL_READ_MEGABYTES: 0, SMALL_READ_REQS: 12, SMALL_READ_SERVICETIME: 3, SMALL_SYNC_READ_LATENCY: 3, LARGE_READ_MEGABYTES: 0, LARGE_READ_REQS: 0, LARGE_READ_SERVICETIME: 0, ASYNCH_IO: 'ASYNC_OFF' });
+    return out; } };
+function x38Fixed() { const g = X38(); return g && g.kind === 'many' && idxOf('APP.ORDER_HIST').some(ix => ix.cols[0] === 'CUST_ID'); }
+CMDS.iostat = function (argv) {
+  const g = X38(); const ev = S.ev; ev.iostat = true;
+  if (!argv.includes('-x') && !argv.some(a => /^-\w*x/.test(a))) return ok(note('This lab\'s iostat simulates only iostat -x [interval [count]]. To see per-device wait time (r_await) and utilization (%util), add -x.'));
+  const d = new Date(); const day = `${p2(d.getMonth() + 1)}/${p2(d.getDate())}/${d.getFullYear()}`;
+  let cpu = [6.21, 0.00, 2.13, 1.40, 0.00, 90.26], nv = [118.2, 64.1, 945.6, 1025.6, 0.00, 5.20, 0.00, 7.50, 1.12, 0.41, 0.16, 8.00, 16.00, 0.85, 10.10];
+  if (g && g.kind === 'slow') { cpu = [5.88, 0.00, 2.04, 31.40, 0.00, 60.68]; nv = [418.60, 62.30, 3348.80, 998.40, 0.00, 4.10, 0.00, 6.17, 27.41, 3.05, 11.67, 8.00, 16.03, 2.08, 99.80]; }
+  if (g && g.kind === 'many' && !x38Fixed()) { cpu = [22.40, 0.00, 6.90, 18.30, 0.00, 52.40]; nv = [2896.40, 70.10, 370739.20, 1121.60, 0.00, 5.80, 0.00, 7.64, 1.21, 0.44, 3.52, 128.00, 16.00, 0.33, 96.40]; }
+  if (g) g.seenIostat = (g.seenIostat || 0) + 1; ev.iostatFixed = x38Fixed();
+  const f = (v, w) => v.toFixed(2).padStart(w);
+  const row = (n, v) => n.padEnd(12) + [8, 8, 10, 10, 8, 8, 6, 6, 7, 7, 6, 8, 8, 6, 6].map((w, i) => f(v[i], w)).join(' ') + '\n';
+  return ok(`Linux 4.18.0-553.16.1.el8_10.x86_64 (${S.hn}.example.com) \t${day} \t_x86_64_\t(16 CPU)\n\navg-cpu:  %user   %nice %system %iowait  %steal   %idle\n          ${cpu.map(x => x.toFixed(2).padStart(6)).join('  ')}\n\nDevice            r/s      w/s      rkB/s      wkB/s   rrqm/s   wrqm/s  %rrqm  %wrqm r_await w_await aqu-sz rareq-sz wareq-sz  svctm  %util\n`
+    + row('sda', [0.40, 3.10, 6.40, 41.20, 0.00, 0.60, 0.00, 16.22, 0.52, 0.88, 0.00, 16.00, 13.29, 0.41, 0.14]) + row('sdb', [0.90, 12.40, 14.40, 310.20, 0.00, 1.10, 0.00, 8.15, 0.61, 1.02, 0.01, 16.00, 25.02, 0.38, 0.51]) + row('nvme0n1', nv) + '\n'
+    + racNote('x38-iostat', 'The iostat -x columns (r/s, rkB/s, r_await, aqu-sz, %util and so on) follow the Linux sysstat package, and the numbers are examples. The lab shows the cumulative values since boot once (in practice, give an interval such as iostat -x 5 3 to see current values). r_await is the average time per read (ms), and %util is the share of time the device was busy.'));
+};
+if (typeof PATHBIN !== 'undefined') PATHBIN.add('iostat');
+
+function makeWorld38(lid) {
+  const O = 'oracle', OI = 'oinstall';
+  if (lid === 1) {
+    makeWorld3(1);
+    const save = S.sql; S.sql = Object.assign(newSqlCtx(), { conn: true, user: 'SYS', priv: 'SYSDBA', shownUser: 'SYS', schema: 'SYS' });
+    try { execSql('CREATE USER MON IDENTIFIED BY "Mon#2026"', 'create user mon identified by "Mon#2026"'); execSql('GRANT CREATE SESSION TO MON', 'grant create session to mon'); } finally { S.sql = save; }
+    S.x38 = { kind: 'dict' };
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] monitoring team 09:20
+- We received account MON (password Mon#2026) for our monitoring tool. It only has CREATE SESSION.
+- We want to read tablespace free space and instance status, but get "ORA-00942: table or view does not exist".
+- Please tell us how to find the views to use, and give only the minimum privileges to read. Write the result in ~/mon_note.txt.
+`, { mt: ago(0, 0, 20) }));
+    return;
+  }
+  if (lid === 2) {
+    makeWorld6(0);
+    S.x38 = { kind: 'slow', io: { sreq: 1904412, lreq: 41200, sms: 26.8, lms: 31.2, cms: 24.1, w: { 1: 0.06, 3: 0.04, 4: 0.02, 7: 0.5, 2: 0.38 } } };
+    PERF.events[0] = ['db file sequential read', 'User I/O', 1904412, 1904412 * 0.0268];
+    PERF.events.splice(4, 1, ['control file sequential read', 'System I/O', 140228, 140228 * 0.0241]);
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] settlement team 08:40
+- The nightly settlement batch usually finishes in 40 minutes, but today it took 5 hours. Screens are slow across the board during the day too.
+- Server team: last night they updated the firmware of the data disk (/u02, NVMe nvme0n1).
+- Last week's numbers at the same time are in ~/io_baseline.txt. Tell whether the DB is doing more work or the disk got slower, and write it in ~/io_note.txt.
+`, { mt: ago(0, 0, 15) }));
+    putFile('/home/oracle/io_baseline.txt', F(O, OI, 0o644, `[Last week, same time, monitoring record]
+db file sequential read average: 0.9 ms
+nvme0n1 r_await: 0.8 ms, r/s: 410, %util: 31
+Settlement batch SQL (0w2qpuc6u2zsp) disk reads per execution: about 0.005 blocks
+`, { mt: ago(7, 9, 0) }));
+    return;
+  }
+  makeWorld8(3);
+  S.x38 = { kind: 'many', io: { sreq: 1904412, lreq: 9120441, sms: 0.9, lms: 1.1, cms: 0.4, w: { 1: 0.02, 3: 0.02, 4: 0.01, 7: 0.55, 2: 0.4 } } };
+  PERF.events = PERF.events.filter(e => e[0] !== 'db file scattered read');
+  PERF.events.unshift(['db file scattered read', 'User I/O', 9120441, 9120441 * 0.0011]);
+  putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Request] infrastructure team lead 10:10
+- Since this morning we keep getting alerts that the DB server data disk (nvme0n1) is over 95% utilized. The customer center screens are said to be slow too.
+- We need to decide whether to request budget for more storage. Tell whether the disk is slow or the DB reads too much.
+- If it can be fixed, fix it, and write the result in ~/io_report.txt.
+`, { mt: ago(0, 0, 10) }));
+}
+
+Object.assign(SRC, {
+  refstat: ['Database Reference 19c · About Static Data Dictionary Views (USER_, ALL_, DBA_, privileges to query)', D19 + 'refrn/about-static-data-dictionary-views.html'],
+  refdyn: ['Database Reference 19c · About Dynamic Performance Views (V_$, V$, GV$, access by state)', D19 + 'refrn/about-dynamic-performance-views.html'],
+  refdict: ['Database Reference 19c · DICTIONARY', D19 + 'refrn/DICTIONARY.html'],
+  refdictc: ['Database Reference 19c · DICT_COLUMNS', D19 + 'refrn/DICT_COLUMNS.html'],
+  tgio: ['Database Performance Tuning Guide 19c · Instance Tuning Using Performance Views (Identifying I/O Problems)', D19 + 'tgdba/instance-tuning-using-performance-views.html'],
+  viostat: ['Database Reference 19c · V$IOSTAT_FILE', D19 + 'refrn/V-IOSTAT_FILE.html'],
+});
+const x38EvQ = "col event format a30\nselect event, total_waits, round(time_waited_micro/total_waits/1000, 2) avg_ms from v$system_event where wait_class = 'User I/O' order by time_waited_micro desc;";
+const x38FileQ = 'select file_no, filetype_name, small_read_reqs, round(small_read_servicetime/small_read_reqs, 1) small_avg_ms, large_read_reqs, round(large_read_servicetime/large_read_reqs, 1) large_avg_ms from v$iostat_file where small_read_reqs > 100 and large_read_reqs > 0;';
+const x38Note = (f) => () => !S.sql && !mode && /\S/.test((node('/home/oracle/' + f) || {}).txt || '');
+LESSONS.push(
+  { id: 371, stage: 38, title: 'Finding the views you need in the data dictionary, and privileges to query them', short: 'Dictionary map', start: 'oracle',
+    who: 'Monitoring team request (09:20)',
+    situation: 'Oracle has thousands of dictionary views. You cannot memorize all the names, so learn how to find them. The monitoring account cannot read DBA_ and V$ views and gets ORA-00942. Find the views to use and give read privileges only. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Reproduce the symptom with the MON account', hint: 'sqlplus mon/Mon#2026\nselect tablespace_name, sum(bytes) from dba_free_space group by tablespace_name;', done: ev => S.sql && S.sql.user === 'MON' && failed(ev, 'ORA-00942'),
+        why: 'Database Reference 19c: DBA_ views show information for the entire database and are intended for administrators. They can be queried only with SYSDBA, the SELECT ANY DICTIONARY privilege, the SELECT_CATALOG_ROLE role, or privileges granted directly. Without privileges, the view looks as if it "does not exist".' },
+      { text: 'List the dictionary views MON can see', hint: "col table_name format a30\nselect table_name from dict where table_name like 'USER%' or table_name like 'DBA%' order by 1;", done: ev => S.sql && S.sql.user === 'MON' && qsel(ev, 'DICT'),
+        why: 'Documentation: "To list the data dictionary views available to you, query the view DICTIONARY." DICT is a synonym for DICTIONARY. MON sees only USER_ views. USER_ views show information from the current user\'s schema and need no special privileges. ALL_ views show everything accessible to the current user.' },
+      { text: 'Switch to SYSDBA and find the space-related DBA_ views', hint: "conn / as sysdba\nselect table_name from dict where table_name like 'DBA%SPACE%' order by 1;", done: ev => S.sql && S.sql.priv === 'SYSDBA' && qsel(ev, 'DICT') && rowsHave(ev, 'TABLE_NAME', 'DBA_FREE_SPACE'),
+        why: 'You see the DBA_ views with SPACE in their names. Searching part of the name with LIKE is the quickest way to search the dictionary. In a real DB, the COMMENTS column holds a description of each view, so you can search COMMENTS too.' },
+      { text: 'Look at the columns of that view', hint: "col column_name format a30\nselect column_name from dict_columns where table_name = 'DBA_FREE_SPACE';", done: ev => qsel(ev, 'DICT_COLUMNS'),
+        why: 'DICT_COLUMNS contains the columns of dictionary views and their descriptions (Reference 19c). DESC DBA_FREE_SPACE also shows the columns.' },
+      { text: 'Give MON the dictionary read role', hint: 'grant select_catalog_role to mon;', done: () => S.db.users.MON && S.db.users.MON.roles.has('SELECT_CATALOG_ROLE'),
+        why: 'SELECT_CATALOG_ROLE is a role the documentation names as a way to query DBA_ views. Granting the DBA role would give not only reading but privileges that can change the DB, so do not give it to a monitoring account. Documentation: the SELECT ANY DICTIONARY privilege is assigned to the DBA role at installation.' },
+      { text: 'Reconnect as MON and read space and instance status', hint: 'conn mon/Mon#2026\nselect tablespace_name, sum(bytes) from dba_free_space group by tablespace_name;\nselect instance_name, status from v$instance;', done: ev => S.sql && S.sql.user === 'MON' && qsel(ev, 'V$INSTANCE'),
+        why: 'Reference 19c: the actual dynamic performance views are named with the prefix V_$, and V$ are their public synonyms. Users should access only V$. Right after installation only SYS or SYSDBA can access the dynamic performance views, so MON needed a privilege too.' },
+      { text: 'Leave SQL*Plus and write a record', hint: 'exit\necho "MON: ORA-00942 caused by no privilege to query DBA_/V$. Granted SELECT_CATALOG_ROLE (not the DBA role). Finding views: select table_name from dict where table_name like ..., columns: dict_columns. Space DBA_FREE_SPACE, status V$INSTANCE." > ~/mon_note.txt', done: x38Note('mon_note.txt') },
+    ],
+    field: 'In RAC, using GV$ instead of V$ shows all instances at once. GV$ views have an extra INST_ID column to pick instances (Reference 19c). V$ views that read from memory are accessible once the instance starts, views that read from disk only after MOUNT, and some only after OPEN (practiced in stage 3, lesson 22). Dynamic view information keeps changing, so read consistency is not guaranteed.',
+    sources: ['refstat', 'refdyn', 'refdict', 'refdictc'] },
+
+  { id: 372, stage: 38, title: 'When I/O is slow: telling whether the disk is the problem', short: 'Slow I/O', start: 'oracle',
+    who: 'Settlement team request (08:40)',
+    situation: 'The settlement batch took more than 7 times longer than usual, and screens are slow across the board. Last night the server team updated the data disk firmware. Use numbers to tell whether the DB did more work (more reads) or the disk got slower (longer time per read). The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note and last week\'s baseline', hint: 'cat ~/handover.txt\ncat ~/io_baseline.txt', done: ev => ev.read.has('/home/oracle/io_baseline.txt') },
+      { text: 'Connect as SYSDBA and look at the average time of I/O waits', hint: 'sqlplus / as sysdba\n' + x38EvQ, done: ev => inSysdba() && qsel(ev, 'V$SYSTEM_EVENT'),
+        why: 'Tuning Guide 19c: first check in V$SYSTEM_EVENT whether the top waits are I/O related, and if the average time is high, investigate I/O contention. db file sequential read is a single-block read. The average is about 27 ms, 30 times last week\'s 0.9 ms. TIME_WAITED_MICRO is in microseconds, so it was divided by 1000 to get ms.' },
+      { text: 'Look at read time per data file', hint: 'set linesize 150\n' + x38FileQ, done: ev => qsel(ev, 'V$IOSTAT_FILE'),
+        why: 'In V$IOSTAT_FILE, SMALL_READ_SERVICETIME is the total service time (ms) of single-block reads, and SMALL_READ_REQS is the number of requests. Divide to get the average. All data files are evenly around 27 ms. It is not one file or one SQL; every file on the same disk is slow.' },
+      { text: 'Compare the batch SQL\'s disk reads per execution', hint: "select sql_id, executions, disk_reads, round(disk_reads/executions, 3) reads_per_exec from v$sql where sql_id = '0w2qpuc6u2zsp';", done: ev => qsel(ev, 'V$SQL'),
+        why: 'Disk reads per execution are at the same level as last week. The DB reads the same amount, but each read takes long. Table 10-1 in Tuning Guide 19c lists "Poorly tuned SQL" and "Slow I/O system" as causes of this wait. This time it is the latter.' },
+      { text: 'Leave SQL*Plus and look at disk latency in the OS', hint: 'exit\niostat -x', done: ev => ev.iostat && !S.sql,
+        why: 'nvme0n1 has an r_await of about 27 ms and %util of 99.8%. The time the DB sees and the time the OS sees match. Tuning Guide 19c: compare the I/O times reported by the OS with those reported by the DB; disk service times over 20-30 ms are a sign of an I/O problem. r/s (reads per second) is similar to last week (410), so requests did not increase either.' },
+      { text: 'Write the notes for the server team', hint: 'echo "I/O latency: db file sequential read average 0.9ms -> 26.8ms, V$IOSTAT_FILE all data files about 27ms, iostat nvme0n1 r_await 27.4ms %util 99.8. SQL reads per execution and r/s same as last week -> not more DB load, a disk (last night\'s firmware) problem. Asked the server team to roll back/check the firmware." > ~/io_note.txt', done: x38Note('io_note.txt') },
+    ],
+    field: '"Slow I/O" means one of two things. (1) More is being read (an SQL problem: more reads, normal time per read). (2) Each read takes long (a storage problem). Looking at average time and request count separately tells them apart. That is why you keep normal values (a baseline) to compare with today\'s. The IOStat sections and "SQL ordered by Reads" in an AWR report serve the same judgment.',
+    sources: ['tgio', 'viostat'] },
+
+  { id: 373, stage: 38, title: 'Graduation mission: disk at 95% utilization, is more storage the answer?', short: 'Graduation mission', start: 'oracle',
+    who: 'Infrastructure team lead (10:10)',
+    situation: 'Alerts keep coming that the data disk is over 95% utilized, and the customer center screens are slow. The infrastructure team lead is considering more storage. Tell whether the disk is slow or the DB reads too much, and fix it if you can. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note and look at the disk in the OS', hint: 'cat ~/handover.txt\niostat -x', done: ev => ev.iostat && !ev.iostatFixed,
+        why: 'nvme0n1 is busy at 96% %util. But r_await is fast at about 1.2 ms. Reads per second (r/s) and the amount read (rkB/s) are very high, read in big 128 KB chunks (rareq-sz). The disk is working fast but has far too much work.' },
+      { text: 'Connect as SYSDBA and look at I/O waits', hint: 'sqlplus / as sysdba\n' + x38EvQ, done: ev => inSysdba() && qsel(ev, 'V$SYSTEM_EVENT'),
+        why: 'At the top is db file scattered read (multiblock reads of several blocks at once), with a very high count but an average of about 1.1 ms. The opposite of lesson 372. It is a sign of SQL reading big tables in full.' },
+      { text: 'Find the SQL that reads the disk most', hint: "set linesize 200\ncol sql_text format a60\nselect sql_id, executions, disk_reads, round(disk_reads/executions) per_exec, sql_text from v$sql where disk_reads > 1000000 order by disk_reads desc;", done: ev => qsel(ev, 'V$SQL') && rowsHave(ev, 'SQL_ID', 'c7d2kq9x4m1pz'),
+        why: 'c7d2kq9x4m1pz (WHERE CUST_ID = :B1) reads about 32,600 blocks per execution. It reads the whole table to find one customer. Tuning Guide 19c: before investigating whether the I/O system should be reconfigured, determine if the load on it can be reduced, and the most effective way it lists is reducing I/O through SQL tuning.' },
+      { text: 'Check the execution plan', hint: "set pagesize 100\nselect * from table(dbms_xplan.display_cursor('c7d2kq9x4m1pz'));", done: ev => ev.xplan && ev.xplan.sqlId === 'c7d2kq9x4m1pz',
+        why: 'TABLE ACCESS FULL ORDER_HIST. The same cause as the stage 9 graduation mission. There is no index on CUST_ID.' },
+      { text: 'Create the CUST_ID index ONLINE', hint: 'create index app.ix_order_hist_cust on app.order_hist (cust_id) online;', done: () => x38Fixed() },
+      { text: 'Leave SQL*Plus and look at the disk again', hint: 'exit\niostat -x', done: ev => ev.iostat && ev.iostatFixed,
+        why: '%util drops to around 10% and rkB/s falls sharply too. Solved by reducing the amount read, without adding storage. In reality it takes a little while for the new plan to be used (next hard parse), and iostat should be given an interval to see current values.' },
+      { text: 'Leave a report', hint: 'echo "Disk %util 96%: r_await 1.2ms, disk fine, too many reads. db file scattered read top (average 1.1ms). c7d2kq9x4m1pz (WHERE CUST_ID=:B1) FULL SCAN of about 32,600 blocks per execution. After creating IX_ORDER_HIST_CUST ONLINE, %util about 10%. No storage expansion needed." > ~/io_report.txt', done: x38Note('io_report.txt') },
+    ],
+    field: 'High disk utilization (%util) alone does not mean the disk is slow. Look at the time per read (r_await, average wait time) together with the amount read (r/s, rkB/s, request count). If the time is normal and the amount is high, look at SQL; if the amount is unchanged and the time has grown, look at storage. The order Tuning Guide 19c gives for reducing excessive I/O: SQL tuning, workload management (moving batch times and so on), statistics gathering, and only then more disks and spreading the load.',
+    sources: ['tgio', 'viostat'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -14047,8 +14209,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null; S.r37 = null;
-  if (S.stage === 37) { makeWorld37(L.id - 360); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null; S.d36 = null; S.r37 = null; S.x38 = null;
+  if (S.stage === 38) { makeWorld38(L.id - 370); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 37) { makeWorld37(L.id - 360); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 36) { makeWorld36(L.id - 350); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 35) { makeWorld35(L.id - 340); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 34) { makeWorld34(L.id - 330); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -14129,7 +14292,8 @@ const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stag
   34: { name: 'Stage 34 · SQL*Loader and LogMiner', sub: 'Stage 34 · File loads and rejected rows, the ERRORS limit, finding who deleted rows from the redo' },
   35: { name: 'Stage 35 · Running PL/SQL objects', sub: 'Stage 35 · INVALID objects and SHOW ERRORS, package state and ORA-04068, checking release impact'  },
   36: { name: 'Stage 36 · Recovery advice and archive deletion policy', sub: 'Stage 36 · Data Recovery Advisor, the archived log deletion policy on a Data Guard primary, an FRA filled because of the standby' },
-  37: { name: 'Stage 37 · Advanced RAC operations', sub: 'Stage 37 · RAC archiving and RMAN configuration, RAC One Node online relocation, Application Continuity' } };
+  37: { name: 'Stage 37 · Advanced RAC operations', sub: 'Stage 37 · RAC archiving and RMAN configuration, RAC One Node online relocation, Application Continuity' },
+  38: { name: 'Stage 38 · Dictionary and I/O diagnosis', sub: 'Stage 38 · Finding views with DICTIONARY and privileges to query them, telling a slow disk from too many reads' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

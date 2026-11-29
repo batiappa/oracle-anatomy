@@ -44,6 +44,7 @@
     { st: 35, part: 'dba', group: 'DBA', name: 'PL/SQL 객체 운영', ids: range(341, 343) },
     { st: 36, part: 'dba', group: 'DBA', name: '복구 조언과 아카이브 삭제 정책', ids: range(351, 353) },
     { st: 37, part: 'dba', group: 'DBA', name: 'RAC 운영 심화', ids: range(361, 363) },
+    { st: 38, part: 'dba', group: 'DBA', name: '딕셔너리와 I/O 진단', ids: range(371, 373) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
