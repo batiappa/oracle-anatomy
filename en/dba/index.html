@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -11743,6 +11743,384 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   30단계. ASM 운영 (레슨 291~293)
+   근거: Automatic Storage Management Administrator's Guide 19c(ASMCMD 명령, 디스크 그룹 관리, 용량, Fast Mirror Resync,
+   SYSASM 인증), Database Reference 19c(V$ASM_DISKGROUP, V$ASM_DISK, V$ASM_OPERATION, V$ASM_ATTRIBUTE, ASM_DISKSTRING),
+   Error Help(ORA-15041, ORA-15042, ORA-15032), RAC 19c SRVCTL Reference(srvctl config database).
+   디스크 크기, 여유 공간, 재배치 진행 숫자는 설명용 예시다.
+   ===================================================================== */
+const ASM = () => S.asm;
+const ADEV = '/dev/asmdisks/';
+function asmDg(n) { return ASM().dgs.find(g => g.name === String(n || '').toUpperCase().replace(/^\+/, '').replace(/\/$/, '')); }
+function asmDisks(dg) { return ASM().disks.filter(d => d.dg === dg); }
+function asmCalc(g) {
+  const ds = asmDisks(g.name).filter(d => d.state !== 'DROPPED');
+  const total = ds.reduce((a, d) => a + d.total, 0);
+  const free = Math.max(0, total - g.used);
+  const off = ds.filter(d => d.mode === 'OFFLINE').length;
+  const req = g.type === 'EXTERN' ? 0 : Math.max(...ds.map(d => d.total));
+  const usable = g.type === 'EXTERN' ? free : Math.floor((free - req) / 2);
+  return { total, free, req, usable, off };
+}
+function asmOps() { // 진행 중인 작업. 끝난 작업은 지운다.
+  const a = ASM(); const now = Date.now();
+  for (const o of a.ops) if (now >= o.start + o.dur && !o.doneAt) { o.doneAt = now; if (o.onDone) o.onDone(); }
+  a.ops = a.ops.filter(o => !o.doneAt);
+  return a.ops;
+}
+const asmGno = (dg) => ASM().dgs.findIndex(g => g.name === dg) + 1;
+VIEWS['V$ASM_DISKGROUP'] = { fixed: true, cols: [N('GROUP_NUMBER'), C('NAME', 30), N('SECTOR_SIZE'), N('BLOCK_SIZE'), N('ALLOCATION_UNIT_SIZE'), C('STATE', 11), C('TYPE', 6), N('TOTAL_MB'), N('FREE_MB'), N('REQUIRED_MIRROR_FREE_MB'), N('USABLE_FILE_MB'), N('OFFLINE_DISKS'), C('VOTING_FILES', 1)],
+  rows: () => ASM() ? (asmOps(), ASM().dgs.map((g, i) => { const c = asmCalc(g); return { GROUP_NUMBER: i + 1, NAME: g.name, SECTOR_SIZE: 512, BLOCK_SIZE: 4096, ALLOCATION_UNIT_SIZE: 4194304, STATE: 'MOUNTED', TYPE: g.type, TOTAL_MB: c.total, FREE_MB: c.free, REQUIRED_MIRROR_FREE_MB: c.req, USABLE_FILE_MB: c.usable, OFFLINE_DISKS: c.off, VOTING_FILES: 'N' }; })) : [] };
+VIEWS['V$ASM_DISK'] = { fixed: true, cols: [N('GROUP_NUMBER'), N('DISK_NUMBER'), C('NAME', 30), C('PATH', 256), C('HEADER_STATUS', 12), C('MOUNT_STATUS', 7), C('MODE_STATUS', 7), C('STATE', 8), C('FAILGROUP', 30), N('TOTAL_MB'), N('FREE_MB'), N('REPAIR_TIMER')],
+  rows: () => ASM() ? (asmOps(), ASM().disks.filter(d => d.state !== 'DROPPED').map(d => { const g = d.dg ? asmDg(d.dg) : null; const c = g ? asmCalc(g) : null; const n = d.dg ? asmDisks(d.dg).filter(x => x.state !== 'DROPPED').length : 1;
+    return { GROUP_NUMBER: d.dg ? asmGno(d.dg) : 0, DISK_NUMBER: d.no, NAME: d.dg ? d.name : null, PATH: d.path, HEADER_STATUS: d.dg ? 'MEMBER' : 'CANDIDATE', MOUNT_STATUS: d.dg ? (d.mode === 'OFFLINE' ? 'MISSING' : 'CACHED') : 'CLOSED', MODE_STATUS: d.mode, STATE: 'NORMAL', FAILGROUP: d.dg ? d.name : null,
+      TOTAL_MB: d.dg ? d.total : 0, FREE_MB: d.dg ? Math.floor(c.free / n) : 0, REPAIR_TIMER: d.mode === 'OFFLINE' ? Math.max(0, Math.round((d.dropAt - Date.now()) / 1000)) : 0 }; })) : [] };
+VIEWS['V$ASM_OPERATION'] = { fixed: true, cols: [N('GROUP_NUMBER'), C('OPERATION', 5), C('PASS', 9), C('STATE', 4), N('POWER'), N('ACTUAL'), N('SOFAR'), N('EST_WORK'), N('EST_RATE'), N('EST_MINUTES'), C('ERROR_CODE', 44)],
+  rows: () => ASM() ? asmOps().flatMap(o => { const f = Math.min(1, (Date.now() - o.start) / o.dur); const w = o.work; const done = Math.round(w * f);
+    const main = { GROUP_NUMBER: asmGno(o.dg), OPERATION: 'REBAL', PASS: o.pass, STATE: 'RUN', POWER: o.power, ACTUAL: o.power, SOFAR: done, EST_WORK: w, EST_RATE: o.rate, EST_MINUTES: Math.max(0, Math.ceil((w - done) / o.rate)), ERROR_CODE: null };
+    return o.pass === 'REBALANCE' ? [main, { GROUP_NUMBER: asmGno(o.dg), OPERATION: 'REBAL', PASS: 'COMPACT', STATE: 'WAIT', POWER: o.power, ACTUAL: o.power, SOFAR: 0, EST_WORK: 0, EST_RATE: 0, EST_MINUTES: 0, ERROR_CODE: null }] : [main]; }) : [] };
+VIEWS['V$ASM_ATTRIBUTE'] = { fixed: true, cols: [C('NAME', 30), C('VALUE', 30), N('GROUP_NUMBER'), C('READ_ONLY', 1), C('SYSTEM_CREATED', 1)],
+  rows: () => ASM() ? ASM().dgs.flatMap((g, i) => [['compatible.asm', '19.0.0.0.0'], ['compatible.rdbms', '19.0.0.0.0'], ['au_size', '4194304'], ['disk_repair_time', g.drt], ['failgroup_repair_time', '24.0h']].map(([n, v]) => ({ NAME: n, VALUE: v, GROUP_NUMBER: i + 1, READ_ONLY: n === 'au_size' ? 'Y' : 'N', SYSTEM_CREATED: 'Y' }))) : [] };
+
+/* ---------- 파일 나무: +DG/DB/TYPE/파일, 파일 값은 MB ---------- */
+function asmNode(path) { // '+DATA/PAYDB' → {node, parts}
+  const a = ASM(); const p = asmAbs(path); if (p === '+') return { node: a.tree, parts: [] };
+  const parts = p.slice(1).split('/').filter(Boolean); let n = a.tree; const real = [];
+  for (const x of parts) { if (!n || typeof n !== 'object') return null; const k = Object.keys(n).find(y => y.toUpperCase() === x.toUpperCase()); if (!k) return null; real.push(k); n = n[k]; }
+  return { node: n, parts: real };
+}
+function asmAbs(p) {
+  const a = ASM(); p = (p || '').trim(); if (!p || p === '.') return a.cwd;
+  let base = p.startsWith('+') ? [] : a.cwd.slice(1).split('/').filter(Boolean); if (p.startsWith('+')) p = p.slice(1);
+  for (const x of p.split('/').filter(Boolean)) { if (x === '..') base.pop(); else if (x !== '.') base.push(x); }
+  return '+' + base.join('/');
+}
+const asmSum = (n) => typeof n === 'number' ? n : Object.values(n).reduce((a, x) => a + asmSum(x), 0);
+const asmMul = (dg) => (asmDg(dg) || {}).type === 'EXTERN' ? 1 : 2;
+function asmCmd(line, io) {
+  const a = ASM(); const ev = S.ev; const w = line.trim().split(/\s+/); const c = (w[0] || '').toLowerCase(); const args = w.slice(1);
+  const flags = args.filter(x => x.startsWith('-')).join(' '); const pos = args.filter(x => !x.startsWith('-'));
+  ev.asmc = (ev.asmc || []).concat([c]);
+  const pad = (s, n, r) => r ? String(s).padStart(n) : String(s).padEnd(n);
+  if (c === 'lsdg') {
+    asmOps();
+    const gs = pos.length ? a.dgs.filter(g => g.name === pos[0].toUpperCase().replace(/^\+/, '').replace(/\/$/, '')) : a.dgs;
+    let o = 'State    Type    Rebal  Sector  Block       AU  Total_MB  Free_MB  Req_mir_free_MB  Usable_file_MB  Offline_disks  Voting_files  Name\n';
+    for (const g of gs) { const k = asmCalc(g); o += `${pad('MOUNTED', 9)}${pad(g.type, 8)}${pad(a.ops.some(x => x.dg === g.name) ? 'Y' : 'N', 5)}${pad(512, 8, 1)}${pad(4096, 7, 1)}${pad(4194304, 9, 1)}${pad(k.total, 10, 1)}${pad(k.free, 9, 1)}${pad(k.req, 17, 1)}${pad(k.usable, 16, 1)}${pad(k.off, 15, 1)}${pad('N', 14, 1)}  ${g.name}\n`; }
+    ev.asmLsdg = gs.map(g => g.name);
+    unverified('asm-lsdg', 'The lsdg column headings and value layout follow the lsdg example in the ASM Administrator\'s Guide 19c. The example is split over two lines because of page width; the lab shows it on one line. Column widths may differ slightly from the example.');
+    return o;
+  }
+  if (c === 'lsdsk') {
+    asmOps();
+    const gi = args.indexOf('-G'); const G = gi >= 0 ? (args[gi + 1] || '').toUpperCase() : null;
+    let ds = a.disks.filter(d => d.state !== 'DROPPED');
+    if (/--candidate/.test(flags)) ds = ds.filter(d => !d.dg); else if (/--member/.test(flags)) ds = ds.filter(d => d.dg);
+    if (G) ds = ds.filter(d => d.dg === G);
+    ev.asmLsdsk = { cand: /--candidate/.test(flags), G };
+    if (/-\w*p/.test(flags.replace(/--\w+/g, ''))) return 'Group_Num  Disk_Num      Incarn  Mount_Stat  Header_Stat  Mode_Stat  State   Path\n' + ds.map(d => `${pad(d.dg ? asmGno(d.dg) : 0, 9, 1)}  ${pad(d.no, 8, 1)}  ${pad(d.inc, 10, 1)}  ${pad(d.dg ? (d.mode === 'OFFLINE' ? 'MISSING' : 'CACHED') : 'CLOSED', 10)}  ${pad(d.dg ? 'MEMBER' : 'CANDIDATE', 11)}  ${pad(d.mode, 9)}  ${pad('NORMAL', 6)}  ${d.path}\n`).join('');
+    if (/-\w*t/.test(flags.replace(/--\w+/g, ''))) return 'Create_Date  Mount_Date  Repair_Timer  Path\n' + ds.map(d => `${pad(dmy(d.created), 11)}  ${pad(dmy(ago(9)), 10)}  ${pad(d.mode === 'OFFLINE' ? Math.max(0, Math.round((d.dropAt - Date.now()) / 1000)) : 0, 12)}  ${d.path}\n`).join('');
+    if (/-\w*k/.test(flags.replace(/--\w+/g, ''))) return note('In this lab lsdsk simulates -p, -t, --candidate, --member and -G diskgroup. No example output for -k was found in the documentation.');
+    return 'Path\n' + ds.map(d => d.path + '\n').join('');
+  }
+  if (c === 'lsop') {
+    const ops = asmOps(); ev.asmLsop = ops.length;
+    if (!ops.length) { unverified('asm-lsop0', 'What lsop shows when no operation is running was not verified with a documentation example. This lab shows nothing.'); return ''; }
+    unverified('asm-lsop', 'The lsop column headings (Group_Name Dsk_Num State Power) and the REBAL value under them are exactly as in the ASM Administrator\'s Guide 19c example.');
+    return 'Group_Name  Dsk_Num  State  Power\n' + ops.map(o => `${pad(o.dg, 12)}${pad('REBAL', 9)}${pad('RUN', 7)}${o.power}\n`).join('');
+  }
+  if (c === 'pwd') return a.cwd + '\n';
+  if (c === 'cd') { const r = asmNode(pos[0] || '+'); if (!r || typeof r.node !== 'object') return asmErr(`ASMCMD-8002: entry '${(pos[0] || '').replace(/^\+/, '')}' does not exist in directory '${a.cwd}'`); a.cwd = '+' + r.parts.join('/'); return ''; }
+  if (c === 'ls') {
+    const r = asmNode(pos[0] || a.cwd); if (!r) return asmErr(`ASMCMD-8002: entry '${(pos[0] || '').split('/').pop()}' does not exist in directory '${asmAbs(pos[0]).split('/').slice(0, -1).join('/') || '+'}'`);
+    ev.asmLs = '+' + r.parts.join('/');
+    if (!r.parts.length) { if (/-l/.test(flags)) return 'State    Type    Rebal  Name\n' + a.dgs.map(g => `MOUNTED  ${pad(g.type, 8)}N      ${g.name}/\n`).join(''); return a.dgs.map(g => g.name + '/\n').join(''); }
+    if (typeof r.node === 'number') return r.parts[r.parts.length - 1] + '\n';
+    return Object.keys(r.node).sort().map(k => k + (typeof r.node[k] === 'object' ? '/' : '') + '\n').join('');
+  }
+  if (c === 'du') {
+    const r = asmNode(pos[0] || a.cwd); if (!r) return asmErr(`ASMCMD-8002: entry '${(pos[0] || '').split('/').pop()}' does not exist`);
+    const mb = asmSum(r.node); const mul = r.parts.length ? asmMul(r.parts[0]) : 2;
+    ev.asmDu = (ev.asmDu || []).concat(['+' + r.parts.join('/').toUpperCase()]);
+    return `Used_MB      Mirror_used_MB\n${pad(mb, 7, 1)}${pad(mb * mul, 20, 1)}\n`;
+  }
+  if (c === 'find') {
+    const ti = args.indexOf('--type'); const ty = ti >= 0 ? (args[ti + 1] || '').toUpperCase() : null;
+    const pp = args.filter((x, i) => !x.startsWith('-') && !(ti >= 0 && i === ti + 1));
+    const r = asmNode(pp[0] || a.cwd); if (!r) return asmErr(`ASMCMD-8002: entry '${pp[0]}' does not exist`);
+    const re = new RegExp('^' + (pp[1] || '*').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i');
+    const out = []; const walk = (n, path) => { for (const k of Object.keys(n)) { const p = path + '/' + k; if (typeof n[k] === 'object') walk(n[k], p); else if (re.test(k) && (!ty || p.toUpperCase().includes('/' + ty + '/'))) out.push(p); } };
+    if (typeof r.node === 'object') walk(r.node, '+' + r.parts.join('/'));
+    ev.asmFind = true; return out.map(x => x + '\n').join('');
+  }
+  if (c === 'rm') {
+    if (!pos.length) return asmErr('usage: rm [-f|-r] pattern [pattern...]');
+    const r = asmNode(pos[0]); if (!r || !r.parts.length) return asmErr(`ASMCMD-8002: entry '${(pos[0] || '').split('/').pop()}' does not exist`);
+    if (r.parts.length === 1) return asmErr(note('Lab: a disk group itself is not removed with rm.'));
+    if (typeof r.node === 'object' && !/r/.test(flags)) return asmErr(note('Removing a directory needs -r. The actual error wording for this case was not verified.'));
+    const del = () => { let n = a.tree; for (const x of r.parts.slice(0, -1)) n = n[x]; const g = asmDg(r.parts[0]); g.used -= asmSum(r.node) * asmMul(r.parts[0]); delete n[r.parts[r.parts.length - 1]]; ev.asmRm = '+' + r.parts.join('/').toUpperCase(); };
+    if (/f/.test(flags) || typeof r.node === 'number') { del(); return ''; }
+    if (io && io.ask) { io.ask('You may delete multiple files and/or directories. \nAre you sure? (y/n) ', (ans) => { if (/^y/i.test(ans.trim())) del(); }); return null; }
+    del(); return '';
+  }
+  if (c === 'lsattr') {
+    const gi = args.indexOf('-G'); const g = asmDg(gi >= 0 ? args[gi + 1] : null); if (!g) return note('Use the form lsattr -l -G diskgroup [name].');
+    const rows = VIEWS['V$ASM_ATTRIBUTE'].rows().filter(r => r.GROUP_NUMBER === asmGno(g.name));
+    const pat = pos.filter(x => x !== args[gi + 1])[0]; const re = pat ? new RegExp('^' + pat.replace(/%/g, '.*').replace(/\*/g, '.*') + '$', 'i') : null;
+    const rr = rows.filter(r => !re || re.test(r.NAME)); ev.asmLsattr = true;
+    return 'Name                   Value\n' + rr.map(r => `${pad(r.NAME, 23)}${r.VALUE}\n`).join('');
+  }
+  if (c === 'help' || c === '?') return note('ASMCMD commands in this lab: lsdg [diskgroup]  lsdsk [-p|-t] [-G diskgroup] [--candidate|--member]  lsop  lsattr -l -G diskgroup [name]\n  ls [-l] [path]  cd path  pwd  du [path]  find [--type type] path pattern  rm [-f|-r] path  exit');
+  if (!c) return '';
+  return asmErr(note(`This lab's ASMCMD has no ${c} command. Use help to see the commands you can use.`));
+}
+function asmErr(s) { S.ev.asmErr = true; return s + (s.endsWith('\n') || s.endsWith('\u0001END\n') ? '' : '\n'); }
+function dmy(d) { return `${p2(d.getDate())}-${d.toLocaleString('en-US', { month: 'short' }).toUpperCase()}-${String(d.getFullYear()).slice(2)}`; }
+INTERACTIVE.asmcmd = function (argv, done) {
+  if (!ASM() || !findInPath('asmcmd')) { print('-bash: asmcmd: command not found\n'); S.lastCode = 127; done(); return; }
+  if (!/^\+ASM/.test(S.env.ORACLE_SID || '') || !(USERS[S.user].groups || []).includes('asmadmin')) {
+    print(note('ASMCMD is in the bin directory of the Grid home, ORACLE_HOME and ORACLE_SID must point to the ASM instance (+ASM1), and it is run as an OS user that can connect as SYSASM (OSASM group asmadmin) (ASM Administrator\'s Guide 19c). Switch with su - grid and run it again. The actual ASMCMD error wording in this case was not verified.'));
+    S.lastCode = 1; done(); return;
+  }
+  const a = ASM(); a.cwd = '+';
+  const pflag = argv[1] === '-p'; const rest = argv.slice(pflag ? 2 : 1);
+  if (rest.length) { const o = asmCmd(rest.join(' '), {}); if (o) print(o); S.ev.asmBatch = true; checkLesson(S.ev); done(); return; }
+  S.ev.type = 'asmcmd-start'; checkLesson(S.ev);
+  const ps = () => pflag ? `ASMCMD [${a.cwd}] > ` : 'ASMCMD> ';
+  const next = () => { mode = { type: 'line', hist: S.sqlHist || (S.sqlHist = []), onSubmit(v) { onLine(v); }, cancel() { print(''); next(); return true; } }; setPrompt(ps()); };
+  const io = { ask(q, fn) { io.asked = true; mode = { type: 'line', onSubmit(v) { fn(v); checkLesson(S.ev); next(); }, cancel() { next(); return true; } }; setPrompt(q); } };
+  const onLine = (v) => {
+    S.ev = newEv(v); S.ev.type = 'asmcmd';
+    const t = v.trim();
+    if (/^(exit|quit)$/i.test(t)) { S.ev.type = 'asmcmd-exit'; checkLesson(S.ev); mode = null; done(); return; }
+    io.asked = false; const o = asmCmd(t, io); if (o) print(o);
+    if (io.asked) return;
+    checkLesson(S.ev); next();
+  };
+  next();
+};
+
+/* ---------- sqlplus / as sysasm ---------- */
+{ const o = tryConnect; tryConnect = function (c) {
+  if (ASM() && /^\+ASM/.test(S.env.ORACLE_SID || '') && !c.svc) {
+    if (c.priv === 'SYSASM' && (USERS[S.user].groups || []).includes('asmadmin')) {
+      const me = S.sql; sqlDisconnect(true);
+      Object.assign(me, { conn: true, user: 'SYS', priv: 'SYSASM', shownUser: 'SYS', schema: 'SYS', remote: false, os: true, idle: false, asm: true });
+      S.ev.connected = { user: 'SYS', priv: 'SYSASM', remote: false }; return null;
+    }
+    if (!c.priv) { unverified('asm-nodict', 'An ASM instance has no data dictionary, so you can connect only with the SYSASM, SYSDBA or SYSOPER privilege (ASM Administrator\'s Guide 19c). This lab simulates only the / as sysasm connection.'); return 'ORA-01017: invalid username/password; logon denied'; }
+    unverified('asm-sysasm', 'You connect to an ASM instance with OS authentication as sqlplus / as sysasm. This lab simulates only that connection.');
+    return 'ORA-01031: insufficient privileges';
+  }
+  if (S.sql) S.sql.asm = false;
+  return o(c);
+}; }
+function asmAddDisks(g, list, power) {
+  const a = ASM(); const ev = S.ev;
+  for (const x of list) {
+    const d = a.disks.find(y => y.path === x.path);
+    if (!d) { ev.sqlErr = 'nodisk'; return note(`Disk ${x.path} was not found. Check the path with asmcmd lsdsk --candidate -p. The wording of the actual error (the lines under ORA-15032) was not verified, so it is not shown.`); }
+    if (d.dg) { ev.sqlErr = 'member'; return note(`${x.path} is already a disk of disk group ${d.dg}. The actual error wording was not verified, so it is not shown.`); }
+  }
+  let no = Math.max(...asmDisks(g.name).map(d => d.no)) + 1;
+  for (const x of list) { const d = a.disks.find(y => y.path === x.path); Object.assign(d, { dg: g.name, no: no, name: x.name || `${g.name}_${String(no).padStart(4, '0')}`, mode: 'ONLINE' }); no++; }
+  const p = power || 1; a.ops.push({ dg: g.name, pass: 'REBALANCE', power: p, start: Date.now(), dur: Math.round(60000 / Math.min(p, 8) * 1.2), work: 51200, rate: 1100 * p });
+  ev.asmAdd = { dg: g.name, n: list.length, power: p };
+  return '\nDiskgroup altered.\n\n';
+}
+function sql30(sql, raw) {
+  const me = S.sql; if (!ASM() || !me || !me.asm) return undefined;
+  const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const U = one.toUpperCase(); const ev = S.ev; const a = ASM(); let m;
+  if ((m = /^ALTER DISKGROUP (\w+) ADD DISK (.+?)(?: REBALANCE POWER (\d+))?( WAIT| NOWAIT)?$/i.exec(one))) {
+    const g = asmDg(m[1]); if (!g) return note(`Disk group ${m[1].toUpperCase()} does not exist. The actual error wording was not verified, so it is not shown.`);
+    const list = []; const re = /'([^']+)'(?: NAME (\w+))?/gi; let x; while ((x = re.exec(m[2]))) list.push({ path: x[1], name: x[2] ? x[2].toUpperCase() : null });
+    if (!list.length) throw new SqlErr('ORA-00922: missing or invalid option', 0);
+    return asmAddDisks(g, list, m[3] ? +m[3] : 1);
+  }
+  if ((m = /^ALTER DISKGROUP (\w+) REBALANCE (?:MODIFY )?POWER (\d+)$/i.exec(one))) {
+    const op = asmOps().find(o => o.dg === m[1].toUpperCase()); if (op) { const f = (Date.now() - op.start) / op.dur; op.power = +m[2]; op.dur = Math.round(op.dur * (1 - f) * 0 + 60000 / Math.min(op.power, 8) * 1.2); op.start = Date.now() - f * op.dur; op.rate = 1100 * op.power; }
+    ev.asmPower = +m[2]; return '\nDiskgroup altered.\n\n';
+  }
+  if ((m = /^ALTER DISKGROUP (\w+) ONLINE (?:DISK (\w+)|ALL)$/i.exec(one))) {
+    const g = asmDg(m[1]); if (!g) return note(`Disk group ${m[1].toUpperCase()} does not exist.`);
+    const ds = asmDisks(g.name).filter(d => d.mode === 'OFFLINE' && (!m[2] || d.name === m[2].toUpperCase()));
+    if (!ds.length) return note('There is no OFFLINE disk with that name. Check NAME and MODE_STATUS in V$ASM_DISK. The actual error wording for this case was not verified.');
+    if (!a.pathBack) { ev.sqlErr = 'ORA-15042'; unverified('asm-15042', 'The wording of ORA-15042 was checked in Error Help. Whether this line appears under ORA-15032 in this form in this situation was not verified.'); throw new SqlErr('ORA-15032: not all alterations performed', 0, `ORA-15042: ASM disk "${ds[0].no}" is missing from group number "${asmGno(g.name)}"`); }
+    for (const d of ds) d.mode = 'SYNCING';
+    a.ops.push({ dg: g.name, pass: 'RESYNC', power: 1, start: Date.now(), dur: 15000, work: 3800, rate: 900, onDone() { for (const d of ds) d.mode = 'ONLINE'; } });
+    ev.asmOnline = ds.map(d => d.name); return '\nDiskgroup altered.\n\n';
+  }
+  if ((m = /^ALTER DISKGROUP (\w+) SET ATTRIBUTE '(\w+)' ?= ?'([^']+)'$/i.exec(one))) {
+    const g = asmDg(m[1]); if (!g) return note(`Disk group ${m[1].toUpperCase()} does not exist.`);
+    if (m[2].toLowerCase() !== 'disk_repair_time') return note("This lab only lets you change the 'disk_repair_time' attribute.");
+    const v = /^(\d+(?:\.\d+)?)([hm])$/i.exec(m[3]); if (!v) return note("Write the value as a number and a unit (h, m), like '8h' or '90m'.");
+    g.drt = m[3].toLowerCase(); ev.asmAttr = { dg: g.name, v: g.drt };
+    unverified('asm-drt-fmt', 'The default appears as 12.0h in the documentation example. Whether a value you set yourself appears in V$ASM_ATTRIBUTE exactly as entered was not verified.');
+    return '\nDiskgroup altered.\n\n';
+  }
+  if (/^SELECT\b/.test(U)) {
+    if (/\bFROM\b[^;]*\b(DBA_|USER_|ALL_|APP\.)/.test(U)) { unverified('asm-dict', 'An ASM instance has no data dictionary (ASM Administrator\'s Guide 19c), so only V$ views can be queried. The actual error number and wording in this case were not verified.'); throw new SqlErr('ORA-00942: table or view does not exist', 0); }
+    return undefined;
+  }
+  if (/^(ALTER SYSTEM|SHOW)/.test(U)) return undefined;
+  return note('On the ASM instance this lab simulates only queries on V$ASM_ views and ALTER DISKGROUP ... ADD DISK | ONLINE DISK | REBALANCE POWER | SET ATTRIBUTE.');
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql30(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+/* srvctl config database (-db 없이): 등록된 DB 이름 목록 */
+{ const old = CMDS.srvctl; CMDS.srvctl = function (argv) {
+  if (ASM() && (argv[1] || '').toLowerCase() === 'config' && (argv[2] || '').toLowerCase() === 'database' && argv.length === 3) { S.ev.srvList = true; unverified('srv-list', 'RAC 19c SRVCTL Reference: run without -db, it shows all databases registered with Clusterware. That it prints just the names one per line was not verified with a documentation example this time.'); return ok('paydb\n'); }
+  return old(argv);
+}; }
+{ const o = loginEnv; loginEnv = function (user) { o(user); if (user === 'grid') { const r = lookup('/home/grid/.bash_profile'); if (r && r.node && r.node.txt) runProfile(r.node.txt, S.env); } }; }
+
+function makeWorld30(lid) {
+  makeWorld11(1);
+  const O = 'oracle', OI = 'oinstall';
+  USERS.grid = { uid: 54331, gid: 54321, group: 'oinstall', groups: ['oinstall', 'asmadmin', 'asmdba', 'asmoper', 'racdba'], home: '/home/grid', pass: 'Grid#2026' };
+  Object.assign(GIDS, { asmadmin: 54327, asmdba: 54328, asmoper: 54329 });
+  lookup('/home').node.c.grid = D('grid', OI, 0o700, { '.bash_profile': F('grid', OI, 0o644, BASH_PROFILE + `umask 022\nexport ORACLE_BASE=/u01/app/grid\nexport ORACLE_HOME=${GH}\nexport ORACLE_SID=+ASM1\nexport PATH=$ORACLE_HOME/bin:$PATH\n`) });
+  const gb = lookup(GH + '/bin').node.c;
+  gb.asmcmd = F('grid', OI, 0o755, 9 * KB, { bin: 'asmcmd' }); gb.sqlplus = F('grid', OI, 0o755, 9 * KB, { bin: 'sqlplus' });
+  const home = lookup('/home/oracle').node.c; delete home['rac_handover.txt'];
+  const mkd = (dg, no, nm, total, p) => ({ dg, no, name: nm, path: ADEV + p, total, mode: 'ONLINE', state: 'NORMAL', inc: 3916288000 + no * 17 + (dg === 'FRA' ? 500 : 0), created: ago(400) });
+  const disks = [0, 1, 2, 3].map(i => mkd('DATA', i, 'DATA_000' + i, 204800, 'data0' + (i + 1))).concat([0, 1].map(i => mkd('FRA', i, 'FRA_000' + i, 409600, 'fra0' + (i + 1))));
+  const dfs = { 'SYSTEM.256.1180000011': 2048, 'SYSAUX.257.1180000013': 6144, 'UNDOTBS1.258.1180000015': 30720, 'UNDOTBS2.264.1180000213': 30720, 'USERS.259.1180000017': 512, 'PAYDATA.270.1180003001': 262144, 'PAYDATA.271.1180003005': 262144, 'PAYIDX.272.1180003011': 131072 };
+  const arch = {}; for (let i = 0; i < 6; i++) arch[`thread_${1 + (i % 2)}_seq_${4410 + i}.${300 + i}.${1186800000 + i * 911}`] = 2048;
+  const old = {}; for (let i = 0; i < 40; i++) old[`thread_1_seq_${812 + i}.${410 + i}.${1182100000 + i * 733}`] = 4096;
+  const tree = {
+    DATA: { PAYDB: { DATAFILE: dfs, CONTROLFILE: { 'Current.261.1180000001': 64 }, ONLINELOG: { 'group_1.262.1180000021': 4096, 'group_2.263.1180000023': 4096, 'group_3.265.1180000025': 4096, 'group_4.266.1180000027': 4096 }, TEMPFILE: { 'TEMP.267.1180000031': 32768 }, PARAMETERFILE: { 'spfile.272.1180000003': 1 } } },
+    FRA: { PAYDB: { ARCHIVELOG: { '2026_11_28': arch }, CONTROLFILE: { 'Current.256.1180000002': 64 }, ONLINELOG: { 'group_1.257.1180000022': 4096, 'group_2.258.1180000024': 4096 } } },
+  };
+  const usedData = Object.values(dfs).reduce((a, x) => a + x, 0);
+  S.asm = { dgs: [{ name: 'DATA', type: 'NORMAL', used: 0, drt: '12.0h' }, { name: 'FRA', type: 'EXTERN', used: 0, drt: '12.0h' }], disks, ops: [], tree, cwd: '+', pathBack: true };
+  const dg = (n) => S.asm.dgs.find(g => g.name === n);
+  dg('DATA').used = 819200 - 130000; // 여유 130000MB
+  dg('FRA').used = 819200 - 180000;
+  if (lid === 1) {
+    disks.push(mkd(null, 4, null, 204800, 'data05'), mkd(null, 5, null, 204800, 'data06'));
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Incident] 09:15 Development team -> DBA
+- To make room for month-end payment data we tried to add a data file to the PAYDATA tablespace, and it failed.
+    alter tablespace paydata add datafile '+DATA' size 30g;
+    ...
+    ORA-15041: diskgroup "DATA" space exhausted
+- Storage team reply (09:30): the two new disks you requested last week (200 GB each) are attached to both nodes. The paths are /dev/asmdisks/data05 and /dev/asmdisks/data06.
+- To do: check the space of ASM disk group DATA and add the new disks to increase it. Leave the result in ~/asm_space.txt of the grid account.
+- ASM is handled with the grid account (lab password Grid#2026).
+`));
+  }
+  if (lid === 2) {
+    const d2 = disks.find(d => d.name === 'DATA_0002'); d2.mode = 'OFFLINE'; d2.dropAt = Date.now() + (12 * 3600 - 47 * 60) * 1000; S.asm.pathBack = true;
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Handover] 10:30
+- At 09:43 a storage switch port went down, and both racnode1 and racnode2 lost the path to one disk (/dev/asmdisks/data03). The database stayed up.
+- Storage team reply (10:20): the port is back, and /dev/asmdisks/data03 is visible again on both nodes. The data on the disk is intact.
+- To do: 1) Check how ASM handled that disk and how long until it would be dropped automatically
+        2) Bring the disk back into the disk group (do not add it again from scratch)
+        3) The next storage maintenance takes a day, so change it to wait 24 hours when a disk goes missing
+        4) Leave the result in ~/asm_disk.txt of the grid account
+- ASM is handled with the grid account (lab password Grid#2026).
+`));
+  }
+  if (lid === 3) {
+    tree.FRA.PAYTEST = { ARCHIVELOG: { '2026_10_02': old }, BACKUPSET: { '2026_10_01': { 'nnndf0_TAG20261001T020011_0.290.1182041015': 61440, 'nnndf0_TAG20261001T020011_0.291.1182041019': 61440, 'ncsnf0_TAG20261001T020011_0.292.1182042101': 64 } }, CONTROLFILE: { 'Current.289.1182030001': 64 } };
+    dg('FRA').used = 819200 - 41000;
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[Incident] 07:50 Night monitoring
+- Since 06:00 the "FRA disk group free space below 5%" alarm keeps going off. If this continues, PAYDB may run out of room for archive logs.
+- The backup owner confirmed that PAYDB's RMAN retention policy is fine and old backups were deleted after last night's backup.
+- Note (change log): test database PAYTEST was deleted with DBCA on October 15. The person who deleted it noted "files may remain in FRA, needs checking".
+- To do: find what is using FRA, and delete only files that clearly do not belong to a database registered in this cluster. Leave the result in ~/asm_fra.txt of the grid account.
+- ASM is handled with the grid account (lab password Grid#2026).
+`));
+  }
+}
+Object.assign(SRC, {
+  asmcmdi: ['ASM Administrator\'s Guide 19c · Managing Oracle ASM with ASMCMD (ORACLE_HOME, ORACLE_SID, SYSASM connection)', D19 + 'ostmg/manage-asm-asmcmd.html'],
+  asmcmddg: ['ASM Administrator\'s Guide 19c · ASMCMD Disk Group Management Commands (lsdg, lsdsk, lsattr)', D19 + 'ostmg/asmcmd-diskgroup-commands.html'],
+  asmcmdins: ['ASM Administrator\'s Guide 19c · ASMCMD Instance Management Commands (lsop)', D19 + 'ostmg/asmcmd-instance-commands.html'],
+  asmcmdfile: ['ASM Administrator\'s Guide · ASMCMD File Management Commands (ls, du, find, rm; the 19c page did not open, so checked on the 23ai page)', 'https://docs.oracle.com/en/database/oracle/oracle-database/23/ostmg/asmcmd-file-commands.html'],
+  asmalter: ['ASM Administrator\'s Guide 19c · Altering Disk Groups (ADD DISK, REBALANCE POWER)', D19 + 'ostmg/alter-diskgroups.html'],
+  asmcap: ['ASM Administrator\'s Guide 19c · Managing Capacity in Disk Groups (REQUIRED_MIRROR_FREE_MB, USABLE_FILE_MB)', D19 + 'ostmg/capacity-diskgroups.html'],
+  asmresync: ['ASM Administrator\'s Guide 19c · Mirroring, Redundancy, and Failure Group Options (Fast Mirror Resync, disk_repair_time)', D19 + 'ostmg/mirroring-diskgroup-redundancy.html'],
+  asmauth: ['ASM Administrator\'s Guide 19c · Authentication for Accessing Oracle ASM Instances (SYSASM, OSASM group)', D19 + 'ostmg/authenticate-access-asm-instance.html'],
+  vasmdg: ['Database Reference 19c · V$ASM_DISKGROUP', D19 + 'refrn/V-ASM_DISKGROUP.html'],
+  vasmdisk: ['Database Reference 19c · V$ASM_DISK', D19 + 'refrn/V-ASM_DISK.html'],
+  vasmop: ['Database Reference 19c · V$ASM_OPERATION', D19 + 'refrn/V-ASM_OPERATION.html'],
+  vasmattr: ['Database Reference 19c · V$ASM_ATTRIBUTE', D19 + 'refrn/V-ASM_ATTRIBUTE.html'],
+  e15041: ['Oracle Error Help · ORA-15041', 'https://docs.oracle.com/en/error-help/db/ora-15041/'],
+  e15042: ['Oracle Error Help · ORA-15042', 'https://docs.oracle.com/en/error-help/db/ora-15042/'],
+});
+const dgQ30 = 'set linesize 150\ncol name format a6\nselect name, type, total_mb, free_mb, required_mirror_free_mb, usable_file_mb, offline_disks from v$asm_diskgroup;';
+const opQ30 = 'select group_number, pass, state, power, sofar, est_work, est_minutes from v$asm_operation;';
+const suGrid = 'su - grid\n(the password is Grid#2026 from the note)';
+LESSONS.push(
+  { id: 291, stage: 30, title: 'ORA-15041: when an ASM disk group runs out of space', short: 'Add disks', start: 'oracle',
+    who: 'Incident (development team)',
+    situation: 'Adding a data file to a tablespace of the RAC payment database (PAYDB) failed with ORA-15041. The data files are in ASM disk group +DATA. The storage team has attached two new disks. Check ASM with the grid account and add the disks. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Switch to the grid account and look at the ASM environment', hint: suGrid + '\necho $ORACLE_SID $ORACLE_HOME', done: () => S.user === 'grid',
+        why: 'ASMCMD and the ASM instance run from the Grid home, and ORACLE_SID must point to the ASM instance. In RAC the ASM SID gets a node number, like +ASM1 and +ASM2 (ASM Administrator\'s Guide 19c).' },
+      { text: 'Look at disk group space with asmcmd', hint: 'asmcmd lsdg', done: ev => (ev.asmLsdg || []).includes('DATA'),
+        why: 'DATA is a NORMAL (two-way mirrored) disk group. <code>Usable_file_MB</code> is negative. Documentation: it is the free space (Free_MB) minus the share needed to rebuild mirrors after a disk failure (Req_mir_free_MB), divided by 2 for mirroring. (130000 − 204800) / 2 = −37400. When it is negative you may not be able to create new files, and the next failure may leave files with reduced redundancy, so the documentation says to add space as soon as possible.' },
+      { text: 'Check that the new disks attached by the storage team are visible', hint: 'asmcmd lsdsk --candidate -p', done: ev => !!(ev.asmLsdsk && ev.asmLsdsk.cand),
+        why: 'A disk with Header_Stat <code>CANDIDATE</code> has been discovered by ASM but does not yet belong to any disk group. ASM discovers disks in the paths that ASM_DISKSTRING points to (Database Reference 19c).' },
+      { text: 'Connect to the ASM instance as SYSASM and add the two disks', hint: "sqlplus / as sysasm\nalter diskgroup data add disk '/dev/asmdisks/data05' name data_0004, '/dev/asmdisks/data06' name data_0005 rebalance power 4;", done: () => !!asmDisks('DATA').find(d => d.name === 'DATA_0005'),
+        why: 'An ASM instance has no data dictionary, so you connect only with administrative privileges such as SYSASM. OS authentication requires membership in the OSASM group (for example asmadmin) (ASM Administrator\'s Guide 19c). When you add disks, ASM starts a rebalance that spreads the data evenly over all disks. A higher POWER finishes sooner but uses more I/O.' },
+      { text: 'Watch the rebalance progress', hint: 'set linesize 150\ncol name format a6\n' + opQ30, done: ev => qsel(ev, 'V$ASM_OPERATION'),
+        why: 'The PASS column is the current phase (REBALANCE, then COMPACT), and EST_MINUTES is the estimated time left. The numbers are lab examples (Database Reference 19c V$ASM_OPERATION).' },
+      { text: 'Look at the space again after the rebalance (if it has not finished, run it again shortly)', hint: dgQ30.split('\n').pop(), done: ev => qsel(ev, 'V$ASM_DISKGROUP') && !ASM().ops.length && asmCalc(asmDg('DATA')).usable > 0,
+        why: 'The total grew by 409600 MB, so USABLE_FILE_MB = (539600 − 204800) / 2 = 167400. Now a 30 GB data file fits.' },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "Cause: +DATA (NORMAL) Usable_file_MB -37400 -> ORA-15041. Action: added /dev/asmdisks/data05, data06 as DATA_0004, DATA_0005, rebalance power 4 finished. Usable_file_MB 167400. Asked the development team to add the data file again." > ~/asm_space.txt', done: () => !!lookup('/home/grid/asm_space.txt').node },
+    ],
+    field: 'Judge ASM space by Usable_file_MB, not Free_MB. In a NORMAL disk group Usable_file_MB can be negative even when Free_MB looks ample. Put asmcmd lsdg in the morning check and alert when Usable_file_MB drops below a set value. When adding disks, use disks of the same size and performance, and set the rebalance POWER low during business hours and high at night.',
+    sources: ['asmcmdi', 'asmcmddg', 'asmcap', 'asmalter', 'asmauth', 'vasmdg', 'vasmop', 'e15041'] },
+
+  { id: 292, stage: 30, title: 'When a storage path drops briefly: bring an OFFLINE disk back', short: 'Fast Mirror Resync', start: 'oracle',
+    who: 'Handover note (10:30)',
+    situation: 'A storage switch port went down briefly, and the path to one ASM disk was lost and then restored. The database stayed up. Check how ASM handled the disk, and bring it back without adding it again from scratch. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Look at the disk group status as grid', hint: suGrid + '\nasmcmd lsdg', done: ev => S.user === 'grid' && (ev.asmLsdg || []).includes('DATA'),
+        why: 'DATA shows <code>Offline_disks</code> 1. Because it is a NORMAL disk group, reads and writes continued on the disks holding the mirror copies, so the database did not stop.' },
+      { text: 'Connect as SYSASM and see which disk is missing and how much time is left', hint: 'sqlplus / as sysasm\nset linesize 150\ncol name format a10\ncol path format a22\nselect group_number, disk_number, name, mode_status, mount_status, repair_timer, path from v$asm_disk order by group_number, disk_number;', done: ev => qsel(ev, 'V$ASM_DISK') && rowsHave(ev, 'MODE_STATUS', 'OFFLINE'),
+        why: 'DATA_0002 is <code>OFFLINE</code> and its REPAIR_TIMER is counting down. ASM Administrator\'s Guide 19c: by default ASM drops a disk 12 hours after it goes offline (disk_repair_time). REPAIR_TIMER is the seconds left before it is dropped. If you bring the disk back before that, only the parts changed while it was away are resynchronized; this is Fast Mirror Resync.' },
+      { text: 'Bring the disk back', hint: 'alter diskgroup data online disk data_0002;', done: ev => !!ev.asmOnline || asmDisks('DATA').every(d => d.mode !== 'OFFLINE'),
+        why: 'ONLINE DISK does not add the disk again from scratch; it copies only the changes made while it was away. Meanwhile MODE_STATUS is <code>SYNCING</code> (online for writes, not yet for reads) (Database Reference 19c V$ASM_DISK).' },
+      { text: 'Watch the resync (RESYNC) progress', hint: opQ30, done: ev => qsel(ev, 'V$ASM_OPERATION'),
+        why: 'PASS is <code>RESYNC</code>. Only the parts changed while the disk was away are synchronized, so it is much shorter than a rebalance that moves a whole disk.' },
+      { text: 'Check that all disks are ONLINE (if one is SYNCING, run it again shortly)', hint: 'select name, mode_status, repair_timer from v$asm_disk where group_number = 1;', done: ev => qsel(ev, 'V$ASM_DISK') && asmDisks('DATA').every(d => d.mode === 'ONLINE'),
+        why: 'When RESYNC disappears from V$ASM_OPERATION and all disks are ONLINE, it is finished.' },
+      { text: 'Raise disk_repair_time to 24 hours', hint: "alter diskgroup data set attribute 'disk_repair_time' = '24h';\ncol value format a12\nselect name, value from v$asm_attribute where group_number = 1 and name like '%repair_time';", done: () => asmDg('DATA').drt === '24h',
+        why: 'If storage work runs past 12 hours, ASM drops the disk, and then a rebalance that adds the whole disk again is needed. Set it longer than the work window. Documentation example: ALTER DISKGROUP data SET ATTRIBUTE \'disk_repair_time\' = \'6h\'.' },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "Path lost at 09:43, DATA_0002 (/dev/asmdisks/data03) OFFLINE, checked remaining REPAIR_TIMER. After path restored, ALTER DISKGROUP DATA ONLINE DISK DATA_0002 -> RESYNC done, all ONLINE. disk_repair_time 12.0h -> 24h." > ~/asm_disk.txt', done: () => !!lookup('/home/grid/asm_disk.txt').node },
+    ],
+    field: 'When a disk goes OFFLINE because of a path failure, do not rush to DROP it. Confirm the cause with the storage team, and bringing it back ONLINE within REPAIR_TIMER is quick. Before planned storage work, set disk_repair_time longer than the work window. When a whole failure group goes missing, failgroup_repair_time (default 24 hours) applies (ASM Administrator\'s Guide 19c).',
+    sources: ['asmresync', 'vasmdisk', 'vasmop', 'vasmattr', 'asmcmddg', 'e15042'] },
+
+  { id: 293, stage: 30, title: 'Graduation mission: orphaned files filling the FRA disk group', short: 'Graduation mission', start: 'oracle',
+    who: 'Incident (night monitoring)',
+    situation: 'The alarm that FRA disk group free space has fallen below 5% keeps going off. PAYDB\'s backup retention is said to be fine. Use asmcmd to find what is taking the space, and delete only files that clearly do not belong to a database registered in this cluster. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Look at disk group space as grid', hint: suGrid + '\nasmcmd lsdg', done: ev => S.user === 'grid' && (ev.asmLsdg || []).includes('FRA'),
+        why: 'FRA is an EXTERN (unmirrored) disk group, so Req_mir_free_MB is 0 and Usable_file_MB equals Free_MB. Only 41000 MB of 819200 MB is left.' },
+      { text: 'Enter asmcmd and look at the folders in FRA', hint: 'asmcmd\nls +FRA', done: ev => ev.asmLs === '+FRA',
+        why: 'ASM files sit under +diskgroup/DB_UNIQUE_NAME/file type/… Besides PAYDB there is a PAYTEST folder.' },
+      { text: 'See how much space each database uses', hint: 'du +FRA/PAYDB\ndu +FRA/PAYTEST', done: ev => (ASM().duSeen = new Set([...(ASM().duSeen || []), ...(ev.asmDu || [])])).has('+FRA/PAYTEST') && ASM().duSeen.has('+FRA/PAYDB'),
+        why: 'In du, Used_MB is the sum of file sizes and Mirror_used_MB is the actual use including mirrors. They are equal because it is EXTERN. PAYTEST takes about 280,000 MB.' },
+      { text: 'See what is inside PAYTEST', hint: 'ls +FRA/PAYTEST\nfind +FRA/PAYTEST *', done: ev => !!ev.asmFind || ev.asmLs === '+FRA/PAYTEST',
+        why: 'Archive logs and backup pieces from early October, and a control file copy. Leftovers of the test database deleted with DBCA on October 15.' },
+      { text: 'Leave asmcmd and check the databases registered in the cluster', hint: 'exit\nsrvctl config database', done: ev => !!ev.srvList,
+        why: 'RAC 19c SRVCTL Reference: run without -db, it shows all databases registered with Clusterware. There is only paydb, no paytest. Before deleting, this is how you confirm that "the database owning these files really no longer exists".' },
+      { text: 'Delete the PAYTEST folder with asmcmd', hint: 'asmcmd\nrm -r +FRA/PAYTEST\ny', done: () => !asmNode('+FRA/PAYTEST'),
+        why: 'rm -r deletes subfolders too and asks for confirmation first (with -f it does not ask). ASM rm has no recycle bin, so read the target path once more before deleting.' },
+      { text: 'Check that the space came back', hint: 'lsdg fra\nexit', done: ev => (ev.asmLsdg || []).includes('FRA') && !asmNode('+FRA/PAYTEST') },
+      { text: 'Leave the result', hint: 'echo "Cause: archive logs and backups of test DB PAYTEST (deleted 10/15) remained in +FRA/PAYTEST, using about 280,000 MB. Confirmed with srvctl config database that only paydb is registered, then asmcmd rm -r +FRA/PAYTEST. FRA free 41000 MB -> about 320,000 MB. Asked to add an ASM folder check to the DB deletion procedure." > ~/asm_fra.txt', done: () => !!lookup('/home/grid/asm_fra.txt').node },
+    ],
+    field: 'After a database is deleted, its folders can remain in ASM. In the morning check, use asmcmd ls +FRA and ls +DATA to see whether there are folders that do not match the registered database names. Before deleting, always confirm that the database really no longer exists (srvctl config database, change log), and if any files are needed, first copy them to the OS file system with asmcmd cp. Archive logs and backups of a live database should be deleted with RMAN DELETE, not asmcmd rm, so they do not go out of step with RMAN\'s records.',
+    sources: ['asmcmdfile', 'asmcmddg', 'asmcmdi', 'srvctl'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -11756,8 +12134,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null;
-  if (S.stage === 29) { makeWorld29(L.id - 280); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null;
+  if (S.stage === 30) { makeWorld30(L.id - 290); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 29) { makeWorld29(L.id - 280); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 28) { makeWorld28(L.id - 270); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 27) { makeWorld27(L.id - 260); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -11825,7 +12204,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' }, 29: { name: 'Stage 29 · Resource Manager and automated maintenance', sub: 'Stage 29 · Resource plans, consumer groups, maintenance windows and automated tasks' } };
+const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' }, 29: { name: 'Stage 29 · Resource Manager and automated maintenance', sub: 'Stage 29 · Resource plans, consumer groups, maintenance windows and automated tasks' }, 30: { name: 'Stage 30 · ASM operations', sub: 'Stage 30 · Disk group space, adding disks and rebalance, OFFLINE disks, asmcmd' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

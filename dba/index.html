@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -11403,6 +11403,362 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   30단계. ASM 운영 (레슨 291~293)
+   근거: Automatic Storage Management Administrator's Guide 19c(ASMCMD 명령, 디스크 그룹 관리, 용량, Fast Mirror Resync,
+   SYSASM 인증), Database Reference 19c(V$ASM_DISKGROUP, V$ASM_DISK, V$ASM_OPERATION, V$ASM_ATTRIBUTE, ASM_DISKSTRING),
+   Error Help(ORA-15041, ORA-15042, ORA-15032), RAC 19c SRVCTL Reference(srvctl config database).
+   디스크 크기, 여유 공간, 재배치 진행 숫자는 설명용 예시다.
+   ===================================================================== */
+const ASM = () => S.asm;
+const ADEV = '/dev/asmdisks/';
+function asmDg(n) { return ASM().dgs.find(g => g.name === String(n || '').toUpperCase().replace(/^\+/, '').replace(/\/$/, '')); }
+function asmDisks(dg) { return ASM().disks.filter(d => d.dg === dg); }
+function asmCalc(g) {
+  const ds = asmDisks(g.name).filter(d => d.state !== 'DROPPED');
+  const total = ds.reduce((a, d) => a + d.total, 0);
+  const free = Math.max(0, total - g.used);
+  const off = ds.filter(d => d.mode === 'OFFLINE').length;
+  const req = g.type === 'EXTERN' ? 0 : Math.max(...ds.map(d => d.total));
+  const usable = g.type === 'EXTERN' ? free : Math.floor((free - req) / 2);
+  return { total, free, req, usable, off };
+}
+function asmOps() { // 진행 중인 작업. 끝난 작업은 지운다.
+  const a = ASM(); const now = Date.now();
+  for (const o of a.ops) if (now >= o.start + o.dur && !o.doneAt) { o.doneAt = now; if (o.onDone) o.onDone(); }
+  a.ops = a.ops.filter(o => !o.doneAt);
+  return a.ops;
+}
+const asmGno = (dg) => ASM().dgs.findIndex(g => g.name === dg) + 1;
+VIEWS['V$ASM_DISKGROUP'] = { fixed: true, cols: [N('GROUP_NUMBER'), C('NAME', 30), N('SECTOR_SIZE'), N('BLOCK_SIZE'), N('ALLOCATION_UNIT_SIZE'), C('STATE', 11), C('TYPE', 6), N('TOTAL_MB'), N('FREE_MB'), N('REQUIRED_MIRROR_FREE_MB'), N('USABLE_FILE_MB'), N('OFFLINE_DISKS'), C('VOTING_FILES', 1)],
+  rows: () => ASM() ? (asmOps(), ASM().dgs.map((g, i) => { const c = asmCalc(g); return { GROUP_NUMBER: i + 1, NAME: g.name, SECTOR_SIZE: 512, BLOCK_SIZE: 4096, ALLOCATION_UNIT_SIZE: 4194304, STATE: 'MOUNTED', TYPE: g.type, TOTAL_MB: c.total, FREE_MB: c.free, REQUIRED_MIRROR_FREE_MB: c.req, USABLE_FILE_MB: c.usable, OFFLINE_DISKS: c.off, VOTING_FILES: 'N' }; })) : [] };
+VIEWS['V$ASM_DISK'] = { fixed: true, cols: [N('GROUP_NUMBER'), N('DISK_NUMBER'), C('NAME', 30), C('PATH', 256), C('HEADER_STATUS', 12), C('MOUNT_STATUS', 7), C('MODE_STATUS', 7), C('STATE', 8), C('FAILGROUP', 30), N('TOTAL_MB'), N('FREE_MB'), N('REPAIR_TIMER')],
+  rows: () => ASM() ? (asmOps(), ASM().disks.filter(d => d.state !== 'DROPPED').map(d => { const g = d.dg ? asmDg(d.dg) : null; const c = g ? asmCalc(g) : null; const n = d.dg ? asmDisks(d.dg).filter(x => x.state !== 'DROPPED').length : 1;
+    return { GROUP_NUMBER: d.dg ? asmGno(d.dg) : 0, DISK_NUMBER: d.no, NAME: d.dg ? d.name : null, PATH: d.path, HEADER_STATUS: d.dg ? 'MEMBER' : 'CANDIDATE', MOUNT_STATUS: d.dg ? (d.mode === 'OFFLINE' ? 'MISSING' : 'CACHED') : 'CLOSED', MODE_STATUS: d.mode, STATE: 'NORMAL', FAILGROUP: d.dg ? d.name : null,
+      TOTAL_MB: d.dg ? d.total : 0, FREE_MB: d.dg ? Math.floor(c.free / n) : 0, REPAIR_TIMER: d.mode === 'OFFLINE' ? Math.max(0, Math.round((d.dropAt - Date.now()) / 1000)) : 0 }; })) : [] };
+VIEWS['V$ASM_OPERATION'] = { fixed: true, cols: [N('GROUP_NUMBER'), C('OPERATION', 5), C('PASS', 9), C('STATE', 4), N('POWER'), N('ACTUAL'), N('SOFAR'), N('EST_WORK'), N('EST_RATE'), N('EST_MINUTES'), C('ERROR_CODE', 44)],
+  rows: () => ASM() ? asmOps().flatMap(o => { const f = Math.min(1, (Date.now() - o.start) / o.dur); const w = o.work; const done = Math.round(w * f);
+    const main = { GROUP_NUMBER: asmGno(o.dg), OPERATION: 'REBAL', PASS: o.pass, STATE: 'RUN', POWER: o.power, ACTUAL: o.power, SOFAR: done, EST_WORK: w, EST_RATE: o.rate, EST_MINUTES: Math.max(0, Math.ceil((w - done) / o.rate)), ERROR_CODE: null };
+    return o.pass === 'REBALANCE' ? [main, { GROUP_NUMBER: asmGno(o.dg), OPERATION: 'REBAL', PASS: 'COMPACT', STATE: 'WAIT', POWER: o.power, ACTUAL: o.power, SOFAR: 0, EST_WORK: 0, EST_RATE: 0, EST_MINUTES: 0, ERROR_CODE: null }] : [main]; }) : [] };
+VIEWS['V$ASM_ATTRIBUTE'] = { fixed: true, cols: [C('NAME', 30), C('VALUE', 30), N('GROUP_NUMBER'), C('READ_ONLY', 1), C('SYSTEM_CREATED', 1)],
+  rows: () => ASM() ? ASM().dgs.flatMap((g, i) => [['compatible.asm', '19.0.0.0.0'], ['compatible.rdbms', '19.0.0.0.0'], ['au_size', '4194304'], ['disk_repair_time', g.drt], ['failgroup_repair_time', '24.0h']].map(([n, v]) => ({ NAME: n, VALUE: v, GROUP_NUMBER: i + 1, READ_ONLY: n === 'au_size' ? 'Y' : 'N', SYSTEM_CREATED: 'Y' }))) : [] };
+
+/* ---------- 파일 나무: +DG/DB/TYPE/파일, 파일 값은 MB ---------- */
+function asmNode(path) { // '+DATA/PAYDB' → {node, parts}
+  const a = ASM(); const p = asmAbs(path); if (p === '+') return { node: a.tree, parts: [] };
+  const parts = p.slice(1).split('/').filter(Boolean); let n = a.tree; const real = [];
+  for (const x of parts) { if (!n || typeof n !== 'object') return null; const k = Object.keys(n).find(y => y.toUpperCase() === x.toUpperCase()); if (!k) return null; real.push(k); n = n[k]; }
+  return { node: n, parts: real };
+}
+function asmAbs(p) {
+  const a = ASM(); p = (p || '').trim(); if (!p || p === '.') return a.cwd;
+  let base = p.startsWith('+') ? [] : a.cwd.slice(1).split('/').filter(Boolean); if (p.startsWith('+')) p = p.slice(1);
+  for (const x of p.split('/').filter(Boolean)) { if (x === '..') base.pop(); else if (x !== '.') base.push(x); }
+  return '+' + base.join('/');
+}
+const asmSum = (n) => typeof n === 'number' ? n : Object.values(n).reduce((a, x) => a + asmSum(x), 0);
+const asmMul = (dg) => (asmDg(dg) || {}).type === 'EXTERN' ? 1 : 2;
+function asmCmd(line, io) {
+  const a = ASM(); const ev = S.ev; const w = line.trim().split(/\s+/); const c = (w[0] || '').toLowerCase(); const args = w.slice(1);
+  const flags = args.filter(x => x.startsWith('-')).join(' '); const pos = args.filter(x => !x.startsWith('-'));
+  ev.asmc = (ev.asmc || []).concat([c]);
+  const pad = (s, n, r) => r ? String(s).padStart(n) : String(s).padEnd(n);
+  if (c === 'lsdg') {
+    asmOps();
+    const gs = pos.length ? a.dgs.filter(g => g.name === pos[0].toUpperCase().replace(/^\+/, '').replace(/\/$/, '')) : a.dgs;
+    let o = 'State    Type    Rebal  Sector  Block       AU  Total_MB  Free_MB  Req_mir_free_MB  Usable_file_MB  Offline_disks  Voting_files  Name\n';
+    for (const g of gs) { const k = asmCalc(g); o += `${pad('MOUNTED', 9)}${pad(g.type, 8)}${pad(a.ops.some(x => x.dg === g.name) ? 'Y' : 'N', 5)}${pad(512, 8, 1)}${pad(4096, 7, 1)}${pad(4194304, 9, 1)}${pad(k.total, 10, 1)}${pad(k.free, 9, 1)}${pad(k.req, 17, 1)}${pad(k.usable, 16, 1)}${pad(k.off, 15, 1)}${pad('N', 14, 1)}  ${g.name}\n`; }
+    ev.asmLsdg = gs.map(g => g.name);
+    unverified('asm-lsdg', 'lsdg의 열 제목과 값 모양은 ASM 관리 안내서 19c의 lsdg 예시를 따랐습니다. 예시는 화면 폭 때문에 두 줄로 나뉘어 있고, 실습은 한 줄로 보여 줍니다. 칸 너비는 예시와 조금 다를 수 있습니다.');
+    return o;
+  }
+  if (c === 'lsdsk') {
+    asmOps();
+    const gi = args.indexOf('-G'); const G = gi >= 0 ? (args[gi + 1] || '').toUpperCase() : null;
+    let ds = a.disks.filter(d => d.state !== 'DROPPED');
+    if (/--candidate/.test(flags)) ds = ds.filter(d => !d.dg); else if (/--member/.test(flags)) ds = ds.filter(d => d.dg);
+    if (G) ds = ds.filter(d => d.dg === G);
+    ev.asmLsdsk = { cand: /--candidate/.test(flags), G };
+    if (/-\w*p/.test(flags.replace(/--\w+/g, ''))) return 'Group_Num  Disk_Num      Incarn  Mount_Stat  Header_Stat  Mode_Stat  State   Path\n' + ds.map(d => `${pad(d.dg ? asmGno(d.dg) : 0, 9, 1)}  ${pad(d.no, 8, 1)}  ${pad(d.inc, 10, 1)}  ${pad(d.dg ? (d.mode === 'OFFLINE' ? 'MISSING' : 'CACHED') : 'CLOSED', 10)}  ${pad(d.dg ? 'MEMBER' : 'CANDIDATE', 11)}  ${pad(d.mode, 9)}  ${pad('NORMAL', 6)}  ${d.path}\n`).join('');
+    if (/-\w*t/.test(flags.replace(/--\w+/g, ''))) return 'Create_Date  Mount_Date  Repair_Timer  Path\n' + ds.map(d => `${pad(dmy(d.created), 11)}  ${pad(dmy(ago(9)), 10)}  ${pad(d.mode === 'OFFLINE' ? Math.max(0, Math.round((d.dropAt - Date.now()) / 1000)) : 0, 12)}  ${d.path}\n`).join('');
+    if (/-\w*k/.test(flags.replace(/--\w+/g, ''))) return note('이 실습의 lsdsk는 -p, -t, --candidate, --member, -G 디스크그룹 을 흉내 냅니다. -k의 출력 예시는 문서에서 찾지 못했습니다.');
+    return 'Path\n' + ds.map(d => d.path + '\n').join('');
+  }
+  if (c === 'lsop') {
+    const ops = asmOps(); ev.asmLsop = ops.length;
+    if (!ops.length) { unverified('asm-lsop0', '진행 중인 작업이 없을 때 lsop가 무엇을 보여 주는지는 문서 예시로 확인하지 못했습니다. 이 실습은 아무것도 보여 주지 않습니다.'); return ''; }
+    unverified('asm-lsop', 'lsop의 열 제목(Group_Name Dsk_Num State Power)과 그 아래 REBAL 값은 ASM 관리 안내서 19c의 예시 그대로입니다.');
+    return 'Group_Name  Dsk_Num  State  Power\n' + ops.map(o => `${pad(o.dg, 12)}${pad('REBAL', 9)}${pad('RUN', 7)}${o.power}\n`).join('');
+  }
+  if (c === 'pwd') return a.cwd + '\n';
+  if (c === 'cd') { const r = asmNode(pos[0] || '+'); if (!r || typeof r.node !== 'object') return asmErr(`ASMCMD-8002: entry '${(pos[0] || '').replace(/^\+/, '')}' does not exist in directory '${a.cwd}'`); a.cwd = '+' + r.parts.join('/'); return ''; }
+  if (c === 'ls') {
+    const r = asmNode(pos[0] || a.cwd); if (!r) return asmErr(`ASMCMD-8002: entry '${(pos[0] || '').split('/').pop()}' does not exist in directory '${asmAbs(pos[0]).split('/').slice(0, -1).join('/') || '+'}'`);
+    ev.asmLs = '+' + r.parts.join('/');
+    if (!r.parts.length) { if (/-l/.test(flags)) return 'State    Type    Rebal  Name\n' + a.dgs.map(g => `MOUNTED  ${pad(g.type, 8)}N      ${g.name}/\n`).join(''); return a.dgs.map(g => g.name + '/\n').join(''); }
+    if (typeof r.node === 'number') return r.parts[r.parts.length - 1] + '\n';
+    return Object.keys(r.node).sort().map(k => k + (typeof r.node[k] === 'object' ? '/' : '') + '\n').join('');
+  }
+  if (c === 'du') {
+    const r = asmNode(pos[0] || a.cwd); if (!r) return asmErr(`ASMCMD-8002: entry '${(pos[0] || '').split('/').pop()}' does not exist`);
+    const mb = asmSum(r.node); const mul = r.parts.length ? asmMul(r.parts[0]) : 2;
+    ev.asmDu = (ev.asmDu || []).concat(['+' + r.parts.join('/').toUpperCase()]);
+    return `Used_MB      Mirror_used_MB\n${pad(mb, 7, 1)}${pad(mb * mul, 20, 1)}\n`;
+  }
+  if (c === 'find') {
+    const ti = args.indexOf('--type'); const ty = ti >= 0 ? (args[ti + 1] || '').toUpperCase() : null;
+    const pp = args.filter((x, i) => !x.startsWith('-') && !(ti >= 0 && i === ti + 1));
+    const r = asmNode(pp[0] || a.cwd); if (!r) return asmErr(`ASMCMD-8002: entry '${pp[0]}' does not exist`);
+    const re = new RegExp('^' + (pp[1] || '*').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i');
+    const out = []; const walk = (n, path) => { for (const k of Object.keys(n)) { const p = path + '/' + k; if (typeof n[k] === 'object') walk(n[k], p); else if (re.test(k) && (!ty || p.toUpperCase().includes('/' + ty + '/'))) out.push(p); } };
+    if (typeof r.node === 'object') walk(r.node, '+' + r.parts.join('/'));
+    ev.asmFind = true; return out.map(x => x + '\n').join('');
+  }
+  if (c === 'rm') {
+    if (!pos.length) return asmErr('usage: rm [-f|-r] pattern [pattern...]');
+    const r = asmNode(pos[0]); if (!r || !r.parts.length) return asmErr(`ASMCMD-8002: entry '${(pos[0] || '').split('/').pop()}' does not exist`);
+    if (r.parts.length === 1) return asmErr(note('실습: 디스크 그룹 자체는 rm으로 지우지 않습니다.'));
+    if (typeof r.node === 'object' && !/r/.test(flags)) return asmErr(note('디렉터리를 지우려면 -r 이 필요합니다. 이때의 실제 오류 문구는 확인하지 못했습니다.'));
+    const del = () => { let n = a.tree; for (const x of r.parts.slice(0, -1)) n = n[x]; const g = asmDg(r.parts[0]); g.used -= asmSum(r.node) * asmMul(r.parts[0]); delete n[r.parts[r.parts.length - 1]]; ev.asmRm = '+' + r.parts.join('/').toUpperCase(); };
+    if (/f/.test(flags) || typeof r.node === 'number') { del(); return ''; }
+    if (io && io.ask) { io.ask('You may delete multiple files and/or directories. \nAre you sure? (y/n) ', (ans) => { if (/^y/i.test(ans.trim())) del(); }); return null; }
+    del(); return '';
+  }
+  if (c === 'lsattr') {
+    const gi = args.indexOf('-G'); const g = asmDg(gi >= 0 ? args[gi + 1] : null); if (!g) return note('lsattr -l -G 디스크그룹 [이름] 형식으로 써 주세요.');
+    const rows = VIEWS['V$ASM_ATTRIBUTE'].rows().filter(r => r.GROUP_NUMBER === asmGno(g.name));
+    const pat = pos.filter(x => x !== args[gi + 1])[0]; const re = pat ? new RegExp('^' + pat.replace(/%/g, '.*').replace(/\*/g, '.*') + '$', 'i') : null;
+    const rr = rows.filter(r => !re || re.test(r.NAME)); ev.asmLsattr = true;
+    return 'Name                   Value\n' + rr.map(r => `${pad(r.NAME, 23)}${r.VALUE}\n`).join('');
+  }
+  if (c === 'help' || c === '?') return note('이 실습의 ASMCMD 명령: lsdg [디스크그룹]  lsdsk [-p|-t] [-G 디스크그룹] [--candidate|--member]  lsop  lsattr -l -G 디스크그룹 [이름]\n  ls [-l] [경로]  cd 경로  pwd  du [경로]  find [--type 종류] 경로 패턴  rm [-f|-r] 경로  exit');
+  if (!c) return '';
+  return asmErr(note(`이 실습의 ASMCMD에는 ${c} 명령이 없습니다. help 로 쓸 수 있는 명령을 보세요.`));
+}
+function asmErr(s) { S.ev.asmErr = true; return s + (s.endsWith('\n') || s.endsWith('\u0001END\n') ? '' : '\n'); }
+function dmy(d) { return `${p2(d.getDate())}-${d.toLocaleString('en-US', { month: 'short' }).toUpperCase()}-${String(d.getFullYear()).slice(2)}`; }
+INTERACTIVE.asmcmd = function (argv, done) {
+  if (!ASM() || !findInPath('asmcmd')) { print('-bash: asmcmd: command not found\n'); S.lastCode = 127; done(); return; }
+  if (!/^\+ASM/.test(S.env.ORACLE_SID || '') || !(USERS[S.user].groups || []).includes('asmadmin')) {
+    print(note('ASMCMD는 Grid 홈의 bin에 있고, ORACLE_HOME과 ORACLE_SID가 ASM 인스턴스(+ASM1)를 가리켜야 하며, SYSASM으로 접속할 수 있는 OS 사용자(OSASM 그룹 asmadmin)로 실행합니다(ASM 관리 안내서 19c). su - grid 로 바꾼 뒤 실행하세요. 이때 실제로 나오는 ASMCMD 오류 문구는 확인하지 못했습니다.'));
+    S.lastCode = 1; done(); return;
+  }
+  const a = ASM(); a.cwd = '+';
+  const pflag = argv[1] === '-p'; const rest = argv.slice(pflag ? 2 : 1);
+  if (rest.length) { const o = asmCmd(rest.join(' '), {}); if (o) print(o); S.ev.asmBatch = true; checkLesson(S.ev); done(); return; }
+  S.ev.type = 'asmcmd-start'; checkLesson(S.ev);
+  const ps = () => pflag ? `ASMCMD [${a.cwd}] > ` : 'ASMCMD> ';
+  const next = () => { mode = { type: 'line', hist: S.sqlHist || (S.sqlHist = []), onSubmit(v) { onLine(v); }, cancel() { print(''); next(); return true; } }; setPrompt(ps()); };
+  const io = { ask(q, fn) { io.asked = true; mode = { type: 'line', onSubmit(v) { fn(v); checkLesson(S.ev); next(); }, cancel() { next(); return true; } }; setPrompt(q); } };
+  const onLine = (v) => {
+    S.ev = newEv(v); S.ev.type = 'asmcmd';
+    const t = v.trim();
+    if (/^(exit|quit)$/i.test(t)) { S.ev.type = 'asmcmd-exit'; checkLesson(S.ev); mode = null; done(); return; }
+    io.asked = false; const o = asmCmd(t, io); if (o) print(o);
+    if (io.asked) return;
+    checkLesson(S.ev); next();
+  };
+  next();
+};
+
+/* ---------- sqlplus / as sysasm ---------- */
+{ const o = tryConnect; tryConnect = function (c) {
+  if (ASM() && /^\+ASM/.test(S.env.ORACLE_SID || '') && !c.svc) {
+    if (c.priv === 'SYSASM' && (USERS[S.user].groups || []).includes('asmadmin')) {
+      const me = S.sql; sqlDisconnect(true);
+      Object.assign(me, { conn: true, user: 'SYS', priv: 'SYSASM', shownUser: 'SYS', schema: 'SYS', remote: false, os: true, idle: false, asm: true });
+      S.ev.connected = { user: 'SYS', priv: 'SYSASM', remote: false }; return null;
+    }
+    if (!c.priv) { unverified('asm-nodict', 'ASM 인스턴스에는 데이터 사전이 없어서 SYSASM, SYSDBA, SYSOPER 권한으로만 접속할 수 있습니다(ASM 관리 안내서 19c). 이 실습은 / as sysasm 접속만 흉내 냅니다.'); return 'ORA-01017: invalid username/password; logon denied'; }
+    unverified('asm-sysasm', 'ASM 인스턴스는 OS 인증으로 sqlplus / as sysasm 으로 접속합니다. 이 실습은 그 접속만 흉내 냅니다.');
+    return 'ORA-01031: insufficient privileges';
+  }
+  if (S.sql) S.sql.asm = false;
+  return o(c);
+}; }
+function asmAddDisks(g, list, power) {
+  const a = ASM(); const ev = S.ev;
+  for (const x of list) {
+    const d = a.disks.find(y => y.path === x.path);
+    if (!d) { ev.sqlErr = 'nodisk'; return note(`${x.path} 디스크를 찾지 못했습니다. asmcmd lsdsk --candidate -p 로 경로를 확인하세요. 실제 오류(ORA-15032 아래 줄들)의 문구는 확인하지 못해 보여 주지 않습니다.`); }
+    if (d.dg) { ev.sqlErr = 'member'; return note(`${x.path}는 이미 ${d.dg} 디스크 그룹의 디스크입니다. 실제 오류 문구는 확인하지 못해 보여 주지 않습니다.`); }
+  }
+  let no = Math.max(...asmDisks(g.name).map(d => d.no)) + 1;
+  for (const x of list) { const d = a.disks.find(y => y.path === x.path); Object.assign(d, { dg: g.name, no: no, name: x.name || `${g.name}_${String(no).padStart(4, '0')}`, mode: 'ONLINE' }); no++; }
+  const p = power || 1; a.ops.push({ dg: g.name, pass: 'REBALANCE', power: p, start: Date.now(), dur: Math.round(60000 / Math.min(p, 8) * 1.2), work: 51200, rate: 1100 * p });
+  ev.asmAdd = { dg: g.name, n: list.length, power: p };
+  return '\nDiskgroup altered.\n\n';
+}
+function sql30(sql, raw) {
+  const me = S.sql; if (!ASM() || !me || !me.asm) return undefined;
+  const one = sql.replace(/\s+/g, ' ').trim().replace(/;$/, ''); const U = one.toUpperCase(); const ev = S.ev; const a = ASM(); let m;
+  if ((m = /^ALTER DISKGROUP (\w+) ADD DISK (.+?)(?: REBALANCE POWER (\d+))?( WAIT| NOWAIT)?$/i.exec(one))) {
+    const g = asmDg(m[1]); if (!g) return note(`${m[1].toUpperCase()} 디스크 그룹이 없습니다. 실제 오류 문구는 확인하지 못해 보여 주지 않습니다.`);
+    const list = []; const re = /'([^']+)'(?: NAME (\w+))?/gi; let x; while ((x = re.exec(m[2]))) list.push({ path: x[1], name: x[2] ? x[2].toUpperCase() : null });
+    if (!list.length) throw new SqlErr('ORA-00922: missing or invalid option', 0);
+    return asmAddDisks(g, list, m[3] ? +m[3] : 1);
+  }
+  if ((m = /^ALTER DISKGROUP (\w+) REBALANCE (?:MODIFY )?POWER (\d+)$/i.exec(one))) {
+    const op = asmOps().find(o => o.dg === m[1].toUpperCase()); if (op) { const f = (Date.now() - op.start) / op.dur; op.power = +m[2]; op.dur = Math.round(op.dur * (1 - f) * 0 + 60000 / Math.min(op.power, 8) * 1.2); op.start = Date.now() - f * op.dur; op.rate = 1100 * op.power; }
+    ev.asmPower = +m[2]; return '\nDiskgroup altered.\n\n';
+  }
+  if ((m = /^ALTER DISKGROUP (\w+) ONLINE (?:DISK (\w+)|ALL)$/i.exec(one))) {
+    const g = asmDg(m[1]); if (!g) return note(`${m[1].toUpperCase()} 디스크 그룹이 없습니다.`);
+    const ds = asmDisks(g.name).filter(d => d.mode === 'OFFLINE' && (!m[2] || d.name === m[2].toUpperCase()));
+    if (!ds.length) return note('OFFLINE 상태인 그 이름의 디스크가 없습니다. V$ASM_DISK의 NAME과 MODE_STATUS를 확인하세요. 이때의 실제 오류 문구는 확인하지 못했습니다.');
+    if (!a.pathBack) { ev.sqlErr = 'ORA-15042'; unverified('asm-15042', 'ORA-15042의 문구는 Error Help에서 확인했습니다. 이 상황에서 ORA-15032 아래에 이 줄이 이 모양으로 나오는지는 확인하지 못했습니다.'); throw new SqlErr('ORA-15032: not all alterations performed', 0, `ORA-15042: ASM disk "${ds[0].no}" is missing from group number "${asmGno(g.name)}"`); }
+    for (const d of ds) d.mode = 'SYNCING';
+    a.ops.push({ dg: g.name, pass: 'RESYNC', power: 1, start: Date.now(), dur: 15000, work: 3800, rate: 900, onDone() { for (const d of ds) d.mode = 'ONLINE'; } });
+    ev.asmOnline = ds.map(d => d.name); return '\nDiskgroup altered.\n\n';
+  }
+  if ((m = /^ALTER DISKGROUP (\w+) SET ATTRIBUTE '(\w+)' ?= ?'([^']+)'$/i.exec(one))) {
+    const g = asmDg(m[1]); if (!g) return note(`${m[1].toUpperCase()} 디스크 그룹이 없습니다.`);
+    if (m[2].toLowerCase() !== 'disk_repair_time') return note("이 실습은 'disk_repair_time' 속성만 바꿔 봅니다.");
+    const v = /^(\d+(?:\.\d+)?)([hm])$/i.exec(m[3]); if (!v) return note("값은 '8h'나 '90m'처럼 숫자와 단위(h, m)로 씁니다.");
+    g.drt = m[3].toLowerCase(); ev.asmAttr = { dg: g.name, v: g.drt };
+    unverified('asm-drt-fmt', '기본값은 문서 예시에서 12.0h로 보입니다. 직접 바꾼 값이 V$ASM_ATTRIBUTE에 넣은 그대로 보이는지는 확인하지 못했습니다.');
+    return '\nDiskgroup altered.\n\n';
+  }
+  if (/^SELECT\b/.test(U)) {
+    if (/\bFROM\b[^;]*\b(DBA_|USER_|ALL_|APP\.)/.test(U)) { unverified('asm-dict', 'ASM 인스턴스에는 데이터 사전이 없습니다(ASM 관리 안내서 19c). 그래서 V$ 뷰만 조회할 수 있습니다. 이때 실제로 나오는 오류 번호와 문구는 확인하지 못했습니다.'); throw new SqlErr('ORA-00942: table or view does not exist', 0); }
+    return undefined;
+  }
+  if (/^(ALTER SYSTEM|SHOW)/.test(U)) return undefined;
+  return note('이 실습의 ASM 인스턴스에서는 V$ASM_ 뷰 조회와 ALTER DISKGROUP ... ADD DISK | ONLINE DISK | REBALANCE POWER | SET ATTRIBUTE 만 흉내 냅니다.');
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql30(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+/* srvctl config database (-db 없이): 등록된 DB 이름 목록 */
+{ const old = CMDS.srvctl; CMDS.srvctl = function (argv) {
+  if (ASM() && (argv[1] || '').toLowerCase() === 'config' && (argv[2] || '').toLowerCase() === 'database' && argv.length === 3) { S.ev.srvList = true; unverified('srv-list', 'RAC 19c SRVCTL Reference: -db 없이 실행하면 Clusterware에 등록된 모든 데이터베이스를 보여 줍니다. 이름만 한 줄씩 나오는 모양은 이번에 문서 예시로 확인하지 못했습니다.'); return ok('paydb\n'); }
+  return old(argv);
+}; }
+{ const o = loginEnv; loginEnv = function (user) { o(user); if (user === 'grid') { const r = lookup('/home/grid/.bash_profile'); if (r && r.node && r.node.txt) runProfile(r.node.txt, S.env); } }; }
+
+function makeWorld30(lid) {
+  makeWorld11(1);
+  const O = 'oracle', OI = 'oinstall';
+  USERS.grid = { uid: 54331, gid: 54321, group: 'oinstall', groups: ['oinstall', 'asmadmin', 'asmdba', 'asmoper', 'racdba'], home: '/home/grid', pass: 'Grid#2026' };
+  Object.assign(GIDS, { asmadmin: 54327, asmdba: 54328, asmoper: 54329 });
+  lookup('/home').node.c.grid = D('grid', OI, 0o700, { '.bash_profile': F('grid', OI, 0o644, BASH_PROFILE + `umask 022\nexport ORACLE_BASE=/u01/app/grid\nexport ORACLE_HOME=${GH}\nexport ORACLE_SID=+ASM1\nexport PATH=$ORACLE_HOME/bin:$PATH\n`) });
+  const gb = lookup(GH + '/bin').node.c;
+  gb.asmcmd = F('grid', OI, 0o755, 9 * KB, { bin: 'asmcmd' }); gb.sqlplus = F('grid', OI, 0o755, 9 * KB, { bin: 'sqlplus' });
+  const home = lookup('/home/oracle').node.c; delete home['rac_handover.txt'];
+  const mkd = (dg, no, nm, total, p) => ({ dg, no, name: nm, path: ADEV + p, total, mode: 'ONLINE', state: 'NORMAL', inc: 3916288000 + no * 17 + (dg === 'FRA' ? 500 : 0), created: ago(400) });
+  const disks = [0, 1, 2, 3].map(i => mkd('DATA', i, 'DATA_000' + i, 204800, 'data0' + (i + 1))).concat([0, 1].map(i => mkd('FRA', i, 'FRA_000' + i, 409600, 'fra0' + (i + 1))));
+  const dfs = { 'SYSTEM.256.1180000011': 2048, 'SYSAUX.257.1180000013': 6144, 'UNDOTBS1.258.1180000015': 30720, 'UNDOTBS2.264.1180000213': 30720, 'USERS.259.1180000017': 512, 'PAYDATA.270.1180003001': 262144, 'PAYDATA.271.1180003005': 262144, 'PAYIDX.272.1180003011': 131072 };
+  const arch = {}; for (let i = 0; i < 6; i++) arch[`thread_${1 + (i % 2)}_seq_${4410 + i}.${300 + i}.${1186800000 + i * 911}`] = 2048;
+  const old = {}; for (let i = 0; i < 40; i++) old[`thread_1_seq_${812 + i}.${410 + i}.${1182100000 + i * 733}`] = 4096;
+  const tree = {
+    DATA: { PAYDB: { DATAFILE: dfs, CONTROLFILE: { 'Current.261.1180000001': 64 }, ONLINELOG: { 'group_1.262.1180000021': 4096, 'group_2.263.1180000023': 4096, 'group_3.265.1180000025': 4096, 'group_4.266.1180000027': 4096 }, TEMPFILE: { 'TEMP.267.1180000031': 32768 }, PARAMETERFILE: { 'spfile.272.1180000003': 1 } } },
+    FRA: { PAYDB: { ARCHIVELOG: { '2026_11_28': arch }, CONTROLFILE: { 'Current.256.1180000002': 64 }, ONLINELOG: { 'group_1.257.1180000022': 4096, 'group_2.258.1180000024': 4096 } } },
+  };
+  const usedData = Object.values(dfs).reduce((a, x) => a + x, 0);
+  S.asm = { dgs: [{ name: 'DATA', type: 'NORMAL', used: 0, drt: '12.0h' }, { name: 'FRA', type: 'EXTERN', used: 0, drt: '12.0h' }], disks, ops: [], tree, cwd: '+', pathBack: true };
+  const dg = (n) => S.asm.dgs.find(g => g.name === n);
+  dg('DATA').used = 819200 - 130000; // 여유 130000MB
+  dg('FRA').used = 819200 - 180000;
+  if (lid === 1) {
+    disks.push(mkd(null, 4, null, 204800, 'data05'), mkd(null, 5, null, 204800, 'data06'));
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[장애 접수] 09:15 개발팀 → DBA\n- 월말 결제 데이터를 넣을 공간을 늘리려고 테이블스페이스 PAYDATA에 데이터 파일을 추가했는데 실패했습니다.\n    alter tablespace paydata add datafile '+DATA' size 30g;\n    ...\n    ORA-15041: diskgroup "DATA" space exhausted\n- 스토리지팀 답변(09:30): 지난주 요청하신 새 디스크 2개(각 200GB)를 두 노드에 연결해 두었습니다. 경로는 /dev/asmdisks/data05, /dev/asmdisks/data06 입니다.\n- 할 일: ASM 디스크 그룹 DATA의 공간을 확인하고, 새 디스크를 넣어 공간을 늘려 주세요. 결과는 grid 계정의 ~/asm_space.txt 에 남겨 주세요.\n- ASM은 grid 계정으로 다룹니다(실습용 암호 Grid#2026).\n`));
+  }
+  if (lid === 2) {
+    const d2 = disks.find(d => d.name === 'DATA_0002'); d2.mode = 'OFFLINE'; d2.dropAt = Date.now() + (12 * 3600 - 47 * 60) * 1000; S.asm.pathBack = true;
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[인수인계] 10:30\n- 09:43에 스토리지 스위치 포트 하나가 꺼지면서 racnode1·racnode2 둘 다 디스크 한 개(/dev/asmdisks/data03)의 경로를 잃었습니다. DB는 계속 정상입니다.\n- 스토리지팀 답변(10:20): 포트를 다시 살렸고, /dev/asmdisks/data03 은 두 노드에서 다시 보입니다. 디스크 안의 데이터는 그대로입니다.\n- 할 일: 1) ASM이 그 디스크를 어떻게 처리했는지, 자동으로 지워지기까지 얼마나 남았는지 확인\n        2) 디스크를 다시 디스크 그룹에 붙이기(처음부터 다시 넣지 말 것)\n        3) 다음 스토리지 작업은 하루짜리라서, 디스크가 빠져도 24시간은 기다리도록 바꾸기\n        4) 결과를 grid 계정의 ~/asm_disk.txt 에 남기기\n- ASM은 grid 계정으로 다룹니다(실습용 암호 Grid#2026).\n`));
+  }
+  if (lid === 3) {
+    tree.FRA.PAYTEST = { ARCHIVELOG: { '2026_10_02': old }, BACKUPSET: { '2026_10_01': { 'nnndf0_TAG20261001T020011_0.290.1182041015': 61440, 'nnndf0_TAG20261001T020011_0.291.1182041019': 61440, 'ncsnf0_TAG20261001T020011_0.292.1182042101': 64 } }, CONTROLFILE: { 'Current.289.1182030001': 64 } };
+    dg('FRA').used = 819200 - 41000;
+    putFile('/home/oracle/handover.txt', F(O, OI, 0o644, `[장애 접수] 07:50 야간 모니터링\n- 06:00부터 "FRA 디스크 그룹 여유 공간 5% 미만" 알람이 계속 울립니다. 이대로 가면 PAYDB의 아카이브 로그를 쓸 곳이 없어질 수 있습니다.\n- PAYDB의 RMAN 백업 보관 정책은 정상이고, 지난밤 백업 뒤 오래된 백업은 지워졌다고 백업 담당자가 확인했습니다.\n- 참고(변경 기록): 10월 15일 시험용 DB PAYTEST를 DBCA로 삭제함. 삭제 담당자 메모 "FRA에 파일이 남았을 수 있음, 확인 필요".\n- 할 일: FRA를 무엇이 차지하는지 확인하고, 이 클러스터에 등록된 DB가 아닌 것이 확실한 파일만 지워 주세요. 결과는 grid 계정의 ~/asm_fra.txt 에 남겨 주세요.\n- ASM은 grid 계정으로 다룹니다(실습용 암호 Grid#2026).\n`));
+  }
+}
+Object.assign(SRC, {
+  asmcmdi: ['ASM Administrator\'s Guide 19c · Managing Oracle ASM with ASMCMD (ORACLE_HOME, ORACLE_SID, SYSASM 접속)', D19 + 'ostmg/manage-asm-asmcmd.html'],
+  asmcmddg: ['ASM Administrator\'s Guide 19c · ASMCMD Disk Group Management Commands (lsdg, lsdsk, lsattr)', D19 + 'ostmg/asmcmd-diskgroup-commands.html'],
+  asmcmdins: ['ASM Administrator\'s Guide 19c · ASMCMD Instance Management Commands (lsop)', D19 + 'ostmg/asmcmd-instance-commands.html'],
+  asmcmdfile: ['ASM Administrator\'s Guide · ASMCMD File Management Commands (ls, du, find, rm; 19c 쪽이 열리지 않아 23ai 쪽으로 확인)', 'https://docs.oracle.com/en/database/oracle/oracle-database/23/ostmg/asmcmd-file-commands.html'],
+  asmalter: ['ASM Administrator\'s Guide 19c · Altering Disk Groups (ADD DISK, REBALANCE POWER)', D19 + 'ostmg/alter-diskgroups.html'],
+  asmcap: ['ASM Administrator\'s Guide 19c · Managing Capacity in Disk Groups (REQUIRED_MIRROR_FREE_MB, USABLE_FILE_MB)', D19 + 'ostmg/capacity-diskgroups.html'],
+  asmresync: ['ASM Administrator\'s Guide 19c · Mirroring, Redundancy, and Failure Group Options (Fast Mirror Resync, disk_repair_time)', D19 + 'ostmg/mirroring-diskgroup-redundancy.html'],
+  asmauth: ['ASM Administrator\'s Guide 19c · Authentication for Accessing Oracle ASM Instances (SYSASM, OSASM 그룹)', D19 + 'ostmg/authenticate-access-asm-instance.html'],
+  vasmdg: ['Database Reference 19c · V$ASM_DISKGROUP', D19 + 'refrn/V-ASM_DISKGROUP.html'],
+  vasmdisk: ['Database Reference 19c · V$ASM_DISK', D19 + 'refrn/V-ASM_DISK.html'],
+  vasmop: ['Database Reference 19c · V$ASM_OPERATION', D19 + 'refrn/V-ASM_OPERATION.html'],
+  vasmattr: ['Database Reference 19c · V$ASM_ATTRIBUTE', D19 + 'refrn/V-ASM_ATTRIBUTE.html'],
+  e15041: ['Oracle Error Help · ORA-15041', 'https://docs.oracle.com/en/error-help/db/ora-15041/'],
+  e15042: ['Oracle Error Help · ORA-15042', 'https://docs.oracle.com/en/error-help/db/ora-15042/'],
+});
+const dgQ30 = 'set linesize 150\ncol name format a6\nselect name, type, total_mb, free_mb, required_mirror_free_mb, usable_file_mb, offline_disks from v$asm_diskgroup;';
+const opQ30 = 'select group_number, pass, state, power, sofar, est_work, est_minutes from v$asm_operation;';
+const suGrid = 'su - grid\n(암호는 메모에 있는 Grid#2026)';
+LESSONS.push(
+  { id: 291, stage: 30, title: 'ORA-15041: ASM 디스크 그룹 공간이 모자랄 때', short: '디스크 추가', start: 'oracle',
+    who: '장애 접수 (개발팀)',
+    situation: 'RAC 결제 DB(PAYDB)의 테이블스페이스에 데이터 파일을 추가하다가 ORA-15041이 났습니다. 데이터 파일은 ASM 디스크 그룹 +DATA에 있습니다. 스토리지팀이 새 디스크 2개를 연결해 두었습니다. grid 계정으로 ASM을 확인하고 디스크를 추가합니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'grid 계정으로 바꾸고 ASM 환경 보기', hint: suGrid + '\necho $ORACLE_SID $ORACLE_HOME', done: () => S.user === 'grid',
+        why: 'ASMCMD와 ASM 인스턴스는 Grid 홈에서 실행하고, ORACLE_SID가 ASM 인스턴스를 가리켜야 합니다. RAC에서 ASM SID는 노드마다 +ASM1, +ASM2처럼 붙습니다(ASM 관리 안내서 19c).' },
+      { text: 'asmcmd로 디스크 그룹 공간 보기', hint: 'asmcmd lsdg', done: ev => (ev.asmLsdg || []).includes('DATA'),
+        why: 'DATA는 NORMAL(2중 미러) 디스크 그룹입니다. <code>Usable_file_MB</code>가 음수입니다. 문서: 여유 공간(Free_MB)에서 디스크 하나가 고장 나도 미러를 다시 만들 몫(Req_mir_free_MB)을 빼고 미러 때문에 2로 나눈 값입니다. (130000 − 204800) / 2 = −37400. 음수면 새 파일을 못 만들 수 있고, 다음 고장 때 미러가 줄어든 파일이 생길 수 있으니 되도록 빨리 공간을 늘리라고 합니다.' },
+      { text: '스토리지팀이 붙인 새 디스크가 보이는지 확인하기', hint: 'asmcmd lsdsk --candidate -p', done: ev => !!(ev.asmLsdsk && ev.asmLsdsk.cand),
+        why: 'Header_Stat이 <code>CANDIDATE</code>인 디스크는 ASM이 찾았지만 아직 어느 디스크 그룹에도 속하지 않은 디스크입니다. ASM은 ASM_DISKSTRING이 가리키는 경로에서 디스크를 찾습니다(Database Reference 19c).' },
+      { text: 'SYSASM으로 ASM 인스턴스에 접속해 두 디스크 추가하기', hint: "sqlplus / as sysasm\nalter diskgroup data add disk '/dev/asmdisks/data05' name data_0004, '/dev/asmdisks/data06' name data_0005 rebalance power 4;", done: () => !!asmDisks('DATA').find(d => d.name === 'DATA_0005'),
+        why: 'ASM 인스턴스에는 데이터 사전이 없어서 SYSASM 같은 관리 권한으로만 접속합니다. OS 인증은 OSASM 그룹(예: asmadmin) 구성원이어야 합니다(ASM 관리 안내서 19c). 디스크를 넣으면 ASM이 데이터를 모든 디스크에 고르게 다시 나누는 재배치(rebalance)를 시작합니다. POWER가 클수록 빨리 끝나지만 I/O를 더 씁니다.' },
+      { text: '재배치 진행 보기', hint: 'set linesize 150\ncol name format a6\n' + opQ30, done: ev => qsel(ev, 'V$ASM_OPERATION'),
+        why: 'PASS 열은 지금 단계(REBALANCE, 그다음 COMPACT)이고 EST_MINUTES는 남은 예상 시간입니다. 숫자는 실습 예시입니다(Database Reference 19c V$ASM_OPERATION).' },
+      { text: '재배치가 끝난 뒤 공간 다시 보기 (안 끝났으면 잠시 뒤 다시 실행)', hint: dgQ30.split('\n').pop(), done: ev => qsel(ev, 'V$ASM_DISKGROUP') && !ASM().ops.length && asmCalc(asmDg('DATA')).usable > 0,
+        why: '총량이 409600MB 늘어 USABLE_FILE_MB = (539600 − 204800) / 2 = 167400입니다. 이제 30GB 데이터 파일을 넣을 수 있습니다.' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "원인: +DATA(NORMAL) Usable_file_MB -37400 → ORA-15041. 조치: /dev/asmdisks/data05, data06 을 DATA_0004, DATA_0005로 추가, rebalance power 4 완료. Usable_file_MB 167400. 개발팀에 데이터 파일 추가 다시 요청." > ~/asm_space.txt', done: () => !!lookup('/home/grid/asm_space.txt').node },
+    ],
+    field: 'ASM 공간은 Free_MB가 아니라 Usable_file_MB로 봅니다. NORMAL 디스크 그룹에서 Free_MB가 넉넉해 보여도 Usable_file_MB가 음수일 수 있습니다. 아침 점검에 asmcmd lsdg를 넣고 Usable_file_MB가 일정 값 아래로 내려가면 알리게 합니다. 디스크를 넣을 때는 같은 크기·같은 성능의 디스크를 쓰고, 재배치 POWER는 업무 시간에는 낮게, 야간에는 높게 줍니다.',
+    sources: ['asmcmdi', 'asmcmddg', 'asmcap', 'asmalter', 'asmauth', 'vasmdg', 'vasmop', 'e15041'] },
+
+  { id: 292, stage: 30, title: '스토리지 경로가 잠깐 끊겼을 때: OFFLINE 디스크 다시 붙이기', short: 'Fast Mirror Resync', start: 'oracle',
+    who: '인수인계 메모 (10:30)',
+    situation: '스토리지 스위치 포트가 잠깐 꺼지면서 ASM 디스크 한 개의 경로가 끊겼다가 다시 살아났습니다. DB는 계속 정상입니다. ASM이 그 디스크를 어떻게 처리했는지 확인하고, 처음부터 다시 넣지 않고 다시 붙입니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'grid 계정으로 디스크 그룹 상태 보기', hint: suGrid + '\nasmcmd lsdg', done: ev => S.user === 'grid' && (ev.asmLsdg || []).includes('DATA'),
+        why: 'DATA의 <code>Offline_disks</code>가 1입니다. NORMAL 디스크 그룹이라 미러 짝이 있는 다른 디스크로 계속 읽고 쓰고 있어서 DB는 멈추지 않았습니다.' },
+      { text: 'SYSASM으로 접속해 어떤 디스크가 빠졌는지, 남은 시간 보기', hint: 'sqlplus / as sysasm\nset linesize 150\ncol name format a10\ncol path format a22\nselect group_number, disk_number, name, mode_status, mount_status, repair_timer, path from v$asm_disk order by group_number, disk_number;', done: ev => qsel(ev, 'V$ASM_DISK') && rowsHave(ev, 'MODE_STATUS', 'OFFLINE'),
+        why: 'DATA_0002가 <code>OFFLINE</code>이고 REPAIR_TIMER가 줄고 있습니다. ASM 관리 안내서 19c: 기본으로 ASM은 OFFLINE이 된 디스크를 12시간 뒤에 그룹에서 지웁니다(disk_repair_time). REPAIR_TIMER는 지워지기까지 남은 초입니다. 그 전에 디스크를 되살리면 빠져 있던 동안 바뀐 부분만 다시 맞추는데, 이것이 Fast Mirror Resync입니다.' },
+      { text: '디스크를 다시 붙이기', hint: 'alter diskgroup data online disk data_0002;', done: ev => !!ev.asmOnline || asmDisks('DATA').every(d => d.mode !== 'OFFLINE'),
+        why: 'ONLINE DISK는 디스크를 처음부터 다시 넣지 않고, 빠져 있던 동안의 변경분만 옮깁니다. 그동안 MODE_STATUS는 <code>SYNCING</code>(쓰기만 받고 읽기는 아직 안 함)입니다(Database Reference 19c V$ASM_DISK).' },
+      { text: '다시 맞추기(RESYNC) 진행 보기', hint: opQ30, done: ev => qsel(ev, 'V$ASM_OPERATION'),
+        why: 'PASS가 <code>RESYNC</code>입니다. 빠져 있던 동안 바뀐 부분만 맞추므로 디스크 전체를 옮기는 재배치보다 훨씬 짧습니다.' },
+      { text: '디스크가 모두 ONLINE이 되었는지 보기 (SYNCING이면 잠시 뒤 다시 실행)', hint: 'select name, mode_status, repair_timer from v$asm_disk where group_number = 1;', done: ev => qsel(ev, 'V$ASM_DISK') && asmDisks('DATA').every(d => d.mode === 'ONLINE'),
+        why: 'V$ASM_OPERATION의 RESYNC가 사라지고 디스크가 모두 ONLINE이 되면 끝난 것입니다.' },
+      { text: 'disk_repair_time을 24시간으로 늘리기', hint: "alter diskgroup data set attribute 'disk_repair_time' = '24h';\ncol value format a12\nselect name, value from v$asm_attribute where group_number = 1 and name like '%repair_time';", done: () => asmDg('DATA').drt === '24h',
+        why: '스토리지 작업이 12시간을 넘기면 ASM이 디스크를 지워 버리고, 그때는 디스크 전체를 다시 넣는 재배치가 필요합니다. 작업 시간보다 길게 잡아 둡니다. 문서 예시: ALTER DISKGROUP data SET ATTRIBUTE \'disk_repair_time\' = \'6h\'.' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "09:43 경로 끊김으로 DATA_0002(/dev/asmdisks/data03) OFFLINE, 남은 REPAIR_TIMER 확인. 경로 복구 뒤 ALTER DISKGROUP DATA ONLINE DISK DATA_0002 → RESYNC 완료, 모두 ONLINE. disk_repair_time 12.0h → 24h." > ~/asm_disk.txt', done: () => !!lookup('/home/grid/asm_disk.txt').node },
+    ],
+    field: '경로 장애로 디스크가 OFFLINE이 되면 서둘러 DROP하지 않습니다. 스토리지팀과 원인을 확인하고, REPAIR_TIMER 안에 ONLINE으로 되살리면 짧게 끝납니다. 계획된 스토리지 작업 전에는 disk_repair_time을 작업 시간보다 길게 잡아 둡니다. 실패 그룹 전체가 빠질 때는 failgroup_repair_time(기본 24시간)이 쓰입니다(ASM 관리 안내서 19c).',
+    sources: ['asmresync', 'vasmdisk', 'vasmop', 'vasmattr', 'asmcmddg', 'e15042'] },
+
+  { id: 293, stage: 30, title: '졸업 미션: FRA 디스크 그룹을 채운 주인 없는 파일', short: '졸업 미션', start: 'oracle',
+    who: '장애 접수 (야간 모니터링)',
+    situation: 'FRA 디스크 그룹 여유 공간이 5% 아래로 떨어졌다는 알람이 계속 울립니다. PAYDB의 백업 보관은 정상이라고 합니다. asmcmd로 무엇이 공간을 차지하는지 찾고, 이 클러스터에 등록된 DB가 아닌 것이 확실한 파일만 지웁니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'grid 계정으로 디스크 그룹 공간 보기', hint: suGrid + '\nasmcmd lsdg', done: ev => S.user === 'grid' && (ev.asmLsdg || []).includes('FRA'),
+        why: 'FRA는 EXTERN(미러 없음) 디스크 그룹이라 Req_mir_free_MB가 0이고 Usable_file_MB가 Free_MB와 같습니다. 819200MB 중 41000MB만 남았습니다.' },
+      { text: 'asmcmd에 들어가 FRA 안의 폴더 보기', hint: 'asmcmd\nls +FRA', done: ev => ev.asmLs === '+FRA',
+        why: 'ASM의 파일은 +디스크그룹/DB_UNIQUE_NAME/파일종류/… 아래에 놓입니다. PAYDB 말고 PAYTEST 폴더가 보입니다.' },
+      { text: 'DB별로 쓰는 공간 보기', hint: 'du +FRA/PAYDB\ndu +FRA/PAYTEST', done: ev => (ASM().duSeen = new Set([...(ASM().duSeen || []), ...(ev.asmDu || [])])).has('+FRA/PAYTEST') && ASM().duSeen.has('+FRA/PAYDB'),
+        why: 'du의 Used_MB는 파일 크기의 합, Mirror_used_MB는 미러까지 포함한 실제 사용량입니다. EXTERN이라 둘이 같습니다. PAYTEST가 약 28만 MB를 차지합니다.' },
+      { text: 'PAYTEST 안에 무엇이 있는지 보기', hint: 'ls +FRA/PAYTEST\nfind +FRA/PAYTEST *', done: ev => !!ev.asmFind || ev.asmLs === '+FRA/PAYTEST',
+        why: '10월 초의 아카이브 로그와 백업 조각, 컨트롤 파일 사본입니다. 10월 15일 DBCA로 지운 시험 DB의 흔적입니다.' },
+      { text: 'asmcmd에서 나와 클러스터에 등록된 DB 확인하기', hint: 'exit\nsrvctl config database', done: ev => !!ev.srvList,
+        why: 'RAC 19c SRVCTL Reference: -db 없이 실행하면 Clusterware에 등록된 모든 데이터베이스를 보여 줍니다. paydb 하나뿐이고 paytest는 없습니다. 지우기 전에 "이 파일의 주인 DB가 정말 없는지"를 이렇게 확인합니다.' },
+      { text: 'asmcmd로 PAYTEST 폴더 지우기', hint: 'asmcmd\nrm -r +FRA/PAYTEST\ny', done: () => !asmNode('+FRA/PAYTEST'),
+        why: 'rm -r은 하위 폴더까지 지우고, 지우기 전에 확인을 묻습니다(-f를 주면 묻지 않음). ASM의 rm은 휴지통이 없습니다. 그래서 대상 경로를 한 번 더 읽고 지웁니다.' },
+      { text: '공간이 돌아왔는지 보기', hint: 'lsdg fra\nexit', done: ev => (ev.asmLsdg || []).includes('FRA') && !asmNode('+FRA/PAYTEST') },
+      { text: '결과 남기기', hint: 'echo "원인: 10/15 삭제한 시험 DB PAYTEST의 아카이브 로그·백업이 +FRA/PAYTEST에 남아 약 28만MB 차지. srvctl config database로 paydb만 등록된 것 확인 뒤 asmcmd rm -r +FRA/PAYTEST. FRA 여유 41000MB → 약 32만MB. DB 삭제 절차에 ASM 폴더 확인 추가 요청." > ~/asm_fra.txt', done: () => !!lookup('/home/grid/asm_fra.txt').node },
+    ],
+    field: 'DB를 지운 뒤 ASM에 폴더가 남을 수 있습니다. 아침 점검에서 asmcmd ls +FRA, ls +DATA로 등록된 DB 이름과 다른 폴더가 있는지 봅니다. 지우기 전에는 반드시 그 DB가 정말 없는지(srvctl config database, 변경 기록) 확인하고, 필요한 파일이면 asmcmd cp로 OS 파일 시스템에 먼저 복사해 둡니다. 운영 DB의 아카이브 로그나 백업은 asmcmd rm이 아니라 RMAN DELETE로 지워야 RMAN 기록과 어긋나지 않습니다.',
+    sources: ['asmcmdfile', 'asmcmddg', 'asmcmdi', 'srvctl'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -11416,8 +11772,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null;
-  if (S.stage === 29) { makeWorld29(L.id - 280); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null;
+  if (S.stage === 30) { makeWorld30(L.id - 290); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 29) { makeWorld29(L.id - 280); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 28) { makeWorld28(L.id - 270); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 27) { makeWorld27(L.id - 260); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 26) { makeWorld26(L.id - 250); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -11484,7 +11841,7 @@ function checkLesson(ev) {
   if (cur.idx >= cur.L.tasks.length) { cur.done = true; prog[cur.L.id] = true; saveProg(); renderTabs(); }
   if (moved) renderMission();
 }
-const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' }, 28: { name: '28단계 · 파티셔닝 운영', sub: '28단계 · 파티션 추가, 파티션 프루닝, 파티션 삭제와 전역 인덱스' }, 29: { name: '29단계 · Resource Manager와 자동 유지 관리', sub: '29단계 · 자원 계획, 소비자 그룹, 유지 관리 창과 자동 작업' } };
+const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' }, 28: { name: '28단계 · 파티셔닝 운영', sub: '28단계 · 파티션 추가, 파티션 프루닝, 파티션 삭제와 전역 인덱스' }, 29: { name: '29단계 · Resource Manager와 자동 유지 관리', sub: '29단계 · 자원 계획, 소비자 그룹, 유지 관리 창과 자동 작업' }, 30: { name: '30단계 · ASM 운영', sub: '30단계 · 디스크 그룹 공간, 디스크 추가와 재배치, OFFLINE 디스크, asmcmd' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

@@ -36,6 +36,7 @@
     { st: 27, part: 'dba', group: 'DBA', name: 'Database links and materialized views', ids: range(261, 263) },
     { st: 28, part: 'dba', group: 'DBA', name: 'Partitioning operations', ids: range(271, 273) },
     { st: 29, part: 'dba', group: 'DBA', name: 'Resource Manager and automated maintenance', ids: range(281, 283) },
+    { st: 30, part: 'dba', group: 'DBA', name: 'ASM operations', ids: range(291, 293) },
   ];
   STAGES.forEach((s, i) => { s.no = i + 1; });
   const KEY = { lab: 'ohb:lab:done', dba: 'ohb:dba:done' };
