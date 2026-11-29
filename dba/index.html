@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (31단계 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE 이름 CACHE n NOORDER  ALTER INDEX 이름 REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'인스턴스\'\n  (32단계) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (33단계) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (34단계) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr는 셸에서)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), '이 실습의 SQL*Plus에서 쓸 수 있는 것:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (9단계) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ 도 있음)\n  (4단계, study 계정) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (11단계 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (INST_ID로 인스턴스 구분), V$SESSION.SERVICE_NAME\n  (14단계) DBA_DIRECTORIES  CREATE DIRECTORY 이름 AS \'경로\'  GRANT READ, WRITE ON DIRECTORY 이름 TO 사용자  (expdp·impdp는 셸에서)\n  (17단계) @파일(스크립트 실행)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'소유자.작업\')\n  (18단계) DBA_PROFILES  CREATE|ALTER PROFILE 이름 LIMIT ...  ALTER USER 이름 PROFILE 프로파일  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY 이름 ACTIONS 동작 [ON 객체]  AUDIT POLICY 이름 [BY|EXCEPT 사용자]  NOAUDIT POLICY 이름\n  (19단계) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (V$SESSION.SADDR로 연결)\n         ALTER TABLESPACE 이름 ADD TEMPFILE \'경로\' SIZE ...  ALTER DATABASE TEMPFILE \'경로\' RESIZE|AUTOEXTEND ...\n  (20단계) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] 이름 VARCHAR2(n)  PRINT 이름  SET LONG n\n         BEGIN :이름 := \'작업\'; DBMS_ADDM.ANALYZE_DB(:이름, 시작, 끝); END;  SELECT DBMS_ADDM.GET_REPORT(:이름) FROM DUAL\n  (22단계) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT 이름 [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT 이름  FLASHBACK DATABASE TO RESTORE POINT 이름\n  (23단계) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER 파일\n  (24단계) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (25단계) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE 파일]\n  (26단계) V$DATABASE의 PROTECTION_LEVEL  대기 DB에서 ALTER DATABASE OPEN  (스냅샷 대기 DB) CREATE TABLE app.release_test, INSERT, COMMIT\n  (27단계) CREATE|DROP DATABASE LINK  SELECT ... FROM 테이블@링크  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(이름, 방식)\n  (28단계) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  DBA_INDEXES의 PARTITIONED, ORPHANED_ENTRIES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(소유자, 테이블)\n  (29단계) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'계획\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(창)\n  (30단계, ASM 인스턴스: grid 계정에서 sqlplus / as sysasm) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP 이름 ADD DISK \'경로\' [NAME 이름] [REBALANCE POWER n] | ONLINE DISK 이름 | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (31단계 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE 이름 CACHE n NOORDER  ALTER INDEX 이름 REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'인스턴스\'\n  (32단계) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (33단계) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (34단계) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr는 셸에서)\n  (35단계) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE 이름 COMPILE [BODY]  SHOW ERRORS [종류 이름]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (10단계) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  V$DATABASE의 DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL은 셸에서 dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN 이름 FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST 명령(또는 !명령)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('실습에서는 ALTER USER 이름 IDENTIFIED BY 새암호; 로 암호를 바꿉니다.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -12895,6 +12895,199 @@ LESSONS.push(
 );
 
 /* =====================================================================
+   35단계. PL/SQL 객체 운영 (레슨 341~343)
+   근거: Database Development Guide 19c 27장 Understanding Schema Object Dependency(상태, 표 27-2 세밀 무효화, 자동 재검증),
+   PL/SQL Language Reference 19c(Package State, Compile-Time Warnings의 ALTER ... COMPILE과 SHOW ERRORS 예시),
+   SQL*Plus User's Guide 12.2 SHOW(ERRORS 문법과 출력), Error Help(SP2-0827/0828, ORA-04068),
+   PL/SQL Packages 19c DBMS_UTILITY.COMPILE_SCHEMA, UTL_RECOMP. 객체 이름·줄 번호는 설명용 예시다.
+   ===================================================================== */
+const P35 = () => S.p35;
+function p35Obj(name, type) { const g = P35(); return g && g.objs.find(o => o.name === name && (!type || o.type === type)); }
+const p35Shown = (o) => o.st === 'INVALID' && !o.hidden ? 'INVALID' : 'VALID';
+{ const v = VIEWS['DBA_OBJECTS']; const o = v.rows; v.rows = () => { const g = P35(); if (!g) return o(); return g.objs.map((x, i) => ({ OWNER: 'APP', OBJECT_NAME: x.name, OBJECT_ID: 88100 + i, OBJECT_TYPE: x.type, STATUS: p35Shown(x) })); }; }
+VIEWS['DBA_ERRORS'] = { cols: [C('OWNER', 128), C('NAME', 128), C('TYPE', 12), N('SEQUENCE'), N('LINE'), N('POSITION'), C('TEXT', 4000), C('ATTRIBUTE', 9), N('MESSAGE_NUMBER')],
+  rows: () => { const g = P35(); if (!g) return []; const out = []; for (const o of g.objs) if (o.st === 'INVALID' && o.compiled && o.err) o.err.forEach((e, i) => out.push({ OWNER: 'APP', NAME: o.name, TYPE: o.type, SEQUENCE: i + 1, LINE: e[0], POSITION: e[1], TEXT: e[2], ATTRIBUTE: 'ERROR', MESSAGE_NUMBER: e[3] })); return out; } };
+VIEWS['DBA_DEPENDENCIES'] = { cols: [C('OWNER', 128), C('NAME', 128), C('TYPE', 18), C('REFERENCED_OWNER', 128), C('REFERENCED_NAME', 128), C('REFERENCED_TYPE', 18), C('DEPENDENCY_TYPE', 4)],
+  rows: () => { const g = P35(); if (!g) return []; const out = []; for (const o of g.objs) for (const d of o.deps || []) out.push({ OWNER: 'APP', NAME: o.name, TYPE: o.type, REFERENCED_OWNER: d[0], REFERENCED_NAME: d[1], REFERENCED_TYPE: d[2], DEPENDENCY_TYPE: 'HARD' }); return out; } };
+function p35Compile(o) { o.compiled = true; o.hidden = false; if (o.err) { o.st = 'INVALID'; return false; } o.st = 'VALID'; return true; }
+const P35_WORD = { VIEW: 'View', PROCEDURE: 'Procedure', FUNCTION: 'Function', PACKAGE: 'Package', 'PACKAGE BODY': 'Package body', TRIGGER: 'Trigger' };
+function p35ShowErrors(o) {
+  if (!o || !o.err || o.st !== 'INVALID' || !o.compiled) return '\nNO ERRORS.\n\n';
+  return `\nErrors for ${o.type} APP.${o.name}:\n\nLINE/COL ERROR\n-------- -----------------------------------------------------------------\n` + o.err.map(e => `${(e[0] + '/' + e[1]).padEnd(8)} ${e[2]}`).join('\n') + '\n\n';
+}
+function p35Run(call) { // EXEC APP.PKG_SETTLE.RUN_COUNT
+  const g = P35(); const me = S.sql; const ev = S.ev; const body = p35Obj('PKG_SETTLE', 'PACKAGE BODY');
+  if (g.sess && g.sess.who === me && g.sess.epoch !== g.epoch) {
+    g.sess = null; ev.p35err = 'ORA-04068'; ev.sqlErr = 'ORA-04068';
+    print(`BEGIN ${call}; END;\n\n*\nERROR at line 1:\nORA-04068: existing state of packages has been discarded\n\n` + note('Error Help ORA-04068: 저장 프로시저를 실행할 때 ORA-04060~04067 가운데 하나가 일어난 경우입니다. 실제 화면에는 이 줄 아래에 원인이 된 오류 줄이 더 나올 수 있지만, 그 문구는 이번에 확인하지 못해 보여 주지 않습니다.'));
+    return true;
+  }
+  if (body && p35Shown(body) === 'INVALID' && body.err) { print(note('패키지 본문이 컴파일 오류 상태라 실행할 수 없습니다.')); return true; }
+  if (!g.sess || g.sess.who !== me) g.sess = { who: me, epoch: g.epoch, n: 0 };
+  g.sess.n++; ev.p35run = g.sess.n; g.runs.push(g.sess.n);
+  if (g.so === me) print(`run_count: calls in this session = ${g.sess.n}\n`);
+  print('\nPL/SQL procedure successfully completed.\n\n'); return true;
+}
+{ const o = sql6; sql6 = function (t) {
+  const g = P35(); if (!g) return o(t);
+  const one = t.replace(/\s+/g, ' ').trim().replace(/;$/, ''); let m; const ev = S.ev;
+  if ((m = /^SET SERVEROUT(?:PUT)? (ON|OFF)(?: .*)?$/i.exec(one))) { g.so = m[1].toUpperCase() === 'ON' ? S.sql : null; ev.p35so = true; return true; }
+  if ((m = /^SHO(?:W)? ERR(?:ORS)?(?: (PROCEDURE|FUNCTION|VIEW|PACKAGE BODY|PACKAGE|TRIGGER) ([\w.$]+))?$/i.exec(one))) {
+    let obj = g.last; if (m[1]) { const [a, b] = m[2].toUpperCase().includes('.') ? m[2].toUpperCase().split('.') : [S.sql.schema, m[2].toUpperCase()]; obj = a === 'APP' ? p35Obj(b, m[1].toUpperCase()) : null; }
+    print(p35ShowErrors(obj)); ev.p35show = obj ? obj.name : '-'; return true;
+  }
+  if ((m = /^EXEC(?:UTE)? (?:SYS\.)?DBMS_UTILITY\.COMPILE_SCHEMA ?\( ?(?:SCHEMA ?=> ?)?'(\w+)'(?: ?, ?(?:COMPILE_ALL ?=> ?)?(TRUE|FALSE))? ?\)$/i.exec(one))) {
+    if (!needConn()) return true; try { needOpen(); } catch (e) { print(e.msg + '\n'); return true; }
+    if (m[1].toUpperCase() !== 'APP') { print(note('이 실습에서는 APP 스키마만 흉내 냅니다. (문서: SYS 객체는 다시 컴파일할 수 없다는 ORA-20001이 있습니다.)')); return true; }
+    const all = !m[2] || m[2].toUpperCase() === 'TRUE';
+    for (const x of g.objs) if (all || x.st === 'INVALID') p35Compile(x);
+    ev.p35cs = all ? 'all' : 'invalid'; g.cs = true; print('\nPL/SQL procedure successfully completed.\n\n'); return true;
+  }
+  if ((m = /^EXEC(?:UTE)? (APP\.)?PKG_SETTLE\.RUN_COUNT(?: ?\( ?\))?$/i.exec(one))) {
+    if (!needConn()) return true; if (!m[1] && S.sql.schema !== 'APP') { print(note('APP 스키마의 패키지입니다. app.pkg_settle.run_count 처럼 소유자를 붙이거나 app 계정으로 접속해 주세요.')); return true; }
+    return p35Run(one.replace(/^EXEC(?:UTE)? /i, ''));
+  }
+  return o(t);
+}; }
+function sql35(sql, raw) {
+  const g = P35(); if (!g) return undefined; const one = String(raw || sql).replace(/\s+/g, ' ').trim().replace(/;$/, ''); let m; const ev = S.ev;
+  if ((m = /^ALTER (VIEW|PROCEDURE|FUNCTION|PACKAGE|TRIGGER) ([\w.$]+) COMPILE( BODY)?$/i.exec(one))) {
+    needOpen(); const nm = m[2].toUpperCase(); const [own, name] = nm.includes('.') ? nm.split('.') : [S.sql.schema, nm];
+    let type = m[1].toUpperCase(); if (type === 'PACKAGE' && m[3]) type = 'PACKAGE BODY';
+    const o = own === 'APP' ? p35Obj(name, type) : null;
+    if (!o) throw new SqlErr(`ORA-04043: object ${name} does not exist`, 0);
+    if (S.sql.schema !== 'APP' && S.sql.priv !== 'SYSDBA' && !userHas(S.sql.user, 'DBA')) throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    let okc = p35Compile(o); if (type === 'PACKAGE' && !m[3]) { const b = p35Obj(name, 'PACKAGE BODY'); if (b) okc = p35Compile(b) && okc; }
+    if (/^PACKAGE/.test(type)) g.epoch++;
+    g.last = o; ev.p35alter = { name, type, ok: okc };
+    const w = P35_WORD[m[3] ? 'PACKAGE BODY' : type];
+    return okc ? `\n${w} altered.\n\n` : `\nWarning: ${w} altered with compilation errors.\n\n`;
+  }
+  if ((m = /^ALTER TABLE (APP\.)?ORDER_HIST ADD ?\(? ?CHANNEL VARCHAR2 ?\( ?(\d+) ?\) ?\)?$/i.exec(one))) {
+    needOpen(); if (!m[1] && S.sql.schema !== 'APP') throw new SqlErr('ORA-00942: table or view does not exist', 12);
+    if (g.added) throw new SqlErr('ORA-01430: column being added already exists in table', 0);
+    g.added = true;
+    for (const x of g.objs) if (x.onAdd) { x.st = 'INVALID'; x.hidden = true; if (x.onAdd === 'err') x.err = x.addErr; }
+    ev.p35add = true; return '\nTable altered.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql35(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+function makeWorld35(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall'; const home = lookup('/home/oracle').node.c; delete home['handover.txt'];
+  const T = (n) => ['APP', n, 'TABLE'];
+  S.p35 = { objs: [], epoch: 0, runs: [], last: null, so: null, sess: null };
+  const g = S.p35; const add = (name, type, st, deps, extra) => g.objs.push(Object.assign({ name, type, st, deps, err: null, hidden: false, compiled: false }, extra || {}));
+  if (lid === 1) {
+    add('V_CUST_GRADE', 'VIEW', 'INVALID', [T('CUSTOMER')]);
+    add('PKG_SETTLE', 'PACKAGE', 'VALID', []);
+    add('PKG_SETTLE', 'PACKAGE BODY', 'INVALID', [T('CUSTOMER'), T('ORDER_HIST'), ['APP', 'PKG_SETTLE', 'PACKAGE']]);
+    add('PR_GRADE_UP', 'PROCEDURE', 'INVALID', [T('CUSTOMER'), T('CUST_LEVEL_OLD')], { err: [[12, 5, 'PL/SQL: SQL Statement ignored', 0], [14, 12, 'PL/SQL: ORA-00942: table or view does not exist', 942]] });
+    add('TRG_CUST_AUDIT', 'TRIGGER', 'VALID', [T('CUSTOMER')]);
+    home['handover.txt'] = F(O, OI, 0o644, `[인수인계] 08:10
+- 새벽 06:00 앱 릴리스에서 APP.CUSTOMER의 CUST_NAME 길이를 늘리고(MODIFY), 더 이상 안 쓰는 APP.CUST_LEVEL_OLD 테이블을 지웠습니다.
+- 모니터링에서 APP 스키마에 INVALID 객체가 생겼다는 경고가 왔습니다.
+- 할 일: 무엇이 INVALID인지 보고, 다시 컴파일해서 살릴 수 있는 것은 살리고, 살릴 수 없는 것은 원인을 찾아 ~/invalid_note.txt 에 남겨 주세요(개발팀 전달용).
+`, { mt: ago(0, 0, 20) });
+  }
+  if (lid === 2) {
+    add('PKG_SETTLE', 'PACKAGE', 'VALID', []);
+    add('PKG_SETTLE', 'PACKAGE BODY', 'VALID', [T('ORDER_HIST'), ['APP', 'PKG_SETTLE', 'PACKAGE']]);
+    home['app_error.log'] = F(O, OI, 0o644, `10:05:12 [deploy] dev: ALTER PACKAGE APP.PKG_SETTLE COMPILE BODY (hotfix)\n10:05:31 [was01-pool-03] ERROR calling APP.PKG_SETTLE.RUN_COUNT\n  ORA-04068: existing state of packages has been discarded\n10:05:33 [was01-pool-03] retry OK\n10:05:40 [was02-pool-11] ERROR calling APP.PKG_SETTLE.RUN_COUNT\n  ORA-04068: existing state of packages has been discarded\n10:05:41 [was02-pool-11] retry OK\n10:06:02 [was01-pool-07] ERROR calling APP.PKG_SETTLE.RUN_COUNT\n  ORA-04068: existing state of packages has been discarded\n10:06:03 [was01-pool-07] retry OK\n`, { mt: ago(0, 0, 40) });
+    home['handover.txt'] = F(O, OI, 0o644, `[장애 접수] 10:20 앱팀
+- 10:05 개발팀이 운영 시간에 APP.PKG_SETTLE 본문을 고쳐 다시 컴파일한 직후, 앱 서버 연결마다 한 번씩 ORA-04068이 났습니다. 다시 시도하면 됩니다. 로그는 ~/app_error.log 입니다.
+- 앱팀 질문: 왜 한 번씩만 나는지, 다음에는 어떻게 해야 하는지 알려 주세요.
+- 이 패키지는 세션마다 호출 횟수를 패키지 변수에 들고 있습니다. app 계정(암호 App#2026)으로 직접 재현해 보고 ~/ora4068_note.txt 에 남겨 주세요.
+`, { mt: ago(0, 0, 5) });
+  }
+  if (lid === 3) {
+    add('V_ORDER_DAILY', 'VIEW', 'VALID', [T('ORDER_HIST')]);
+    add('PKG_SETTLE', 'PACKAGE', 'VALID', []);
+    add('PKG_SETTLE', 'PACKAGE BODY', 'VALID', [T('ORDER_HIST'), T('CUSTOMER'), ['APP', 'PKG_SETTLE', 'PACKAGE']], { onAdd: 'ok' });
+    add('PR_ORDER_ARCHIVE', 'PROCEDURE', 'VALID', [T('ORDER_HIST'), T('ORDER_HIST_ARC')], { onAdd: 'err', addErr: [[9, 5, 'PL/SQL: SQL Statement ignored', 0], [9, 17, 'PL/SQL: ORA-00913: too many values', 913]] });
+    add('V_CUST_GRADE', 'VIEW', 'VALID', [T('CUSTOMER')]);
+    home['release_2211.sql'] = F(O, OI, 0o644, `-- 오늘 밤 22:00 릴리스 (개발팀)\nALTER TABLE app.order_hist ADD (channel VARCHAR2(10));\n`, { mt: ago(0, 1, 0) });
+    home['pr_order_archive.sql'] = F(O, OI, 0o644, `CREATE OR REPLACE PROCEDURE app.pr_order_archive (p_before DATE) AS\n  -- 오래된 주문을 보관 테이블로 옮긴다 (개발팀)\n  -- ORDER_HIST_ARC는 ORDER_HIST와 같은 열을 가진 보관 테이블\nBEGIN\n  -- (중략)\n  NULL;\n  NULL;\n  -- 보관\n    INSERT INTO app.order_hist_arc SELECT * FROM app.order_hist WHERE order_date < p_before;\n  DELETE FROM app.order_hist WHERE order_date < p_before;\nEND;\n/\n`, { mt: ago(30) });
+    home['handover.txt'] = F(O, OI, 0o644, `[요청] 16:00 개발팀
+- 오늘 밤 릴리스는 ~/release_2211.sql 한 줄(APP.ORDER_HIST에 CHANNEL 열 추가)입니다. DBA가 실행해 주세요.
+- 릴리스 전에 ORDER_HIST에 기대는 객체가 무엇인지 확인하고, 실행 뒤 INVALID가 남지 않는지 확인해 주세요.
+- 남는 것이 있으면 원인을 ~/release_note.txt 에 적어 주세요. 보관 프로시저 소스는 ~/pr_order_archive.sql 입니다.
+`, { mt: ago(0, 0, 30) });
+  }
+}
+Object.assign(SRC, {
+  objdep: ['Database Development Guide 19c · Understanding Schema Object Dependency (INVALID, 세밀 무효화, 자동 재검증)', D19 + 'adfns/schema-object-dependency.html'],
+  showerr: ['SQL*Plus User\'s Guide 12.2 · SHOW (SHOW ERRORS 문법과 출력 예)', 'https://docs.oracle.com/database/122/SQPUG/SHOW.htm'],
+  sp2827: ['Error Help · SP2-0827, SP2-0828 (compilation errors)', 'https://docs.oracle.com/en/error-help/db/sp2-00828'],
+  plswarn: ['PL/SQL Language Reference 19c · Compile-Time Warnings (ALTER ... COMPILE, SHOW ERRORS)', D19 + 'lnpls/compile-time-warnings.html'],
+  pkgstate: ['PL/SQL Language Reference 19c · Package State (본문 재컴파일과 ORA-04068)', D19 + 'lnpls/package-state.html'],
+  ora4068: ['Error Help · ORA-04068', 'https://docs.oracle.com/error-help/db/ora-04068/'],
+  cmpsch: ['PL/SQL Packages and Types Reference 19c · DBMS_UTILITY (COMPILE_SCHEMA)', D19 + 'arpls/DBMS_UTILITY.html'],
+  utlrecomp: ['PL/SQL Packages and Types Reference 19c · UTL_RECOMP', D19 + 'arpls/UTL_RECOMP.html'],
+});
+const p35ObjQ = "col object_name format a20\nselect object_name, object_type, status from dba_objects where owner = 'APP' and status = 'INVALID';";
+LESSONS.push(
+  { id: 341, stage: 35, title: '릴리스 뒤 생긴 INVALID 객체 살리기', short: 'INVALID 객체', start: 'oracle',
+    who: '인수인계 메모 (08:10)',
+    situation: '새벽 앱 릴리스 뒤 APP 스키마에 INVALID 객체가 생겼습니다. 테이블이 바뀌면 그 테이블에 기대는 뷰와 PL/SQL은 INVALID가 됩니다. 무엇이 INVALID인지 보고 다시 컴파일한 뒤, 살릴 수 없는 객체는 오류를 찾아 개발팀에 넘깁니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모 읽기', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'SYSDBA로 접속해 INVALID 객체 보기', hint: 'sqlplus / as sysdba\n' + p35ObjQ, done: ev => qsel(ev, 'DBA_OBJECTS') && rowsHave(ev, 'STATUS', 'INVALID'),
+        why: 'Development Guide 19c: 기대는 객체(참조된 객체)가 바뀌면 그 객체에 기대는 객체는 INVALID가 됩니다. DBA_OBJECTS는 "컴파일 오류" 상태와 "무효" 상태를 구분하지 않고 둘 다 INVALID로 보여 줍니다. 뷰 하나, 패키지 본문 하나, 프로시저 하나입니다.' },
+      { text: '뷰와 패키지 본문 다시 컴파일하기', hint: 'alter view app.v_cust_grade compile;\nalter package app.pkg_settle compile body;', done: () => p35Shown(p35Obj('V_CUST_GRADE')) === 'VALID' && p35Shown(p35Obj('PKG_SETTLE', 'PACKAGE BODY')) === 'VALID',
+        why: '두 객체는 CUSTOMER의 열 길이가 바뀌어 무효가 됐을 뿐 소스에는 문제가 없어서 다시 컴파일하면 VALID가 됩니다. 문서: 무효 객체는 다음에 참조될 때 자동으로 다시 검증되므로 그냥 두어도 되지만, 첫 호출이 컴파일 시간만큼 늦어지고 실패하면 앱에서 오류가 납니다. 그래서 릴리스 직후 DBA가 미리 컴파일해 확인합니다.' },
+      { text: '프로시저 다시 컴파일하고 오류 보기', hint: 'alter procedure app.pr_grade_up compile;\nshow errors procedure app.pr_grade_up', done: ev => ev.p35show === 'PR_GRADE_UP' && p35Obj('PR_GRADE_UP').compiled,
+        why: '"Warning: Procedure altered with compilation errors."는 SP2-0828(Procedure altered with compilation errors)입니다. Error Help의 조치는 SQL*Plus의 SHOW ERRORS로 메시지를 보라는 것입니다. 14줄 12열에서 ORA-00942(table or view does not exist)가 났습니다. 새벽에 지운 CUST_LEVEL_OLD를 아직 쓰고 있습니다. 첫 줄의 "SQL Statement ignored"는 그 SQL 문 전체를 건너뛰었다는 뜻이고, 진짜 원인은 다음 줄입니다.' },
+      { text: '같은 오류를 DBA_ERRORS로도 보기', hint: "col name format a12\ncol text format a60\nselect name, line, position, text from dba_errors where owner = 'APP';", done: ev => qsel(ev, 'DBA_ERRORS'),
+        why: 'SHOW ERRORS는 SQL*Plus 명령이고, 같은 내용이 *_ERRORS 뷰에 있습니다(PL/SQL Language Reference 19c). 다른 도구나 모니터링 스크립트에서는 이 뷰를 씁니다.' },
+      { text: '남은 INVALID 확인하기', hint: p35ObjQ, done: ev => qsel(ev, 'DBA_OBJECTS') && ev.select.rows.length === 1 },
+      { text: 'SQL*Plus에서 나와 개발팀 전달 내용 남기기', hint: 'exit\necho "06:00 릴리스 뒤 INVALID 3개: V_CUST_GRADE, PKG_SETTLE BODY는 재컴파일로 VALID. APP.PR_GRADE_UP은 14/12 PL/SQL: ORA-00942 - 삭제된 APP.CUST_LEVEL_OLD를 참조. 소스 수정 필요(개발팀)." > ~/invalid_note.txt', done: () => !!lookup('/home/oracle/invalid_note.txt').node },
+    ],
+    field: '릴리스 직후에는 INVALID 객체 수를 릴리스 전과 비교합니다. 한꺼번에 컴파일하려면 SYSDBA로 @?/rdbms/admin/utlrp.sql을 돌리거나, 스키마 하나만 EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)를 씁니다(FALSE는 INVALID만 컴파일). 컴파일 오류는 DBA가 고칠 대상이 아니라 소스 문제이므로, 줄 번호와 오류를 정확히 개발팀에 넘기는 것까지가 DBA 몫입니다.',
+    sources: ['objdep', 'showerr', 'sp2827', 'plswarn'] },
+
+  { id: 342, stage: 35, title: '운영 중 패키지 재컴파일과 ORA-04068', short: 'ORA-04068', start: 'oracle',
+    who: '장애 접수 (앱팀)',
+    situation: '개발팀이 운영 시간에 패키지 본문을 다시 컴파일하자, 앱 서버 연결마다 한 번씩 ORA-04068이 났습니다. 패키지 상태(세션마다 들고 있는 패키지 변수 값)가 무엇인지, 왜 한 번만 나는지 직접 재현해 봅니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모와 앱 로그 읽기', hint: 'cat ~/handover.txt\ncat ~/app_error.log', done: ev => ev.read.has('/home/oracle/app_error.log'),
+        why: 'Error Help: ORA-04068 "existing state of packages ... has been discarded"는 저장 프로시저를 실행할 때 ORA-04060~04067 가운데 하나가 일어난 경우이고, 조치는 앱 상태를 다시 초기화한 뒤 다시 시도하는 것입니다.' },
+      { text: 'app 계정으로 접속해 패키지를 두 번 부르기', hint: 'sqlplus app/App#2026\nset serveroutput on\nexec pkg_settle.run_count\nexec pkg_settle.run_count', done: () => P35().runs.includes(2),
+        why: 'PL/SQL Language Reference 19c: 패키지가 선언한 변수·상수·커서의 값이 패키지 상태이고, 세션 동안 유지됩니다. 그래서 같은 세션에서 부를 때마다 횟수가 1, 2로 늘어납니다. SET SERVEROUTPUT ON은 DBMS_OUTPUT으로 찍은 줄을 SQL*Plus 화면에 보여 줍니다.' },
+      { text: '본문을 다시 컴파일하기(개발팀 핫픽스 재현)', hint: 'alter package pkg_settle compile body;', done: () => P35().epoch >= 1 },
+      { text: '같은 세션에서 다시 부르기', hint: 'exec pkg_settle.run_count', done: ev => ev.p35err === 'ORA-04068',
+        why: '문서: 패키지 본문을 다시 컴파일하면, 그 패키지를 쓰던 세션의 다음 호출에서 ORA-04068이 나고 상태를 버린 뒤 다음 참조 때 다시 초기화합니다. 연결 풀의 세션마다 첫 호출에서 한 번씩 오류가 난 이유입니다.' },
+      { text: '한 번 더 부르기', hint: 'exec pkg_settle.run_count', done: () => P35().runs.filter(n => n === 1).length >= 2,
+        why: '상태가 새로 초기화되어 횟수가 다시 1부터 셉니다. 오류가 한 번만 나고 다시 시도하면 되는 이유이고, 동시에 패키지 변수에 들고 있던 값은 사라졌다는 뜻입니다.' },
+      { text: 'SQL*Plus에서 나와 앱팀 답변 남기기', hint: 'exit\necho "ORA-04068: 10:05 PKG_SETTLE 본문 재컴파일로 각 세션의 패키지 상태(변수)가 버려짐. 세션마다 첫 호출 1회 오류, 재시도 시 상태 재초기화(값 초기화됨). 대책: 상태 있는 패키지 변경은 앱 중지 시간에 배포, 앱은 ORA-04068 재시도 처리." > ~/ora4068_note.txt', done: () => !!lookup('/home/oracle/ora4068_note.txt').node },
+    ],
+    field: '변수·커서를 가진(상태가 있는) 패키지를 운영 중에 다시 컴파일하면 이 오류는 피할 수 없습니다. 그래서 이런 패키지의 변경은 앱을 멈추는 배포 시간에 하고, 앱은 ORA-04068이 오면 한 번 다시 시도하도록 만듭니다. 문서: SERIALLY_REUSABLE 패키지는 상태를 호출 사이에 들고 있지 않습니다. 19c RU 19.23부터는 SESSION_EXIT_ON_PACKAGE_STATE_ERROR를 TRUE로 하면 이 오류 대신 세션을 끊어, 연결 풀이 새 연결을 맺게 할 수 있습니다(Package State).',
+    sources: ['pkgstate', 'ora4068'] },
+
+  { id: 343, stage: 35, title: '졸업 미션: 릴리스 전 영향 확인과 재컴파일', short: '졸업 미션', start: 'oracle',
+    who: '개발팀 요청 (16:00)',
+    situation: '오늘 밤 릴리스는 APP.ORDER_HIST에 열 하나를 더하는 것입니다. 실행 전에 이 테이블에 기대는 객체를 확인하고, 실행 뒤 INVALID가 남는지 확인합니다. 열을 더하는 변경은 대부분의 객체를 무효로 만들지 않지만 예외가 있습니다. 메모는 ~/handover.txt에 있습니다.',
+    tasks: [
+      { text: '메모와 릴리스 스크립트 읽기', hint: 'cat ~/handover.txt\ncat ~/release_2211.sql', done: ev => ev.read.has('/home/oracle/release_2211.sql') },
+      { text: 'SYSDBA로 접속해 ORDER_HIST에 기대는 객체 보기', hint: "sqlplus / as sysdba\ncol name format a18\ncol referenced_name format a15\nselect name, type, referenced_name from dba_dependencies where referenced_owner = 'APP' and referenced_name = 'ORDER_HIST';", done: ev => qsel(ev, 'DBA_DEPENDENCIES'),
+        why: 'Development Guide 19c: USER_/ALL_/DBA_DEPENDENCIES가 객체 사이의 의존 관계를 보여 줍니다. 뷰 하나, 패키지 본문 하나, 프로시저 하나가 ORDER_HIST에 기댑니다.' },
+      { text: '릴리스 전 INVALID 수 보기', hint: p35ObjQ, done: ev => qsel(ev, 'DBA_OBJECTS') && !P35().added,
+        why: '릴리스 전에는 INVALID가 없습니다. 비교 기준으로 기억해 둡니다.' },
+      { text: '릴리스 실행하기', hint: 'alter table app.order_hist add (channel varchar2(10));', done: () => !!P35().added },
+      { text: '바로 INVALID 다시 보기', hint: p35ObjQ, done: ev => qsel(ev, 'DBA_OBJECTS') && P35().added && !P35().cs,
+        why: '아직 하나도 안 보입니다. Development Guide 19c 표 27-2: 열 추가처럼 세밀한 무효화를 하는 작업으로 무효가 된 객체는, 누가 참조하거나 DBMS_UTILITY.COMPILE_SCHEMA나 UTL_RECOMP를 부른 뒤에야 *_OBJECTS에 무효로 보입니다. "안 보인다"가 "문제없다"는 뜻이 아닙니다.' },
+      { text: 'APP 스키마의 무효 객체 컴파일하기', hint: "exec dbms_utility.compile_schema('APP', FALSE)", done: () => !!P35().cs,
+        why: 'DBMS_UTILITY 19c: COMPILE_SCHEMA(schema, compile_all, reuse_settings)는 스키마의 프로시저·함수·패키지·뷰·트리거를 컴파일하고, compile_all이 FALSE면 INVALID만 컴파일합니다. 끝난 뒤에는 상태가 INVALID인 객체를 조회해 모두 성공했는지 확인하라고 합니다.' },
+      { text: '남은 INVALID와 오류 보기', hint: p35ObjQ + '\nshow errors procedure app.pr_order_archive', done: ev => ev.p35show === 'PR_ORDER_ARCHIVE' && P35().cs,
+        why: 'PR_ORDER_ARCHIVE만 남았습니다. 9줄의 INSERT INTO app.order_hist_arc SELECT * FROM app.order_hist가 원인입니다. 표 27-2의 예외: 열 추가라도 SELECT *를 쓰거나 %ROWTYPE을 쓰거나 열 목록 없이 INSERT하는 객체는 무효가 됩니다. ORDER_HIST에 열이 하나 늘어 보관 테이블보다 열이 많아졌으므로 ORA-00913(too many values)이 났습니다. %ROWTYPE을 쓰는 PKG_SETTLE 본문은 다시 컴파일되어 VALID입니다.' },
+      { text: 'SQL*Plus에서 나와 결과 남기기', hint: 'exit\necho "릴리스(ORDER_HIST.CHANNEL 추가) 후 COMPILE_SCHEMA(APP, FALSE): APP.PR_ORDER_ARCHIVE INVALID - 9줄 INSERT ... SELECT * 에서 ORA-00913(보관 테이블 ORDER_HIST_ARC에 CHANNEL 없음). 조치 필요: 보관 테이블에 같은 열 추가 또는 열 목록 명시(개발팀)." > ~/release_note.txt', done: () => !!lookup('/home/oracle/release_note.txt').node },
+    ],
+    field: '테이블 변경 전에는 DBA_DEPENDENCIES로 영향받는 객체를 보고, 변경 뒤에는 COMPILE_SCHEMA나 utlrp.sql로 컴파일해 INVALID를 드러낸 다음 개수를 릴리스 전과 비교합니다. UTL_RECOMP.RECOMP_PARALLEL은 작업 큐로 여러 개를 동시에 컴파일하며, SYSDBA로 SQL*Plus에서 실행하고 실행하는 동안 다른 DDL이 없어야 합니다(UTL_RECOMP 19c). 코드 리뷰에서 SELECT *와 열 목록 없는 INSERT를 피하게 하면 이런 무효를 줄일 수 있습니다.',
+    sources: ['objdep', 'cmpsch', 'utlrecomp', 'showerr'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -12908,8 +13101,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null;
-  if (S.stage === 34) { makeWorld34(L.id - 330); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null;
+  if (S.stage === 35) { makeWorld35(L.id - 340); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 34) { makeWorld34(L.id - 330); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 33) { makeWorld33(L.id - 320); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 32) { makeWorld32(L.id - 310); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 31) { makeWorld31(L.id - 300); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -12983,7 +13177,8 @@ function checkLesson(ev) {
 }
 const STAGES = { 3: { name: '3단계 · 오라클 19c 기본 운영', sub: '3단계 · Oracle 19c 기본 운영' }, 4: { name: '5단계 · 장애 대응', sub: '5단계 · 장애 대응과 복구' }, 5: { name: '6단계 · 고급 복구', sub: '6단계 · 시점 복구와 컨트롤 파일 복구' }, 6: { name: '7단계 · 성능 점검', sub: '7단계 · 대기 이벤트와 AWR' }, 7: { name: '8단계 · 패치', sub: '8단계 · OPatch와 분기별 RU' }, 8: { name: '9단계 · SQL 튜닝 입문', sub: '9단계 · 실행 계획과 인덱스' }, 9: { name: '10단계 · Data Guard 기초', sub: '10단계 · 주 DB와 물리 대기 DB' }, 10: { name: '4단계 · SQL 기초', sub: '4단계 · SELECT, 조인, DML, DDL' }, 11: { name: '11단계 · RAC 기초', sub: '11단계 · Clusterware와 2노드 RAC' }, 12: { name: '12단계 · OS 원인 장애', sub: '12단계 · 디스크, 메모리, 시계' }, 13: { name: '13단계 · 현장 업무 흐름', sub: '13단계 · 접수, 작업계획서, 장애보고서' }, 14: { name: '14단계 · 데이터 이관', sub: '14단계 · Data Pump 내보내기와 가져오기' }, 15: { name: '15단계 · 멀티테넌트 기초', sub: '15단계 · CDB와 PDB' }, 16: { name: '16단계 · Data Guard 장애 전환', sub: '16단계 · 페일오버, REINSTATE, 대기 DB 다시 만들기' }, 17: { name: '17단계 · 셸 자동화와 스케줄러', sub: '17단계 · sqlplus 스크립트, cron, DBMS_SCHEDULER' }, 18: { name: '18단계 · 계정 보안과 감사', sub: '18단계 · 프로파일, 암호 만료, 통합 감사' }, 19: { name: '19단계 · Undo·Temp 공간 오류', sub: '19단계 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: '20단계 · ASH·ADDM 성능 진단', sub: '20단계 · 지나간 장애 되짚기와 자동 진단' }, 21: { name: '21단계 · AutoUpgrade 업그레이드', sub: '21단계 · 12.2에서 19c로: analyze, fixups, deploy' }, 22: { name: '22단계 · 블록 손상과 Flashback Database', sub: '22단계 · ORA-01578, 블록 복구, 보장 복원 지점' }, 23: { name: '23단계 · Redo 로그와 ADRCI', sub: '23단계 · 리두 로그 크기·다중화, ORA-00600 인시던트 묶기' }, 24: { name: '24단계 · 공간 회수', sub: '24단계 · SHRINK SPACE, MOVE와 인덱스 재생성, ORA-03297' }, 25: { name: '25단계 · 증분 백업과 복구 카탈로그', sub: '25단계 · level 0/1, 블록 변경 추적, 카탈로그와 저장 스크립트' }, 26: { name: '26단계 · Data Guard 보호 모드와 Active DG', sub: '26단계 · MaxAvailability, 실시간 조회, 스냅샷 대기 DB' }, 27: { name: '27단계 · DB 링크와 구체화 뷰', sub: '27단계 · @dblink, ORA-02063, 구체화 뷰 로그와 빠른 새로 고침' }, 28: { name: '28단계 · 파티셔닝 운영', sub: '28단계 · 파티션 추가, 파티션 프루닝, 파티션 삭제와 전역 인덱스' }, 29: { name: '29단계 · Resource Manager와 자동 유지 관리', sub: '29단계 · 자원 계획, 소비자 그룹, 유지 관리 창과 자동 작업' }, 30: { name: '30단계 · ASM 운영', sub: '30단계 · 디스크 그룹 공간, 디스크 추가와 재배치, OFFLINE 디스크, asmcmd' }, 31: { name: '31단계 · RAC 글로벌 캐시 대기', sub: '31단계 · gc buffer busy, 시퀀스와 역 키 인덱스, gc block lost와 인터커넥트' }, 32: { name: '32단계 · DB 만들기와 Oracle Restart', sub: '32단계 · CREATE DATABASE, DBCA 조용한 모드, srvctl로 자동 시작 등록' },
   33: { name: '33단계 · 성능 비교와 메모리', sub: '33단계 · AWR 기간 비교, 실시간 SQL 모니터링, PGA 한도' },
-  34: { name: '34단계 · SQL*Loader와 LogMiner', sub: '34단계 · 파일 적재와 거부된 행, ERRORS 한도, 리두로 누가 지웠는지 찾기' } };
+  34: { name: '34단계 · SQL*Loader와 LogMiner', sub: '34단계 · 파일 적재와 거부된 행, ERRORS 한도, 리두로 누가 지웠는지 찾기' },
+  35: { name: '35단계 · PL/SQL 객체 운영', sub: '35단계 · INVALID 객체와 SHOW ERRORS, 패키지 상태와 ORA-04068, 릴리스 영향 확인' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };

@@ -3201,7 +3201,7 @@ function plusCmd(t) {
   if (/^(R|RUN|L|LIST)$/.test(c0)) { if (!me.last) { print('SP2-0223: No lines in SQL buffer.\n'); return; } const ls = me.last.text.split('\n'); print(ls.map((l, i) => `${String(i + 1).padStart(3)}${i === ls.length - 1 ? '*' : ' '} ${l}`).join('\n') + '\n'); if (/^R/.test(c0)) runStmt(me.last.text, me.last.lines); return; }
   if (/^(PROMPT|PRO)$/.test(c0)) { print(t.slice(w[0].length).trim() + '\n'); return; }
   if (/^(SPOOL|SPO)$/.test(c0)) { sqlSpool(w.slice(1)); return; }
-  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
+  if (/^(HELP|\?)$/.test(c0)) { sqlHelp(w.slice(1).join(' ').toUpperCase(), 'What you can use in this lab\'s SQL*Plus:\n  SELECT ... FROM V$INSTANCE, V$DATABASE, V$SESSION, V$PROCESS, V$PARAMETER, V$PWFILE_USERS, V$DATAFILE, V$LOG,\n         V$RECOVERY_FILE_DEST, V$RMAN_BACKUP_JOB_DETAILS, DBA_TABLESPACES, DBA_DATA_FILES, DBA_TEMP_FILES, DBA_FREE_SPACE,\n         DBA_USERS, DBA_SYS_PRIVS, DBA_ROLE_PRIVS, DBA_TAB_PRIVS, DBA_TS_QUOTAS, DUAL, APP.ORDER_HIST, APP.CUSTOMER\n  (stage 9) EXPLAIN PLAN FOR SELECT ...  SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)  DBMS_XPLAN.DISPLAY_CURSOR(\'sql_id\')\n         CREATE INDEX ... [ONLINE]  DROP INDEX  EXEC DBMS_STATS.GATHER_TABLE_STATS(\'APP\', \'ORDER_HIST\')\n         USER_INDEXES, USER_IND_COLUMNS, USER_TAB_STATISTICS (DBA_ versions too)\n  (stage 4, study account) SELECT [DISTINCT] ... FROM EMP, DEPT [JOIN ... ON | LEFT JOIN ... ON] WHERE ... GROUP BY ... HAVING ... ORDER BY ...\n         INSERT INTO ... VALUES  UPDATE ... SET  DELETE FROM  COMMIT  ROLLBACK  CREATE TABLE  ALTER TABLE  DROP TABLE  TRUNCATE TABLE\n         USER_TABLES, USER_CONSTRAINTS, USER_TAB_COLUMNS\n  (stage 11 RAC) GV$INSTANCE, GV$SESSION, GV$ACTIVE_SERVICES (instances told apart by INST_ID), V$SESSION.SERVICE_NAME\n  (stage 14) DBA_DIRECTORIES  CREATE DIRECTORY name AS \'path\'  GRANT READ, WRITE ON DIRECTORY name TO user  (expdp and impdp from the shell)\n  (stage 17) @file (run a script)  DBA_SCHEDULER_JOBS  DBA_SCHEDULER_JOB_RUN_DETAILS  EXEC DBMS_SCHEDULER.RUN_JOB|ENABLE|DISABLE(\'owner.job\')\n  (stage 18) DBA_PROFILES  CREATE|ALTER PROFILE name LIMIT ...  ALTER USER name PROFILE profile  UNIFIED_AUDIT_TRAIL  AUDIT_UNIFIED_ENABLED_POLICIES\n         CREATE AUDIT POLICY name ACTIONS action [ON object]  AUDIT POLICY name [BY|EXCEPT users]  NOAUDIT POLICY name\n  (stage 19) DBA_TEMP_FREE_SPACE  V$TEMPSEG_USAGE  V$TRANSACTION  DBA_UNDO_EXTENTS  V$UNDOSTAT  (join with V$SESSION.SADDR)\n         ALTER TABLESPACE name ADD TEMPFILE \'path\' SIZE ...  ALTER DATABASE TEMPFILE \'path\' RESIZE|AUTOEXTEND ...\n  (stage 20) V$ACTIVE_SESSION_HISTORY  DBA_ADDM_FINDINGS  VAR[IABLE] name VARCHAR2(n)  PRINT name  SET LONG n\n         BEGIN :name := \'task\'; DBMS_ADDM.ANALYZE_DB(:name, begin, end); END;  SELECT DBMS_ADDM.GET_REPORT(:name) FROM DUAL\n  (stage 22) DBA_EXTENTS  V$DATABASE_BLOCK_CORRUPTION  V$RESTORE_POINT  V$FLASHBACK_DATABASE_LOG  ALTER DATABASE FLASHBACK ON|OFF\n         CREATE RESTORE POINT name [GUARANTEE FLASHBACK DATABASE]  DROP RESTORE POINT name  FLASHBACK DATABASE TO RESTORE POINT name\n  (stage 23) V$LOGFILE  V$LOG_HISTORY  V$DIAG_INFO  ALTER DATABASE ADD|DROP LOGFILE GROUP n | MEMBER file\n  (stage 24) DBA_SEGMENTS  DBA_TABLES  ALTER TABLE ... ENABLE ROW MOVEMENT | SHRINK SPACE [COMPACT] [CASCADE] | MOVE  ALTER INDEX ... REBUILD [ONLINE]\n  (stage 25) V$BACKUP_DATAFILE  V$BLOCK_CHANGE_TRACKING  ALTER DATABASE ENABLE|DISABLE BLOCK CHANGE TRACKING [USING FILE file]\n  (stage 26) PROTECTION_LEVEL of V$DATABASE  ALTER DATABASE OPEN on the standby  (snapshot standby) CREATE TABLE app.release_test, INSERT, COMMIT\n  (stage 27) CREATE|DROP DATABASE LINK  SELECT ... FROM table@link  USER_DB_LINKS  DBA_DB_LINKS  CREATE MATERIALIZED VIEW [LOG]\n         USER_MVIEWS  DBA_MVIEWS  DBA_MVIEW_LOGS  EXEC DBMS_MVIEW.REFRESH(name, method)\n  (stage 28) DBA_PART_TABLES  DBA_TAB_PARTITIONS  DBA_PART_INDEXES  PARTITIONED, ORPHANED_ENTRIES of DBA_INDEXES\n         ALTER TABLE ... ADD PARTITION | DROP PARTITION [UPDATE INDEXES]  EXEC DBMS_PART.CLEANUP_GIDX(owner, table)\n  (stage 29) V$RSRC_PLAN  V$RSRC_CONSUMER_GROUP  V$SESSION.RESOURCE_CONSUMER_GROUP  DBA_RSRC_PLAN_DIRECTIVES  DBA_SCHEDULER_WINDOWS\n         DBA_AUTOTASK_CLIENT  DBA_AUTOTASK_WINDOW_CLIENTS  DBA_AUTOTASK_JOB_HISTORY  ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = \'plan\'\n         EXEC DBMS_RESOURCE_MANAGER.*  DBMS_AUTO_TASK_ADMIN.DISABLE|ENABLE  DBMS_SCHEDULER.DISABLE|ENABLE|SET_ATTRIBUTE(window)\n  (stage 30, ASM instance: sqlplus / as sysasm as grid) V$ASM_DISKGROUP  V$ASM_DISK  V$ASM_OPERATION  V$ASM_ATTRIBUTE\n         ALTER DISKGROUP name ADD DISK \'path\' [NAME name] [REBALANCE POWER n] | ONLINE DISK name | SET ATTRIBUTE \'disk_repair_time\' = \'24h\'\n  (stage 31 RAC) GV$ACTIVE_SESSION_HISTORY  GV$SYSTEM_EVENT  GV$CLUSTER_INTERCONNECTS  V$SEGMENT_STATISTICS  DBA_OBJECTS  DBA_SEQUENCES\n         ALTER SEQUENCE name CACHE n NOORDER  ALTER INDEX name REBUILD REVERSE  ALTER SYSTEM RESET CLUSTER_INTERCONNECTS SCOPE=SPFILE SID=\'instance\'\n  (stage 32) CREATE SPFILE FROM PFILE  CREATE DATABASE ...  @?/rdbms/admin/catalog.sql | catproc.sql | utlrp.sql  @?/sqlplus/admin/pupbld.sql (SYSTEM)\n  (stage 33) @?/rdbms/admin/awrddrpt.sql, V$SQL_MONITOR, VAR x CLOB + BEGIN :x := DBMS_SQLTUNE.REPORT_SQL_MONITOR(); END;, V$PGASTAT, V$PGA_TARGET_ADVICE, ALTER SYSTEM SET PGA_AGGREGATE_TARGET/LIMIT\n  (stage 34) TRUNCATE TABLE CUST_STAGE|ORD_STAGE  V$ARCHIVED_LOG  V$DATABASE.SUPPLEMENTAL_LOG_DATA_MIN  V$LOGMNR_CONTENTS  V$LOGMNR_LOGS\n         EXEC DBMS_LOGMNR.ADD_LOGFILE|START_LOGMNR|END_LOGMNR  (sqlldr from the shell)\n  (stage 35) DBA_OBJECTS  DBA_ERRORS  DBA_DEPENDENCIES  ALTER VIEW|PROCEDURE|PACKAGE name COMPILE [BODY]  SHOW ERRORS [type name]\n         SET SERVEROUTPUT ON  EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE)\n  (stage 10) V$DATAGUARD_STATS  V$DATAGUARD_PROCESS  DATABASE_ROLE, DB_UNIQUE_NAME, PROTECTION_MODE of V$DATABASE\n         ALTER DATABASE RECOVER MANAGED STANDBY DATABASE [DISCONNECT | CANCEL]  (DGMGRL from the shell: dgmgrl /)\n  STARTUP [NOMOUNT|MOUNT]  SHUTDOWN [NORMAL|IMMEDIATE|TRANSACTIONAL|ABORT]  ALTER DATABASE MOUNT|OPEN|ARCHIVELOG\n  ALTER TABLESPACE ... ADD DATAFILE  ALTER DATABASE DATAFILE ... RESIZE|AUTOEXTEND  CREATE TABLESPACE\n  CREATE USER  ALTER USER  GRANT  REVOKE  ALTER SYSTEM KILL SESSION|REGISTER|SWITCH LOGFILE\n  SHOW USER|PARAMETER|SGA  SET LINESIZE|PAGESIZE  COLUMN name FORMAT a30  DESC  ARCHIVE LOG LIST\n  CONN[ECT]  DISC  HOST command (or !command)  /  EXIT'); return; }
   if (/^(PASSWORD|PASSW)$/.test(c0)) { print(note('In the lab, change a password with ALTER USER name IDENTIFIED BY new_password;.')); return; }
   print(`SP2-0734: unknown command beginning "${t.slice(0, 10)}..." - rest of line ignored.\n`);
 }
@@ -13342,6 +13342,213 @@ commit;`, done: () => L34().committed.length === 3,
 );
 
 /* =====================================================================
+   35단계. PL/SQL 객체 운영 (레슨 341~343)
+   근거: Database Development Guide 19c 27장 Understanding Schema Object Dependency(상태, 표 27-2 세밀 무효화, 자동 재검증),
+   PL/SQL Language Reference 19c(Package State, Compile-Time Warnings의 ALTER ... COMPILE과 SHOW ERRORS 예시),
+   SQL*Plus User's Guide 12.2 SHOW(ERRORS 문법과 출력), Error Help(SP2-0827/0828, ORA-04068),
+   PL/SQL Packages 19c DBMS_UTILITY.COMPILE_SCHEMA, UTL_RECOMP. 객체 이름·줄 번호는 설명용 예시다.
+   ===================================================================== */
+const P35 = () => S.p35;
+function p35Obj(name, type) { const g = P35(); return g && g.objs.find(o => o.name === name && (!type || o.type === type)); }
+const p35Shown = (o) => o.st === 'INVALID' && !o.hidden ? 'INVALID' : 'VALID';
+{ const v = VIEWS['DBA_OBJECTS']; const o = v.rows; v.rows = () => { const g = P35(); if (!g) return o(); return g.objs.map((x, i) => ({ OWNER: 'APP', OBJECT_NAME: x.name, OBJECT_ID: 88100 + i, OBJECT_TYPE: x.type, STATUS: p35Shown(x) })); }; }
+VIEWS['DBA_ERRORS'] = { cols: [C('OWNER', 128), C('NAME', 128), C('TYPE', 12), N('SEQUENCE'), N('LINE'), N('POSITION'), C('TEXT', 4000), C('ATTRIBUTE', 9), N('MESSAGE_NUMBER')],
+  rows: () => { const g = P35(); if (!g) return []; const out = []; for (const o of g.objs) if (o.st === 'INVALID' && o.compiled && o.err) o.err.forEach((e, i) => out.push({ OWNER: 'APP', NAME: o.name, TYPE: o.type, SEQUENCE: i + 1, LINE: e[0], POSITION: e[1], TEXT: e[2], ATTRIBUTE: 'ERROR', MESSAGE_NUMBER: e[3] })); return out; } };
+VIEWS['DBA_DEPENDENCIES'] = { cols: [C('OWNER', 128), C('NAME', 128), C('TYPE', 18), C('REFERENCED_OWNER', 128), C('REFERENCED_NAME', 128), C('REFERENCED_TYPE', 18), C('DEPENDENCY_TYPE', 4)],
+  rows: () => { const g = P35(); if (!g) return []; const out = []; for (const o of g.objs) for (const d of o.deps || []) out.push({ OWNER: 'APP', NAME: o.name, TYPE: o.type, REFERENCED_OWNER: d[0], REFERENCED_NAME: d[1], REFERENCED_TYPE: d[2], DEPENDENCY_TYPE: 'HARD' }); return out; } };
+function p35Compile(o) { o.compiled = true; o.hidden = false; if (o.err) { o.st = 'INVALID'; return false; } o.st = 'VALID'; return true; }
+const P35_WORD = { VIEW: 'View', PROCEDURE: 'Procedure', FUNCTION: 'Function', PACKAGE: 'Package', 'PACKAGE BODY': 'Package body', TRIGGER: 'Trigger' };
+function p35ShowErrors(o) {
+  if (!o || !o.err || o.st !== 'INVALID' || !o.compiled) return '\nNO ERRORS.\n\n';
+  return `\nErrors for ${o.type} APP.${o.name}:\n\nLINE/COL ERROR\n-------- -----------------------------------------------------------------\n` + o.err.map(e => `${(e[0] + '/' + e[1]).padEnd(8)} ${e[2]}`).join('\n') + '\n\n';
+}
+function p35Run(call) { // EXEC APP.PKG_SETTLE.RUN_COUNT
+  const g = P35(); const me = S.sql; const ev = S.ev; const body = p35Obj('PKG_SETTLE', 'PACKAGE BODY');
+  if (g.sess && g.sess.who === me && g.sess.epoch !== g.epoch) {
+    g.sess = null; ev.p35err = 'ORA-04068'; ev.sqlErr = 'ORA-04068';
+    print(`BEGIN ${call}; END;\n\n*\nERROR at line 1:\nORA-04068: existing state of packages has been discarded\n\n` + note('Error Help ORA-04068: one of ORA-04060 to 04067 occurred when executing a stored procedure. On a real screen more lines with the underlying error may follow, but their wording was not verified this time, so they are not shown.'));
+    return true;
+  }
+  if (body && p35Shown(body) === 'INVALID' && body.err) { print(note('The package body is in a compilation error state, so it cannot be run.')); return true; }
+  if (!g.sess || g.sess.who !== me) g.sess = { who: me, epoch: g.epoch, n: 0 };
+  g.sess.n++; ev.p35run = g.sess.n; g.runs.push(g.sess.n);
+  if (g.so === me) print(`run_count: calls in this session = ${g.sess.n}\n`);
+  print('\nPL/SQL procedure successfully completed.\n\n'); return true;
+}
+{ const o = sql6; sql6 = function (t) {
+  const g = P35(); if (!g) return o(t);
+  const one = t.replace(/\s+/g, ' ').trim().replace(/;$/, ''); let m; const ev = S.ev;
+  if ((m = /^SET SERVEROUT(?:PUT)? (ON|OFF)(?: .*)?$/i.exec(one))) { g.so = m[1].toUpperCase() === 'ON' ? S.sql : null; ev.p35so = true; return true; }
+  if ((m = /^SHO(?:W)? ERR(?:ORS)?(?: (PROCEDURE|FUNCTION|VIEW|PACKAGE BODY|PACKAGE|TRIGGER) ([\w.$]+))?$/i.exec(one))) {
+    let obj = g.last; if (m[1]) { const [a, b] = m[2].toUpperCase().includes('.') ? m[2].toUpperCase().split('.') : [S.sql.schema, m[2].toUpperCase()]; obj = a === 'APP' ? p35Obj(b, m[1].toUpperCase()) : null; }
+    print(p35ShowErrors(obj)); ev.p35show = obj ? obj.name : '-'; return true;
+  }
+  if ((m = /^EXEC(?:UTE)? (?:SYS\.)?DBMS_UTILITY\.COMPILE_SCHEMA ?\( ?(?:SCHEMA ?=> ?)?'(\w+)'(?: ?, ?(?:COMPILE_ALL ?=> ?)?(TRUE|FALSE))? ?\)$/i.exec(one))) {
+    if (!needConn()) return true; try { needOpen(); } catch (e) { print(e.msg + '\n'); return true; }
+    if (m[1].toUpperCase() !== 'APP') { print(note('This lab simulates only the APP schema. (Documentation: there is ORA-20001, which says SYS objects cannot be recompiled.)')); return true; }
+    const all = !m[2] || m[2].toUpperCase() === 'TRUE';
+    for (const x of g.objs) if (all || x.st === 'INVALID') p35Compile(x);
+    ev.p35cs = all ? 'all' : 'invalid'; g.cs = true; print('\nPL/SQL procedure successfully completed.\n\n'); return true;
+  }
+  if ((m = /^EXEC(?:UTE)? (APP\.)?PKG_SETTLE\.RUN_COUNT(?: ?\( ?\))?$/i.exec(one))) {
+    if (!needConn()) return true; if (!m[1] && S.sql.schema !== 'APP') { print(note('It is a package in the APP schema. Add the owner as in app.pkg_settle.run_count, or connect as app.')); return true; }
+    return p35Run(one.replace(/^EXEC(?:UTE)? /i, ''));
+  }
+  return o(t);
+}; }
+function sql35(sql, raw) {
+  const g = P35(); if (!g) return undefined; const one = String(raw || sql).replace(/\s+/g, ' ').trim().replace(/;$/, ''); let m; const ev = S.ev;
+  if ((m = /^ALTER (VIEW|PROCEDURE|FUNCTION|PACKAGE|TRIGGER) ([\w.$]+) COMPILE( BODY)?$/i.exec(one))) {
+    needOpen(); const nm = m[2].toUpperCase(); const [own, name] = nm.includes('.') ? nm.split('.') : [S.sql.schema, nm];
+    let type = m[1].toUpperCase(); if (type === 'PACKAGE' && m[3]) type = 'PACKAGE BODY';
+    const o = own === 'APP' ? p35Obj(name, type) : null;
+    if (!o) throw new SqlErr(`ORA-04043: object ${name} does not exist`, 0);
+    if (S.sql.schema !== 'APP' && S.sql.priv !== 'SYSDBA' && !userHas(S.sql.user, 'DBA')) throw new SqlErr('ORA-01031: insufficient privileges', 0);
+    let okc = p35Compile(o); if (type === 'PACKAGE' && !m[3]) { const b = p35Obj(name, 'PACKAGE BODY'); if (b) okc = p35Compile(b) && okc; }
+    if (/^PACKAGE/.test(type)) g.epoch++;
+    g.last = o; ev.p35alter = { name, type, ok: okc };
+    const w = P35_WORD[m[3] ? 'PACKAGE BODY' : type];
+    return okc ? `\n${w} altered.\n\n` : `\nWarning: ${w} altered with compilation errors.\n\n`;
+  }
+  if ((m = /^ALTER TABLE (APP\.)?ORDER_HIST ADD ?\(? ?CHANNEL VARCHAR2 ?\( ?(\d+) ?\) ?\)?$/i.exec(one))) {
+    needOpen(); if (!m[1] && S.sql.schema !== 'APP') throw new SqlErr('ORA-00942: table or view does not exist', 12);
+    if (g.added) throw new SqlErr('ORA-01430: column being added already exists in table', 0);
+    g.added = true;
+    for (const x of g.objs) if (x.onAdd) { x.st = 'INVALID'; x.hidden = true; if (x.onAdd === 'err') x.err = x.addErr; }
+    ev.p35add = true; return '\nTable altered.\n\n';
+  }
+  return undefined;
+}
+{ const old = execSql; execSql = function (sql, raw) { const x = sql35(sql, raw); if (x !== undefined) return x; return old(sql, raw); }; }
+function makeWorld35(lid) {
+  makeWorld3(1);
+  const O = 'oracle', OI = 'oinstall'; const home = lookup('/home/oracle').node.c; delete home['handover.txt'];
+  const T = (n) => ['APP', n, 'TABLE'];
+  S.p35 = { objs: [], epoch: 0, runs: [], last: null, so: null, sess: null };
+  const g = S.p35; const add = (name, type, st, deps, extra) => g.objs.push(Object.assign({ name, type, st, deps, err: null, hidden: false, compiled: false }, extra || {}));
+  if (lid === 1) {
+    add('V_CUST_GRADE', 'VIEW', 'INVALID', [T('CUSTOMER')]);
+    add('PKG_SETTLE', 'PACKAGE', 'VALID', []);
+    add('PKG_SETTLE', 'PACKAGE BODY', 'INVALID', [T('CUSTOMER'), T('ORDER_HIST'), ['APP', 'PKG_SETTLE', 'PACKAGE']]);
+    add('PR_GRADE_UP', 'PROCEDURE', 'INVALID', [T('CUSTOMER'), T('CUST_LEVEL_OLD')], { err: [[12, 5, 'PL/SQL: SQL Statement ignored', 0], [14, 12, 'PL/SQL: ORA-00942: table or view does not exist', 942]] });
+    add('TRG_CUST_AUDIT', 'TRIGGER', 'VALID', [T('CUSTOMER')]);
+    home['handover.txt'] = F(O, OI, 0o644, `[Handover] 08:10
+- The 06:00 app release this morning lengthened CUST_NAME in APP.CUSTOMER (MODIFY) and dropped the APP.CUST_LEVEL_OLD table, which is no longer used.
+- Monitoring sent an alert that INVALID objects appeared in the APP schema.
+- To do: see what is INVALID, bring back what recompiling can fix, and for what cannot be fixed, find the cause and write it in ~/invalid_note.txt (for the development team).
+`, { mt: ago(0, 0, 20) });
+  }
+  if (lid === 2) {
+    add('PKG_SETTLE', 'PACKAGE', 'VALID', []);
+    add('PKG_SETTLE', 'PACKAGE BODY', 'VALID', [T('ORDER_HIST'), ['APP', 'PKG_SETTLE', 'PACKAGE']]);
+    home['app_error.log'] = F(O, OI, 0o644, `10:05:12 [deploy] dev: ALTER PACKAGE APP.PKG_SETTLE COMPILE BODY (hotfix)\n10:05:31 [was01-pool-03] ERROR calling APP.PKG_SETTLE.RUN_COUNT\n  ORA-04068: existing state of packages has been discarded\n10:05:33 [was01-pool-03] retry OK\n10:05:40 [was02-pool-11] ERROR calling APP.PKG_SETTLE.RUN_COUNT\n  ORA-04068: existing state of packages has been discarded\n10:05:41 [was02-pool-11] retry OK\n10:06:02 [was01-pool-07] ERROR calling APP.PKG_SETTLE.RUN_COUNT\n  ORA-04068: existing state of packages has been discarded\n10:06:03 [was01-pool-07] retry OK\n`, { mt: ago(0, 0, 40) });
+    home['handover.txt'] = F(O, OI, 0o644, `[Incident] 10:20 app team
+- At 10:05 the development team changed the APP.PKG_SETTLE body and recompiled it during business hours, and right after that ORA-04068 occurred once on each app server connection. Retrying works. The log is ~/app_error.log.
+- App team questions: why does it happen only once, and what should we do next time?
+- This package keeps a per-session call count in a package variable. Reproduce it yourself with the app account (password App#2026) and write it in ~/ora4068_note.txt.
+`, { mt: ago(0, 0, 5) });
+  }
+  if (lid === 3) {
+    add('V_ORDER_DAILY', 'VIEW', 'VALID', [T('ORDER_HIST')]);
+    add('PKG_SETTLE', 'PACKAGE', 'VALID', []);
+    add('PKG_SETTLE', 'PACKAGE BODY', 'VALID', [T('ORDER_HIST'), T('CUSTOMER'), ['APP', 'PKG_SETTLE', 'PACKAGE']], { onAdd: 'ok' });
+    add('PR_ORDER_ARCHIVE', 'PROCEDURE', 'VALID', [T('ORDER_HIST'), T('ORDER_HIST_ARC')], { onAdd: 'err', addErr: [[9, 5, 'PL/SQL: SQL Statement ignored', 0], [9, 17, 'PL/SQL: ORA-00913: too many values', 913]] });
+    add('V_CUST_GRADE', 'VIEW', 'VALID', [T('CUSTOMER')]);
+    home['release_2211.sql'] = F(O, OI, 0o644, `-- Release tonight at 22:00 (development team)
+ALTER TABLE app.order_hist ADD (channel VARCHAR2(10));
+`, { mt: ago(0, 1, 0) });
+    home['pr_order_archive.sql'] = F(O, OI, 0o644, `CREATE OR REPLACE PROCEDURE app.pr_order_archive (p_before DATE) AS
+  -- Move old orders to the archive table (development team)
+  -- ORDER_HIST_ARC is an archive table with the same columns as ORDER_HIST
+BEGIN
+  -- (omitted)
+  NULL;
+  NULL;
+  -- archive
+    INSERT INTO app.order_hist_arc SELECT * FROM app.order_hist WHERE order_date < p_before;
+  DELETE FROM app.order_hist WHERE order_date < p_before;
+END;
+/
+`, { mt: ago(30) });
+    home['handover.txt'] = F(O, OI, 0o644, `[Request] 16:00 development team
+- Tonight's release is the one line in ~/release_2211.sql (add a CHANNEL column to APP.ORDER_HIST). Please run it as the DBA.
+- Before the release, check which objects depend on ORDER_HIST, and after it, check that no INVALID objects remain.
+- If any remain, write the cause in ~/release_note.txt. The archive procedure source is ~/pr_order_archive.sql.
+`, { mt: ago(0, 0, 30) });
+  }
+}
+Object.assign(SRC, {
+  objdep: ['Database Development Guide 19c · Understanding Schema Object Dependency (INVALID, fine-grained invalidation, automatic revalidation)', D19 + 'adfns/schema-object-dependency.html'],
+  showerr: ['SQL*Plus User\'s Guide 12.2 · SHOW (SHOW ERRORS syntax and sample output)', 'https://docs.oracle.com/database/122/SQPUG/SHOW.htm'],
+  sp2827: ['Error Help · SP2-0827, SP2-0828 (compilation errors)', 'https://docs.oracle.com/en/error-help/db/sp2-00828'],
+  plswarn: ['PL/SQL Language Reference 19c · Compile-Time Warnings (ALTER ... COMPILE, SHOW ERRORS)', D19 + 'lnpls/compile-time-warnings.html'],
+  pkgstate: ['PL/SQL Language Reference 19c · Package State (body recompilation and ORA-04068)', D19 + 'lnpls/package-state.html'],
+  ora4068: ['Error Help · ORA-04068', 'https://docs.oracle.com/error-help/db/ora-04068/'],
+  cmpsch: ['PL/SQL Packages and Types Reference 19c · DBMS_UTILITY (COMPILE_SCHEMA)', D19 + 'arpls/DBMS_UTILITY.html'],
+  utlrecomp: ['PL/SQL Packages and Types Reference 19c · UTL_RECOMP', D19 + 'arpls/UTL_RECOMP.html'],
+});
+const p35ObjQ = "col object_name format a20\nselect object_name, object_type, status from dba_objects where owner = 'APP' and status = 'INVALID';";
+LESSONS.push(
+  { id: 341, stage: 35, title: 'Bringing back INVALID objects after a release', short: 'INVALID objects', start: 'oracle',
+    who: 'Handover note (08:10)',
+    situation: 'After the early-morning app release, INVALID objects appeared in the APP schema. When a table changes, views and PL/SQL that depend on it become INVALID. See what is INVALID, recompile it, and for objects that cannot be fixed, find the errors and hand them to the development team. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note', hint: 'cat ~/handover.txt', done: ev => ev.read.has('/home/oracle/handover.txt') },
+      { text: 'Connect as SYSDBA and look at the INVALID objects', hint: 'sqlplus / as sysdba\n' + p35ObjQ, done: ev => qsel(ev, 'DBA_OBJECTS') && rowsHave(ev, 'STATUS', 'INVALID'),
+        why: 'Development Guide 19c: when a referenced object changes, objects that depend on it become INVALID. DBA_OBJECTS does not distinguish "compiled with errors" from "invalid" and shows both as INVALID. There is one view, one package body and one procedure.' },
+      { text: 'Recompile the view and the package body', hint: 'alter view app.v_cust_grade compile;\nalter package app.pkg_settle compile body;', done: () => p35Shown(p35Obj('V_CUST_GRADE')) === 'VALID' && p35Shown(p35Obj('PKG_SETTLE', 'PACKAGE BODY')) === 'VALID',
+        why: 'These two objects only became invalid because a CUSTOMER column length changed; their source has no problem, so recompiling makes them VALID. Documentation: an invalid object is revalidated automatically the next time it is referenced, so it could be left alone, but the first call is then slowed by the compilation and, if it fails, the app gets an error. That is why the DBA compiles and checks right after a release.' },
+      { text: 'Recompile the procedure and look at the errors', hint: 'alter procedure app.pr_grade_up compile;\nshow errors procedure app.pr_grade_up', done: ev => ev.p35show === 'PR_GRADE_UP' && p35Obj('PR_GRADE_UP').compiled,
+        why: '"Warning: Procedure altered with compilation errors." is SP2-0828 (Procedure altered with compilation errors). The Error Help action is to display the messages with the SQL*Plus SHOW ERRORS command. ORA-00942 (table or view does not exist) occurred at line 14, column 12. It still uses CUST_LEVEL_OLD, which was dropped this morning. "SQL Statement ignored" on the first line means that whole SQL statement was skipped; the real cause is the next line.' },
+      { text: 'Look at the same errors in DBA_ERRORS', hint: "col name format a12\ncol text format a60\nselect name, line, position, text from dba_errors where owner = 'APP';", done: ev => qsel(ev, 'DBA_ERRORS'),
+        why: 'SHOW ERRORS is a SQL*Plus command, and the same information is in the *_ERRORS views (PL/SQL Language Reference 19c). Other tools and monitoring scripts use these views.' },
+      { text: 'Check the remaining INVALID objects', hint: p35ObjQ, done: ev => qsel(ev, 'DBA_OBJECTS') && ev.select.rows.length === 1 },
+      { text: 'Leave SQL*Plus and write the note for the development team', hint: 'exit\necho "After the 06:00 release, 3 INVALID: V_CUST_GRADE and PKG_SETTLE BODY VALID after recompiling. APP.PR_GRADE_UP 14/12 PL/SQL: ORA-00942 - references the dropped APP.CUST_LEVEL_OLD. Source fix needed (development team)." > ~/invalid_note.txt', done: () => !!lookup('/home/oracle/invalid_note.txt').node },
+    ],
+    field: 'Right after a release, compare the number of INVALID objects with the number before the release. To compile everything at once, run @?/rdbms/admin/utlrp.sql as SYSDBA, or for one schema use EXEC DBMS_UTILITY.COMPILE_SCHEMA(\'APP\', FALSE) (FALSE compiles only INVALID objects). Compilation errors are a source problem, not something the DBA fixes, so the DBA\'s part ends with handing the exact line numbers and errors to the development team.',
+    sources: ['objdep', 'showerr', 'sp2827', 'plswarn'] },
+
+  { id: 342, stage: 35, title: 'Recompiling a package in production and ORA-04068', short: 'ORA-04068', start: 'oracle',
+    who: 'Incident (app team)',
+    situation: 'When the development team recompiled a package body during business hours, ORA-04068 occurred once on each app server connection. Reproduce it yourself to see what package state (the package variable values each session holds) is and why the error happens only once. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note and the app log', hint: 'cat ~/handover.txt\ncat ~/app_error.log', done: ev => ev.read.has('/home/oracle/app_error.log'),
+        why: 'Error Help: ORA-04068 "existing state of packages ... has been discarded" means one of ORA-04060 to 04067 occurred when executing a stored procedure, and the action is to try again after re-initializing the application\'s state.' },
+      { text: 'Connect as app and call the package twice', hint: 'sqlplus app/App#2026\nset serveroutput on\nexec pkg_settle.run_count\nexec pkg_settle.run_count', done: () => P35().runs.includes(2),
+        why: 'PL/SQL Language Reference 19c: the values of the variables, constants and cursors a package declares are its package state, and it persists for the session. So each call in the same session raises the count, 1 then 2. SET SERVEROUTPUT ON shows lines written with DBMS_OUTPUT on the SQL*Plus screen.' },
+      { text: 'Recompile the body (reproducing the development team\'s hotfix)', hint: 'alter package pkg_settle compile body;', done: () => P35().epoch >= 1 },
+      { text: 'Call it again in the same session', hint: 'exec pkg_settle.run_count', done: ev => ev.p35err === 'ORA-04068',
+        why: 'Documentation: when a package body is recompiled, the next call in a session that was using the package raises ORA-04068, and the state is discarded and re-initialized on the next reference. That is why each session in the connection pool got the error once on its first call.' },
+      { text: 'Call it once more', hint: 'exec pkg_settle.run_count', done: () => P35().runs.filter(n => n === 1).length >= 2,
+        why: 'The state was re-initialized, so the count starts again from 1. That is why the error happens only once and a retry works, and it also means the values held in package variables were lost.' },
+      { text: 'Leave SQL*Plus and write the answer for the app team', hint: 'exit\necho "ORA-04068: recompiling the PKG_SETTLE body at 10:05 discarded each session\'s package state (variables). One error on the first call per session, state re-initialized on retry (values reset). Measures: deploy changes to stateful packages during app downtime; the app retries on ORA-04068." > ~/ora4068_note.txt', done: () => !!lookup('/home/oracle/ora4068_note.txt').node },
+    ],
+    field: 'Recompiling a package with variables or cursors (a stateful package) in production makes this error unavoidable. So changes to such packages are made during a deployment window with the app stopped, and the app is built to retry once on ORA-04068. Documentation: a SERIALLY_REUSABLE package does not keep state between calls. From 19c RU 19.23, setting SESSION_EXIT_ON_PACKAGE_STATE_ERROR to TRUE ends the session instead of raising this error, so the connection pool opens a new connection (Package State).',
+    sources: ['pkgstate', 'ora4068'] },
+
+  { id: 343, stage: 35, title: 'Graduation mission: checking release impact and recompiling', short: 'Graduation mission', start: 'oracle',
+    who: 'Development team request (16:00)',
+    situation: 'Tonight\'s release adds one column to APP.ORDER_HIST. Before running it, check the objects that depend on this table, and after running it, check whether any INVALID objects remain. Adding a column does not invalidate most objects, but there are exceptions. The note is in ~/handover.txt.',
+    tasks: [
+      { text: 'Read the note and the release script', hint: 'cat ~/handover.txt\ncat ~/release_2211.sql', done: ev => ev.read.has('/home/oracle/release_2211.sql') },
+      { text: 'Connect as SYSDBA and look at the objects that depend on ORDER_HIST', hint: "sqlplus / as sysdba\ncol name format a18\ncol referenced_name format a15\nselect name, type, referenced_name from dba_dependencies where referenced_owner = 'APP' and referenced_name = 'ORDER_HIST';", done: ev => qsel(ev, 'DBA_DEPENDENCIES'),
+        why: 'Development Guide 19c: USER_/ALL_/DBA_DEPENDENCIES show the dependencies between objects. One view, one package body and one procedure depend on ORDER_HIST.' },
+      { text: 'Look at the INVALID count before the release', hint: p35ObjQ, done: ev => qsel(ev, 'DBA_OBJECTS') && !P35().added,
+        why: 'There are no INVALID objects before the release. Remember this as the baseline.' },
+      { text: 'Run the release', hint: 'alter table app.order_hist add (channel varchar2(10));', done: () => !!P35().added },
+      { text: 'Look at INVALID again right away', hint: p35ObjQ, done: ev => qsel(ev, 'DBA_OBJECTS') && P35().added && !P35().cs,
+        why: 'None show yet. Development Guide 19c, table 27-2: an object invalidated by a fine-grained operation such as adding a column appears as invalid in *_OBJECTS only after someone references it or after DBMS_UTILITY.COMPILE_SCHEMA or UTL_RECOMP is called. "Not shown" does not mean "no problem".' },
+      { text: 'Compile the invalid objects in the APP schema', hint: "exec dbms_utility.compile_schema('APP', FALSE)", done: () => !!P35().cs,
+        why: 'DBMS_UTILITY 19c: COMPILE_SCHEMA(schema, compile_all, reuse_settings) compiles the procedures, functions, packages, views and triggers in the schema, and with compile_all FALSE it compiles only INVALID objects. Afterwards, the documentation says to query objects with status INVALID to check that everything compiled successfully.' },
+      { text: 'Look at the remaining INVALID objects and errors', hint: p35ObjQ + '\nshow errors procedure app.pr_order_archive', done: ev => ev.p35show === 'PR_ORDER_ARCHIVE' && P35().cs,
+        why: 'Only PR_ORDER_ARCHIVE is left. The cause is INSERT INTO app.order_hist_arc SELECT * FROM app.order_hist on line 9. The exceptions in table 27-2: even when a column is added, an object that uses SELECT *, uses %ROWTYPE, or does an INSERT without a column list becomes invalid. ORDER_HIST gained a column and now has more columns than the archive table, so ORA-00913 (too many values) occurred. The PKG_SETTLE body, which uses %ROWTYPE, recompiled and is VALID.' },
+      { text: 'Leave SQL*Plus and record the result', hint: 'exit\necho "After the release (ORDER_HIST.CHANNEL added), COMPILE_SCHEMA(APP, FALSE): APP.PR_ORDER_ARCHIVE INVALID - ORA-00913 at line 9 INSERT ... SELECT * (archive table ORDER_HIST_ARC has no CHANNEL). Action needed: add the same column to the archive table or list the columns (development team)." > ~/release_note.txt', done: () => !!lookup('/home/oracle/release_note.txt').node },
+    ],
+    field: 'Before changing a table, look at the affected objects with DBA_DEPENDENCIES; after the change, compile with COMPILE_SCHEMA or utlrp.sql to bring INVALID objects to the surface, then compare the count with the one before the release. UTL_RECOMP.RECOMP_PARALLEL compiles several at once using the job queue; it is run from SQL*Plus as SYSDBA, and there must be no other DDL while it runs (UTL_RECOMP 19c). Having code reviews avoid SELECT * and INSERT without a column list reduces this kind of invalidation.',
+    sources: ['objdep', 'cmpsch', 'utlrecomp', 'showerr'] },
+);
+
+/* =====================================================================
    9. 레슨 진행
    ===================================================================== */
 let cur = null, prog = {};
@@ -13355,8 +13562,9 @@ function startLesson(id) {
   S = { stage: L.stage || 1, host: L.start === 'laptop' ? 'laptop' : 'db', user: null, cwd: '/', env: {}, umask: 0o022, history: [], stack: [], lastCode: 0, shellPid: 30117, known: L.start !== 'laptop', ev: newEv('') };
   SQLVER = '19.3.0.0.0';
   S.osfail = null; S.chrony = null;
-  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null;
-  if (S.stage === 34) { makeWorld34(L.id - 330); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  S.wf = null; S.l27 = null; S.p28 = null; S.rm = null; S.asm = null; S.gc = null; S.c32 = null; S.c33 = null; S.l34 = null; S.p35 = null;
+  if (S.stage === 35) { makeWorld35(L.id - 340); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
+  else if (S.stage === 34) { makeWorld34(L.id - 330); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 33) { makeWorld33(L.id - 320); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 32) { makeWorld32(L.id - 310); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
   else if (S.stage === 31) { makeWorld31(L.id - 300); S.user = 'oracle'; loginEnv('oracle'); S.cwd = '/home/oracle'; S.sql = null; UNV_TOLD.clear(); if (S.lsnrTimer) clearTimeout(S.lsnrTimer); }
@@ -13431,7 +13639,8 @@ function checkLesson(ev) {
 }
 const STAGES = { 3: { name: 'Stage 3 · Oracle 19c basic operations', sub: 'Stage 3 · Oracle 19c basic operations' }, 4: { name: 'Stage 5 · Incident response', sub: 'Stage 5 · Incident response and recovery' }, 5: { name: 'Stage 6 · Advanced recovery', sub: 'Stage 6 · Point-in-time recovery and control file recovery' }, 6: { name: 'Stage 7 · Performance checks', sub: 'Stage 7 · Wait events and AWR' }, 7: { name: 'Stage 8 · Patching', sub: 'Stage 8 · OPatch and quarterly RUs' }, 8: { name: 'Stage 9 · Intro to SQL tuning', sub: 'Stage 9 · Execution plans and indexes' }, 9: { name: 'Stage 10 · Data Guard basics', sub: 'Stage 10 · Primary DB and physical standby DB' }, 10: { name: 'Stage 4 · SQL basics', sub: 'Stage 4 · SELECT, joins, DML, DDL' }, 11: { name: 'Stage 11 · RAC basics', sub: 'Stage 11 · Clusterware and 2-node RAC' }, 12: { name: 'Stage 12 · OS-caused failures', sub: 'Stage 12 · Disk, memory, clock' }, 13: { name: 'Stage 13 · Field workflow', sub: 'Stage 13 · Intake, change plan, incident report' }, 14: { name: 'Stage 14 · Data migration', sub: 'Stage 14 · Data Pump export and import' }, 15: { name: 'Stage 15 · Multitenant basics', sub: 'Stage 15 · CDB and PDB' }, 16: { name: 'Stage 16 · Data Guard failover', sub: 'Stage 16 · Failover, REINSTATE, re-creating the standby' }, 17: { name: 'Stage 17 · Shell automation and scheduler', sub: 'Stage 17 · sqlplus scripts, cron, DBMS_SCHEDULER' }, 18: { name: 'Stage 18 · Account security and auditing', sub: 'Stage 18 · Profiles, password expiry, unified auditing' }, 19: { name: 'Stage 19 · Undo and Temp space errors', sub: 'Stage 19 · ORA-01652, ORA-30036, ORA-01555' }, 20: { name: 'Stage 20 · ASH and ADDM performance diagnosis', sub: 'Stage 20 · Retracing past incidents and automatic diagnosis' }, 21: { name: 'Stage 21 · Upgrading with AutoUpgrade', sub: 'Stage 21 · From 12.2 to 19c: analyze, fixups, deploy' }, 22: { name: 'Stage 22 · Block corruption and Flashback Database', sub: 'Stage 22 · ORA-01578, block recovery, guaranteed restore points' }, 23: { name: 'Stage 23 · Redo logs and ADRCI', sub: 'Stage 23 · Redo log size and multiplexing, packaging ORA-00600 incidents' }, 24: { name: 'Stage 24 · Reclaiming space', sub: 'Stage 24 · SHRINK SPACE, MOVE and index rebuild, ORA-03297' }, 25: { name: 'Stage 25 · Incremental backups and the recovery catalog', sub: 'Stage 25 · level 0/1, block change tracking, catalog and stored scripts' }, 26: { name: 'Stage 26 · Data Guard protection modes and Active DG', sub: 'Stage 26 · MaxAvailability, real-time query, snapshot standby' }, 27: { name: 'Stage 27 · Database links and materialized views', sub: 'Stage 27 · @dblink, ORA-02063, materialized view log and fast refresh' }, 28: { name: 'Stage 28 · Partitioning operations', sub: 'Stage 28 · adding partitions, partition pruning, dropping partitions and global indexes' }, 29: { name: 'Stage 29 · Resource Manager and automated maintenance', sub: 'Stage 29 · Resource plans, consumer groups, maintenance windows and automated tasks' }, 30: { name: 'Stage 30 · ASM operations', sub: 'Stage 30 · Disk group space, adding disks and rebalance, OFFLINE disks, asmcmd' }, 31: { name: 'Stage 31 · RAC global cache waits', sub: 'Stage 31 · gc buffer busy, sequences and reverse key indexes, gc block lost and the interconnect' }, 32: { name: 'Stage 32 · Creating databases and Oracle Restart', sub: 'Stage 32 · CREATE DATABASE, DBCA silent mode, registering automatic startup with srvctl' },
   33: { name: 'Stage 33 · Performance comparison and memory', sub: 'Stage 33 · AWR compare periods, real-time SQL monitoring, PGA limit' },
-  34: { name: 'Stage 34 · SQL*Loader and LogMiner', sub: 'Stage 34 · File loads and rejected rows, the ERRORS limit, finding who deleted rows from the redo' } };
+  34: { name: 'Stage 34 · SQL*Loader and LogMiner', sub: 'Stage 34 · File loads and rejected rows, the ERRORS limit, finding who deleted rows from the redo' },
+  35: { name: 'Stage 35 · Running PL/SQL objects', sub: 'Stage 35 · INVALID objects and SHOW ERRORS, package state and ORA-04068, checking release impact' } };
 const stageOf = (l) => l.stage || 3;
 /* 화면에 보이는 단계 번호. 내부 단계 키(stage)는 그대로 두고 course.js의 순서로 번호를 붙인다(4단계 SQL 기초를 3단계 뒤에 넣었다). */
 const dno = (st) => { const i = Course.STAGES.findIndex(x => x.st === st); return i >= 0 ? i + 1 : st; };
