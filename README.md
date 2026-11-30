@@ -4,11 +4,13 @@
 
 Oracle Database 19c의 내부 구조를 한 단계씩 넘겨 보며 이해하는 인터랙티브 학습 사이트입니다.
 
+**현재 규모 (2026-11-30):** 해부도 19개(리눅스 1, Oracle 18), 실습 39단계 146개 레슨(리눅스 1·2단계 18개, DBA 3~39단계 128개), 무작위 장애를 푸는 당직 모드(`dba/#oncall`). 설치 없이 브라우저에서 바로 됩니다.
+
 **사이트:** https://batiappa.github.io/oracle-anatomy/
 
 ![COMMIT의 여정 레슨 화면](og.jpg)
 
-> **English:** Learn Oracle DBA work in your browser, no install. Animated "anatomy" lessons show how Oracle Database 19c and Linux work inside (STARTUP stages, COMMIT and redo, processes and memory), and a simulated Linux terminal lets you practice real DBA tasks: SQL*Plus, RMAN backup and recovery, patching, Data Guard and RAC basics. English site: https://batiappa.github.io/oracle-anatomy/en/
+> **English:** Learn Oracle DBA work in your browser, no install. Animated "anatomy" lessons show how Oracle Database 19c and Linux work inside (STARTUP stages, COMMIT and redo, processes and memory), and a simulated Linux terminal lets you practice real DBA tasks: SQL*Plus, RMAN backup and recovery, patching, Data Guard and RAC basics. Currently 19 anatomy lessons, 39 practice stages with 146 lessons, and an on-call mode that hands you random incidents. English site: https://batiappa.github.io/oracle-anatomy/en/
 
 ## 학습 순서: 해부도로 원리를 보고, 실습으로 해 보기
 
@@ -17,7 +19,7 @@ Oracle Database 19c의 내부 구조를 한 단계씩 넘겨 보며 이해하는
 1. **리눅스 해부도** (`linux/`) · https://batiappa.github.io/oracle-anatomy/linux/
 2. **리눅스 실습** (`lab/`, 실습 1·2단계)
 3. **Oracle 해부도** (루트 `index.html`)
-4. **DBA 실습** (`dba/`, 실습 3~13단계)
+4. **DBA 실습** (`dba/`, 실습 3~39단계, 당직 모드 `dba/#oncall`)
 
 해부도의 장면마다 아래쪽에 **이 내용 실습하기** 버튼이 있어 같은 내용을 다루는 실습 레슨으로 바로 갑니다. 반대로 실습 레슨 제목 아래의 **원리 먼저 보기**는 관련 해부도 장면으로 갑니다. 두 방향의 링크는 모두 `course.js`의 연결표 `THEORY` 한 곳에서 만들어집니다(장면 이름과 레슨 제목이 실제 화면 값과 같은지는 자동 점검으로 비교합니다).
 
@@ -290,6 +292,43 @@ DB는 멀쩡한데 리눅스 쪽 문제로 오라클이 멈추는 세 가지 상
 - 근거: Administrator's Guide 19c(ADD DATAFILE, DROP DATAFILE의 조건: DB가 열려 있어야 하고 비어 있는 파일만, 첫 파일 불가, 물리 파일 삭제).
 - 양식과 등급 기준은 실습용 예시이며 특정 표준이 아닙니다. 기록 내용은 칸 이름(예: `원인:`)과 핵심 사실(발생 09:02, 인지 09:14, 복구 시각)로 판정합니다.
 
+### 14~39단계 한눈에
+
+각 단계는 레슨 3개입니다. 할 일과 근거 링크는 레슨 화면에 있습니다.
+
+| 단계 | 주제 | 레슨 번호 |
+|---|---|---|
+| 14 | 데이터 이관 | 131~133 |
+| 15 | 멀티테넌트 기초 | 141~143 |
+| 16 | Data Guard 장애 전환 | 151~153 |
+| 17 | 셸 자동화와 스케줄러 | 161~163 |
+| 18 | 계정 보안과 감사 | 171~173 |
+| 19 | Undo·Temp 공간 오류 | 181~183 |
+| 20 | ASH·ADDM 성능 진단 | 191~193 |
+| 21 | AutoUpgrade 업그레이드 | 201~203 |
+| 22 | 블록 손상과 Flashback Database | 211~213 |
+| 23 | Redo 로그와 ADRCI | 221~223 |
+| 24 | 공간 회수 | 231~233 |
+| 25 | 증분 백업과 복구 카탈로그 | 241~243 |
+| 26 | Data Guard 보호 모드와 Active DG | 251~253 |
+| 27 | DB 링크와 구체화 뷰 | 261~263 |
+| 28 | 파티셔닝 운영 | 271~273 |
+| 29 | Resource Manager와 자동 유지 관리 | 281~283 |
+| 30 | ASM 운영 | 291~293 |
+| 31 | RAC 글로벌 캐시 대기 | 301~303 |
+| 32 | DB 만들기와 Oracle Restart | 311~313 |
+| 33 | 성능 비교와 메모리 | 321~323 |
+| 34 | SQL*Loader와 LogMiner | 331~333 |
+| 35 | PL/SQL 객체 운영 | 341~343 |
+| 36 | 복구 조언과 아카이브 삭제 정책 | 351~353 |
+| 37 | RAC 운영 심화 | 361~363 |
+| 38 | 딕셔너리와 I/O 진단 | 371~373 |
+| 39 | RAC 노드 추가와 삭제 | 381~383 |
+
+### 당직 모드 (`dba/#oncall`)
+
+레슨 목록 아래 버튼으로 시작합니다. 졸업 미션과 장애 레슨 가운데 최근에 푼 12개를 빼고 무작위로 하나를 내며, 제목과 원리 링크를 숨겨 실제 당직처럼 증상만 보고 풀게 합니다. 힌트 횟수와 걸린 시간은 브라우저에 기록됩니다.
+
 - SQL*Plus 안에는 실습에 필요한 만큼의 작은 SQL 엔진(SELECT의 조인·외부 조인·하위 질의, WHERE, GROUP BY, HAVING, ORDER BY, 집계 함수, 4단계 STUDY 스키마의 INSERT·UPDATE·DELETE·COMMIT·ROLLBACK, 몇 가지 DDL)과 SQL*Plus 형식의 출력(LINESIZE, PAGESIZE, FEEDBACK, COLUMN FORMAT)이 들어 있습니다.
 - 절차와 해설은 Oracle Database 19c 공식 문서를 기준으로 했고, 레슨마다 근거 링크를 붙였습니다. 공식 문서 예시로 확인한 출력과 확인하지 못한 출력은 페이지 아래쪽에 나누어 적었고, 확인하지 못한 출력은 터미널에도 ⓘ 줄로 알려 줍니다.
 - 진행 상황은 리눅스 실습실과 따로 브라우저에 저장됩니다(`ohb:dba:done`).
@@ -334,8 +373,8 @@ python3 -m http.server 8000
 
 ## 로드맵
 
-- Oracle 해부도: 계획한 12개 레슨(파트 1~4) 완성
-- DBA 실습 다음 후보: Data Guard 페일오버와 복원(REINSTATE), RMAN으로 대기 DB 만들기
+- Oracle 해부도: 계획한 12개(파트 1~4)에 6개를 더해 18개 완성(파트 5 '운영' 포함)
+- DBA 실습: 2026-11-29 조사 보고서의 추천 주제(Data Pump·이관, 멀티테넌트, DG 페일오버·REINSTATE, 셸 자동화 등) 반영 완료(14~39단계)
 - Oracle Database 19c 실습 환경에서 수치를 측정해 예시 값을 실측값으로 교체하고, 검증 스크립트와 결과를 저장소에 기록
 
 ## 영어판(English)과 다른 언어
